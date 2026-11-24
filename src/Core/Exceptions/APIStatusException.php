@@ -24,6 +24,8 @@ use Anthropic\Beta\Organization\BetaApprovalRequiredException;
 use Anthropic\Beta\Organization\BetaAuthorizationCheckUnavailableException;
 use Anthropic\Beta\Organization\BetaHumanReviewNotAvailableException;
 use Anthropic\Beta\Organization\BetaOrganizationNotEligibleException;
+use Anthropic\Beta\Organization\BetaReportPageTooLargeException;
+use Anthropic\Beta\Organization\BetaTooManyReportGroupsException;
 use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaCMEKFeatureUnsupportedException;
 use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaRBACGroupManagedSettingsNotFoundException;
 use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaRBACGroupOrderLimitExceededException;
@@ -225,6 +227,7 @@ class APIStatusException extends APIException
         '400 rbac_group_order_limit_exceeded' => BetaRBACGroupOrderLimitExceededException::class,
         '400 rbac_group_owner_access_unconfirmed' => RBACGroupOwnerAccessUnconfirmedException::class,
         '400 region_not_supported' => BetaRegionNotSupportedException::class,
+        '400 report_page_too_large' => BetaReportPageTooLargeException::class,
         '400 request_body_encoding_invalid' => RequestBodyEncodingInvalidException::class,
         '400 request_body_encoding_unsupported' => RequestBodyEncodingUnsupportedException::class,
         '400 request_body_timeout' => BetaRequestBodyTimeoutException::class,
@@ -243,6 +246,7 @@ class APIStatusException extends APIException
         '400 thread_continue_in_flight' => ThreadContinueInFlightException::class,
         '400 thread_fingerprint_mismatch' => ThreadFingerprintMismatchException::class,
         '400 thread_unsupported_request' => ThreadUnsupportedRequestException::class,
+        '400 too_many_report_groups' => BetaTooManyReportGroupsException::class,
         '400 tool_name_conflict' => ToolNameConflictException::class,
         '400 tool_reference_unresolved' => ToolReferenceUnresolvedException::class,
         '400 transcripts_storage_required' => TranscriptsStorageRequiredException::class,

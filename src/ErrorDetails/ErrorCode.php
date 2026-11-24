@@ -226,6 +226,10 @@ enum ErrorCode: string
 
     case WORKSPACE_CHANGED_CONCURRENTLY = 'workspace_changed_concurrently';
 
+    case REPORT_PAGE_TOO_LARGE = 'report_page_too_large';
+
+    case TOO_MANY_REPORT_GROUPS = 'too_many_report_groups';
+
     case SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED = 'spend_limits_admin_api_writes_not_enabled';
 
     case UNSUPPORTED_CHARSET = 'unsupported_charset';
