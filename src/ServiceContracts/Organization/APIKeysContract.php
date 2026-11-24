@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\ServiceContracts\Organization;
 
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\APIKey;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams\Status;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
@@ -41,6 +42,7 @@ interface APIKeysContract
      *
      * @throws OrgAPIKeyLimitExceededException
      * @throws WorkspaceAPIKeyLimitExceededException
+     * @throws APIKeyRequesterUnconfirmedException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */

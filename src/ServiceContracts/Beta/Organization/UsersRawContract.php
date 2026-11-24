@@ -18,6 +18,7 @@ use Anthropic\Beta\Organization\Users\UserSignOutParams;
 use Anthropic\Beta\Organization\Users\UserUpdateParams;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\ConcurrentMembershipChangeException;
 use Anthropic\Organization\Users\CannotRemoveLastMemberException;
 use Anthropic\Page;
@@ -86,6 +87,7 @@ interface UsersRawContract
      * @return BaseResponse<UserRemoveResponse>
      *
      * @throws CannotRemoveLastMemberException
+     * @throws APIKeyRequesterUnconfirmedException
      * @throws SandboxEgressRestrictedException
      * @throws ConcurrentMembershipChangeException
      * @throws APIException

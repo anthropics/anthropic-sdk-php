@@ -6,6 +6,7 @@ namespace Anthropic\ServiceContracts\Organization;
 
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\ServiceAccounts\ServiceAccount;
 use Anthropic\Organization\ServiceAccounts\ServiceAccountCreateParams;
 use Anthropic\Organization\ServiceAccounts\ServiceAccountListParams;
@@ -91,6 +92,7 @@ interface ServiceAccountsRawContract
      *
      * @return BaseResponse<ServiceAccount>
      *
+     * @throws APIKeyRequesterUnconfirmedException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */

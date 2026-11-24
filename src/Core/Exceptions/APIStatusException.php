@@ -102,6 +102,7 @@ use Anthropic\Messages\ThreadNotFoundException;
 use Anthropic\Messages\ThreadUnsupportedRequestException;
 use Anthropic\Messages\ToolNameConflictException;
 use Anthropic\Messages\ToolReferenceUnresolvedException;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
 use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededException;
 use Anthropic\Organization\ChangeOutcomeUnknownException;
@@ -255,6 +256,7 @@ class APIStatusException extends APIException
         '400 workspace_policy_violation' => WorkspacePolicyViolationException::class,
         '402 linked_organization_billing_unavailable' => LinkedOrganizationBillingUnavailableException::class,
         '402 linked_organization_spend_limit_reached' => LinkedOrganizationSpendLimitReachedException::class,
+        '403 api_key_requester_unconfirmed' => APIKeyRequesterUnconfirmedException::class,
         '403 api_key_scope_missing' => APIKeyScopeMissingException::class,
         '403 cannot_sign_out_managed_member' => CannotSignOutManagedMemberException::class,
         '403 cannot_sign_out_membership_admin' => CannotSignOutMembershipAdminException::class,

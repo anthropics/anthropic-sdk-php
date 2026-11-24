@@ -7,6 +7,7 @@ namespace Anthropic\ServiceContracts\Beta\Organization;
 use Anthropic\Beta\Organization\APIKeys\APIKey;
 use Anthropic\Beta\Organization\APIKeys\APIKeyUpdateParams\Status;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
 use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededException;
 use Anthropic\Page;
@@ -41,6 +42,7 @@ interface APIKeysContract
      *
      * @throws OrgAPIKeyLimitExceededException
      * @throws WorkspaceAPIKeyLimitExceededException
+     * @throws APIKeyRequesterUnconfirmedException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */

@@ -12,6 +12,7 @@ use Anthropic\Beta\Organization\ServiceAccounts\ServiceAccountRetrieveParams;
 use Anthropic\Beta\Organization\ServiceAccounts\ServiceAccountUpdateParams;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\SandboxEgressRestrictedException;
@@ -96,6 +97,7 @@ interface ServiceAccountsRawContract
      *
      * @return BaseResponse<ServiceAccount>
      *
+     * @throws APIKeyRequesterUnconfirmedException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
