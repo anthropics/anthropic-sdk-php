@@ -132,6 +132,8 @@ enum ErrorCode: string
 
     case STORAGE_PROFILE_MISMATCH = 'storage_profile_mismatch';
 
+    case USER_PROFILE_CLEARED = 'user_profile_cleared';
+
     case CHANGE_OUTCOME_UNKNOWN = 'change_outcome_unknown';
 
     case STORAGE_ATTACHED_DURING_ARCHIVE = 'storage_attached_during_archive';

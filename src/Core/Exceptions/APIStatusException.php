@@ -125,6 +125,7 @@ use Anthropic\Organization\Users\CannotRemoveLastMemberException;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
 use Anthropic\Organization\Workspaces\StorageAttachedDuringArchiveException;
 use Anthropic\Organization\Workspaces\StorageProfileMismatchException;
+use Anthropic\Organization\Workspaces\UserProfileClearedException;
 use Anthropic\Organization\Workspaces\WorkspaceCreatedIncompleteException;
 use Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededException;
 use Anthropic\Organization\Workspaces\WorkspacePolicyViolationException;
@@ -252,6 +253,7 @@ class APIStatusException extends APIException
         '400 transcripts_storage_required' => TranscriptsStorageRequiredException::class,
         '400 unsupported_charset' => BetaUnsupportedCharsetException::class,
         '400 unsupported_region' => UnsupportedRegionException::class,
+        '400 user_profile_cleared' => UserProfileClearedException::class,
         '400 user_profile_not_found' => UserProfileNotFoundException::class,
         '400 user_profile_required' => UserProfileRequiredException::class,
         '400 workspace_api_key_limit_exceeded' => WorkspaceAPIKeyLimitExceededException::class,

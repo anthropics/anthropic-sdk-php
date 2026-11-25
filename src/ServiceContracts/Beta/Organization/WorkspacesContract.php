@@ -33,6 +33,7 @@ use Anthropic\Organization\ExternalKeys\ExternalKeyValidationTimedOutException;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
 use Anthropic\Organization\Workspaces\StorageAttachedDuringArchiveException;
 use Anthropic\Organization\Workspaces\StorageProfileMismatchException;
+use Anthropic\Organization\Workspaces\UserProfileClearedException;
 use Anthropic\Organization\Workspaces\WorkspaceCreatedIncompleteException;
 use Anthropic\Organization\Workspaces\WorkspacePolicyViolationException;
 use Anthropic\Page;
@@ -163,6 +164,7 @@ interface WorkspacesContract
      * @throws StorageProfileStillRequiredException
      * @throws StorageVerificationFailedException
      * @throws TranscriptsStorageRequiredException
+     * @throws UserProfileClearedException
      * @throws UserProfileNotFoundException
      * @throws WorkspacePolicyViolationException
      * @throws SandboxEgressRestrictedException

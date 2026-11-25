@@ -14,6 +14,7 @@ use Anthropic\Organization\Workspaces\DataResidencyUpdateConfig;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
 use Anthropic\Organization\Workspaces\StorageAttachedDuringArchiveException;
 use Anthropic\Organization\Workspaces\StorageProfileMismatchException;
+use Anthropic\Organization\Workspaces\UserProfileClearedException;
 use Anthropic\Organization\Workspaces\Workspace;
 use Anthropic\Organization\Workspaces\WorkspaceCreatedIncompleteException;
 use Anthropic\Organization\Workspaces\WorkspacePolicyViolationException;
@@ -110,6 +111,7 @@ interface WorkspacesContract
      * @throws ExternalKeyValidationTimedOutException
      * @throws KeyProfileMismatchException
      * @throws StorageProfileMismatchException
+     * @throws UserProfileClearedException
      * @throws UserProfileNotFoundException
      * @throws WorkspacePolicyViolationException
      * @throws SandboxEgressRestrictedException
