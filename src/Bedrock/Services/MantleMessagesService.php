@@ -67,7 +67,7 @@ final class MantleMessagesService implements MessagesContract
      * @api
      *
      * @param list<MessageParamShape> $messages
-     * @param Model::CLAUDE_OPUS_4_5|Model::CLAUDE_OPUS_4_6|Model::CLAUDE_SONNET_4_5|Model::CLAUDE_HAIKU_4_5 $model
+     * @param Model::CLAUDE_OPUS_4_5|Model::CLAUDE_OPUS_4_6|Model::CLAUDE_HAIKU_4_5 $model
      * @param MessageCreateParamsContainerShape|null $container
      * @param DiagnosticsParam|DiagnosticsParamShape|null $diagnostics
      * @param Metadata|MetadataShape $metadata
@@ -134,7 +134,7 @@ final class MantleMessagesService implements MessagesContract
      * @api
      *
      * @param list<MessageParamShape> $messages
-     * @param Model::CLAUDE_OPUS_4_5|Model::CLAUDE_OPUS_4_6|Model::CLAUDE_SONNET_4_5|Model::CLAUDE_HAIKU_4_5 $model
+     * @param Model::CLAUDE_OPUS_4_5|Model::CLAUDE_OPUS_4_6|Model::CLAUDE_HAIKU_4_5 $model
      * @param MessageCreateParamsContainerShape|null $container
      * @param DiagnosticsParam|DiagnosticsParamShape|null $diagnostics
      * @param Metadata|MetadataShape $metadata
@@ -203,7 +203,7 @@ final class MantleMessagesService implements MessagesContract
      * @api
      *
      * @param list<MessageParamShape> $messages
-     * @param Model::CLAUDE_OPUS_4_5|Model::CLAUDE_OPUS_4_6|Model::CLAUDE_SONNET_4_5|Model::CLAUDE_HAIKU_4_5 $model
+     * @param Model::CLAUDE_OPUS_4_5|Model::CLAUDE_OPUS_4_6|Model::CLAUDE_HAIKU_4_5 $model
      * @param OutputConfig|OutputConfigShape $outputConfig
      * @param SystemShape $system
      * @param ThinkingConfigEnabled|ThinkingConfigDisabled|ThinkingConfigBetweenTools|ThinkingConfigAdaptive|ThinkingConfigParamShape|null $thinking

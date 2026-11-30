@@ -10,6 +10,7 @@ use Anthropic\Beta\Organization\ServiceAccounts\ServiceAccountCreateParams\Organ
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Util;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\SandboxEgressRestrictedException;
@@ -213,6 +214,7 @@ final class ServiceAccountsService implements ServiceAccountsContract
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Optional header to specify the beta version(s) you want to use.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws APIKeyRequesterUnconfirmedException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */

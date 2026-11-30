@@ -9,6 +9,7 @@ use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Implementation\ApiCallInfo;
 use Anthropic\Core\Util;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\APIKey;
 use Anthropic\Organization\APIKeys\APIKeyListParams;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams;
@@ -75,6 +76,7 @@ final class APIKeysRawService implements APIKeysRawContract
      *
      * @throws OrgAPIKeyLimitExceededException
      * @throws WorkspaceAPIKeyLimitExceededException
+     * @throws APIKeyRequesterUnconfirmedException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */

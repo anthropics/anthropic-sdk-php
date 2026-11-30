@@ -7,6 +7,7 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Util;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\ServiceAccounts\ServiceAccount;
 use Anthropic\Organization\ServiceAccounts\ServiceAccountCreateParams\OrganizationRole;
 use Anthropic\PageCursor;
@@ -195,6 +196,7 @@ final class ServiceAccountsService implements ServiceAccountsContract
      * @param string $serviceAccountID ID of the service account to archive.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws APIKeyRequesterUnconfirmedException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */

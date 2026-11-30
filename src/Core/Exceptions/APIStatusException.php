@@ -24,6 +24,8 @@ use Anthropic\Beta\Organization\BetaApprovalRequiredException;
 use Anthropic\Beta\Organization\BetaAuthorizationCheckUnavailableException;
 use Anthropic\Beta\Organization\BetaHumanReviewNotAvailableException;
 use Anthropic\Beta\Organization\BetaOrganizationNotEligibleException;
+use Anthropic\Beta\Organization\BetaReportPageTooLargeException;
+use Anthropic\Beta\Organization\BetaTooManyReportGroupsException;
 use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaCMEKFeatureUnsupportedException;
 use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaRBACGroupManagedSettingsNotFoundException;
 use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaRBACGroupOrderLimitExceededException;
@@ -102,6 +104,7 @@ use Anthropic\Messages\ThreadNotFoundException;
 use Anthropic\Messages\ThreadUnsupportedRequestException;
 use Anthropic\Messages\ToolNameConflictException;
 use Anthropic\Messages\ToolReferenceUnresolvedException;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
 use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededException;
 use Anthropic\Organization\ChangeOutcomeUnknownException;
@@ -122,6 +125,7 @@ use Anthropic\Organization\Users\CannotRemoveLastMemberException;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
 use Anthropic\Organization\Workspaces\StorageAttachedDuringArchiveException;
 use Anthropic\Organization\Workspaces\StorageProfileMismatchException;
+use Anthropic\Organization\Workspaces\UserProfileClearedException;
 use Anthropic\Organization\Workspaces\WorkspaceCreatedIncompleteException;
 use Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededException;
 use Anthropic\Organization\Workspaces\WorkspacePolicyViolationException;
@@ -224,6 +228,7 @@ class APIStatusException extends APIException
         '400 rbac_group_order_limit_exceeded' => BetaRBACGroupOrderLimitExceededException::class,
         '400 rbac_group_owner_access_unconfirmed' => RBACGroupOwnerAccessUnconfirmedException::class,
         '400 region_not_supported' => BetaRegionNotSupportedException::class,
+        '400 report_page_too_large' => BetaReportPageTooLargeException::class,
         '400 request_body_encoding_invalid' => RequestBodyEncodingInvalidException::class,
         '400 request_body_encoding_unsupported' => RequestBodyEncodingUnsupportedException::class,
         '400 request_body_timeout' => BetaRequestBodyTimeoutException::class,
@@ -242,11 +247,13 @@ class APIStatusException extends APIException
         '400 thread_continue_in_flight' => ThreadContinueInFlightException::class,
         '400 thread_fingerprint_mismatch' => ThreadFingerprintMismatchException::class,
         '400 thread_unsupported_request' => ThreadUnsupportedRequestException::class,
+        '400 too_many_report_groups' => BetaTooManyReportGroupsException::class,
         '400 tool_name_conflict' => ToolNameConflictException::class,
         '400 tool_reference_unresolved' => ToolReferenceUnresolvedException::class,
         '400 transcripts_storage_required' => TranscriptsStorageRequiredException::class,
         '400 unsupported_charset' => BetaUnsupportedCharsetException::class,
         '400 unsupported_region' => UnsupportedRegionException::class,
+        '400 user_profile_cleared' => UserProfileClearedException::class,
         '400 user_profile_not_found' => UserProfileNotFoundException::class,
         '400 user_profile_required' => UserProfileRequiredException::class,
         '400 workspace_api_key_limit_exceeded' => WorkspaceAPIKeyLimitExceededException::class,
@@ -255,6 +262,7 @@ class APIStatusException extends APIException
         '400 workspace_policy_violation' => WorkspacePolicyViolationException::class,
         '402 linked_organization_billing_unavailable' => LinkedOrganizationBillingUnavailableException::class,
         '402 linked_organization_spend_limit_reached' => LinkedOrganizationSpendLimitReachedException::class,
+        '403 api_key_requester_unconfirmed' => APIKeyRequesterUnconfirmedException::class,
         '403 api_key_scope_missing' => APIKeyScopeMissingException::class,
         '403 cannot_sign_out_managed_member' => CannotSignOutManagedMemberException::class,
         '403 cannot_sign_out_membership_admin' => CannotSignOutMembershipAdminException::class,

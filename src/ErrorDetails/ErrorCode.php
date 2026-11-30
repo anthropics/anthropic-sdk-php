@@ -92,6 +92,8 @@ enum ErrorCode: string
 
     case WORKSPACE_API_KEY_LIMIT_EXCEEDED = 'workspace_api_key_limit_exceeded';
 
+    case API_KEY_REQUESTER_UNCONFIRMED = 'api_key_requester_unconfirmed';
+
     case SANDBOX_EGRESS_RESTRICTED = 'sandbox_egress_restricted';
 
     case USER_PROFILE_NOT_FOUND = 'user_profile_not_found';
@@ -129,6 +131,8 @@ enum ErrorCode: string
     case WORKSPACE_CREATED_INCOMPLETE = 'workspace_created_incomplete';
 
     case STORAGE_PROFILE_MISMATCH = 'storage_profile_mismatch';
+
+    case USER_PROFILE_CLEARED = 'user_profile_cleared';
 
     case CHANGE_OUTCOME_UNKNOWN = 'change_outcome_unknown';
 
@@ -223,6 +227,10 @@ enum ErrorCode: string
     case STORAGE_CHANGED_CONCURRENTLY = 'storage_changed_concurrently';
 
     case WORKSPACE_CHANGED_CONCURRENTLY = 'workspace_changed_concurrently';
+
+    case REPORT_PAGE_TOO_LARGE = 'report_page_too_large';
+
+    case TOO_MANY_REPORT_GROUPS = 'too_many_report_groups';
 
     case SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED = 'spend_limits_admin_api_writes_not_enabled';
 
