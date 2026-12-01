@@ -138,6 +138,7 @@ use Anthropic\RequestBodyEncodingUnsupportedException;
 use Anthropic\RequestBodyTooLargeAfterDecodingException;
 use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\Skills\SkillReadBlockedUndecryptableException;
+use Anthropic\StorageNotReadyException;
 use Anthropic\UserProfiles\UserProfileBillingNotAuthorizedException;
 use Anthropic\UserProfiles\UserProfileNotBillableException;
 use Anthropic\UserProfiles\UserProfileNotFoundException;
@@ -307,6 +308,7 @@ class APIStatusException extends APIException
         '503 cmek_context_unavailable' => CMEKContextUnavailableException::class,
         '503 cmek_key_unreachable' => CMEKKeyUnreachableException::class,
         '503 registration_pending' => RegistrationPendingException::class,
+        '503 storage_not_ready' => StorageNotReadyException::class,
         '503 workspace_created_incomplete' => WorkspaceCreatedIncompleteException::class,
         '529 compaction_unavailable' => CompactionUnavailableException::class,
     ];

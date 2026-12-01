@@ -66,6 +66,7 @@ use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\MessagesRawContract;
 use Anthropic\Skills\SkillReadBlockedUndecryptableException;
 use Anthropic\SSEStream;
+use Anthropic\StorageNotReadyException;
 use Anthropic\UserProfiles\UserProfileBillingNotAuthorizedException;
 use Anthropic\UserProfiles\UserProfileNotBillableException;
 use Anthropic\UserProfiles\UserProfileRequiredException;
@@ -161,6 +162,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
      * @throws CMEKKeyUnreachableException
+     * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
      * @throws APIException
      */
@@ -265,6 +267,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
      * @throws CMEKKeyUnreachableException
+     * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
      * @throws APIException
      */

@@ -76,6 +76,8 @@ enum ErrorCode: string
 
     case CMEK_KEY_UNREACHABLE = 'cmek_key_unreachable';
 
+    case STORAGE_NOT_READY = 'storage_not_ready';
+
     case COMPACTION_UNAVAILABLE = 'compaction_unavailable';
 
     case WORKSPACE_HUMAN_REVIEW_DISABLED = 'workspace_human_review_disabled';
