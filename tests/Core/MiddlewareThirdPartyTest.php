@@ -80,6 +80,22 @@ final class MiddlewareThirdPartyTest extends TestCase
     }
 
     #[Test]
+    public function testBedrockMiddlewareSeesTheUrlABedrockResourceRequestGoesTo(): void
+    {
+        $seen = null;
+        $mw = $this->mw(static function (RequestInterface $req, \Closure $next) use (&$seen): ResponseInterface {
+            $seen = (string) $req->getUri();
+
+            return $next($req);
+        });
+
+        $client = BedrockClient::withApiKey(apiKey: 'test-key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter(), 'middleware' => [$mw]]);
+        $client->beta->agents->retrieve('agent_123');
+
+        $this->assertSame('https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents/agent_123', $seen);
+    }
+
+    #[Test]
     public function testVertexMiddlewareSeesCanonicalRequestTransportSeesVertexRequest(): void
     {
         // Same contract on Vertex: middleware observes `/v1/messages`; the

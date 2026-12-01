@@ -10,6 +10,7 @@ use Anthropic\Core\Util;
 use Anthropic\Lib\Credentials\CredentialResult;
 use Anthropic\Lib\Credentials\DefaultCredentials;
 use Anthropic\Lib\Credentials\TokenCache;
+use Anthropic\ServiceContracts\BetaContract;
 use Anthropic\Services\BetaService;
 use Anthropic\Services\FilesService;
 use Anthropic\Services\MessagesService;
@@ -71,8 +72,10 @@ class Client extends BaseClient
 
     /**
      * @api
+     *
+     * @var BetaService
      */
-    public BetaService $beta;
+    public BetaContract $beta;
 
     private ?CredentialResult $credentialResult = null;
 

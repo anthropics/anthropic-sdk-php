@@ -2,14 +2,21 @@
 
 namespace Tests\Bedrock;
 
+use Anthropic\Bedrock\BedrockMiddleware;
 use Anthropic\Bedrock\Client;
 use Anthropic\Core\Util;
+use Anthropic\RequestOptions;
+use Anthropic\Services\Beta\Bedrock\BedrockAgentsService;
+use Anthropic\Services\Beta\BedrockService;
+use Anthropic\Services\Beta\FilesService;
+use Anthropic\Services\BetaService;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * @internal
@@ -193,6 +200,200 @@ final class ClientTest extends TestCase
         $this->assertSame($expected, $request->getUri()->getQuery());
     }
 
+    #[DataProvider('betaResources')]
+    public function testBetaHasEveryBedrockResourceThenTheFirstPartyOnes(string $name, string $class): void
+    {
+        $beta = Client::withApiKey(apiKey: 'test-bedrock-api-key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter])->beta;
+
+        $this->assertTrue(isset($beta->{$name}));
+        $this->assertSame($class, get_debug_type($beta->{$name}));
+    }
+
+    /**
+     * @return array<string,array{string, string}>
+     */
+    public static function betaResources(): array
+    {
+        $resources = [];
+        foreach ([BetaService::class, BedrockService::class] as $service) {
+            foreach ((new \ReflectionClass($service))->getProperties(\ReflectionProperty::IS_PUBLIC) as $property) {
+                $resources[$property->getName()] = [$property->getName(), (string) $property->getType()];
+            }
+        }
+
+        return $resources;
+    }
+
+    public function testBetaResourcesHaveTheTypeOfTheServiceTheyComeFrom(): void
+    {
+        $beta = Client::withApiKey(apiKey: 'test-bedrock-api-key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter])->beta;
+
+        // PHPStan checks these arguments too, so lint fails if it stops reading `agents` from the Bedrock service or `files` from the first-party one.
+        $classes = self::classes($beta->agents, $beta->files);
+
+        $this->assertSame([BedrockAgentsService::class, FilesService::class], $classes);
+    }
+
+    /**
+     * @param \Closure(MockClient): Client $client
+     * @param non-empty-string $authorization
+     */
+    #[DataProvider('authModes')]
+    public function testBedrockResourceRequestsGoToTheControlPlaneHost(\Closure $client, string $authorization): void
+    {
+        $client($this->transporter)->beta->agents->retrieve('agent_123');
+
+        $request = $this->getLastRequest();
+        $this->assertSame('https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents/agent_123', (string) $request->getUri());
+        $this->assertSame('bedrock.us-east-1.amazonaws.com', $request->getHeaderLine('host'));
+        $this->assertMatchesRegularExpression($authorization, $request->getHeaderLine('authorization'));
+    }
+
+    /**
+     * @return iterable<string,array{\Closure(MockClient): Client, non-empty-string}>
+     */
+    public static function authModes(): iterable
+    {
+        yield 'API key' => [
+            static fn (MockClient $transporter) => Client::withApiKey(apiKey: 'test-bedrock-api-key', region: 'us-east-1', requestOptions: ['transporter' => $transporter]),
+            '~^Bearer test-bedrock-api-key$~',
+        ];
+
+        yield 'AWS credentials' => [
+            static fn (MockClient $transporter) => Client::withCredentials(accessKeyId: 'test-access-key', secretAccessKey: 'test-secret-key', region: 'us-east-1', requestOptions: ['transporter' => $transporter]),
+            '~^AWS4-HMAC-SHA256 Credential=test-access-key/\d{8}/us-east-1/bedrock/aws4_request, SignedHeaders=[^,]*\bhost\b~',
+        ];
+    }
+
+    public function testARedirectWithinTheControlPlaneKeepsOnePrefix(): void
+    {
+        $client = Client::withApiKey(apiKey: 'test-bedrock-api-key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter]);
+
+        $this->transporter->addResponse(
+            Psr17FactoryDiscovery::findResponseFactory()
+                ->createResponse(307)
+                ->withHeader('Location', '/anthropic/v1/agents/agent_456')
+        );
+
+        $client->beta->agents->retrieve('agent_123');
+
+        $requests = $this->transporter->getRequests();
+        $this->assertCount(2, $requests);
+        $this->assertSame('https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents/agent_123', (string) $requests[0]->getUri());
+        $this->assertSame('https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents/agent_456', (string) $requests[1]->getUri());
+    }
+
+    /**
+     * @param \Closure(MockClient): Client $client
+     * @param non-empty-string $authorization
+     */
+    #[DataProvider('redirects')]
+    public function testARedirectGoesWhereLocationSays(\Closure $client, string $location, string $url, string $authorization): void
+    {
+        $this->transporter->addResponse(Psr17FactoryDiscovery::findResponseFactory()->createResponse(307)->withHeader('Location', $location));
+
+        $client($this->transporter)->beta->agents->retrieve('agent_123');
+
+        $requests = $this->transporter->getRequests();
+        $this->assertCount(2, $requests);
+        $this->assertSame($url, (string) $requests[1]->getUri());
+        $this->assertMatchesRegularExpression($authorization, $requests[1]->getHeaderLine('authorization'));
+    }
+
+    /**
+     * @return iterable<string,array{\Closure(MockClient): Client, string, string, non-empty-string}>
+     */
+    public static function redirects(): iterable
+    {
+        foreach (self::authModes() as $mode => [$client, $authorization]) {
+            yield "{$mode}, a path without the prefix" => [$client, '/v1/agents/agent_456', 'https://bedrock.us-east-1.amazonaws.com/v1/agents/agent_456', $authorization];
+
+            yield "{$mode}, a URL on the same host" => [$client, 'https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents/agent_456', 'https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents/agent_456', $authorization];
+
+            yield "{$mode}, a URL on another host" => [$client, 'https://elsewhere.example/v1/agents/agent_456', 'https://elsewhere.example/v1/agents/agent_456', '~^$~'];
+        }
+    }
+
+    public function testTheNextPageOfABedrockResourceKeepsOnePrefix(): void
+    {
+        $client = Client::withApiKey(apiKey: 'test-bedrock-api-key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter]);
+
+        $page = Psr17FactoryDiscovery::findStreamFactory()->createStream('{"data":[],"next_page":"page_2"}');
+        $this->transporter->addResponse(Psr17FactoryDiscovery::findResponseFactory()->createResponse()->withHeader('Content-Type', 'application/json')->withBody($page));
+
+        $client->beta->agents->list()->getNextPage();
+
+        $this->assertSame('https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents?page=page_2', (string) $this->getLastRequest()->getUri());
+    }
+
+    public function testBedrockResourceRequestsAreSignedOverThePrefixedPath(): void
+    {
+        $middleware = new BedrockMiddleware(
+            Psr17FactoryDiscovery::findStreamFactory(),
+            static fn (RequestInterface $request): RequestInterface => $request->withHeader('x-signed-path', $request->getUri()->getPath()),
+        );
+
+        $response = $middleware->handle(
+            Psr17FactoryDiscovery::findRequestFactory()->createRequest('GET', 'https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents/agent_123'),
+            static fn (RequestInterface $request): ResponseInterface => Psr17FactoryDiscovery::findResponseFactory()
+                ->createResponse()
+                ->withHeader('x-signed-path', $request->getHeaderLine('x-signed-path')),
+            (new RequestOptions)->withQualifiers(['bedrock' => 'true']),
+        );
+
+        $this->assertSame('/anthropic/v1/agents/agent_123', $response->getHeaderLine('x-signed-path'));
+    }
+
+    /**
+     * @param non-empty-string|null $argument
+     */
+    #[DataProvider('suppliedBaseUrls')]
+    public function testASuppliedBaseUrlTakesBedrockResourceRequests(?string $argument, string $environment, string $url): void
+    {
+        $original = Util::getenv('ANTHROPIC_BEDROCK_BASE_URL');
+        putenv('ANTHROPIC_BEDROCK_BASE_URL='.$environment);
+
+        try {
+            $client = Client::withApiKey(apiKey: 'test-bedrock-api-key', region: 'us-east-1', baseUrl: $argument, requestOptions: ['transporter' => $this->transporter]);
+        } finally {
+            putenv(is_null($original) ? 'ANTHROPIC_BEDROCK_BASE_URL' : 'ANTHROPIC_BEDROCK_BASE_URL='.$original);
+        }
+
+        $client->beta->agents->retrieve('agent_123');
+
+        $this->assertSame($url, (string) $this->getLastRequest()->getUri());
+    }
+
+    /**
+     * @return iterable<string,array{non-empty-string|null, string, string}>
+     */
+    public static function suppliedBaseUrls(): iterable
+    {
+        yield 'argument' => ['https://proxy.example.com', '', 'https://proxy.example.com/v1/agents/agent_123'];
+
+        yield 'environment' => [null, 'https://proxy.example.com', 'https://proxy.example.com/v1/agents/agent_123'];
+
+        yield 'the URL the client would derive' => ['https://bedrock-runtime.us-east-1.amazonaws.com', '', 'https://bedrock-runtime.us-east-1.amazonaws.com/v1/agents/agent_123'];
+
+        yield 'a URL that ends in the prefix' => ['https://bedrock.us-east-1.amazonaws.com/anthropic', '', 'https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents/agent_123'];
+    }
+
+    public function testBetaMessagesStayOnTheRuntimeHost(): void
+    {
+        $client = Client::withApiKey(apiKey: 'test-bedrock-api-key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter]);
+
+        $client->beta->messages->create(
+            maxTokens: 1024,
+            messages: [['content' => 'Hello', 'role' => 'user']],
+            model: 'anthropic.claude-3-5-sonnet-20241022-v2:0',
+        );
+
+        $this->assertSame(
+            'https://bedrock-runtime.us-east-1.amazonaws.com/model/anthropic.claude-3-5-sonnet-20241022-v2:0/invoke',
+            (string) $this->getLastRequest()->getUri(),
+        );
+    }
+
     public function testInferenceProfileArnIsSentAsOnePathSegment(): void
     {
         $client = Client::withApiKey(
@@ -304,5 +505,13 @@ final class ClientTest extends TestCase
         assert($request instanceof RequestInterface);
 
         return $request;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function classes(BedrockAgentsService $agents, FilesService $files): array
+    {
+        return [$agents::class, $files::class];
     }
 }
