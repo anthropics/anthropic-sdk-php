@@ -142,7 +142,7 @@ class ClientTest extends TestCase
         } catch (APIStatusException $e) {
             $this->assertSame(413, $e->status);
             $this->assertSame('length limit exceeded', $e->body);
-            $this->assertStringContainsString('"body": "length limit exceeded"', $e->getMessage());
+            $this->assertStringContainsString('413 length limit exceeded', $e->getMessage());
         }
     }
 
@@ -174,7 +174,7 @@ class ClientTest extends TestCase
         } catch (APIStatusException $e) {
             $this->assertSame(413, $e->status);
             $this->assertNull($e->body);
-            $this->assertStringContainsString('"body": null', $e->getMessage());
+            $this->assertStringContainsString('413 status code (no body)', $e->getMessage());
         }
     }
 

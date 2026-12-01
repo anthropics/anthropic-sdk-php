@@ -87,6 +87,50 @@ class BaseClientTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('outcomes')]
+    public function testErrorsAndResponsesNameTheRequestThatWasSent(MockClient $transporter): void
+    {
+        [, , $requestOptions] = $this->buildClient(['maxRetries' => 0, 'transporter' => $transporter]);
+        $client = new class(headers: [], baseUrl: 'http://localhost', options: $requestOptions) extends BaseClient {
+            protected function transformRequest(RequestInterface $request): RequestInterface
+            {
+                return $request
+                    ->withMethod('PUT')
+                    ->withUri($request->getUri()->withScheme('https')->withHost('example.com')->withPort(8443)->withPath('/sent')->withQuery('signature=secret'))
+                    ->withHeader('Authorization', 'Bearer secret')
+                ;
+            }
+        };
+
+        try {
+            $request = $client->request('POST', '/built', query: ['a' => 'b'])->getRequest();
+        } catch (APIConnectionException|APIStatusException $e) {
+            $request = $e->request;
+        }
+
+        $this->assertSame('PUT https://example.com:8443/sent?a=b', $request->getMethod().' '.$request->getUri());
+        $this->assertFalse($request->hasHeader('Authorization'));
+    }
+
+    /**
+     * @return iterable<string, array{MockClient}>
+     */
+    public static function outcomes(): iterable
+    {
+        $failing = new MockClient;
+        $failing->addResponse(Psr17FactoryDiscovery::findResponseFactory()->createResponse(400));
+
+        yield 'status error' => [$failing];
+
+        $refusing = new MockClient;
+        $refusing->addException(new NetworkException('connection refused', Psr17FactoryDiscovery::findRequestFactory()->createRequest('GET', '/')));
+
+        yield 'connection error' => [$refusing];
+
+        yield 'response' => [new MockClient];
+    }
+
+    #[Test]
     public function testTransformRequestRunsOnEveryAttemptWithTheFinalRequest(): void
     {
         [, $transporter, $requestOptions] = $this->buildClient(['maxRetries' => 2, 'maxRetryDelay' => 0.0], status: 500);

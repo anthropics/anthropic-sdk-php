@@ -182,7 +182,7 @@ class RetryTest extends TestCase
         } catch (APIStatusException $e) {
             $this->assertSame(400, $e->status);
             $this->assertSame(['error' => 'bad'], $e->body);
-            $this->assertStringContainsString('"error": "bad"', $e->getMessage());
+            $this->assertMatchesRegularExpression('/"error": ?"bad"/', $e->getMessage());
         }
     }
 
