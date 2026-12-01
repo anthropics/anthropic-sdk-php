@@ -10,7 +10,7 @@ use Anthropic\Core\Exceptions\ServiceUnavailableException;
 use Anthropic\Core\Util;
 
 /**
- * This workspace isn't ready yet: it's still being connected to its storage. Try again in a few minutes.
+ * This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
  */
 final class StorageNotReadyException extends ServiceUnavailableException
 {
