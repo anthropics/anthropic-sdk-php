@@ -78,6 +78,7 @@ use Anthropic\RequestBodyEncodingUnsupportedException;
 use Anthropic\RequestBodyTooLargeAfterDecodingException;
 use Anthropic\RequestOptions;
 use Anthropic\Skills\SkillReadBlockedUndecryptableException;
+use Anthropic\StorageNotReadyException;
 use Anthropic\UserProfiles\UserProfileBillingNotAuthorizedException;
 use Anthropic\UserProfiles\UserProfileNotBillableException;
 use Anthropic\UserProfiles\UserProfileRequiredException;
@@ -332,6 +333,7 @@ interface MessagesContract
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
      * @throws CMEKKeyUnreachableException
+     * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
      * @throws APIException
      */
@@ -593,6 +595,7 @@ interface MessagesContract
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
      * @throws CMEKKeyUnreachableException
+     * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
      * @throws APIException
      */

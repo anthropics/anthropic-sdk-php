@@ -9,6 +9,7 @@ use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\RequestTransformer;
 use Anthropic\Core\Util;
 use Anthropic\Middleware;
+use Anthropic\RequestOptions;
 use Aws\Api\ApiProvider;
 use Aws\Api\Parser\EventParsingIterator;
 use Aws\Api\Parser\RestJsonParser;
@@ -32,8 +33,12 @@ final class BedrockMiddleware implements Middleware
         private \Closure $authorize,
     ) {}
 
-    public function handle(RequestInterface $request, \Closure $callNext): ResponseInterface
+    public function handle(RequestInterface $request, \Closure $callNext, ?RequestOptions $options = null): ResponseInterface
     {
+        if ('true' === (($options?->qualifiers() ?? [])['bedrock'] ?? null)) {
+            return $callNext(($this->authorize)($request));
+        }
+
         $isCountTokens = str_ends_with($request->getUri()->getPath(), '/v1/messages/count_tokens');
 
         return $this->rewriteResponse($callNext(($this->authorize)($this->rewriteRequest($request))), $isCountTokens);

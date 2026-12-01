@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Anthropic\Bedrock;
 
+use Anthropic\Bedrock\Services\BetaService;
 use Anthropic\Core\Util;
 use Anthropic\Lib\Tracing\Tracing;
 use Anthropic\RequestOptions;
+use Anthropic\Services\Beta\BedrockService;
 use Aws\Configuration\ConfigurationResolver;
 use Aws\Credentials\CredentialProvider;
 use Aws\Credentials\Credentials;
@@ -19,14 +21,20 @@ use Psr\Http\Message\RequestInterface;
 /**
  * Note: This client is not thread-safe; avoid sharing instances across parallel requests.
  *
- * Supported on Bedrock: `$messages` (create / createStream / countTokens) and
- * `$beta->messages`. Other resources inherited from {@see \Anthropic\Client}
- * (batches, files, models, agents, user profiles) are not available via Bedrock and throw an
+ * Supported on Bedrock: `$messages` (create / createStream / countTokens),
+ * `$beta->messages` and the resources of {@see BedrockService}, which are on `$beta`.
+ * Other resources inherited from {@see \Anthropic\Client}
+ * (batches, files, models, user profiles) are not available via Bedrock and throw an
  * {@see \Anthropic\Core\Exceptions\AnthropicException} before any request is
  * sent — use `new \Anthropic\Client()` for those.
  *
+ * Requests go to `https://bedrock-runtime.{region}.amazonaws.com`, and those of {@see BedrockService} to
+ * `https://bedrock.{region}.amazonaws.com/anthropic`. With `$baseUrl` or `ANTHROPIC_BEDROCK_BASE_URL` set, every request goes there.
+ *
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
  * @phpstan-import-type OpenTelemetryOptions from \Anthropic\Core\BaseClient
+ *
+ * @property BetaService $beta
  */
 final class Client extends \Anthropic\Client
 {
@@ -38,6 +46,9 @@ final class Client extends \Anthropic\Client
     private ?CredentialsInterface $credentials = null;
 
     private ?SignatureInterface $signer = null;
+
+    /** Null when the base URL was given explicitly; that URL then takes every request. */
+    private ?string $controlPlaneBaseUrl;
 
     /**
      * @param non-empty-string $region
@@ -70,20 +81,23 @@ final class Client extends \Anthropic\Client
             );
         }
 
-        $baseUrl ??= Util::getenv('ANTHROPIC_BEDROCK_BASE_URL') ?: 'https://bedrock-runtime.'.$region.'.amazonaws.com';
+        $baseUrl ??= Util::getenv('ANTHROPIC_BEDROCK_BASE_URL') ?: null;
+        $this->controlPlaneBaseUrl = null === $baseUrl ? 'https://bedrock.'.$region.'.amazonaws.com/anthropic' : null;
 
         // Pass '' for apiKey to suppress ANTHROPIC_API_KEY and
         // ANTHROPIC_AUTH_TOKEN env lookups; Bedrock auth is handled entirely
         // by the $authorize closure in backendMiddleware().
         parent::__construct(
             apiKey: '',
-            baseUrl: $baseUrl,
+            baseUrl: $baseUrl ?? 'https://bedrock-runtime.'.$region.'.amazonaws.com',
             requestOptions: $requestOptions,
             openTelemetry: $openTelemetry,
         );
 
         // Restore the Bedrock bearer token so backendMiddleware() can use it.
         $this->apiKey = $apiKey ?? '';
+
+        $this->beta = new BetaService(new BedrockService($this), new \Anthropic\Services\BetaService($this));
     }
 
     /**
@@ -199,6 +213,24 @@ final class Client extends \Anthropic\Client
             : $this->sign(...);
 
         return [new BedrockMiddleware($this->options->streamFactory, $authorize)];
+    }
+
+    protected function buildRequest(
+        string $method,
+        string|array $path,
+        array $query,
+        array $headers,
+        mixed $body,
+        RequestOptions|array|null $opts,
+    ): array {
+        [$req, $options, $uri] = parent::buildRequest(method: $method, path: $path, query: $query, headers: $headers, body: $body, opts: $opts);
+
+        if (null !== $this->controlPlaneBaseUrl && 'true' === (($options->qualifiers() ?? [])['bedrock'] ?? null)) {
+            $base = Util::resolveUri($this->getBaseUrl(), reference: $this->controlPlaneBaseUrl);
+            $uri = Util::joinUri($base, path: $req['path'], query: $req['query'])->__toString();
+        }
+
+        return [$req, $options, $uri];
     }
 
     private function sign(RequestInterface $request): RequestInterface

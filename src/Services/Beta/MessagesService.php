@@ -84,6 +84,7 @@ use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\MessagesContract;
 use Anthropic\Services\Beta\Messages\BatchesService;
 use Anthropic\Skills\SkillReadBlockedUndecryptableException;
+use Anthropic\StorageNotReadyException;
 use Anthropic\UserProfiles\UserProfileBillingNotAuthorizedException;
 use Anthropic\UserProfiles\UserProfileNotBillableException;
 use Anthropic\UserProfiles\UserProfileRequiredException;
@@ -363,6 +364,7 @@ final class MessagesService implements MessagesContract
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
      * @throws CMEKKeyUnreachableException
+     * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
      * @throws APIException
      */
@@ -691,6 +693,7 @@ final class MessagesService implements MessagesContract
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
      * @throws CMEKKeyUnreachableException
+     * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
      * @throws APIException
      */
