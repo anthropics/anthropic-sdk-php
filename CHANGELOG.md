@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.15.0...v1.16.0) (2026-12-01)
+
+### Features
+
+* **api:** add support for Claude Managed Agents on Amazon Bedrock
+* **api:** add the storage_not_ready error code
+
 ## [1.15.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.14.0...v1.15.0) (2026-11-30)
 
 ### Features
