@@ -58,6 +58,7 @@ use Anthropic\Messages\ToolChoiceTool;
 use Anthropic\Messages\ToolNameConflictException;
 use Anthropic\Messages\ToolReferenceUnresolvedException;
 use Anthropic\OrganizationOnHoldException;
+use Anthropic\OrganizationURLFetchDisabledException;
 use Anthropic\RampLimitExceededException;
 use Anthropic\RequestBodyEncodingInvalidException;
 use Anthropic\RequestBodyEncodingUnsupportedException;
@@ -255,6 +256,7 @@ interface MessagesContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws OrganizationOnHoldException
+     * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws ThreadAlreadyContinuedException
@@ -472,6 +474,7 @@ interface MessagesContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws OrganizationOnHoldException
+     * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws ThreadAlreadyContinuedException
@@ -662,6 +665,7 @@ interface MessagesContract
      * @throws CompactionSignatureInvalidException
      * @throws CompactionToolChangesMismatchException
      * @throws OrganizationOnHoldException
+     * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws ToolNameConflictException

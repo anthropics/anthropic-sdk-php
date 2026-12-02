@@ -131,6 +131,7 @@ use Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededException;
 use Anthropic\Organization\Workspaces\WorkspacePolicyViolationException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\OrganizationTypeNotSupportedException;
+use Anthropic\OrganizationURLFetchDisabledException;
 use Anthropic\ParentOrganizationRequiredException;
 use Anthropic\RampLimitExceededException;
 use Anthropic\RequestBodyEncodingInvalidException;
@@ -223,6 +224,7 @@ class APIStatusException extends APIException
         '400 organization_not_enrolled_in_beta' => BetaOrganizationNotEnrolledInBetaException::class,
         '400 organization_on_hold' => OrganizationOnHoldException::class,
         '400 organization_type_not_supported' => OrganizationTypeNotSupportedException::class,
+        '400 organization_url_fetch_disabled' => OrganizationURLFetchDisabledException::class,
         '400 parent_organization_required' => ParentOrganizationRequiredException::class,
         '400 provider_not_allowed' => ProviderNotAllowedException::class,
         '400 rbac_group_grants_owner_access' => RBACGroupGrantsOwnerAccessException::class,

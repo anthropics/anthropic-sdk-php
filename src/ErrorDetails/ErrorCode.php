@@ -36,6 +36,8 @@ enum ErrorCode: string
 
     case ORGANIZATION_ON_HOLD = 'organization_on_hold';
 
+    case ORGANIZATION_URL_FETCH_DISABLED = 'organization_url_fetch_disabled';
+
     case REQUEST_BODY_ENCODING_INVALID = 'request_body_encoding_invalid';
 
     case REQUEST_BODY_ENCODING_UNSUPPORTED = 'request_body_encoding_unsupported';

@@ -64,6 +64,7 @@ use Anthropic\Messages\ThreadUnsupportedRequestException;
 use Anthropic\Messages\ToolNameConflictException;
 use Anthropic\Messages\ToolReferenceUnresolvedException;
 use Anthropic\OrganizationOnHoldException;
+use Anthropic\OrganizationURLFetchDisabledException;
 use Anthropic\RampLimitExceededException;
 use Anthropic\RequestBodyEncodingInvalidException;
 use Anthropic\RequestBodyEncodingUnsupportedException;
@@ -165,6 +166,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws OrganizationOnHoldException
+     * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws ThreadAlreadyContinuedException
@@ -282,6 +284,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws OrganizationOnHoldException
+     * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws ThreadAlreadyContinuedException
@@ -394,6 +397,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionSignatureInvalidException
      * @throws CompactionToolChangesMismatchException
      * @throws OrganizationOnHoldException
+     * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws ToolNameConflictException
