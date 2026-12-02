@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Anthropic\Core;
 
+use Anthropic\Core\Exceptions\APIConnectionException;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -376,8 +377,11 @@ final class Util
     /**
      * @return \Iterator<string>
      */
-    public static function streamIterator(StreamInterface $stream): \Iterator
-    {
+    public static function streamIterator(
+        StreamInterface $stream,
+        ?RequestInterface $req = null,
+        ?int $length = null
+    ): \Iterator {
         if (!$stream->isReadable()) {
             return;
         }
@@ -401,14 +405,26 @@ final class Util
             }
         };
 
+        $read = 0;
         while (!$stream->eof()) {
-            $chunk = $stream->read($http ? 1 : self::BUF_SIZE);
-            $buffered = $http ? $stream->getMetadata('unread_bytes') : 0;
-            if (is_int($buffered) && $buffered > 0) {
-                $chunk .= $stream->read($buffered);
+            try {
+                $chunk = $stream->read($http ? 1 : self::BUF_SIZE);
+                $buffered = $http ? $stream->getMetadata('unread_bytes') : 0;
+                if (is_int($buffered) && $buffered > 0) {
+                    $chunk .= $stream->read($buffered);
+                }
+            } catch (\RuntimeException $e) {
+                // A stream that cannot be read is a connection that dropped. The error needs the request.
+                throw is_null($req) ? $e : new APIConnectionException($req, previous: $e, message: 'Connection dropped while reading the response');
             }
+            $read += strlen($chunk);
 
             yield $chunk;
+        }
+
+        // A connection that closes early reads as the end of the stream, so compare with the length the response declared.
+        if (!is_null($req) && !is_null($length) && $read < $length) {
+            throw new APIConnectionException($req, message: "Connection closed after {$read} of {$length} bytes");
         }
     }
 
@@ -574,8 +590,10 @@ final class Util
         return json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
     }
 
-    public static function decodeContent(ResponseInterface $rsp): mixed
-    {
+    public static function decodeContent(
+        ResponseInterface $rsp,
+        ?RequestInterface $req = null
+    ): mixed {
         if (204 == $rsp->getStatusCode()) {
             return null;
         }
@@ -589,21 +607,25 @@ final class Util
             return self::decodeJson($json);
         }
 
+        // The declared length counts the bytes on the wire, so it says nothing about a body that was decoded.
+        $declared = $rsp->getHeaderLine('Content-Length');
+        $length = ctype_digit($declared) && !$rsp->hasHeader('Content-Encoding') ? (int) $declared : null;
+
         if (preg_match(self::JSONL_CONTENT_TYPE, subject: $content_type)) {
-            $it = self::streamIterator($body);
+            $it = self::streamIterator($body, $req, $length);
             $lines = self::decodeLines($it);
 
             return self::decodeJsonLines($lines);
         }
 
         if (str_contains($content_type, needle: 'text/event-stream')) {
-            $it = self::streamIterator($body);
+            $it = self::streamIterator($body, $req, $length);
             $lines = self::decodeLines($it);
 
             return self::decodeSSE($lines);
         }
 
-        return self::streamIterator($body);
+        return self::streamIterator($body, $req, $length);
     }
 
     public static function prettyEncodeJson(mixed $obj): string

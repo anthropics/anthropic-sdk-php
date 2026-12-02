@@ -2,8 +2,15 @@
 
 namespace Tests\Core;
 
+use Anthropic\Core\BaseClient;
+use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Util;
+use Anthropic\RequestOptions;
+use GuzzleHttp\Psr7\FnStream;
+use GuzzleHttp\Psr7\Response;
+use GuzzleHttp\Psr7\Utils;
 use Http\Discovery\Psr17FactoryDiscovery;
+use Http\Mock\Client as MockClient;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -284,5 +291,78 @@ class UtilTest extends TestCase
         } finally {
             unset($_ENV[__FUNCTION__]);
         }
+    }
+
+    #[Test]
+    public function testStreamedBodyThatCannotBeReadRaisesConnectionException(): void
+    {
+        $failure = new \RuntimeException('Unable to read from stream');
+        $body = FnStream::decorate(Utils::streamFor('abc'), [
+            'eof' => static fn () => false,
+            'read' => static fn () => throw $failure,
+        ]);
+
+        try {
+            iterator_to_array($this->streamed(new Response(200, [], $body)), preserve_keys: false);
+            $this->fail('Expected the connection exception');
+        } catch (APIConnectionException $e) {
+            $this->assertSame($failure, $e->getPrevious());
+        }
+    }
+
+    #[Test]
+    public function testStreamedBodyShorterThanDeclaredRaisesConnectionException(): void
+    {
+        $read = '';
+        $thrown = null;
+
+        try {
+            foreach ($this->streamed(new Response(200, ['Content-Length' => '10'], 'abc')) as $chunk) {
+                $read .= $chunk;
+            }
+        } catch (APIConnectionException $e) {
+            $thrown = $e;
+        }
+
+        $this->assertNotNull($thrown);
+        $this->assertSame('abc', $read);
+    }
+
+    #[Test]
+    public function testWholeStreamedBodyEndsCleanly(): void
+    {
+        $cases = [
+            'as long as declared' => ['Content-Length' => '3'],
+            'no declared length' => [],
+            'declared length of the encoded body' => ['Content-Length' => '10', 'Content-Encoding' => 'gzip'],
+        ];
+
+        foreach ($cases as $name => $headers) {
+            $chunks = iterator_to_array($this->streamed(new Response(200, $headers, 'abc')), preserve_keys: false);
+
+            $this->assertSame('abc', implode('', $chunks), $name);
+        }
+    }
+
+    /**
+     * @return \Iterator<string> the body of `$response`, as a client's caller gets it
+     */
+    private function streamed(Response $response): \Iterator
+    {
+        $transporter = new MockClient;
+        $transporter->addResponse($response);
+        $options = RequestOptions::with(
+            transporter: $transporter,
+            uriFactory: Psr17FactoryDiscovery::findUriFactory(),
+            requestFactory: Psr17FactoryDiscovery::findRequestFactory(),
+            streamFactory: Psr17FactoryDiscovery::findStreamFactory(),
+        );
+        $client = new class(headers: [], baseUrl: 'http://localhost', options: $options) extends BaseClient {};
+
+        $chunks = $client->request('GET', '/', convert: 'mixed')->parse();
+        $this->assertInstanceOf(\Iterator::class, $chunks);
+
+        // @phpstan-ignore-next-line return.type
+        return $chunks;
     }
 }
