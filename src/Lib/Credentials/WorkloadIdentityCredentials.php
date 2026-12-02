@@ -87,15 +87,19 @@ final class WorkloadIdentityCredentials implements AccessTokenProvider, Closeabl
         $jsonBody = json_encode($body, flags: Util::JSON_ENCODE_FLAGS);
         $url = rtrim($this->tokenEndpointBaseUrl, '/').self::TOKEN_PATH;
 
-        $request = $this->requestFactory->createRequest('POST', $url);
-        $request = $request->withHeader('Content-Type', 'application/json');
-        $request = $request->withHeader('anthropic-beta', self::BETA_HEADER);
-        $request = $request->withBody($this->streamFactory->createStream($jsonBody));
-
         try {
+            $request = $this->requestFactory->createRequest('POST', $url);
+            $request = $request->withHeader('Content-Type', 'application/json');
+            $request = $request->withHeader('anthropic-beta', self::BETA_HEADER);
+            $request = $request->withBody($this->streamFactory->createStream($jsonBody));
+
             $response = $this->httpClient->sendRequest($request);
-        } catch (ClientExceptionInterface $e) {
-            throw new OAuthException(0, 'Token exchange request failed: '.$e->getMessage(), $e);
+        } catch (ClientExceptionInterface|\InvalidArgumentException $e) {
+            $reason = str_contains($this->tokenEndpointBaseUrl, '@') || str_contains($e->getMessage(), '@')
+                ? ' (the reason is left out because the URL may hold a password)'
+                : ': '.$e->getMessage();
+
+            throw new OAuthException(0, "Token exchange request failed{$reason}", $e);
         }
 
         $statusCode = $response->getStatusCode();
@@ -160,8 +164,10 @@ final class WorkloadIdentityCredentials implements AccessTokenProvider, Closeabl
             return;
         }
 
+        $got = str_contains($url, '@') ? 'the URL is left out because it may hold a password' : "got: {$url}";
+
         throw new \InvalidArgumentException(
-            "Token endpoint URL must use HTTPS (got: {$url}). HTTP is only allowed for localhost."
+            "Token endpoint URL must use HTTPS ({$got}). HTTP is only allowed for localhost."
         );
     }
 
