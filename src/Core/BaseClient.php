@@ -208,7 +208,9 @@ abstract class BaseClient
     public function request(
         string $method,
         string|array $path,
+        #[\SensitiveParameter]
         array $query = [],
+        #[\SensitiveParameter]
         array $headers = [],
         mixed $body = null,
         string|int|array|null $unwrap = null,
@@ -320,7 +322,9 @@ abstract class BaseClient
     protected function buildRequest(
         string $method,
         string|array $path,
+        #[\SensitiveParameter]
         array $query,
+        #[\SensitiveParameter]
         array $headers,
         mixed $body,
         RequestOptions|array|null $opts,
@@ -394,6 +398,7 @@ abstract class BaseClient
      */
     protected function followRedirect(
         ResponseInterface $rsp,
+        #[\SensitiveParameter]
         RequestInterface $req
     ): array {
         $location = $rsp->getHeaderLine('Location');
@@ -526,6 +531,7 @@ abstract class BaseClient
      */
     protected function sendRequest(
         RequestOptions $opts,
+        #[\SensitiveParameter]
         RequestInterface $req,
         mixed $data,
         int $retryCount,

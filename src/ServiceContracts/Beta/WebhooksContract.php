@@ -33,6 +33,7 @@ interface WebhooksContract
     public function unwrap(
         string $body,
         array $headers,
-        ?string $secret = null
+        #[\SensitiveParameter]
+        ?string $secret = null,
     ): BetaWebhookEvent;
 }

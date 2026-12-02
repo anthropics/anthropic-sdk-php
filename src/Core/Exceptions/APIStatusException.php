@@ -367,6 +367,7 @@ class APIStatusException extends APIException
     }
 
     public static function from(
+        #[\SensitiveParameter]
         RequestInterface $request,
         ResponseInterface $response,
         string $message = '',

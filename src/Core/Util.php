@@ -356,8 +356,10 @@ final class Util
      * @param array<string,string|int|list<string|int>|null> $headers
      */
     public static function withSetHeaders(
+        #[\SensitiveParameter]
         RequestInterface $req,
-        array $headers
+        #[\SensitiveParameter]
+        array $headers,
     ): RequestInterface {
         foreach ($headers as $name => $value) {
             if (is_null($value)) {
@@ -379,8 +381,9 @@ final class Util
      */
     public static function streamIterator(
         StreamInterface $stream,
+        #[\SensitiveParameter]
         ?RequestInterface $req = null,
-        ?int $length = null
+        ?int $length = null,
     ): \Iterator {
         if (!$stream->isReadable()) {
             return;
@@ -433,8 +436,9 @@ final class Util
      */
     public static function withSetBody(
         StreamFactoryInterface $factory,
+        #[\SensitiveParameter]
         RequestInterface $req,
-        mixed $body
+        mixed $body,
     ): RequestInterface {
         if ($body instanceof StreamInterface) {
             return $req->withBody($body);
@@ -592,6 +596,7 @@ final class Util
 
     public static function decodeContent(
         ResponseInterface $rsp,
+        #[\SensitiveParameter]
         ?RequestInterface $req = null
     ): mixed {
         if (204 == $rsp->getStatusCode()) {

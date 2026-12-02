@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Util;
 use Anthropic\Messages\Model;
@@ -175,6 +176,98 @@ class ClientTest extends TestCase
             $this->assertSame(413, $e->status);
             $this->assertNull($e->body);
             $this->assertStringContainsString('413 status code (no body)', $e->getMessage());
+        }
+    }
+
+    public function testStackTraceOmitsCredentials(): void
+    {
+        ini_set('zend.exception_ignore_args', '0');
+
+        try {
+            new \Anthropic\Client(
+                baseUrl: 'http://:',
+                apiKey: 'my-anthropic-api-key',
+                authToken: 'my-auth-token',
+                webhookKey: 'My Webhook Key',
+            );
+            $this->fail('Expected the constructor to throw');
+        } catch (\InvalidArgumentException $e) {
+            $trace = print_r($e->getTrace(), true);
+            $this->assertStringContainsString('http://:', $trace);
+            $this->assertStringNotContainsString('my-anthropic-api-key', $trace);
+            $this->assertStringNotContainsString('my-auth-token', $trace);
+            $this->assertStringNotContainsString('My Webhook Key', $trace);
+        } finally {
+            ini_restore('zend.exception_ignore_args');
+        }
+    }
+
+    public function testStackTraceOfAnErrorOmitsCredentials(): void
+    {
+        $transporter = new Client;
+        $mockRsp = Psr17FactoryDiscovery::findResponseFactory()
+            ->createResponse()
+            ->withStatus(401)
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream(json_encode([], flags: Util::JSON_ENCODE_FLAGS) ?: ''))
+        ;
+
+        $transporter->setDefaultResponse($mockRsp);
+
+        $client = new \Anthropic\Client(
+            baseUrl: 'http://localhost',
+            apiKey: 'my-anthropic-api-key',
+            requestOptions: ['transporter' => $transporter],
+        );
+
+        ini_set('zend.exception_ignore_args', '0');
+
+        try {
+            // Each case fails in another call that holds the credentials: a status error, a redirect with no Location header, an empty path parameter, a header that PSR-7 rejects, and a body that JSON can't encode.
+            $cases = [
+                [401, 'v1/thing', [], null],
+                [302, 'v1/thing', [], null],
+                [200, ['v1/thing/%1$s', ''], [], null],
+                [200, 'v1/thing', ['X-Invalid' => "a\nb"], null],
+                [200, 'v1/thing', ['Content-Type' => 'application/json'], ["\xE9"]],
+            ];
+            // The request for a next page passes the query of the page before, which holds a credential that is sent in the query.
+            $query = ['credential' => 'my-anthropic-api-key'];
+            foreach ($cases as [$status, $path, $headers, $body]) {
+                $transporter->setDefaultResponse($mockRsp->withStatus($status));
+
+                try {
+                    $client->request('post', $path, query: $query, headers: $headers, body: $body, options: ['maxRetries' => 0]);
+                    $this->fail('Expected an exception');
+                } catch (APIException|\InvalidArgumentException|\JsonException $e) {
+                    // The trace reaches the mock transporter, which keeps what it sent.
+                    $transporter->reset();
+                    $trace = print_r($e->getTrace(), true);
+                    $this->assertStringContainsString('v1/thing', $trace);
+                    $this->assertStringNotContainsString('my-anthropic-api-key', $trace);
+                }
+            }
+
+            // A response that can't be read fails in a call that holds the request: JSON that can't be decoded, and a body that ends before its Content-Length.
+            $responses = [
+                $mockRsp->withStatus(200)->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream('{')),
+                $mockRsp->withStatus(200)->withHeader('Content-Type', 'text/plain')->withHeader('Content-Length', '10'),
+            ];
+            foreach ($responses as $response) {
+                $transporter->setDefaultResponse($response);
+
+                try {
+                    $parsed = $client->request('post', 'v1/thing', convert: 'mixed')->parse();
+                    $this->assertInstanceOf(\Iterator::class, $parsed);
+                    iterator_to_array($parsed);
+                    $this->fail('Expected an exception');
+                } catch (APIException|\JsonException $e) {
+                    $trace = print_r($e->getTrace(), true);
+                    $this->assertStringNotContainsString('my-anthropic-api-key', $trace);
+                }
+            }
+        } finally {
+            ini_restore('zend.exception_ignore_args');
         }
     }
 
