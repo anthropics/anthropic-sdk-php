@@ -34,7 +34,7 @@ final class AgentsTest extends TestCase
     public function testCreate(): void
     {
         $result = $this->client->beta->agents->create(
-            model: BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+            model: ['id' => BetaManagedAgentsModel::CLAUDE_OPUS_5_5],
             name: 'My First Agent',
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
@@ -47,7 +47,12 @@ final class AgentsTest extends TestCase
     public function testCreateWithOptionalParams(): void
     {
         $result = $this->client->beta->agents->create(
-            model: BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+            model: [
+                'id' => BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+                'effort' => 'high',
+                'inferenceGeo' => 'inference_geo',
+                'speed' => 'standard',
+            ],
             name: 'My First Agent',
             description: 'A general-purpose starter agent.',
             executionIdentity: [

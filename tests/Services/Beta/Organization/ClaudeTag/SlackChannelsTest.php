@@ -64,7 +64,7 @@ final class SlackChannelsTest extends TestCase
                     'enabled' => true,
                     'environmentID' => 'x',
                     'guestPolicy' => ['type' => 'allow'],
-                    'instructions' => 'instructions',
+                    'instructions' => 'Keep replies short.',
                     'model' => 'x',
                     'replyMode' => ['type' => 'automatic'],
                 ],
