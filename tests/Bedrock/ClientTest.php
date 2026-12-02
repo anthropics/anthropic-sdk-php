@@ -4,6 +4,7 @@ namespace Tests\Bedrock;
 
 use Anthropic\Bedrock\BedrockMiddleware;
 use Anthropic\Bedrock\Client;
+use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use Anthropic\Services\Beta\Bedrock\BedrockAgentsService;
@@ -159,6 +160,25 @@ final class ClientTest extends TestCase
         $this->assertSame('', $request->getHeaderLine('x-api-key'));
         $this->assertStringContainsString('AWS4-HMAC-SHA256', $request->getHeaderLine('authorization'));
         $this->assertNotSame('', $request->getHeaderLine('x-amz-date'));
+    }
+
+    public function testErrorHasThePathThatWasSentWithoutTheSignature(): void
+    {
+        $this->transporter->addResponse(Psr17FactoryDiscovery::findResponseFactory()->createResponse(400));
+        $client = Client::withCredentials(
+            accessKeyId: 'test-access-key',
+            secretAccessKey: 'test-secret-key',
+            region: 'us-east-1',
+            requestOptions: ['transporter' => $this->transporter],
+        );
+
+        try {
+            $client->messages->create(maxTokens: 1, messages: [], model: 'm');
+            $this->fail('Expected an API status exception');
+        } catch (APIStatusException $e) {
+            $this->assertSame('/model/m/invoke', $e->request->getUri()->getPath());
+            $this->assertFalse($e->request->hasHeader('Authorization'));
+        }
     }
 
     public function testAnthropicCredentialEnvDoesNotLeak(): void
