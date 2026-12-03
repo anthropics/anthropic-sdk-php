@@ -43,17 +43,6 @@ use Psr\Http\Message\UriInterface;
  */
 abstract class BaseClient
 {
-    /** Credential-bearing headers, never sent once a redirect chain has left the original origin. */
-    private const REDIRECT_SENSITIVE_HEADERS = [
-        'authorization',
-        'proxy-authorization',
-        'api-key',
-        'x-api-key',
-        'x-amz-security-token',
-        'cookie',
-        'set-cookie',
-    ];
-
     /**
      * @internal
      *
@@ -578,7 +567,7 @@ abstract class BaseClient
             // transformRequest() may sign each attempt, but credentials must never follow a redirect chain off the original origin.
             if ($crossOrigin) {
                 // SigV4 signing sends temporary credentials' session token in its own header.
-                foreach ([...self::REDIRECT_SENSITIVE_HEADERS, 'X-Amz-Security-Token'] as $header) {
+                foreach ([...Util::SENSITIVE_HEADERS, 'X-Amz-Security-Token'] as $header) {
                     $req = $req->withoutHeader($header);
                 }
             }

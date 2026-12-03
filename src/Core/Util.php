@@ -29,6 +29,21 @@ final class Util
     public const STREAMING_CONTENT_TYPE = ['/^text\/event-stream/', self::JSONL_CONTENT_TYPE];
 
     /**
+     * @internal
+     *
+     * Headers that hold a credential.
+     */
+    public const SENSITIVE_HEADERS = [
+        'authorization',
+        'proxy-authorization',
+        'api-key',
+        'x-api-key',
+        'x-amz-security-token',
+        'cookie',
+        'set-cookie',
+    ];
+
+    /**
      * Matches `scheme://...` and `//...`, the only URI references that carry an authority (RFC 3986 section 3).
      *
      * parse_url() is trusted only on strings this matches, because it reads `host:8080/path` and `a/b:80/c` as a host and port.

@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Util;
@@ -9,6 +10,7 @@ use Anthropic\Messages\Model;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
+use Http\Client\Exception\NetworkException;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client;
 use PHPUnit\Framework\TestCase;
@@ -294,6 +296,51 @@ class ClientTest extends TestCase
             $this->fail('expected an APIStatusException');
         } catch (APIStatusException $e) {
             $this->assertSame(400, $e->status);
+        }
+    }
+
+    public function testErrorsPrintTheirRequestWithItsCredentialRedacted(): void
+    {
+        $transporter = new Client;
+        $mockRsp = Psr17FactoryDiscovery::findResponseFactory()
+            ->createResponse()
+            ->withStatus(401)
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream(json_encode([], flags: Util::JSON_ENCODE_FLAGS) ?: ''))
+        ;
+
+        $transporter->setDefaultResponse($mockRsp);
+
+        $client = new \Anthropic\Client(
+            baseUrl: 'http://localhost',
+            apiKey: 'my-anthropic-api-key',
+            requestOptions: ['transporter' => $transporter],
+        );
+
+        $refused = new NetworkException('connection refused', Psr17FactoryDiscovery::findRequestFactory()->createRequest('GET', '/'));
+
+        foreach ([APIStatusException::class => null, APIConnectionException::class => $refused] as $class => $exception) {
+            $transporter->setDefaultResponse($mockRsp);
+            $transporter->setDefaultException($exception);
+
+            try {
+                $client->request('get', 'v1/thing', headers: ['X-Custom' => 'kept'], options: ['maxRetries' => 0]);
+                $this->fail("Expected {$class}");
+            } catch (APIException $e) {
+                $this->assertInstanceOf($class, $e);
+                // The trace reaches the mock transporter, which keeps what it sent.
+                $transporter->reset();
+                ob_start();
+                var_dump($e);
+                foreach ([print_r($e, true), (string) ob_get_clean()] as $printed) {
+                    $this->assertStringNotContainsString('Bearer my-anthropic-api-key', $printed);
+                    $this->assertStringContainsString('REDACTED', $printed);
+                    $this->assertStringContainsString('kept', $printed);
+                    $this->assertStringNotContainsString('set-cookie', $printed);
+                    $this->assertStringContainsString($e->getMessage(), $printed);
+                }
+                $this->assertSame('Bearer my-anthropic-api-key', $e->request->getHeaderLine('Authorization'));
+            }
         }
     }
 }
