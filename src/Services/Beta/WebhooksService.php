@@ -62,6 +62,7 @@ final class WebhooksService implements WebhooksContract
     public function unwrap(
         string $body,
         array $headers,
+        #[\SensitiveParameter]
         ?string $secret = null
     ): BetaWebhookEvent {
         $secret = $secret ?? ($this->client->webhookKey ?: null);

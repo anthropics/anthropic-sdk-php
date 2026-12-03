@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Agents;
 
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -35,6 +36,7 @@ final class BetaManagedAgentsURLMCPServerParams implements BaseModel
      * Endpoint URL for the MCP server.
      */
     #[Required]
+    #[Sensitive]
     public string $url;
 
     /**

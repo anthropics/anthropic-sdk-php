@@ -8,6 +8,7 @@ use Anthropic\Lib\Credentials\CredentialsFile;
 use Anthropic\Lib\Credentials\ExternallyRotatedToken;
 use Anthropic\Lib\Credentials\TokenCache;
 use Anthropic\Lib\Credentials\WorkloadIdentityCredentials;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -126,6 +127,40 @@ class CredentialsFileTest extends TestCase
 
         $this->assertNotNull($result);
         $this->assertSame('https://api.staging.example.com', $result->baseUrl);
+    }
+
+    /** @param array<string,mixed> $authentication */
+    #[DataProvider('tokenEndpointProfileProvider')]
+    public function testProfileBaseUrlPasswordLeftOutOfHttpsError(array $authentication): void
+    {
+        $this->writeProfile('test-profile', [
+            'base_url' => 'http://user:pw-dummy@gw.invalid',
+            'organization_id' => 'org_x',
+            'authentication' => $authentication,
+        ]);
+        $this->writeCredentials('test-profile', ['refresh_token' => 'rt']);
+
+        try {
+            (new CredentialsFile(configDir: $this->configDir, profile: 'test-profile'))->resolve();
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertSame(
+                'Token endpoint URL must use HTTPS (the URL is left out because it may hold a password). HTTP is only allowed for localhost.',
+                $e->getMessage(),
+            );
+        }
+    }
+
+    /** @return iterable<string, array{array<string,mixed>}> */
+    public static function tokenEndpointProfileProvider(): iterable
+    {
+        yield 'oidc_federation' => [[
+            'type' => 'oidc_federation',
+            'federation_rule_id' => 'fdrl_x',
+            'identity_token' => ['source' => 'literal', 'token' => 'jwt'],
+        ]];
+
+        yield 'user_oauth' => [['type' => 'user_oauth', 'client_id' => 'client_x']];
     }
 
     public function testResultBaseUrlNullWhenProfileHasNone(): void

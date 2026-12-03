@@ -126,16 +126,6 @@ final class BedrockMiddleware implements Middleware
             return $response;
         }
 
-        $body = $response->getBody();
-
-        return $response
-            ->withHeader('Content-Type', 'text/event-stream')
-            ->withoutHeader('Content-Length')
-            ->withBody(new GeneratorStream(self::eventStreamToSse($body), $body));
-    }
-
-    private static function eventStreamToSse(StreamInterface $body): \Generator
-    {
         if (!class_exists(ApiProvider::class)) {
             throw new \RuntimeException('The `aws/aws-sdk-php` package is required to decode Bedrock streaming responses.');
         }
@@ -147,6 +137,16 @@ final class BedrockMiddleware implements Middleware
             throw new \RuntimeException('Unable to resolve Bedrock ResponseStream shape from the AWS SDK.');
         }
 
+        $body = $response->getBody();
+
+        return $response
+            ->withHeader('Content-Type', 'text/event-stream')
+            ->withoutHeader('Content-Length')
+            ->withBody(new GeneratorStream(self::eventStreamToSse($body, $service, $shape), $body));
+    }
+
+    private static function eventStreamToSse(StreamInterface $body, Service $service, StructureShape $shape): \Generator
+    {
         $iterator = new EventParsingIterator(
             stream: new NoSeekStream(new ReadFillStream($body)),
             shape: $shape,

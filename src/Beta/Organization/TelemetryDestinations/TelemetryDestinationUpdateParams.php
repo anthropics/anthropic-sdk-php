@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Organization\TelemetryDestinations;
 
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Core\Attributes\Optional;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
@@ -70,6 +71,7 @@ final class TelemetryDestinationUpdateParams implements BaseModel
      * @var array<string,string|null>|null $headers
      */
     #[Optional(type: new MapOf('string', nullable: true), nullable: true)]
+    #[Sensitive]
     public ?array $headers;
 
     /**

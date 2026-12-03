@@ -23,7 +23,7 @@ final class ModelOf implements Converter
     /**
      * @var array<string, PropertyInfo>
      */
-    private readonly array $propertiesByApiName;
+    public readonly array $propertiesByApiName;
 
     /**
      * @param \ReflectionClass<BaseModel> $class

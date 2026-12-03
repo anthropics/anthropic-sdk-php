@@ -10,7 +10,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * This workspace isn't ready yet: it's still being connected to its storage. Try again in a few minutes.
+ * This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
  *
  * @phpstan-type StorageNotReadyErrorDetailsShape = array{
  *   errorCode: 'storage_not_ready'

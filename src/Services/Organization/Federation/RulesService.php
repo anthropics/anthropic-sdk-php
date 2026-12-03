@@ -64,7 +64,7 @@ final class RulesService implements RulesContract
      * `workspace:inference`; other scopes require a Console session.
      *
      * @param string $issuerID Tagged ID of the federation issuer.
-     * @param FederationRuleMatch|FederationRuleMatchShape $match Conditions the verified JWT must satisfy for this rule to apply. At least one of `subject_prefix` (other than a wildcard-only value like `*`), `claims`, or `condition` is required; `audience` alone is not sufficient.
+     * @param FederationRuleMatch|FederationRuleMatchShape $match Conditions the verified JWT must satisfy for this rule to apply. At least one of `subject_prefix` (other than a wildcard-only value like `*`), `claims`, or `condition` is required; `audience` alone is not sufficient, and neither is an `iss` entry in `claims` that equals the issuer's own `issuer_url`.
      * @param string $name Slug identifier (lowercase, digits, hyphens). Unique within the organization; a duplicate name returns 409.
      * @param string $oauthScope Space-separated OAuth scopes. OAuth callers may only set `workspace:developer` or `workspace:inference`; other scopes (such as `org:admin`) require a Console session.
      * @param ServiceAccountTarget|ServiceAccountTargetShape $target Identity that tokens minted via this rule act as. Currently always a `service_account` target.

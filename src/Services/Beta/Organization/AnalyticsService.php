@@ -12,6 +12,7 @@ use Anthropic\Services\Beta\Organization\Analytics\ConnectorsService;
 use Anthropic\Services\Beta\Organization\Analytics\CostReportService;
 use Anthropic\Services\Beta\Organization\Analytics\CostService;
 use Anthropic\Services\Beta\Organization\Analytics\PluginsService;
+use Anthropic\Services\Beta\Organization\Analytics\ProjectsService;
 use Anthropic\Services\Beta\Organization\Analytics\SkillsService;
 use Anthropic\Services\Beta\Organization\Analytics\SummariesService;
 use Anthropic\Services\Beta\Organization\Analytics\UsageReportService;
@@ -41,6 +42,11 @@ final class AnalyticsService implements AnalyticsContract
      * @api
      */
     public AppsService $apps;
+
+    /**
+     * @api
+     */
+    public ProjectsService $projects;
 
     /**
      * @api
@@ -101,6 +107,7 @@ final class AnalyticsService implements AnalyticsContract
         $this->summaries = new SummariesService($client);
         $this->users = new UsersService($client);
         $this->apps = new AppsService($client);
+        $this->projects = new ProjectsService($client);
         $this->connectors = new ConnectorsService($client);
         $this->plugins = new PluginsService($client);
         $this->skills = new SkillsService($client);

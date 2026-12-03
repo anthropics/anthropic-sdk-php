@@ -164,6 +164,25 @@ final class WebhooksTest extends TestCase
     }
 
     #[Test]
+    public function testUnwrapStackTraceOmitsSecret(): void
+    {
+        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
+        $secret = 'whsec_c2VjcmV0Cg==';
+        ini_set('zend.exception_ignore_args', '0');
+
+        try {
+            $this->client->beta->webhooks->unwrap($payload, [], $secret);
+            $this->fail('Expected the missing signature headers to throw');
+        } catch (WebhookException $e) {
+            $trace = print_r($e->getTrace(), true);
+            $this->assertStringContainsString($payload, $trace);
+            $this->assertStringNotContainsString($secret, $trace);
+        } finally {
+            ini_restore('zend.exception_ignore_args');
+        }
+    }
+
+    #[Test]
     public function testUnwrapBadSignature(): void
     {
         $this->expectException(WebhookException::class);

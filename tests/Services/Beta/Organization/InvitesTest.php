@@ -33,7 +33,7 @@ final class InvitesTest extends TestCase
     public function testCreate(): void
     {
         $result = $this->client->beta->organization->invites->create(
-            email: 'user@emaildomain.com',
+            email: 'user@example.com',
             role: 'user',
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
@@ -46,7 +46,7 @@ final class InvitesTest extends TestCase
     public function testCreateWithOptionalParams(): void
     {
         $result = $this->client->beta->organization->invites->create(
-            email: 'user@emaildomain.com',
+            email: 'user@example.com',
             role: 'user',
             rbacGroupIDs: ['string'],
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],

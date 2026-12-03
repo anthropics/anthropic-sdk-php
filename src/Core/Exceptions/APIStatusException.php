@@ -131,6 +131,7 @@ use Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededException;
 use Anthropic\Organization\Workspaces\WorkspacePolicyViolationException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\OrganizationTypeNotSupportedException;
+use Anthropic\OrganizationURLFetchDisabledException;
 use Anthropic\ParentOrganizationRequiredException;
 use Anthropic\RampLimitExceededException;
 use Anthropic\RequestBodyEncodingInvalidException;
@@ -223,6 +224,7 @@ class APIStatusException extends APIException
         '400 organization_not_enrolled_in_beta' => BetaOrganizationNotEnrolledInBetaException::class,
         '400 organization_on_hold' => OrganizationOnHoldException::class,
         '400 organization_type_not_supported' => OrganizationTypeNotSupportedException::class,
+        '400 organization_url_fetch_disabled' => OrganizationURLFetchDisabledException::class,
         '400 parent_organization_required' => ParentOrganizationRequiredException::class,
         '400 provider_not_allowed' => ProviderNotAllowedException::class,
         '400 rbac_group_grants_owner_access' => RBACGroupGrantsOwnerAccessException::class,
@@ -329,19 +331,43 @@ class APIStatusException extends APIException
         $this->response = $response;
         $this->status = $response->getStatusCode();
         $this->body = $body ?? self::decodeBody($response);
-
-        $summary = Util::prettyEncodeJson(['status' => $this->status, 'body' => $this->body]);
-
         $this->type = $type ?? ErrorType::tryFrom($this->getType() ?? '');
 
-        if ('' != $message) {
-            $summary = $message.PHP_EOL.$summary;
+        $text = self::firstNonEmptyString($message, Util::dig(Util::dig($this->body, 'error'), 'message'), $this->body);
+        $summary = ($this->status >= 400 ? "{$this->status} " : '')
+            .($text ?? (is_null($this->body) ? 'status code (no body)' : json_encode($this->body, flags: JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)));
+
+        $items = [];
+        foreach ([
+            'error_code' => self::firstNonEmptyString(
+                Util::dig(Util::dig(Util::dig($this->body, 'error'), 'details'), 'error_code'),
+            ),
+            'request_id' => self::firstNonEmptyString(
+                $this->getRequestID(),
+                Util::dig($this->body, 'request_id')
+            ),
+            'path' => $request->getUri()->getPath(),
+            'type' => self::firstNonEmptyString(
+                Util::dig(Util::dig($this->body, 'error'), 'type')
+            ),
+        ] as $label => $value) {
+            if (!is_null($value)) {
+                $items[] = "{$label}: {$value}";
+            }
+        }
+
+        $summary .= ' ('.implode(', ', $items).')';
+
+        $details = Util::dig(Util::dig($this->body, 'error'), 'details');
+        if (!is_null($text) && !is_null($details) && (!is_array($details) || [] !== array_diff_key($details, ['error_code' => true]))) {
+            $summary .= "\n\n".Util::prettyEncodeJson($details);
         }
 
         parent::__construct(request: $request, message: $summary, previous: $previous);
     }
 
     public static function from(
+        #[\SensitiveParameter]
         RequestInterface $request,
         ResponseInterface $response,
         string $message = '',
@@ -440,5 +466,16 @@ class APIStatusException extends APIException
         } catch (\JsonException) {
             return '' == $body ? null : $body;
         }
+    }
+
+    private static function firstNonEmptyString(mixed ...$values): ?string
+    {
+        foreach ($values as $value) {
+            if (is_string($value) && '' !== $value) {
+                return $value;
+            }
+        }
+
+        return null;
     }
 }

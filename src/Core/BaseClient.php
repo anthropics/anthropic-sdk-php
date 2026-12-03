@@ -43,17 +43,6 @@ use Psr\Http\Message\UriInterface;
  */
 abstract class BaseClient
 {
-    /** Credential-bearing headers, never sent once a redirect chain has left the original origin. */
-    private const REDIRECT_SENSITIVE_HEADERS = [
-        'authorization',
-        'proxy-authorization',
-        'api-key',
-        'x-api-key',
-        'x-amz-security-token',
-        'cookie',
-        'set-cookie',
-    ];
-
     /**
      * @internal
      *
@@ -208,7 +197,9 @@ abstract class BaseClient
     public function request(
         string $method,
         string|array $path,
+        #[\SensitiveParameter]
         array $query = [],
+        #[\SensitiveParameter]
         array $headers = [],
         mixed $body = null,
         string|int|array|null $unwrap = null,
@@ -263,7 +254,7 @@ abstract class BaseClient
             }
 
             // @phpstan-ignore-next-line argument.type
-            $rsp = $this->sendRequest($sendOpts, req: $request, data: $data, redirectCount: 0, retryCount: 0, crossOrigin: false, span: $span);
+            [$sent, $rsp] = $this->sendRequest($sendOpts, req: $request, data: $data, redirectCount: 0, retryCount: 0, crossOrigin: false, span: $span);
         } catch (\Throwable $e) {
             if (!is_null($span)) {
                 // A request that could not be built is recorded with what the method passed in.
@@ -281,7 +272,7 @@ abstract class BaseClient
         }
 
         // @phpstan-ignore-next-line argument.type
-        return new RawResponse(client: $this, request: $request, response: $rsp, options: $opts, requestInfo: $req, unwrap: $unwrap, stream: $stream, page: $page, convert: $convert ?? 'null', span: $span, startTime: $startTime);
+        return new RawResponse(client: $this, request: self::withEndpointOf($request, $sent), response: $rsp, options: $opts, requestInfo: $req, unwrap: $unwrap, stream: $stream, page: $page, convert: $convert ?? 'null', span: $span, startTime: $startTime);
     }
 
     /**
@@ -320,7 +311,9 @@ abstract class BaseClient
     protected function buildRequest(
         string $method,
         string|array $path,
+        #[\SensitiveParameter]
         array $query,
+        #[\SensitiveParameter]
         array $headers,
         mixed $body,
         RequestOptions|array|null $opts,
@@ -353,6 +346,7 @@ abstract class BaseClient
         /** @var array<string,string|list<string>|null> $mergedHeaders */
         $mergedHeaders = [
             ...$this->headers,
+            ...array_diff_ukey($this->options->extraHeaders ?? [], $options->extraHeaders ?? [], strcasecmp(...)),
             ...$headers,
             ...($options->extraHeaders ?? []),
             ...$betaHeaders,
@@ -394,6 +388,7 @@ abstract class BaseClient
      */
     protected function followRedirect(
         ResponseInterface $rsp,
+        #[\SensitiveParameter]
         RequestInterface $req
     ): array {
         $location = $rsp->getHeaderLine('Location');
@@ -516,12 +511,17 @@ abstract class BaseClient
     /**
      * @internal
      *
+     * Returns the last request as it was sent, after `transformRequest()`, and its response.
+     *
      * @param bool|int|float|string|resource|\Traversable<mixed>|array<string,mixed>|null $data
      * @param SpanInterface|null $span the call span, whose trace context each attempt carries. The query parameters that its `url.query` has are those that the API call of `$opts` names.
      * @param SentRequests|null $spanRequests how many requests this API call has sent, for the span's `url.*` attributes and resend count: null on the first attempt, which starts the count that every later attempt gets
+     *
+     * @return array{RequestInterface, ResponseInterface}
      */
     protected function sendRequest(
         RequestOptions $opts,
+        #[\SensitiveParameter]
         RequestInterface $req,
         mixed $data,
         int $retryCount,
@@ -529,7 +529,7 @@ abstract class BaseClient
         bool $crossOrigin,
         ?SpanInterface $span = null,
         ?SentRequests $spanRequests = null,
-    ): ResponseInterface {
+    ): array {
         $spanRequests ??= new SentRequests;
         $call = $opts->apiCall();
         $defaultTransporter = $opts->transporter;
@@ -548,10 +548,13 @@ abstract class BaseClient
             $body->rewind();
         }
 
+        // The request that the innermost step last sent. Middleware can answer without sending one.
+        $sent = $req;
+
         // The innermost step: per-backend signing and the actual HTTP
         // send. Middleware wraps around this, so request modifications it
         // makes are signed by transformRequest() here, per attempt.
-        $sendRequest = function (RequestInterface $req) use ($defaultTransporter, $streamingTransporter, $crossOrigin, $span, $call, $spanRequests): ResponseInterface {
+        $sendRequest = function (RequestInterface $req) use ($defaultTransporter, $streamingTransporter, $crossOrigin, $span, $call, $spanRequests, &$sent): ResponseInterface {
             // Rewind the request body when a prior send consumed it — a
             // custom-retry middleware calling callNext more than once, or
             // stream reuse across SDK retries/redirects — so the full body
@@ -565,11 +568,12 @@ abstract class BaseClient
             // transformRequest() may sign each attempt, but credentials must never follow a redirect chain off the original origin.
             if ($crossOrigin) {
                 // SigV4 signing sends temporary credentials' session token in its own header.
-                foreach ([...self::REDIRECT_SENSITIVE_HEADERS, 'X-Amz-Security-Token'] as $header) {
+                foreach ([...Util::SENSITIVE_HEADERS, 'X-Amz-Security-Token'] as $header) {
                     $req = $req->withoutHeader($header);
                 }
             }
 
+            $sent = $req;
             $transporter = Util::isStreamingRequest($req) ? $streamingTransporter : $defaultTransporter;
             // The call span has the URL of the first request as it is sent, after any middleware rewrote it, and counts every request after it.
             if (!is_null($span)) {
@@ -660,12 +664,29 @@ abstract class BaseClient
         }
 
         if ($code >= 400 || is_null($rsp)) {
+            $reported = self::withEndpointOf($req, $sent);
+
             throw is_null($rsp)
-                ? new APIConnectionException($req, previous: $err)
-                : APIStatusException::from(request: $req, response: $rsp);
+                ? new APIConnectionException($reported, previous: $err)
+                : APIStatusException::from(request: $reported, response: $rsp);
         }
 
-        return $rsp;
+        return [$sent, $rsp];
+    }
+
+    /**
+     * `$request` with the method, scheme, host, port and path of `$sent`. The headers, body and query of `$sent` are left out, because they can hold credentials.
+     */
+    private static function withEndpointOf(
+        RequestInterface $request,
+        RequestInterface $sent
+    ): RequestInterface {
+        $uri = $sent->getUri();
+
+        return $request
+            ->withMethod($sent->getMethod())
+            ->withUri($request->getUri()->withScheme($uri->getScheme())->withHost($uri->getHost())->withPort($uri->getPort())->withPath($uri->getPath()))
+        ;
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Anthropic\Beta\Sessions;
 use Anthropic\Beta\Sessions\BetaManagedAgentsGitHubRepositoryResourceParams\Checkout;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -44,6 +45,7 @@ final class BetaManagedAgentsGitHubRepositoryResourceParams implements BaseModel
      * GitHub authorization token used to clone the repository. Required for private repositories; optional for public ones.
      */
     #[Optional('authorization_token')]
+    #[Sensitive]
     public ?string $authorizationToken;
 
     /**

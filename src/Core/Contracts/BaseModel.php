@@ -14,5 +14,8 @@ use Anthropic\Core\Conversion\Contracts\ConverterSource;
 interface BaseModel extends \ArrayAccess, \JsonSerializable, \Stringable, ConverterSource
 {
     /** @return array<string, mixed> */
+    public function __debugInfo(): array;
+
+    /** @return array<string, mixed> */
     public function toProperties(): array;
 }

@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 
 use Anthropic\Beta\Vaults\Credentials\ManagedAgentsMCPOAuthRefreshUpdateParams\TokenEndpointAuth;
 use Anthropic\Core\Attributes\Optional;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 
@@ -30,6 +31,7 @@ final class ManagedAgentsMCPOAuthRefreshUpdateParams implements BaseModel
      * The new OAuth refresh token to replace the stored one.
      */
     #[Optional('refresh_token', nullable: true)]
+    #[Sensitive]
     public ?string $refreshToken;
 
     /**

@@ -7,6 +7,7 @@ namespace Anthropic\Beta\Organization\TelemetryDestinations;
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
@@ -75,6 +76,7 @@ final class TelemetryDestinationCreateParams implements BaseModel
      * @var array<string,string>|null $headers
      */
     #[Optional(map: 'string')]
+    #[Sensitive]
     public ?array $headers;
 
     /**

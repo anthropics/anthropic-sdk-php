@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -54,6 +55,7 @@ final class ManagedAgentsEnvironmentVariableUpdateParams implements BaseModel
      * The new secret value to replace the stored one.
      */
     #[Optional('secret_value', nullable: true)]
+    #[Sensitive]
     public ?string $secretValue;
 
     public function __construct()

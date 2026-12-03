@@ -2,6 +2,7 @@
 
 namespace Tests\Vertex;
 
+use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Util;
 use Anthropic\Vertex\Client;
 use Anthropic\Vertex\VertexMiddleware;
@@ -64,6 +65,21 @@ class ClientTest extends TestCase
         $sent = $transporter->getLastRequest();
         $this->assertInstanceOf(\Psr\Http\Message\RequestInterface::class, $sent);
         $this->assertSame('Bearer static-token', $sent->getHeaderLine('Authorization'));
+    }
+
+    public function testErrorEventHasThePathThatWasSentWithoutTheToken(): void
+    {
+        $transporter = new \Http\Mock\Client;
+        $transporter->addResponse(new Response(200, ['Content-Type' => 'text/event-stream'], "event: error\ndata: {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\"Overloaded\"}}\n\n"));
+        $client = Client::withAccessToken('static-token', region: 'us-east5', projectId: 'p', requestOptions: ['transporter' => $transporter]);
+
+        try {
+            iterator_to_array($client->messages->createStream(maxTokens: 1, messages: [], model: 'm'));
+            $this->fail('Expected an API status exception');
+        } catch (APIStatusException $e) {
+            $this->assertSame('/v1/projects/p/locations/us-east5/publishers/anthropic/models/m:streamRawPredict', $e->request->getUri()->getPath());
+            $this->assertFalse($e->request->hasHeader('Authorization'));
+        }
     }
 
     /**

@@ -4,6 +4,7 @@ namespace Tests\Bedrock;
 
 use Anthropic\Bedrock\BedrockMiddleware;
 use Anthropic\Bedrock\Client;
+use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use Anthropic\Services\Beta\Bedrock\BedrockAgentsService;
@@ -106,6 +107,39 @@ final class ClientTest extends TestCase
         }
     }
 
+    public function testStreamingWithoutTheAwsSdkNamesThePackageBeforeTheBodyIsRead(): void
+    {
+        // A process of its own, because an earlier test may have loaded the AWS SDK into this one.
+        $child = proc_open([PHP_BINARY, '-r', <<<'PHP'
+            (require $argv[1])->setPsr4('Aws\\', []);
+
+            $transporter = new Http\Mock\Client;
+            $transporter->setDefaultResponse(
+                Http\Discovery\Psr17FactoryDiscovery::findResponseFactory()
+                    ->createResponse()
+                    ->withHeader('Content-Type', 'application/vnd.amazon.eventstream')
+            );
+            $client = Anthropic\Bedrock\Client::withApiKey(
+                apiKey: 'test-bedrock-api-key',
+                region: 'us-east-1',
+                requestOptions: ['transporter' => $transporter, 'streamingTransporter' => $transporter],
+            );
+
+            try {
+                $client->messages->createStream(maxTokens: 1024, messages: [], model: 'anthropic.claude-haiku-4-5-v1:0');
+                echo 'createStream returned';
+            } catch (Throwable $e) {
+                echo $e::class, ': ', $e->getMessage();
+            }
+            PHP, '--', dirname(__DIR__, 2).'/vendor/autoload.php'], [1 => ['pipe', 'w']], $pipes);
+        $this->assertIsResource($child);
+
+        $output = stream_get_contents($pipes[1]);
+        proc_close($child);
+
+        $this->assertSame('RuntimeException: The `aws/aws-sdk-php` package is required to decode Bedrock streaming responses.', $output);
+    }
+
     public function testWithCredentialsStillSignsRequests(): void
     {
         $client = Client::withCredentials(
@@ -126,6 +160,25 @@ final class ClientTest extends TestCase
         $this->assertSame('', $request->getHeaderLine('x-api-key'));
         $this->assertStringContainsString('AWS4-HMAC-SHA256', $request->getHeaderLine('authorization'));
         $this->assertNotSame('', $request->getHeaderLine('x-amz-date'));
+    }
+
+    public function testErrorHasThePathThatWasSentWithoutTheSignature(): void
+    {
+        $this->transporter->addResponse(Psr17FactoryDiscovery::findResponseFactory()->createResponse(400));
+        $client = Client::withCredentials(
+            accessKeyId: 'test-access-key',
+            secretAccessKey: 'test-secret-key',
+            region: 'us-east-1',
+            requestOptions: ['transporter' => $this->transporter],
+        );
+
+        try {
+            $client->messages->create(maxTokens: 1, messages: [], model: 'm');
+            $this->fail('Expected an API status exception');
+        } catch (APIStatusException $e) {
+            $this->assertSame('/model/m/invoke', $e->request->getUri()->getPath());
+            $this->assertFalse($e->request->hasHeader('Authorization'));
+        }
     }
 
     public function testAnthropicCredentialEnvDoesNotLeak(): void

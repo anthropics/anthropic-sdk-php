@@ -41,3 +41,29 @@
 The generator writes the rest of this file. Rules for reviewing this
 repository's hand-written code go in this section, and a change anywhere else in
 the file belongs in the generator.
+
+### Report these as Important, as well as functional bugs
+
+- A change to `src/Core/Concerns/SdkModel.php` or `src/Core/Conversion/`, which
+  the generator writes
+- A new `parse_str()` or `http_build_query()` on a query string the SDK passes
+  on. `parse_str()` renames keys such as `page.token`, and both change how
+  arrays and values are encoded
+- `json_decode()` with `associative` true on JSON that is encoded again, whether
+  as a request body or as a response body the SDK passes on, because an empty
+  object comes back as `[]`. Decode to `stdClass` instead
+- A call to a function added after PHP 8.1, such as `ini_parse_quantity()`,
+  `json_validate()`, `str_increment()`, `mb_str_pad()`, `array_find()` or
+  `array_any()`. The package supports PHP 8.1, and CI runs 8.3
+- A change to a file in `src/Foundry/Services/` that its `Mantle` counterpart in
+  `src/Bedrock/Services/` does not get, or the reverse, unless the platforms
+  differ on that point
+- A new test file for a class that already has one. A class under
+  `src/Lib/<Area>/` with no test file gets one under `tests/Lib/<Area>/`
+
+### Don't report these
+
+- An `@internal` helper class declared in the file of its only user, unless it
+  names a class from an optional package
+- An `assert()` whose only job is to narrow a type for PHPStan, on a value the
+  code already guarantees

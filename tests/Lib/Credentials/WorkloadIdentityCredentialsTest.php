@@ -7,10 +7,16 @@ namespace Tests\Lib\Credentials;
 use Anthropic\Lib\Credentials\IdentityTokenLiteral;
 use Anthropic\Lib\Credentials\OAuthException;
 use Anthropic\Lib\Credentials\WorkloadIdentityCredentials;
+use GuzzleHttp\Psr7\HttpFactory;
+use Http\Client\Exception\NetworkException;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * @internal
@@ -89,18 +95,137 @@ class WorkloadIdentityCredentialsTest extends TestCase
         $this->assertStringContainsString('oidc-federation-2026-04-01', $betaHeader);
     }
 
-    public function testHttpsEnforced(): void
+    #[DataProvider('insecureEndpointProvider')]
+    public function testHttpsEnforced(string $url, string $message): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('HTTPS');
+        try {
+            $this->makeProvider(tokenEndpointBaseUrl: $url);
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertSame($message, $e->getMessage());
+        }
+    }
 
-        new WorkloadIdentityCredentials(
-            identityProvider: new IdentityTokenLiteral('jwt'),
-            federationRuleId: 'fdrl_01x',
-            organizationId: 'org-1',
-            tokenEndpointBaseUrl: 'http://api.anthropic.com',
-            httpClient: $this->httpClient,
+    /** @return iterable<string, array{string, string}> */
+    public static function insecureEndpointProvider(): iterable
+    {
+        $leftOut = 'Token endpoint URL must use HTTPS (the URL is left out because it may hold a password). HTTP is only allowed for localhost.';
+
+        yield 'password' => ['http://user:pw-dummy@gw.invalid', $leftOut];
+
+        yield 'password with @ and /' => ['http://user:a@b/dummy@gw.invalid', $leftOut];
+
+        yield 'password with ?' => ['http://user:pw?dummy@gw.invalid', $leftOut];
+
+        yield 'password with #' => ['http://user:pw#dummy@gw.invalid', $leftOut];
+
+        yield 'https URL that does not parse' => ['https://user:pw#dummy@gw.invalid:notaport', $leftOut];
+
+        yield 'no @' => ['http://gw.invalid', 'Token endpoint URL must use HTTPS (got: http://gw.invalid). HTTP is only allowed for localhost.'];
+
+        yield 'no @ and no scheme' => ['gw.invalid:8080/x', 'Token endpoint URL must use HTTPS (got: gw.invalid:8080/x). HTTP is only allowed for localhost.'];
+    }
+
+    #[DataProvider('unreachableEndpointProvider')]
+    public function testTransportFailure(string $url, string $message): void
+    {
+        $quotesUrl = new NetworkException(
+            "Could not resolve host for \"{$url}/v1/oauth/token\".",
+            Psr17FactoryDiscovery::findRequestFactory()->createRequest('POST', '/'),
         );
+        $this->httpClient->setDefaultException($quotesUrl);
+
+        try {
+            $this->makeProvider(tokenEndpointBaseUrl: $url)->fetchToken();
+            $this->fail('Expected OAuthException');
+        } catch (OAuthException $e) {
+            $this->assertSame('Anthropic OAuth Error'.PHP_EOL.$message, $e->getMessage());
+            $this->assertSame($quotesUrl, $e->getPrevious());
+        }
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function unreachableEndpointProvider(): iterable
+    {
+        $leftOut = 'Token exchange request failed (the reason is left out because the URL may hold a password)';
+
+        yield 'password' => ['https://user:pw-dummy@gw.invalid', $leftOut];
+
+        yield 'password with @ and /' => ['https://user:a@b/dummy@gw.invalid', $leftOut];
+
+        yield 'password with ?' => ['https://user:12?dummy@gw.invalid', $leftOut];
+
+        yield 'password with #' => ['https://user:12#dummy@gw.invalid', $leftOut];
+
+        yield 'no @' => ['https://gw.invalid', 'Token exchange request failed: Could not resolve host for "https://gw.invalid/v1/oauth/token".'];
+    }
+
+    #[DataProvider('clientReasonProvider')]
+    public function testTransportFailureReason(\Exception $clientException, string $message): void
+    {
+        $httpClient = new class($clientException) implements ClientInterface {
+            public function __construct(private \Exception $exception) {}
+
+            public function sendRequest(RequestInterface $request): ResponseInterface
+            {
+                throw $this->exception;
+            }
+        };
+
+        try {
+            $this->makeProvider(tokenEndpointBaseUrl: 'https://gw.invalid', httpClient: $httpClient)->fetchToken();
+            $this->fail('Expected OAuthException');
+        } catch (OAuthException $e) {
+            $this->assertSame('Anthropic OAuth Error'.PHP_EOL.$message, $e->getMessage());
+            $this->assertStringNotContainsString('pw-dummy', $e->getMessage());
+            $this->assertSame($clientException, $e->getPrevious());
+        }
+    }
+
+    /** @return iterable<string, array{\Exception, string}> */
+    public static function clientReasonProvider(): iterable
+    {
+        $request = Psr17FactoryDiscovery::findRequestFactory()->createRequest('POST', '/');
+        $leftOut = 'Token exchange request failed (the reason is left out because the URL may hold a password)';
+
+        yield 'proxy password' => [
+            new NetworkException('Failed to connect to http://user:pw-dummy@proxy.invalid:8080', $request),
+            $leftOut,
+        ];
+
+        yield 'no @' => [
+            new NetworkException('Failed to connect to http://proxy.invalid:8080', $request),
+            'Token exchange request failed: Failed to connect to http://proxy.invalid:8080',
+        ];
+
+        yield 'not a PSR-18 exception' => [
+            new \InvalidArgumentException('Invalid URL: https://user:pw-dummy@gw.invalid/v1/oauth/token'),
+            $leftOut,
+        ];
+    }
+
+    #[DataProvider('unparsableEndpointProvider')]
+    public function testRequestFactoryFailure(string $url, string $message): void
+    {
+        try {
+            $this->makeProvider(tokenEndpointBaseUrl: $url, requestFactory: new HttpFactory)->fetchToken();
+            $this->fail('Expected OAuthException');
+        } catch (OAuthException $e) {
+            $this->assertSame('Anthropic OAuth Error'.PHP_EOL.$message, $e->getMessage());
+            $this->assertStringNotContainsString('pw-dummy', $e->getMessage());
+            $this->assertInstanceOf(\InvalidArgumentException::class, $e->getPrevious());
+        }
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function unparsableEndpointProvider(): iterable
+    {
+        yield 'password' => [
+            'https://user:pw-dummy@2001:db8::100]',
+            'Token exchange request failed (the reason is left out because the URL may hold a password)',
+        ];
+
+        yield 'no @' => ['https://[gw.invalid', 'Token exchange request failed: Invalid host: "[gw.invalid"'];
     }
 
     public function testLocalhostAllowedWithHttp(): void
@@ -339,6 +464,9 @@ class WorkloadIdentityCredentialsTest extends TestCase
         string $organizationId = 'org-test-uuid',
         ?string $serviceAccountId = null,
         ?string $workspaceId = null,
+        string $tokenEndpointBaseUrl = 'https://api.anthropic.com',
+        ?RequestFactoryInterface $requestFactory = null,
+        ?ClientInterface $httpClient = null,
     ): WorkloadIdentityCredentials {
         return new WorkloadIdentityCredentials(
             identityProvider: new IdentityTokenLiteral('test-jwt-assertion'),
@@ -346,9 +474,9 @@ class WorkloadIdentityCredentialsTest extends TestCase
             organizationId: $organizationId,
             serviceAccountId: $serviceAccountId,
             workspaceId: $workspaceId,
-            tokenEndpointBaseUrl: 'https://api.anthropic.com',
-            httpClient: $this->httpClient,
-            requestFactory: Psr17FactoryDiscovery::findRequestFactory(),
+            tokenEndpointBaseUrl: $tokenEndpointBaseUrl,
+            httpClient: $httpClient ?? $this->httpClient,
+            requestFactory: $requestFactory ?? Psr17FactoryDiscovery::findRequestFactory(),
             streamFactory: Psr17FactoryDiscovery::findStreamFactory(),
         );
     }

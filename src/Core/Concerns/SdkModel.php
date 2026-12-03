@@ -74,7 +74,15 @@ trait SdkModel
      */
     public function __debugInfo(): array
     {
-        return $this->__serialize();
+        // A new array, because a write to the one from `toProperties()` goes through any live reference to a property.
+        $printed = [];
+
+        foreach ($this->toProperties() as $name => $value) {
+            $info = self::$converter->properties[$name] ?? self::$converter->propertiesByApiName[$name] ?? null;
+            $printed[$name] = $info?->sensitive ? 'REDACTED' : self::debug($value);
+        }
+
+        return $printed;
     }
 
     /**
@@ -280,6 +288,22 @@ trait SdkModel
 
         if (is_array($value)) {
             return array_map(static fn ($v) => self::serialize($v), array: $value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * @internal
+     */
+    private static function debug(mixed $value): mixed
+    {
+        if ($value instanceof BaseModel) {
+            return $value->__debugInfo();
+        }
+
+        if (is_array($value)) {
+            return array_map(static fn ($v) => self::debug($v), array: $value);
         }
 
         return $value;
