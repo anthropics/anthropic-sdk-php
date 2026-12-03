@@ -10,7 +10,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * A signed-in user.
+ * A user: the signed-in user who sent the message, the user that the sending API key is linked to, or the creator of a key in a Claude Code Workspace.
  *
  * @phpstan-type BetaComplianceReviewUserActorShape = array{
  *   emailAddress: string|null, type: 'user_actor', userID: string

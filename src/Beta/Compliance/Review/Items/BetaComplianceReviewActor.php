@@ -9,7 +9,7 @@ use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 
 /**
- * Who sent a message.
+ * Who a message is attributed to.
  *
  * @phpstan-import-type BetaComplianceReviewUserActorShape from \Anthropic\Beta\Compliance\Review\Items\BetaComplianceReviewUserActor
  * @phpstan-import-type BetaComplianceReviewAPIActorShape from \Anthropic\Beta\Compliance\Review\Items\BetaComplianceReviewAPIActor
