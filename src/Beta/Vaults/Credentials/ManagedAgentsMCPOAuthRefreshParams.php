@@ -7,6 +7,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 use Anthropic\Beta\Vaults\Credentials\ManagedAgentsMCPOAuthRefreshParams\TokenEndpointAuth;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 
@@ -40,12 +41,14 @@ final class ManagedAgentsMCPOAuthRefreshParams implements BaseModel
      * The OAuth refresh token that the API uses to get a new access token when the current one expires.
      */
     #[Required('refresh_token')]
+    #[Sensitive]
     public string $refreshToken;
 
     /**
      * Token endpoint URL used to refresh the access token.
      */
     #[Required('token_endpoint')]
+    #[Sensitive]
     public string $tokenEndpoint;
 
     /** @var TokenEndpointAuthVariants $tokenEndpointAuth */

@@ -6,6 +6,7 @@ namespace Anthropic\Core\Conversion;
 
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 
@@ -21,6 +22,8 @@ final class PropertyInfo
     public readonly bool $nullable;
 
     public readonly bool $optional;
+
+    public readonly bool $sensitive;
 
     public function __construct(public readonly \ReflectionProperty $property)
     {
@@ -46,6 +49,7 @@ final class PropertyInfo
         $this->type = self::parse($type);
         $this->nullable = $nullable || 'mixed' === $this->type;
         $this->optional = $optional;
+        $this->sensitive = !empty($property->getAttributes(Sensitive::class));
     }
 
     /**

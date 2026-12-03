@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Organization\Webhooks;
 
 use Anthropic\Beta\Organization\Webhooks\NewOrganizationWebhookEndpoint\EnabledEvent;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 
@@ -72,6 +73,7 @@ final class NewOrganizationWebhookEndpoint implements BaseModel
      * The secret Anthropic signs deliveries to the endpoint with (prefix `whsec_`). No other response returns it, so store it now. To replace it, regenerate the signing secret.
      */
     #[Required('signing_secret')]
+    #[Sensitive]
     public string $signingSecret;
 
     /**

@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -30,6 +31,7 @@ final class ManagedAgentsStaticBearerUpdateParams implements BaseModel
      * The new static bearer token to replace the stored one.
      */
     #[Optional(nullable: true)]
+    #[Sensitive]
     public ?string $token;
 
     public function __construct()

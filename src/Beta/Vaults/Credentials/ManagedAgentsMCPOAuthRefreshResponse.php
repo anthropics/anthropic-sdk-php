@@ -7,6 +7,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 use Anthropic\Beta\Vaults\Credentials\ManagedAgentsMCPOAuthRefreshResponse\TokenEndpointAuth;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 
@@ -39,6 +40,7 @@ final class ManagedAgentsMCPOAuthRefreshResponse implements BaseModel
      * Token endpoint URL used to refresh the access token.
      */
     #[Required('token_endpoint')]
+    #[Sensitive]
     public string $tokenEndpoint;
 
     /** @var TokenEndpointAuthVariants $tokenEndpointAuth */

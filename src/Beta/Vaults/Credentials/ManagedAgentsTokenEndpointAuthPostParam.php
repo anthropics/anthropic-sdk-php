@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Vaults\Credentials;
 
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -29,6 +30,7 @@ final class ManagedAgentsTokenEndpointAuthPostParam implements BaseModel
      * The OAuth client secret, sent to `token_endpoint` in the POST body.
      */
     #[Required('client_secret')]
+    #[Sensitive]
     public string $clientSecret;
 
     /**

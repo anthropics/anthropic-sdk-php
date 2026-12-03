@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -35,6 +36,7 @@ final class ManagedAgentsMCPOAuthUpdateParams implements BaseModel
      * The new OAuth access token to replace the stored one.
      */
     #[Optional('access_token', nullable: true)]
+    #[Sensitive]
     public ?string $accessToken;
 
     /**

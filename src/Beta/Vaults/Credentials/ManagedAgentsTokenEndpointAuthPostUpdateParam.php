@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -32,6 +33,7 @@ final class ManagedAgentsTokenEndpointAuthPostUpdateParam implements BaseModel
      * The credential must already use `client_secret_basic` or `client_secret_post`. It keeps its current `token_endpoint_auth` type, even if the `type` sent with this secret is the other one.
      */
     #[Optional('client_secret', nullable: true)]
+    #[Sensitive]
     public ?string $clientSecret;
 
     public function __construct()

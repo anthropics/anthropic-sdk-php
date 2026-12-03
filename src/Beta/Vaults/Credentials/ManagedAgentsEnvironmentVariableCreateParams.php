@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -52,6 +53,7 @@ final class ManagedAgentsEnvironmentVariableCreateParams implements BaseModel
      * The secret to substitute into the agent's outbound requests. It's write-only and never returned in responses.
      */
     #[Required('secret_value')]
+    #[Sensitive]
     public string $secretValue;
 
     /**

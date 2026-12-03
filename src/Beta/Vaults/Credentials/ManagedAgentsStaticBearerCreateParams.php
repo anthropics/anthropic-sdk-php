@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Vaults\Credentials;
 
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -29,12 +30,14 @@ final class ManagedAgentsStaticBearerCreateParams implements BaseModel
      * The static bearer token to send to the MCP server, such as an API key or personal access token.
      */
     #[Required]
+    #[Sensitive]
     public string $token;
 
     /**
      * URL of the MCP server this credential authenticates against.
      */
     #[Required('mcp_server_url')]
+    #[Sensitive]
     public string $mcpServerURL;
 
     /**

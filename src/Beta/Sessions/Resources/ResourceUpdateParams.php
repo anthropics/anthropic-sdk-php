@@ -7,6 +7,7 @@ namespace Anthropic\Beta\Sessions\Resources;
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
@@ -36,6 +37,7 @@ final class ResourceUpdateParams implements BaseModel
      * New authorization token for the resource. Currently only `github_repository` resources support token rotation.
      */
     #[Required('authorization_token')]
+    #[Sensitive]
     public string $authorizationToken;
 
     /**

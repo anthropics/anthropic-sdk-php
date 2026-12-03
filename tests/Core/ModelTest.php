@@ -4,6 +4,7 @@ namespace Tests\Core;
 
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Concerns\SdkUnion;
 use Anthropic\Core\Contracts\BaseModel;
@@ -282,6 +283,49 @@ final class Outing implements ConverterSource
     public static function variants(): array
     {
         return ['swim' => Swim::class, 'walk' => Walk::class];
+    }
+}
+
+class Microchip implements BaseModel
+{
+    /** @use SdkModel<array<string, mixed>> */
+    use SdkModel;
+
+    #[Required]
+    public string $brand;
+
+    #[Required('pin_code')]
+    #[Sensitive]
+    public string $pinCode;
+
+    #[Optional('old_pin_code', nullable: true)]
+    #[Sensitive]
+    public ?string $oldPinCode;
+
+    public function __construct()
+    {
+        $this->initialize();
+    }
+}
+
+class Shelter implements BaseModel
+{
+    /** @use SdkModel<array<string, mixed>> */
+    use SdkModel;
+
+    #[Optional]
+    public ?Microchip $chip;
+
+    /** @var list<Microchip>|null */
+    #[Optional(list: Microchip::class)]
+    public ?array $chips;
+
+    #[Optional]
+    public ?Shelter $branch;
+
+    public function __construct()
+    {
+        $this->initialize();
     }
 }
 
@@ -641,5 +685,44 @@ class ModelTest extends TestCase
         foreach ([new UnionOf([Dog::class, Cat::class]), new UnionOf([Collar::class, Dog::class]), Collar::class] as $type) {
             $this->assertSame('{}', json_encode(Conversion::dump($type, value: [])));
         }
+    }
+
+    #[Test]
+    public function testSensitivePropertyPrintsAsRedacted(): void
+    {
+        $chip = ['brand' => 'Acme', 'pinCode' => 'FAKE_pin'];
+        $printed = ['brand' => 'Acme', 'pinCode' => 'REDACTED'];
+        $underApiName = Microchip::fromArray(['brand' => 'Acme']);
+        $underApiName['pin_code'] = 'FAKE_pin';
+
+        $cases = [
+            'value' => [Microchip::fromArray($chip), $printed],
+            'null' => [Microchip::fromArray([...$chip, 'oldPinCode' => null]), [...$printed, 'oldPinCode' => 'REDACTED']],
+            'value under its API name' => [$underApiName, ['brand' => 'Acme', 'pin_code' => 'REDACTED']],
+            'value of another type' => [Microchip::fromArray([...$chip, 'pinCode' => ['FAKE_pin']]), $printed],
+            'nested model' => [Shelter::fromArray(['chip' => $chip]), ['chip' => $printed]],
+            'model in a list' => [Shelter::fromArray(['chips' => [$chip]]), ['chips' => [$printed]]],
+            'model nested twice' => [Shelter::fromArray(['branch' => ['chip' => $chip]]), ['branch' => ['chip' => $printed]]],
+        ];
+
+        foreach ($cases as $name => [$model, $expected]) {
+            ob_start();
+            var_dump($model);
+            $this->assertStringNotContainsString('FAKE', (string) ob_get_clean(), $name);
+            $this->assertStringNotContainsString('FAKE', print_r($model, return: true), $name);
+            $this->assertSame($expected, json_decode((string) $model, associative: true), $name);
+        }
+    }
+
+    #[Test]
+    public function testSensitivePropertyKeepsItsValueOutsideAPrint(): void
+    {
+        $chip = Microchip::fromArray(['brand' => 'Acme', 'pinCode' => 'FAKE_pin']);
+
+        $this->assertSame('FAKE_pin', $chip->pinCode);
+        $this->assertSame('FAKE_pin', $chip['pinCode']);
+        $this->assertSame('{"brand":"Acme","pin_code":"FAKE_pin"}', json_encode($chip));
+        $this->assertEquals($chip, unserialize(serialize($chip)));
+        $this->assertNotEquals($chip, Microchip::fromArray(['brand' => 'Acme', 'pinCode' => 'FAKE_other_pin']));
     }
 }

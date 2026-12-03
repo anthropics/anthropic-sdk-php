@@ -74,7 +74,14 @@ trait SdkModel
      */
     public function __debugInfo(): array
     {
-        return $this->__serialize();
+        $properties = $this->toProperties();
+
+        foreach ($properties as $name => $value) {
+            $info = self::$converter->properties[$name] ?? self::$converter->propertiesByApiName[$name] ?? null;
+            $properties[$name] = $info?->sensitive ? 'REDACTED' : self::debug($value);
+        }
+
+        return $properties;
     }
 
     /**
@@ -280,6 +287,22 @@ trait SdkModel
 
         if (is_array($value)) {
             return array_map(static fn ($v) => self::serialize($v), array: $value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * @internal
+     */
+    private static function debug(mixed $value): mixed
+    {
+        if ($value instanceof BaseModel) {
+            return $value->__debugInfo();
+        }
+
+        if (is_array($value)) {
+            return array_map(static fn ($v) => self::debug($v), array: $value);
         }
 
         return $value;

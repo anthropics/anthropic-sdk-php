@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -36,12 +37,14 @@ final class ManagedAgentsMCPOAuthCreateParams implements BaseModel
      * The OAuth access token to send to the MCP server.
      */
     #[Required('access_token')]
+    #[Sensitive]
     public string $accessToken;
 
     /**
      * URL of the MCP server this credential authenticates against.
      */
     #[Required('mcp_server_url')]
+    #[Sensitive]
     public string $mcpServerURL;
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Vaults\Credentials;
 
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -29,6 +30,7 @@ final class ManagedAgentsStaticBearerAuthResponse implements BaseModel
      * URL of the MCP server this credential authenticates against.
      */
     #[Required('mcp_server_url')]
+    #[Sensitive]
     public string $mcpServerURL;
 
     /**
