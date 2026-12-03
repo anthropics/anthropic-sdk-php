@@ -72,6 +72,13 @@ class UtilTest extends TestCase
     }
 
     #[Test]
+    public function testDigTreatsAFunctionNameAsAKey(): void
+    {
+        $this->assertSame(1, Util::dig(['strrev' => 1], key: 'strrev'));
+        $this->assertNull(Util::dig(['a' => 1], key: 'strrev'));
+    }
+
+    #[Test]
     public function testJoinUri(): void
     {
         $factory = Psr17FactoryDiscovery::findUriFactory();

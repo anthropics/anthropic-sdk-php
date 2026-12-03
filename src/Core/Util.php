@@ -166,16 +166,10 @@ final class Util
     }
 
     /**
-     * @param string|int|list<string|int>|callable $key
+     * @param string|int|list<string|int> $key
      */
-    public static function dig(
-        mixed $array,
-        string|int|array|callable $key
-    ): mixed {
-        if (is_callable($key)) {
-            return $key($array);
-        }
-
+    public static function dig(mixed $array, string|int|array $key): mixed
+    {
         if (is_array($array)) {
             if ((is_string($key) || is_int($key)) && array_key_exists($key, array: $array)) {
                 return $array[$key];
