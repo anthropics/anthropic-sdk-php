@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Environments\Work;
 
 use Anthropic\Beta\Environments\Work\SelfHostedWork\State;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -96,6 +97,7 @@ final class SelfHostedWork implements BaseModel
      * Credential payload used by the environment worker to execute this work item. May be populated when polling for work; null on all other retrieval paths.
      */
     #[Required]
+    #[Sensitive]
     public ?string $secret;
 
     /**

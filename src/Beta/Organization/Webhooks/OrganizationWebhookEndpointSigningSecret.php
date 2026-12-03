@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Organization\Webhooks;
 
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 
@@ -24,6 +25,7 @@ final class OrganizationWebhookEndpointSigningSecret implements BaseModel
      * The new signing secret. Deliveries are signed with it from now on, and no other response returns it.
      */
     #[Required('signing_secret')]
+    #[Sensitive]
     public string $signingSecret;
 
     /**
