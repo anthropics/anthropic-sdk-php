@@ -74,14 +74,15 @@ trait SdkModel
      */
     public function __debugInfo(): array
     {
-        $properties = $this->toProperties();
+        // A new array, because a write to the one from `toProperties()` goes through any live reference to a property.
+        $printed = [];
 
-        foreach ($properties as $name => $value) {
+        foreach ($this->toProperties() as $name => $value) {
             $info = self::$converter->properties[$name] ?? self::$converter->propertiesByApiName[$name] ?? null;
-            $properties[$name] = $info?->sensitive ? 'REDACTED' : self::debug($value);
+            $printed[$name] = $info?->sensitive ? 'REDACTED' : self::debug($value);
         }
 
-        return $properties;
+        return $printed;
     }
 
     /**

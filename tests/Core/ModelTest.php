@@ -725,4 +725,18 @@ class ModelTest extends TestCase
         $this->assertEquals($chip, unserialize(serialize($chip)));
         $this->assertNotEquals($chip, Microchip::fromArray(['brand' => 'Acme', 'pinCode' => 'FAKE_other_pin']));
     }
+
+    #[Test]
+    public function testPrintLeavesAReferencedPropertyAsItWas(): void
+    {
+        $shelter = Shelter::fromArray(['chips' => [['brand' => 'Acme', 'pinCode' => 'FAKE_pin']]]);
+        $chips = &$shelter->chips;
+        $chip = $chips[0] ?? null;
+        $this->assertInstanceOf(Microchip::class, $chip);
+        $pinCode = &$chip->pinCode;
+
+        $this->assertStringContainsString('REDACTED', print_r($shelter, return: true));
+        $this->assertSame($chip, $chips[0] ?? null);
+        $this->assertSame('FAKE_pin', $pinCode);
+    }
 }
