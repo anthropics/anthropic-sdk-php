@@ -30,6 +30,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   estimatedOverageSpend: string|null,
  *   invocationCount: int|null,
  *   officeMetrics: AnalyticsSkillOfficeMetrics|AnalyticsSkillOfficeMetricsShape,
+ *   pluginID: string|null,
  *   shareStatus: null|ShareStatus|value-of<ShareStatus>,
  *   skillDisplayName: string|null,
  *   skillName: string,
@@ -106,6 +107,12 @@ final class AnalyticsSkillActivity implements BaseModel
     public AnalyticsSkillOfficeMetrics $officeMetrics;
 
     /**
+     * ID of the plugin recorded as having delivered the skill (for example `plugin_01JyHfbRkZvD1gW7oTqXc3Ne`): the `id` that the Plugins API (`/v1/organizations/plugins`) returns for that plugin, so that a skill's usage can be matched to its plugin. The value is the same on every `group_by[]` and `filter[]` cut of the skill. In date-range rollup mode (`starting_date`/`ending_date`) it is the one ID recorded in the range, or null if more than one was. Null when `skill_name` is a name rather than an opaque skill id, when no plugin is recorded as having delivered the skill, for skills from plugins that Anthropic publishes, and when plugin IDs are not enabled for this organization. One skill's usage can be split between a row keyed by its id and a row keyed by its name, so a sum by `plugin_id` can under-count a plugin's use. The plugin may since have been deleted, so a lookup of the ID can return 404. This is not the `plugin_id` of `/v1/organizations/analytics/plugins`, which is a `name@marketplace` identifier.
+     */
+    #[Required('plugin_id')]
+    public ?string $pluginID;
+
+    /**
      * Skill share status (claude.ai only): one of `private`, `organization`, or `public`. Null for skills used only in Claude Code or Office (no per-skill share-status concept) and when share-status reporting is not yet available for the organization. Filterable via `filter[]=share_status:{value}`.
      *
      * @var value-of<ShareStatus>|null $shareStatus
@@ -171,6 +178,7 @@ final class AnalyticsSkillActivity implements BaseModel
      *   estimatedOverageSpend: ...,
      *   invocationCount: ...,
      *   officeMetrics: ...,
+     *   pluginID: ...,
      *   shareStatus: ...,
      *   skillDisplayName: ...,
      *   skillName: ...,
@@ -191,6 +199,7 @@ final class AnalyticsSkillActivity implements BaseModel
      *   ->withEstimatedOverageSpend(...)
      *   ->withInvocationCount(...)
      *   ->withOfficeMetrics(...)
+     *   ->withPluginID(...)
      *   ->withShareStatus(...)
      *   ->withSkillDisplayName(...)
      *   ->withSkillName(...)
@@ -224,6 +233,7 @@ final class AnalyticsSkillActivity implements BaseModel
         ?string $estimatedOverageSpend,
         ?int $invocationCount,
         AnalyticsSkillOfficeMetrics|array $officeMetrics,
+        ?string $pluginID,
         ShareStatus|string|null $shareStatus,
         ?string $skillDisplayName,
         string $skillName,
@@ -245,6 +255,7 @@ final class AnalyticsSkillActivity implements BaseModel
         $self['estimatedOverageSpend'] = $estimatedOverageSpend;
         $self['invocationCount'] = $invocationCount;
         $self['officeMetrics'] = $officeMetrics;
+        $self['pluginID'] = $pluginID;
         $self['shareStatus'] = $shareStatus;
         $self['skillDisplayName'] = $skillDisplayName;
         $self['skillName'] = $skillName;
@@ -377,6 +388,17 @@ final class AnalyticsSkillActivity implements BaseModel
     ): self {
         $self = clone $this;
         $self['officeMetrics'] = $officeMetrics;
+
+        return $self;
+    }
+
+    /**
+     * ID of the plugin recorded as having delivered the skill (for example `plugin_01JyHfbRkZvD1gW7oTqXc3Ne`): the `id` that the Plugins API (`/v1/organizations/plugins`) returns for that plugin, so that a skill's usage can be matched to its plugin. The value is the same on every `group_by[]` and `filter[]` cut of the skill. In date-range rollup mode (`starting_date`/`ending_date`) it is the one ID recorded in the range, or null if more than one was. Null when `skill_name` is a name rather than an opaque skill id, when no plugin is recorded as having delivered the skill, for skills from plugins that Anthropic publishes, and when plugin IDs are not enabled for this organization. One skill's usage can be split between a row keyed by its id and a row keyed by its name, so a sum by `plugin_id` can under-count a plugin's use. The plugin may since have been deleted, so a lookup of the ID can return 404. This is not the `plugin_id` of `/v1/organizations/analytics/plugins`, which is a `name@marketplace` identifier.
+     */
+    public function withPluginID(?string $pluginID): self
+    {
+        $self = clone $this;
+        $self['pluginID'] = $pluginID;
 
         return $self;
     }
