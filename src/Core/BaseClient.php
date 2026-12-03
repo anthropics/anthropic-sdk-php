@@ -346,6 +346,7 @@ abstract class BaseClient
         /** @var array<string,string|list<string>|null> $mergedHeaders */
         $mergedHeaders = [
             ...$this->headers,
+            ...array_diff_ukey($this->options->extraHeaders ?? [], $options->extraHeaders ?? [], strcasecmp(...)),
             ...$headers,
             ...($options->extraHeaders ?? []),
             ...$betaHeaders,

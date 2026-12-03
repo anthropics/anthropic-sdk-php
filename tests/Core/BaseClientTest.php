@@ -87,6 +87,24 @@ class BaseClientTest extends TestCase
     }
 
     #[Test]
+    public function testClientHeadersAreSentWithTheHeadersOfACall(): void
+    {
+        [$client, $transporter] = $this->buildClient(['extraHeaders' => ['X-Client' => 'client', 'X-Both' => 'client', 'X-Removed' => 'client', 'X-Unset' => null]]);
+
+        $client->request('GET', '/', options: ['extraHeaders' => ['x-both' => 'call', 'X-Call' => 'call', 'X-Removed' => null]]);
+
+        $request = $transporter->getLastRequest();
+        $this->assertInstanceOf(RequestInterface::class, $request);
+        $this->assertSame(['client', 'call', 'call', '', ''], array_map($request->getHeaderLine(...), ['X-Client', 'X-Both', 'X-Call', 'X-Removed', 'X-Unset']));
+
+        $client->request('GET', '/', headers: ['x-both' => 'method']);
+
+        $request = $transporter->getLastRequest();
+        $this->assertInstanceOf(RequestInterface::class, $request);
+        $this->assertSame('client', $request->getHeaderLine('X-Both'));
+    }
+
+    #[Test]
     #[DataProvider('outcomes')]
     public function testErrorsAndResponsesNameTheRequestThatWasSent(MockClient $transporter): void
     {

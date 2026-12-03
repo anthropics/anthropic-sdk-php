@@ -116,7 +116,7 @@ final class RequestOptions implements BaseModel
      * OpenTelemetry settings for this request's span. The SDK does not send them to the API. `conversationId`
      * becomes the span's `gen_ai.conversation.id`. It is the only key: any other, or a value that is no string, is
      * refused with an `InvalidArgumentException`. A request's settings replace those in the request options of its
-     * client whole, as every request option does: only a request that leaves the option out keeps the client's.
+     * client whole: only a request that leaves the option out keeps the client's.
      *
      * @var array{conversationId?: string|null}|null $openTelemetry
      */
