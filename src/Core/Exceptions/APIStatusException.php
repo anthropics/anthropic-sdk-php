@@ -461,7 +461,12 @@ class APIStatusException extends APIException
 
     private static function decodeBody(ResponseInterface $response): mixed
     {
-        $body = (string) $response->getBody();
+        try {
+            $body = (string) $response->getBody();
+        } catch (\RuntimeException) {
+            // The body was cut off, but the status arrived.
+            $body = '';
+        }
 
         try {
             return Util::decodeJson($body);

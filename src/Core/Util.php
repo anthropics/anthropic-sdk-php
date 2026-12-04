@@ -441,6 +441,21 @@ final class Util
     }
 
     /**
+     * @return \Iterator<string>
+     */
+    public static function bodyIterator(
+        ResponseInterface $rsp,
+        #[\SensitiveParameter]
+        ?RequestInterface $req = null
+    ): \Iterator {
+        $stream = $rsp->getBody();
+        // PHP's HTTP wrapper takes a connection that closes early for the end of the body. Other clients throw, and a middleware may have replaced their body.
+        $length = 'http' === $stream->getMetadata('wrapper_type') ? self::declaredLength($rsp) : null;
+
+        return self::streamIterator($stream, $req, $length);
+    }
+
+    /**
      * @param bool|int|float|string|resource|\Traversable<mixed>|array<string,mixed>|null $body
      */
     public static function withSetBody(
@@ -606,7 +621,8 @@ final class Util
     public static function decodeContent(
         ResponseInterface $rsp,
         #[\SensitiveParameter]
-        ?RequestInterface $req = null
+        ?RequestInterface $req = null,
+        bool $needsValue = false,
     ): mixed {
         if (204 == $rsp->getStatusCode()) {
             return null;
@@ -615,15 +631,19 @@ final class Util
         $content_type = $rsp->getHeaderLine('Content-Type');
         $body = $rsp->getBody();
 
-        if (preg_match(self::JSON_CONTENT_TYPE, subject: $content_type)) {
-            $json = $body->getContents();
+        $json = (bool) preg_match(self::JSON_CONTENT_TYPE, subject: $content_type);
 
-            return self::decodeJson($json);
+        if ($json || ($needsValue && '' === $content_type)) {
+            $content = self::readBody($rsp, $req);
+            // Symfony's client takes a connection that closes inside the headers for an empty response.
+            if ('' === $content && !is_null($req) && '0' !== $rsp->getHeaderLine('Content-Length')) {
+                throw new APIConnectionException($req, message: 'Connection closed before the response body arrived');
+            }
+
+            return $json ? self::decodeJson($content) : new \ArrayIterator([$content]);
         }
 
-        // The declared length counts the bytes on the wire, so it says nothing about a body that was decoded.
-        $declared = $rsp->getHeaderLine('Content-Length');
-        $length = ctype_digit($declared) && !$rsp->hasHeader('Content-Encoding') ? (int) $declared : null;
+        $length = self::declaredLength($rsp);
 
         if (preg_match(self::JSONL_CONTENT_TYPE, subject: $content_type)) {
             $it = self::streamIterator($body, $req, $length);
@@ -705,6 +725,31 @@ final class Util
 
         // "a/b/." and "a/b/.." name directories, so keep the trailing slash.
         return '' !== $result && ('.' === $last || '..' === $last) ? $result.'/' : $result;
+    }
+
+    private static function readBody(
+        ResponseInterface $rsp,
+        #[\SensitiveParameter]
+        ?RequestInterface $req = null
+    ): string {
+        $stream = $rsp->getBody();
+        if ('http' === $stream->getMetadata('wrapper_type')) {
+            return implode('', iterator_to_array(self::bodyIterator($rsp, $req), preserve_keys: false));
+        }
+
+        try {
+            return $stream->getContents();
+        } catch (\RuntimeException $e) {
+            throw is_null($req) ? $e : new APIConnectionException($req, previous: $e, message: 'Connection dropped while reading the response');
+        }
+    }
+
+    private static function declaredLength(ResponseInterface $rsp): ?int
+    {
+        // The declared length counts the bytes on the wire, so it says nothing about a body that was decoded.
+        $declared = $rsp->getHeaderLine('Content-Length');
+
+        return ctype_digit($declared) && !$rsp->hasHeader('Content-Encoding') ? (int) $declared : null;
     }
 
     /**
