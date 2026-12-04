@@ -5,6 +5,7 @@ namespace Tests\Lib\Middleware;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Lib\Middleware\BetaFallbackState;
 use Anthropic\Lib\Middleware\RefusalFallbackMiddleware;
@@ -105,6 +106,17 @@ class RefusalFallbackStreamingTest extends TestCase
         $this->assertCount(1, $deltas);
         // B's message_start carries no `input_transformations`, so nothing is forwarded.
         $this->assertArrayNotHasKey('input_transformations', $deltas[0]);
+    }
+
+    public function testDroppedStreamRaisesConnectionException(): void
+    {
+        $whole = self::streamB();
+        $this->serve(self::sseResponse(substr($whole, 0, -20))->withHeader('Content-Length', (string) strlen($whole)));
+        $client = $this->makeClient(new RefusalFallbackMiddleware(self::FALLBACKS));
+
+        $this->expectException(APIConnectionException::class);
+
+        self::collect($this->createStream($client));
     }
 
     public function testUsageIterationsIsTheTwoEntryServerShape(): void

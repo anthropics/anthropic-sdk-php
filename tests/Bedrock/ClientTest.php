@@ -4,6 +4,7 @@ namespace Tests\Bedrock;
 
 use Anthropic\Bedrock\BedrockMiddleware;
 use Anthropic\Bedrock\Client;
+use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
@@ -11,6 +12,9 @@ use Anthropic\Services\Beta\Bedrock\BedrockAgentsService;
 use Anthropic\Services\Beta\BedrockService;
 use Anthropic\Services\Beta\FilesService;
 use Anthropic\Services\BetaService;
+use GuzzleHttp\Psr7\FnStream;
+use GuzzleHttp\Psr7\Response;
+use GuzzleHttp\Psr7\Utils;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -18,6 +22,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamInterface;
 
 /**
  * @internal
@@ -550,6 +555,88 @@ final class ClientTest extends TestCase
         yield 'x;..' => ['x;..', '/model/x;..'];
 
         yield 'a;b/c' => ['a;b/c', '/model/a;b%2Fc'];
+    }
+
+    #[DataProvider('droppedStreams')]
+    public function testDroppedStreamRaisesConnectionException(StreamInterface $body): void
+    {
+        $this->transporter->setDefaultResponse(new Response(200, ['Content-Type' => 'application/vnd.amazon.eventstream'], $body));
+        $client = Client::withApiKey(apiKey: 'test-bedrock-api-key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter]);
+        $events = $client->messages->createStream(maxTokens: 1024, messages: [], model: 'm')->getIterator();
+
+        $this->assertSame('message_stop', $events->current()->type);
+
+        try {
+            $events->next();
+            $this->fail('Expected APIConnectionException');
+        } catch (APIConnectionException $e) {
+            $this->assertSame('/model/m/invoke-with-response-stream', $e->request->getUri()->getPath());
+            $this->assertSame('', $e->request->getHeaderLine('authorization'));
+        }
+    }
+
+    /** @return iterable<string, array{StreamInterface}> */
+    public static function droppedStreams(): iterable
+    {
+        $chunk = self::eventStreamMessage(
+            [':message-type' => 'event', ':event-type' => 'chunk'],
+            ['bytes' => base64_encode('{"type":"message_stop"}')],
+        );
+
+        $whole = Utils::streamFor($chunk);
+
+        yield 'the read fails' => [FnStream::decorate($whole, [
+            'eof' => static fn () => false,
+            'read' => static fn (int $length) => $whole->tell() < strlen($chunk) ? $whole->read($length) : throw new \RuntimeException('Unable to read from stream'),
+        ])];
+
+        yield 'the body ends inside an event' => [Utils::streamFor($chunk.substr($chunk, 0, -8))];
+    }
+
+    public function testErrorSentInTheStreamKeepsItsType(): void
+    {
+        $body = self::eventStreamMessage([':message-type' => 'exception', ':exception-type' => 'throttlingException'], ['message' => 'Too many requests']);
+        $this->transporter->setDefaultResponse(new Response(200, ['Content-Type' => 'application/vnd.amazon.eventstream'], $body));
+        $client = Client::withApiKey(apiKey: 'test-bedrock-api-key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter]);
+
+        try {
+            foreach ($client->messages->createStream(maxTokens: 1024, messages: [], model: 'm') as $_);
+            $this->fail('Expected APIStatusException');
+        } catch (APIStatusException $e) {
+            $this->assertSame(['type' => 'error', 'error' => ['type' => 'throttlingException', 'message' => 'Too many requests']], $e->body);
+        }
+    }
+
+    public function testDroppedCountTokensResponseRaisesConnectionException(): void
+    {
+        $dropped = new \RuntimeException('Unable to read from stream');
+        $body = FnStream::decorate(Utils::streamFor(), ['__toString' => static fn () => throw $dropped]);
+        $this->transporter->setDefaultResponse(new Response(200, ['Content-Type' => 'application/json'], $body));
+        $client = Client::withApiKey(apiKey: 'test-bedrock-api-key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter]);
+
+        try {
+            $client->messages->countTokens(messages: [], model: 'm');
+            $this->fail('Expected APIConnectionException');
+        } catch (APIConnectionException $e) {
+            $this->assertSame($dropped, $e->getPrevious());
+        }
+    }
+
+    /**
+     * @param array<string,string> $headers
+     * @param array<string,string> $payload
+     */
+    private static function eventStreamMessage(array $headers, array $payload): string
+    {
+        $encodedHeaders = '';
+        foreach ($headers as $name => $value) {
+            $encodedHeaders .= pack('C', strlen($name)).$name.pack('Cn', 7, strlen($value)).$value;
+        }
+        $encodedPayload = json_encode($payload, flags: Util::JSON_ENCODE_FLAGS);
+        $prelude = pack('NN', 16 + strlen($encodedHeaders) + strlen($encodedPayload), strlen($encodedHeaders));
+        $message = $prelude.pack('N', crc32($prelude)).$encodedHeaders.$encodedPayload;
+
+        return $message.pack('N', crc32($message));
     }
 
     private function getLastRequest(): RequestInterface

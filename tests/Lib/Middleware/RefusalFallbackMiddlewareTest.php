@@ -11,6 +11,7 @@ use Anthropic\Beta\Messages\BetaThinkingConfigEnabled;
 use Anthropic\Client;
 use Anthropic\Core\Conversion;
 use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Exceptions\InternalServerException;
 use Anthropic\Core\Util;
@@ -18,6 +19,8 @@ use Anthropic\Lib\Helpers\StainlessHelperHeader;
 use Anthropic\Lib\Middleware\BetaFallbackState;
 use Anthropic\Lib\Middleware\RefusalFallbackMiddleware;
 use Anthropic\RequestOptions;
+use GuzzleHttp\Psr7\FnStream;
+use GuzzleHttp\Psr7\Utils;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -1190,6 +1193,36 @@ class RefusalFallbackMiddlewareTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
 
         new RefusalFallbackMiddleware([['max_tokens' => 2048]]);
+    }
+
+    /** @param list<ResponseInterface> $served */
+    #[DataProvider('servedBeforeTheDrop')]
+    public function testDroppedResponseRaisesConnectionException(array $served): void
+    {
+        $dropped = new \RuntimeException('Unable to read from stream');
+        $unreadable = FnStream::decorate(Utils::streamFor(), [
+            'getContents' => static fn () => throw $dropped,
+            '__toString' => static fn () => throw $dropped,
+        ]);
+        foreach ([...$served, self::message(self::FALLBACK)->withBody($unreadable)] as $response) {
+            $this->transporter->addResponse($response);
+        }
+
+        try {
+            $this->create($this->client());
+            $this->fail('should raise APIConnectionException');
+        } catch (APIConnectionException $e) {
+            $this->assertSame($dropped, $e->getPrevious());
+            $this->assertCount(count($served) + 1, $this->transporter->getRequests());
+        }
+    }
+
+    /** @return iterable<string, array{list<ResponseInterface>}> */
+    public static function servedBeforeTheDrop(): iterable
+    {
+        yield 'nothing' => [[]];
+
+        yield 'a refusal' => [[self::refusal(model: self::PRIMARY, token: 'tok_1')]];
     }
 
     /**
