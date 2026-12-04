@@ -15,6 +15,9 @@ use Anthropic\Core\Conversion\EnumOf;
  */
 final class Conversion
 {
+    // PHP reserves these names, so none is a class, and `is_a` with `allow_string` would run the autoloaders on each.
+    private const BUILT_IN_TYPES = ['mixed', 'null', 'bool', 'int', 'float', 'string'];
+
     public static function dump_unknown(mixed $value, DumpState $state): mixed
     {
         if (is_array($value)) {
@@ -58,6 +61,10 @@ final class Conversion
             return $value;
         }
 
+        if (in_array($target, haystack: self::BUILT_IN_TYPES, strict: true)) {
+            return self::tryConvert($target, value: $value, state: $state);
+        }
+
         if (is_a($target, class: ConverterSource::class, allow_string: true)) {
             $target = $target::converter();
         }
@@ -80,6 +87,12 @@ final class Conversion
     {
         if ($target instanceof Converter) {
             return $target->dump($value, state: $state);
+        }
+
+        if (in_array($target, haystack: self::BUILT_IN_TYPES, strict: true)) {
+            self::tryConvert($target, value: $value, state: $state);
+
+            return self::dump_unknown($value, state: $state);
         }
 
         if (is_a($target, class: ConverterSource::class, allow_string: true)) {

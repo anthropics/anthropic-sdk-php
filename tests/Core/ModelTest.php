@@ -739,4 +739,25 @@ class ModelTest extends TestCase
         $this->assertSame($chip, $chips[0] ?? null);
         $this->assertSame('FAKE_pin', $pinCode);
     }
+
+    #[Test]
+    public function testBuiltInTypeNamesAreNotAskedOfTheAutoloaders(): void
+    {
+        $asked = [];
+        $autoloader = static function (string $class) use (&$asked): void {
+            $asked[] = $class;
+        };
+        spl_autoload_register($autoloader);
+
+        try {
+            foreach (['mixed', 'null', 'bool', 'int', 'float', 'string'] as $type) {
+                Conversion::coerce($type, value: null);
+                Conversion::dump($type, value: null);
+            }
+        } finally {
+            spl_autoload_unregister($autoloader);
+        }
+
+        $this->assertSame([], $asked);
+    }
 }
