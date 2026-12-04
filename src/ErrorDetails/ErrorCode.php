@@ -220,6 +220,8 @@ enum ErrorCode: string
 
     case HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE = 'human_review_on_with_external_storage';
 
+    case STORAGE_CAPACITY_REACHED = 'storage_capacity_reached';
+
     case STORAGE_NOT_ATTACHABLE = 'storage_not_attachable';
 
     case TRANSCRIPTS_STORAGE_REQUIRED = 'transcripts_storage_required';

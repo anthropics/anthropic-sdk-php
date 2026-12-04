@@ -13,6 +13,7 @@ use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageNotAvailableExcep
 use Anthropic\Beta\Organization\ExternalStorage\GrantRequiredException;
 use Anthropic\Beta\Organization\ExternalStorage\InvalidStorageARNException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageAttachLimitReachedException;
+use Anthropic\Beta\Organization\ExternalStorage\StorageCapacityReachedException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageChangedConcurrentlyException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageNotAttachableException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageProfileStillRequiredException;
@@ -123,6 +124,7 @@ final class WorkspacesService implements WorkspacesContract
      * @throws InvalidStorageARNException
      * @throws KeyProfileMismatchException
      * @throws BetaOrganizationNotEligibleException
+     * @throws StorageCapacityReachedException
      * @throws StorageNotAttachableException
      * @throws StorageProfileMismatchException
      * @throws StorageVerificationFailedException
@@ -227,6 +229,7 @@ final class WorkspacesService implements WorkspacesContract
      * @throws KeyProfileMismatchException
      * @throws BetaOrganizationNotEligibleException
      * @throws StorageAttachLimitReachedException
+     * @throws StorageCapacityReachedException
      * @throws StorageNotAttachableException
      * @throws StorageProfileMismatchException
      * @throws StorageProfileStillRequiredException

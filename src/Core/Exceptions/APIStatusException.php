@@ -48,6 +48,7 @@ use Anthropic\Beta\Organization\ExternalStorage\InvalidStorageARNException;
 use Anthropic\Beta\Organization\ExternalStorage\ProviderNotAllowedException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageAlreadyRegisteredException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageAttachLimitReachedException;
+use Anthropic\Beta\Organization\ExternalStorage\StorageCapacityReachedException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageChangedConcurrentlyException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageNotAttachableException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageProfileStillRequiredException;
@@ -240,6 +241,7 @@ class APIStatusException extends APIException
         '400 settings_history_limit_exceeded' => BetaSettingsHistoryLimitExceededException::class,
         '400 slack_channel_set_up_settings_refused' => SlackChannelSetUpSettingsRefusedException::class,
         '400 storage_attach_limit_reached' => StorageAttachLimitReachedException::class,
+        '400 storage_capacity_reached' => StorageCapacityReachedException::class,
         '400 storage_not_approved' => BetaStorageNotApprovedException::class,
         '400 storage_not_attachable' => StorageNotAttachableException::class,
         '400 storage_profile_mismatch' => StorageProfileMismatchException::class,
