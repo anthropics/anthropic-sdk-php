@@ -202,6 +202,7 @@ interface WorkspacesContract
      * @param int $limit Query param: Number of items to return per page.
      *
      * Defaults to `20`. Ranges from `1` to `1000`.
+     * @param list<string> $userProfileIDs Query param: Only the Workspaces with one of these user profiles (`uprof_...`) attached. At most 10 IDs. `before_id` isn't accepted with this filter; page forward with `after_id`.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional. Send `efs-2026-10-01` in this header to use this endpoint's beta features: additional parameters, accepted values and response fields.
      * @param RequestOpts|null $requestOptions
      *
@@ -216,6 +217,7 @@ interface WorkspacesContract
         ?bool $includeArchived = null,
         ?bool $includeDefault = null,
         ?int $limit = null,
+        ?array $userProfileIDs = null,
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,
     ): Page;

@@ -21,6 +21,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   includeArchived?: bool|null,
  *   includeDefault?: bool|null,
  *   limit?: int|null,
+ *   userProfileIDs?: list<string>|null,
  * }
  */
 final class WorkspaceListParams implements BaseModel
@@ -69,6 +70,14 @@ final class WorkspaceListParams implements BaseModel
     #[Optional]
     public ?int $limit;
 
+    /**
+     * Only the Workspaces with one of these user profiles (`uprof_...`) attached. At most 10 IDs. `before_id` isn't accepted with this filter; page forward with `after_id`.
+     *
+     * @var list<string>|null $userProfileIDs
+     */
+    #[Optional(list: 'string')]
+    public ?array $userProfileIDs;
+
     public function __construct()
     {
         $this->initialize();
@@ -80,6 +89,7 @@ final class WorkspaceListParams implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param list<string>|null $ids
+     * @param list<string>|null $userProfileIDs
      */
     public static function with(
         ?string $afterID = null,
@@ -88,6 +98,7 @@ final class WorkspaceListParams implements BaseModel
         ?bool $includeArchived = null,
         ?bool $includeDefault = null,
         ?int $limit = null,
+        ?array $userProfileIDs = null,
     ): self {
         $self = new self;
 
@@ -97,6 +108,7 @@ final class WorkspaceListParams implements BaseModel
         null !== $includeArchived && $self['includeArchived'] = $includeArchived;
         null !== $includeDefault && $self['includeDefault'] = $includeDefault;
         null !== $limit && $self['limit'] = $limit;
+        null !== $userProfileIDs && $self['userProfileIDs'] = $userProfileIDs;
 
         return $self;
     }
@@ -167,6 +179,19 @@ final class WorkspaceListParams implements BaseModel
     {
         $self = clone $this;
         $self['limit'] = $limit;
+
+        return $self;
+    }
+
+    /**
+     * Only the Workspaces with one of these user profiles (`uprof_...`) attached. At most 10 IDs. `before_id` isn't accepted with this filter; page forward with `after_id`.
+     *
+     * @param list<string> $userProfileIDs
+     */
+    public function withUserProfileIDs(array $userProfileIDs): self
+    {
+        $self = clone $this;
+        $self['userProfileIDs'] = $userProfileIDs;
 
         return $self;
     }

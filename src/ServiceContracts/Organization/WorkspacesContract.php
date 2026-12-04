@@ -141,6 +141,7 @@ interface WorkspacesContract
      * @param int $limit Number of items to return per page.
      *
      * Defaults to `20`. Ranges from `1` to `1000`.
+     * @param list<string> $userProfileIDs Only the Workspaces with one of these user profiles (`uprof_...`) attached. At most 10 IDs. `before_id` isn't accepted with this filter; page forward with `after_id`.
      * @param RequestOpts|null $requestOptions
      *
      * @return Page<Workspace>
@@ -154,6 +155,7 @@ interface WorkspacesContract
         ?bool $includeArchived = null,
         ?bool $includeDefault = null,
         ?int $limit = null,
+        ?array $userProfileIDs = null,
         RequestOptions|array|null $requestOptions = null,
     ): Page;
 

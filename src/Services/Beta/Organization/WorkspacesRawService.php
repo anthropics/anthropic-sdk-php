@@ -280,6 +280,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      *   includeArchived?: bool,
      *   includeDefault?: bool,
      *   limit?: int,
+     *   userProfileIDs?: list<string>,
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      * }|WorkspaceListParams $params
      * @param RequestOpts|null $requestOptions
@@ -304,6 +305,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 'includeArchived',
                 'includeDefault',
                 'limit',
+                'userProfileIDs',
             ],
         );
 
@@ -321,6 +323,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     'beforeID' => 'before_id',
                     'includeArchived' => 'include_archived',
                     'includeDefault' => 'include_default',
+                    'userProfileIDs' => 'user_profile_ids',
                 ],
             ),
             headers: Util::array_transform_keys(
@@ -339,6 +342,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     'include_archived',
                     'include_default',
                     'limit',
+                    'user_profile_ids',
                 ],
             )),
             convert: Workspace::class,
