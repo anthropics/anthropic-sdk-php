@@ -207,6 +207,11 @@ final class MessageAccumulator
         }
 
         $block = self::wireShape($event['content_block'] ?? null) ?? [];
+        $input = $block['input'] ?? null;
+        if ($input instanceof \stdClass && [] === get_object_vars($input)) {
+            // Typed events serialize an empty map as an object; the message model expects an array.
+            $block['input'] = [];
+        }
         $content[] = $block;
         $snapshot = $this->snapshot ?? [];
         $snapshot['content'] = $content;

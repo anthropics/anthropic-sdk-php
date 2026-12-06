@@ -10,12 +10,14 @@ use Anthropic\Beta\Messages\BetaOutputTokensDetails;
 use Anthropic\Beta\Messages\BetaRawMessageDeltaEvent;
 use Anthropic\Beta\Messages\BetaRawMessageDeltaEvent\Delta;
 use Anthropic\Client;
+use Anthropic\Core\Conversion;
 use Anthropic\Lib\Streaming\MessageAccumulator;
 use Anthropic\Messages\RawContentBlockDeltaEvent;
 use Anthropic\Messages\RawContentBlockStartEvent;
 use Anthropic\Messages\RawMessageDeltaEvent;
 use Anthropic\Messages\RawMessageDeltaEvent\Delta as MessageDelta;
 use Anthropic\Messages\RawMessageStartEvent;
+use Anthropic\Messages\ToolUseBlock;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -129,6 +131,48 @@ class MessageAccumulatorTest extends TestCase
         ;
 
         $this->assertSame([], (array) self::blockField($accumulator->message()->jsonSerialize(), index: 0, field: 'input'));
+    }
+
+    #[DataProvider('toolInputFragments')]
+    public function testTypedToolInputPlaceholderIsReadable(string $fragment): void
+    {
+        $start = Conversion::coerce(RawContentBlockStartEvent::class, value: [
+            'type' => 'content_block_start',
+            'index' => 0,
+            'content_block' => [
+                'type' => 'tool_use',
+                'id' => 'toolu_1',
+                'caller' => ['type' => 'direct'],
+                'name' => 'get_time',
+                'input' => (object) [],
+            ],
+        ]);
+        $accumulator = MessageAccumulator::forMessages()
+            ->accumulate(['type' => 'message_start', 'message' => self::startMessage()])
+            ->accumulate($start)
+            ->accumulate(RawContentBlockDeltaEvent::with(
+                delta: ['type' => 'input_json_delta', 'partialJSON' => $fragment],
+                index: 0,
+            ))
+        ;
+
+        $block = $accumulator->message()->content[0];
+        $this->assertInstanceOf(ToolUseBlock::class, $block);
+        $this->assertSame([], $block->input);
+
+        $accumulator->accumulate(['type' => 'content_block_stop', 'index' => 0]);
+        $block = $accumulator->message()->content[0];
+        $this->assertInstanceOf(ToolUseBlock::class, $block);
+        $this->assertSame([], $block->input);
+        $this->assertSame('{}', json_encode($block->jsonSerialize()['input']));
+    }
+
+    /** @return iterable<string,array{string}> */
+    public static function toolInputFragments(): iterable
+    {
+        yield 'empty' => [''];
+
+        yield 'truncated' => ['{"q":'];
     }
 
     public function testMessageDeltaAppliesContainerAndEveryUsageField(): void
