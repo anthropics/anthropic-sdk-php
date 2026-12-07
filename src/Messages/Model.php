@@ -66,13 +66,6 @@ enum Model: string
     /** Powerful intelligence for long-running agents and coding */
     case CLAUDE_OPUS_4_7 = 'claude-opus-4-7';
 
-    /**
-     * New class of intelligence, strongest in coding and cybersecurity
-     *
-     * @deprecated Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-     */
-    case CLAUDE_MYTHOS_PREVIEW = 'claude-mythos-preview';
-
     /** Powerful intelligence for long-running agents and coding */
     case CLAUDE_OPUS_4_6 = 'claude-opus-4-6';
 
