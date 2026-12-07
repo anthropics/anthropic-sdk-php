@@ -1,5 +1,68 @@
 # Changelog
 
+## [1.18.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.17.0...v1.18.0) (2026-12-07)
+
+### Features
+
+* **api:** add plugin_id to organization skills analytics
+* **api:** add policy attestations and eligibility lists to beta user profiles
+
+  The beta user profiles resource no longer sends a beta value by default and has the same fields as the generally available resource, plus policy_attestations. It keeps the enrollment URL method.
+
+  Added: policy_attestations, eligibility list methods (list, retrieve, download), programs, enforcement_status, enforcement_actions and a filter on enforcement status when listing.
+
+  Removed: trust_grants and its type, external_id and external_user_onboarded_at. Use programs, external_user_details.reference_id and external_user_details.onboarded_at.
+
+  To read or write policy_attestations, pass the beta value platform-efs-attestation-2026-11-05. Each value is an object, or null to withdraw it. The eligibility list methods send that beta value themselves. Passing user-profiles-2026-08-18 or user-profiles-2026-09-04 returns that older format, which these types do not describe.
+
+* **api:** add storage_capacity_reached error code on workspaces
+* **api:** add typed errors for the eligibility list methods
+* **api:** add user_profile_ids filter to list workspaces
+
+
+### Bug Fixes
+
+* **api:** mark more credentials and credential-bearing URLs as sensitive
+
+  Covers webhook endpoint URLs and signing secrets, the organization tunnel token, the self-hosted work secret, the Messages MCP server URL and token, and user profile URLs.
+
+* **client:** raise APIConnectionException for more dropped connections
+
+  A connection that drops now raises `APIConnectionException` in these places too:
+
+  - A token request, for workload identity federation or with a refresh token. It raised `OAuthException` with status 0, or a plain `RuntimeException` with some HTTP clients, so code that catches `OAuthException` to handle a dropped connection has to catch `APIConnectionException`. A token request that is refused still raises `OAuthException` with its status, even when the body of the response is cut off.
+  - A Bedrock stream, which raised `APIStatusException` with the type `api_error`. An error that Bedrock sends in the stream keeps its type.
+  - A Bedrock `countTokens` call and a message that `RefusalFallbackMiddleware` reads, which raised a plain `RuntimeException` with some HTTP clients.
+  - A stream that `RefusalFallbackMiddleware` reads and that ends short of its `Content-Length`, which ended as if it were complete.
+
+* **client:** raise the connection error when a response body is cut off
+
+  With some HTTP clients, such as Symfony's, a response whose connection dropped raised a plain `RuntimeException`. It now raises `APIConnectionException`. An API error whose body is cut off raises the exception for its status, such as `BadRequestException`, and is retried as that status says.
+  With Guzzle, a stream whose connection drops inside the response's headers is now sent again, and raises `APIConnectionException` if that doesn't help. It used to end with no events.
+
+* **client:** read error fields even when an app function shares their name
+* **pagination:** auto-paging continues past an empty page while last_id is set
+
+
+### Performance Improvements
+
+* **client:** stop running autoloaders on built-in type names
+
+
+### Chores
+
+* **docs:** clarify that a service account's roles limit its org:admin token
+* **docs:** clarify when a user profile can be deleted
+* **docs:** correct the availability note on the project usage endpoint
+* **docs:** reword Claude Code managed settings descriptions
+* **docs:** update telemetry destination descriptions
+* **tests:** use the API examples' values for maps of any values in generated tests
+
+
+### Documentation
+
+* **api:** say which user a compliance review item's actor names
+
 ## [1.17.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.16.0...v1.17.0) (2026-12-03)
 
 ### Features
