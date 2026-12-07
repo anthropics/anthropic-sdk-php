@@ -18,7 +18,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * The API returns 404 when the workspace isn't on the list. A destination whose `workspaces.type` is `all` doesn't have a list, so the API returns 400.
  *
- * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
+ * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
  *
  * @see Anthropic\Services\Beta\Organization\TelemetryDestinations\WorkspacesService::remove()
  *

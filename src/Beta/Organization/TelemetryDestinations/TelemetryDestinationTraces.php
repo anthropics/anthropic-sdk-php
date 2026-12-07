@@ -40,7 +40,7 @@ final class TelemetryDestinationTraces implements BaseModel
     /**
      * The full URL that the API posts traces to, exactly as registered, or `null` if the destination doesn't have one.
      *
-     * When it is `null`, the API posts traces to `endpoint_url` with `/v1/traces` appended.
+     * When it is `null`, the API posts traces to the destination's `endpoint_url` with `/v1/traces` appended.
      */
     #[Required('endpoint_url')]
     public ?string $endpointURL;
@@ -129,7 +129,7 @@ final class TelemetryDestinationTraces implements BaseModel
     /**
      * The full URL that the API posts traces to, exactly as registered, or `null` if the destination doesn't have one.
      *
-     * When it is `null`, the API posts traces to `endpoint_url` with `/v1/traces` appended.
+     * When it is `null`, the API posts traces to the destination's `endpoint_url` with `/v1/traces` appended.
      */
     public function withEndpointURL(?string $endpointURL): self
     {

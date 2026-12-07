@@ -19,7 +19,7 @@ use Anthropic\Core\Conversion\MapOf;
  *
  * If another request changes the destination while the update runs, the API returns a 409 `conflict_error`. Read the destination again, then retry the update.
  *
- * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health) to learn more about changing a destination.
+ * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health) to learn more about changing a destination.
  *
  * @see Anthropic\Services\Beta\Organization\TelemetryDestinationsService::update()
  *

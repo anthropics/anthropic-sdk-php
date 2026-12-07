@@ -45,7 +45,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
      *
      * The destination starts in state `enabled`. An organization can have at most 10 destinations, including disabled ones.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#add-a-destination) to learn more about adding a destination.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#add-a-destination) to learn more about adding a destination.
      *
      * @param array{
      *   endpointURL: string,
@@ -104,7 +104,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
      *
      * Read a destination's configuration, state, and most recent delivery results.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health) to learn how the API delivers spans and when it disables a destination.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health) to learn how the API delivers spans and when it disables a destination.
      *
      * @param string $destinationID ID of the destination (`tdst_...`).
      * @param array{
@@ -161,7 +161,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
      *
      * If another request changes the destination while the update runs, the API returns a 409 `conflict_error`. Read the destination again, then retry the update.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health) to learn more about changing a destination.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health) to learn more about changing a destination.
      *
      * @param string $destinationID Path param: ID of the destination (`tdst_...`).
      * @param array{
@@ -225,7 +225,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
      *
      * List the organization's destinations, newest first, optionally only those that cover given workspaces.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#set-up-api-tracing) to learn more about destinations.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api) to learn more about destinations.
      *
      * @param array{
      *   limit?: int,
@@ -288,7 +288,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
      *
      * The API stops sending spans to the destination. The spans of the workspaces it covered still go to the other destinations that cover them. A deleted destination can't be read, listed, or restored.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health) to learn more about managing a destination.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health) to learn more about managing a destination.
      *
      * @param string $destinationID ID of the destination (`tdst_...`).
      * @param array{
