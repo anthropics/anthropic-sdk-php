@@ -42,8 +42,7 @@ final class ProjectsService implements ProjectsContract
      * `/apps/chat/projects` instead. Use `group_by[]` to break projects out per
      * member or per RBAC group, and `filter[]` to scope results; the parameter
      * descriptions list the supported dimensions. Available to organizations on
-     * a Claude Enterprise plan that have these projects turned on; other
-     * organizations get a 404. Requires an API key with the `read:analytics`
+     * a Claude Enterprise plan. Requires an API key with the `read:analytics`
      * scope.
      *
      * @param string|null $date UTC date in YYYY-MM-DD format. The day to get project activity for. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.

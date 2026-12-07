@@ -7,6 +7,7 @@ namespace Anthropic\Services\Beta;
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\UserProfiles\BetaDeletedUserProfile;
 use Anthropic\Beta\UserProfiles\BetaUserProfile;
+use Anthropic\Beta\UserProfiles\BetaUserProfileEnforcementStatus;
 use Anthropic\Beta\UserProfiles\BetaUserProfileEnrollmentURL;
 use Anthropic\Beta\UserProfiles\BetaUserProfileExternalUserDetailsParams;
 use Anthropic\Beta\UserProfiles\UserProfileCreateEnrollmentURLParams;
@@ -31,6 +32,7 @@ use Anthropic\ServiceContracts\Beta\UserProfilesRawContract;
  * Register the end customers that your platform serves, so each request can name who it's for. To get started, see the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/user-profiles).
  *
  * @phpstan-import-type BetaUserProfileExternalUserDetailsParamsShape from \Anthropic\Beta\UserProfiles\BetaUserProfileExternalUserDetailsParams
+ * @phpstan-import-type BetaUserProfilePolicyAttestationParamsShape from \Anthropic\Beta\UserProfiles\BetaUserProfilePolicyAttestationParams
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
  */
 final class UserProfilesRawService implements UserProfilesRawContract
@@ -50,11 +52,10 @@ final class UserProfilesRawService implements UserProfilesRawContract
      *
      * @param array{
      *   accessType?: AccessType|value-of<AccessType>,
-     *   externalID?: string|null,
      *   externalUserDetails?: BetaUserProfileExternalUserDetailsParams|BetaUserProfileExternalUserDetailsParamsShape,
-     *   externalUserOnboardedAt?: \DateTimeInterface,
      *   metadata?: array<string,string>,
      *   name?: string|null,
+     *   policyAttestations?: array<string,BetaUserProfilePolicyAttestationParamsShape|null>,
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      *   workspaceID?: string,
      * }|UserProfileCreateParams $params
@@ -88,10 +89,9 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'user-profiles-2026-08-18']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
+            options: $options->withQualifiers([
+                'beta' => 'true',
+            ])->withApiCall(new ApiCallInfo(
                 name: 'anthropic.user_profiles.create',
                 route: '/v1/user_profiles',
                 createdId: 'anthropic.user_profile.id',
@@ -138,10 +138,9 @@ final class UserProfilesRawService implements UserProfilesRawContract
                     'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'user-profiles-2026-08-18']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
+            options: $options->withQualifiers([
+                'beta' => 'true',
+            ])->withApiCall(new ApiCallInfo(
                 name: 'anthropic.user_profiles.retrieve',
                 route: '/v1/user_profiles/{user_profile_id}',
                 attributes: ['anthropic.user_profile.id' => $userProfileID],
@@ -160,11 +159,10 @@ final class UserProfilesRawService implements UserProfilesRawContract
      * @param string $userProfileID Path param: The ID of the user profile to update (`uprof_...`).
      * @param array{
      *   accessType?: UserProfileUpdateParams\AccessType|value-of<UserProfileUpdateParams\AccessType>|null,
-     *   externalID?: string|null,
      *   externalUserDetails?: BetaUserProfileExternalUserDetailsParams|BetaUserProfileExternalUserDetailsParamsShape,
-     *   externalUserOnboardedAt?: \DateTimeInterface,
      *   metadata?: array<string,string>,
      *   name?: string|null,
+     *   policyAttestations?: array<string,BetaUserProfilePolicyAttestationParamsShape|null>,
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      *   workspaceID?: string,
      * }|UserProfileUpdateParams $params
@@ -199,10 +197,9 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'user-profiles-2026-08-18']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
+            options: $options->withQualifiers([
+                'beta' => 'true',
+            ])->withApiCall(new ApiCallInfo(
                 name: 'anthropic.user_profiles.update',
                 route: '/v1/user_profiles/{user_profile_id}',
                 attributes: ['anthropic.user_profile.id' => $userProfileID],
@@ -219,6 +216,7 @@ final class UserProfilesRawService implements UserProfilesRawContract
      * See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/user-profiles) for how to set up and manage profiles.
      *
      * @param array{
+     *   enforcementStatus?: list<BetaUserProfileEnforcementStatus|value-of<BetaUserProfileEnforcementStatus>>,
      *   limit?: int,
      *   order?: Order|value-of<Order>,
      *   orderBy?: OrderBy|value-of<OrderBy>,
@@ -240,7 +238,9 @@ final class UserProfilesRawService implements UserProfilesRawContract
             $params,
             $requestOptions,
         );
-        $query_params = array_flip(['limit', 'order', 'orderBy', 'page']);
+        $query_params = array_flip(
+            ['enforcementStatus', 'limit', 'order', 'orderBy', 'page']
+        );
 
         /** @var array<string,string> */
         $header_params = array_diff_key($parsed, $query_params);
@@ -251,7 +251,7 @@ final class UserProfilesRawService implements UserProfilesRawContract
             path: 'v1/user_profiles',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
-                ['orderBy' => 'order_by']
+                ['enforcementStatus' => 'enforcement_status', 'orderBy' => 'order_by'],
             ),
             headers: Util::array_transform_keys(
                 $header_params,
@@ -259,13 +259,12 @@ final class UserProfilesRawService implements UserProfilesRawContract
                     'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'user-profiles-2026-08-18']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
+            options: $options->withQualifiers([
+                'beta' => 'true',
+            ])->withApiCall(new ApiCallInfo(
                 name: 'anthropic.user_profiles.list',
                 route: '/v1/user_profiles',
-                query: ['limit', 'order', 'order_by', 'page'],
+                query: ['enforcement_status', 'limit', 'order', 'order_by', 'page'],
             )),
             convert: BetaUserProfile::class,
             page: PageCursor::class,
@@ -310,10 +309,9 @@ final class UserProfilesRawService implements UserProfilesRawContract
                     'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'user-profiles-2026-08-18']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
+            options: $options->withQualifiers([
+                'beta' => 'true',
+            ])->withApiCall(new ApiCallInfo(
                 name: 'anthropic.user_profiles.delete',
                 route: '/v1/user_profiles/{user_profile_id}',
                 attributes: ['anthropic.user_profile.id' => $userProfileID],
@@ -360,10 +358,9 @@ final class UserProfilesRawService implements UserProfilesRawContract
                     'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'user-profiles-2026-08-18']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
+            options: $options->withQualifiers([
+                'beta' => 'true',
+            ])->withApiCall(new ApiCallInfo(
                 name: 'anthropic.user_profiles.create_enrollment_url',
                 route: '/v1/user_profiles/{user_profile_id}/enrollment_url',
                 attributes: ['anthropic.user_profile.id' => $userProfileID],

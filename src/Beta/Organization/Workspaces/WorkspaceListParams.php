@@ -22,6 +22,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   includeArchived?: bool|null,
  *   includeDefault?: bool|null,
  *   limit?: int|null,
+ *   userProfileIDs?: list<string>|null,
  *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>|null,
  * }
  */
@@ -72,6 +73,14 @@ final class WorkspaceListParams implements BaseModel
     public ?int $limit;
 
     /**
+     * Only the Workspaces with one of these user profiles (`uprof_...`) attached. At most 10 IDs. `before_id` isn't accepted with this filter; page forward with `after_id`.
+     *
+     * @var list<string>|null $userProfileIDs
+     */
+    #[Optional(list: 'string')]
+    public ?array $userProfileIDs;
+
+    /**
      * Optional. Send `efs-2026-10-01` in this header to use this endpoint's beta features: additional parameters, accepted values and response fields.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
@@ -90,6 +99,7 @@ final class WorkspaceListParams implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param list<string>|null $ids
+     * @param list<string>|null $userProfileIDs
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
      */
     public static function with(
@@ -99,6 +109,7 @@ final class WorkspaceListParams implements BaseModel
         ?bool $includeArchived = null,
         ?bool $includeDefault = null,
         ?int $limit = null,
+        ?array $userProfileIDs = null,
         ?array $betas = null,
     ): self {
         $self = new self;
@@ -109,6 +120,7 @@ final class WorkspaceListParams implements BaseModel
         null !== $includeArchived && $self['includeArchived'] = $includeArchived;
         null !== $includeDefault && $self['includeDefault'] = $includeDefault;
         null !== $limit && $self['limit'] = $limit;
+        null !== $userProfileIDs && $self['userProfileIDs'] = $userProfileIDs;
         null !== $betas && $self['betas'] = $betas;
 
         return $self;
@@ -180,6 +192,19 @@ final class WorkspaceListParams implements BaseModel
     {
         $self = clone $this;
         $self['limit'] = $limit;
+
+        return $self;
+    }
+
+    /**
+     * Only the Workspaces with one of these user profiles (`uprof_...`) attached. At most 10 IDs. `before_id` isn't accepted with this filter; page forward with `after_id`.
+     *
+     * @param list<string> $userProfileIDs
+     */
+    public function withUserProfileIDs(array $userProfileIDs): self
+    {
+        $self = clone $this;
+        $self['userProfileIDs'] = $userProfileIDs;
 
         return $self;
     }

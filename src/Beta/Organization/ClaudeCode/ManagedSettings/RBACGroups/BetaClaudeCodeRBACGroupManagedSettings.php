@@ -56,7 +56,7 @@ final class BetaClaudeCodeRBACGroupManagedSettings implements BaseModel
     public BetaClaudeCodeRBACGroupStatusActive|BetaClaudeCodeRBACGroupStatusDeleted|BetaClaudeCodeRBACGroupStatusUnknown $rbacGroupStatus;
 
     /**
-     * The group's settings document, or `null` if the stored document is damaged and can no longer be read. Replacing it fixes this.
+     * The group's settings document, or `null` if it can no longer be read. Replacing it fixes this.
      *
      * @var array<string,mixed>|null $settings
      */
@@ -162,7 +162,7 @@ final class BetaClaudeCodeRBACGroupManagedSettings implements BaseModel
     }
 
     /**
-     * The group's settings document, or `null` if the stored document is damaged and can no longer be read. Replacing it fixes this.
+     * The group's settings document, or `null` if it can no longer be read. Replacing it fixes this.
      *
      * @param array<string,mixed>|null $settings
      */

@@ -50,7 +50,7 @@ final class BetaComplianceReviewItem implements BaseModel
     public string $id;
 
     /**
-     * For a message, who sent it. Null when no sender was recorded. New types can appear, so accept a type that you don't know.
+     * For a message, who it is attributed to. Null when no sender was recorded. New types can appear, so accept a type that you don't know.
      *
      * @var BetaComplianceReviewActorVariants|null $actor
      */
@@ -184,7 +184,7 @@ final class BetaComplianceReviewItem implements BaseModel
     }
 
     /**
-     * For a message, who sent it. Null when no sender was recorded. New types can appear, so accept a type that you don't know.
+     * For a message, who it is attributed to. Null when no sender was recorded. New types can appear, so accept a type that you don't know.
      *
      * @param BetaComplianceReviewActorShape|null $actor
      */

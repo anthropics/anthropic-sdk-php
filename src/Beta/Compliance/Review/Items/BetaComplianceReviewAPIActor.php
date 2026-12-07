@@ -10,7 +10,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * An API key.
+ * An API key, when the message is attributed to no user or service account.
  *
  * @phpstan-type BetaComplianceReviewAPIActorShape = array{
  *   apiKeyID: string, type: 'api_actor'

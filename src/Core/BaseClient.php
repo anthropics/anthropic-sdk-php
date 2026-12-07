@@ -643,6 +643,11 @@ abstract class BaseClient
 
         // Some clients attach the response whose body failed to arrive; its headers still say whether to retry.
         $interrupted = !is_null($err) && method_exists($err, 'getResponse') ? $err->getResponse() : null;
+        // An error keeps its status when its body is cut off. A BadResponseException has a whole response, which can be another request's, such as one for a token.
+        if (!is_null($err) && !is_a($err, '\GuzzleHttp\Exception\BadResponseException') && $interrupted instanceof ResponseInterface && $interrupted->getStatusCode() >= 400) {
+            $rsp = $interrupted;
+            $code = $rsp->getStatusCode();
+        }
         $toldNotToRetry = $interrupted instanceof ResponseInterface && 'false' === $interrupted->getHeaderLine('x-should-retry');
 
         // A body that cannot seek cannot be replayed, so a retry could send it empty or truncated.

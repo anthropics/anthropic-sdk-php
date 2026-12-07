@@ -56,7 +56,7 @@ final class TelemetryDestinationsService implements TelemetryDestinationsContrac
      *
      * The destination starts in state `enabled`. An organization can have at most 10 destinations, including disabled ones.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#add-a-destination) to learn more about adding a destination.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#add-a-destination) to learn more about adding a destination.
      *
      * @param string $endpointURL Body param: The base URL of your collector's OTLP/HTTP endpoint, for example `https://gateway.example.com`.
      *
@@ -109,7 +109,7 @@ final class TelemetryDestinationsService implements TelemetryDestinationsContrac
      *
      * Read a destination's configuration, state, and most recent delivery results.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health) to learn how the API delivers spans and when it disables a destination.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health) to learn how the API delivers spans and when it disables a destination.
      *
      * @param string $destinationID ID of the destination (`tdst_...`).
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header.
@@ -139,7 +139,7 @@ final class TelemetryDestinationsService implements TelemetryDestinationsContrac
      *
      * If another request changes the destination while the update runs, the API returns a 409 `conflict_error`. Read the destination again, then retry the update.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health) to learn more about changing a destination.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health) to learn more about changing a destination.
      *
      * @param string $destinationID Path param: ID of the destination (`tdst_...`).
      * @param string|null $displayName Body param: New human-readable name, 1 to 255 characters. Null clears it.
@@ -199,7 +199,7 @@ final class TelemetryDestinationsService implements TelemetryDestinationsContrac
      *
      * List the organization's destinations, newest first, optionally only those that cover given workspaces.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#set-up-api-tracing) to learn more about destinations.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api) to learn more about destinations.
      *
      * @param int $limit Query param: Number of destinations to return per page, between 1 and 1,000. Defaults to 20.
      * @param string $page Query param: Opaque cursor from a previous response's `next_page`. Leave it out to get the first page.
@@ -242,7 +242,7 @@ final class TelemetryDestinationsService implements TelemetryDestinationsContrac
      *
      * The API stops sending spans to the destination. The spans of the workspaces it covered still go to the other destinations that cover them. A deleted destination can't be read, listed, or restored.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health) to learn more about managing a destination.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health) to learn more about managing a destination.
      *
      * @param string $destinationID ID of the destination (`tdst_...`).
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header.

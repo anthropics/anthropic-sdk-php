@@ -72,10 +72,9 @@ final class ActionURLsRawService implements ActionURLsRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'user-profiles-2026-08-18']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
+            options: $options->withQualifiers([
+                'beta' => 'true',
+            ])->withApiCall(new ApiCallInfo(
                 name: 'anthropic.user_profiles.action_urls.create',
                 route: '/v1/user_profiles/{user_profile_id}/action_urls',
                 attributes: ['anthropic.user_profile.id' => $userProfileID],

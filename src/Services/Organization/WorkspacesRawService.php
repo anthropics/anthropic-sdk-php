@@ -188,6 +188,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      *   includeArchived?: bool,
      *   includeDefault?: bool,
      *   limit?: int,
+     *   userProfileIDs?: list<string>,
      * }|WorkspaceListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -215,6 +216,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     'beforeID' => 'before_id',
                     'includeArchived' => 'include_archived',
                     'includeDefault' => 'include_default',
+                    'userProfileIDs' => 'user_profile_ids',
                 ],
             ),
             options: $options->withApiCall(new ApiCallInfo(
@@ -227,6 +229,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     'include_archived',
                     'include_default',
                     'limit',
+                    'user_profile_ids',
                 ],
             )),
             convert: Workspace::class,

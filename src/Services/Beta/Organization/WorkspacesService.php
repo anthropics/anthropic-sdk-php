@@ -13,6 +13,7 @@ use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageNotAvailableExcep
 use Anthropic\Beta\Organization\ExternalStorage\GrantRequiredException;
 use Anthropic\Beta\Organization\ExternalStorage\InvalidStorageARNException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageAttachLimitReachedException;
+use Anthropic\Beta\Organization\ExternalStorage\StorageCapacityReachedException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageChangedConcurrentlyException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageNotAttachableException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageProfileStillRequiredException;
@@ -109,7 +110,7 @@ final class WorkspacesService implements WorkspacesContract
      * the underlying key on your cloud KMS; the `external_key_id` stays the same.
      * @param InferenceDataPrivacyCreateParam|InferenceDataPrivacyCreateParamShape|null $inferenceDataPrivacy Body param: Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Requires the `efs-2026-10-01` `anthropic-beta` value. When omitted, `safeguards_storage` and `transcripts_storage` are `internal` and `human_review` is `enabled`. Cannot be null. An Admin API key can't set this field, because it doesn't belong to a user or a service account. Use an API key that belongs to one, or an OAuth token.
      * @param array<string,string>|null $tags Body param: User-defined tags as string key-value pairs. Keys may not begin with `anthropic`.
-     * @param string|null $userProfileID Body param: ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. The user profile can't be replaced or removed later; only deleting the user profile clears it.
+     * @param string|null $userProfileID Body param: ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. The user profile can't be replaced or removed later, and it can't be deleted until every Workspace that has it is archived.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional header to specify the beta version(s) you want to use.
      * @param RequestOpts|null $requestOptions
      *
@@ -123,6 +124,7 @@ final class WorkspacesService implements WorkspacesContract
      * @throws InvalidStorageARNException
      * @throws KeyProfileMismatchException
      * @throws BetaOrganizationNotEligibleException
+     * @throws StorageCapacityReachedException
      * @throws StorageNotAttachableException
      * @throws StorageProfileMismatchException
      * @throws StorageVerificationFailedException
@@ -212,7 +214,7 @@ final class WorkspacesService implements WorkspacesContract
      * @param InferenceDataPrivacyUpdateParam|InferenceDataPrivacyUpdateParamShape|null $inferenceDataPrivacy Body param: Changes to where the Workspace's retained inference data and transcript copies go, and to whether Anthropic's human review applies. Requires the `efs-2026-10-01` `anthropic-beta` value. An omitted member is unchanged. Cannot be null. An Admin API key can't set this field, because it doesn't belong to a user or a service account. Use an API key that belongs to one, or an OAuth token.
      * @param string $name Body param: Name of the Workspace.
      * @param array<string,string|null>|null $tags Body param: User-defined tags as string key-value pairs. Keys may not begin with `anthropic`.
-     * @param string $userProfileID Body param: ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. Once set, it can't be replaced or removed (sending the same ID again changes nothing); only deleting the user profile clears it. It can't be set on a Workspace whose External Key isn't bound to this user profile. The default Workspace can't have a user profile.
+     * @param string $userProfileID Body param: ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. Once set, it can't be replaced or removed (sending the same ID again changes nothing), and the user profile can't be deleted until every Workspace that has it is archived. It can't be set on a Workspace whose External Key isn't bound to this user profile. The default Workspace can't have a user profile.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional. Send `efs-2026-10-01` in this header to use this endpoint's beta features: additional parameters, accepted values and response fields.
      * @param RequestOpts|null $requestOptions
      *
@@ -227,6 +229,7 @@ final class WorkspacesService implements WorkspacesContract
      * @throws KeyProfileMismatchException
      * @throws BetaOrganizationNotEligibleException
      * @throws StorageAttachLimitReachedException
+     * @throws StorageCapacityReachedException
      * @throws StorageNotAttachableException
      * @throws StorageProfileMismatchException
      * @throws StorageProfileStillRequiredException
@@ -287,6 +290,7 @@ final class WorkspacesService implements WorkspacesContract
      * @param int $limit Query param: Number of items to return per page.
      *
      * Defaults to `20`. Ranges from `1` to `1000`.
+     * @param list<string> $userProfileIDs Query param: Only the Workspaces with one of these user profiles (`uprof_...`) attached. At most 10 IDs. `before_id` isn't accepted with this filter; page forward with `after_id`.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional. Send `efs-2026-10-01` in this header to use this endpoint's beta features: additional parameters, accepted values and response fields.
      * @param RequestOpts|null $requestOptions
      *
@@ -301,6 +305,7 @@ final class WorkspacesService implements WorkspacesContract
         ?bool $includeArchived = null,
         ?bool $includeDefault = null,
         ?int $limit = null,
+        ?array $userProfileIDs = null,
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,
     ): Page {
@@ -312,6 +317,7 @@ final class WorkspacesService implements WorkspacesContract
                 'includeArchived' => $includeArchived,
                 'includeDefault' => $includeDefault,
                 'limit' => $limit,
+                'userProfileIDs' => $userProfileIDs,
                 'betas' => $betas,
             ],
         );

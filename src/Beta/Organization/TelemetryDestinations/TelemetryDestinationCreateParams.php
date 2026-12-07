@@ -17,7 +17,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * The destination starts in state `enabled`. An organization can have at most 10 destinations, including disabled ones.
  *
- * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#add-a-destination) to learn more about adding a destination.
+ * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#add-a-destination) to learn more about adding a destination.
  *
  * @see Anthropic\Services\Beta\Organization\TelemetryDestinationsService::create()
  *

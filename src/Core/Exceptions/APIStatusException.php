@@ -48,6 +48,7 @@ use Anthropic\Beta\Organization\ExternalStorage\InvalidStorageARNException;
 use Anthropic\Beta\Organization\ExternalStorage\ProviderNotAllowedException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageAlreadyRegisteredException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageAttachLimitReachedException;
+use Anthropic\Beta\Organization\ExternalStorage\StorageCapacityReachedException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageChangedConcurrentlyException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageNotAttachableException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageProfileStillRequiredException;
@@ -69,6 +70,8 @@ use Anthropic\Beta\Organization\Users\CannotSignOutSelfException;
 use Anthropic\Beta\Organization\Workspaces\HumanReviewOnWithExternalStorageException;
 use Anthropic\Beta\Organization\Workspaces\TranscriptsStorageRequiredException;
 use Anthropic\Beta\Organization\Workspaces\WorkspaceChangedConcurrentlyException;
+use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListFileRetiredException;
+use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListNotFoundException;
 use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\ClaudeCodeVersionTooOldException;
 use Anthropic\CMEKContextUnavailableException;
@@ -240,6 +243,7 @@ class APIStatusException extends APIException
         '400 settings_history_limit_exceeded' => BetaSettingsHistoryLimitExceededException::class,
         '400 slack_channel_set_up_settings_refused' => SlackChannelSetUpSettingsRefusedException::class,
         '400 storage_attach_limit_reached' => StorageAttachLimitReachedException::class,
+        '400 storage_capacity_reached' => StorageCapacityReachedException::class,
         '400 storage_not_approved' => BetaStorageNotApprovedException::class,
         '400 storage_not_attachable' => StorageNotAttachableException::class,
         '400 storage_profile_mismatch' => StorageProfileMismatchException::class,
@@ -280,6 +284,8 @@ class APIStatusException extends APIException
         '403 spend_limits_admin_api_writes_not_enabled' => SpendLimitsAdminAPIWritesNotEnabledException::class,
         '403 user_profile_billing_not_authorized' => UserProfileBillingNotAuthorizedException::class,
         '403 user_profile_not_billable' => UserProfileNotBillableException::class,
+        '404 eligibility_list_file_retired' => EligibilityListFileRetiredException::class,
+        '404 eligibility_list_not_found' => EligibilityListNotFoundException::class,
         '404 environment_not_found' => BetaEnvironmentNotFoundException::class,
         '404 file_expired' => FileExpiredException::class,
         '404 rbac_group_managed_settings_not_found' => BetaRBACGroupManagedSettingsNotFoundException::class,
@@ -459,7 +465,12 @@ class APIStatusException extends APIException
 
     private static function decodeBody(ResponseInterface $response): mixed
     {
-        $body = (string) $response->getBody();
+        try {
+            $body = (string) $response->getBody();
+        } catch (\RuntimeException) {
+            // The body was cut off, but the status arrived.
+            $body = '';
+        }
 
         try {
             return Util::decodeJson($body);

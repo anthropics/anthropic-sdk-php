@@ -13,7 +13,7 @@ use Anthropic\Core\Contracts\BaseModel;
 /**
  * List the organization's destinations, newest first, optionally only those that cover given workspaces.
  *
- * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#set-up-api-tracing) to learn more about destinations.
+ * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api) to learn more about destinations.
  *
  * @see Anthropic\Services\Beta\Organization\TelemetryDestinationsService::list()
  *

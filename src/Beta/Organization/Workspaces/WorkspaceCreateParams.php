@@ -86,7 +86,7 @@ final class WorkspaceCreateParams implements BaseModel
     public ?array $tags;
 
     /**
-     * ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. The user profile can't be replaced or removed later; only deleting the user profile clears it.
+     * ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. The user profile can't be replaced or removed later, and it can't be deleted until every Workspace that has it is archived.
      */
     #[Optional('user_profile_id', nullable: true)]
     public ?string $userProfileID;
@@ -239,7 +239,7 @@ final class WorkspaceCreateParams implements BaseModel
     }
 
     /**
-     * ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. The user profile can't be replaced or removed later; only deleting the user profile clears it.
+     * ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. The user profile can't be replaced or removed later, and it can't be deleted until every Workspace that has it is archived.
      */
     public function withUserProfileID(?string $userProfileID): self
     {

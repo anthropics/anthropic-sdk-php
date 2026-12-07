@@ -89,7 +89,16 @@ final class MessagesTest extends TestCase
                 [
                     'inputSchema' => [
                         'type' => 'object',
-                        'properties' => ['location' => 'bar', 'unit' => 'bar'],
+                        'properties' => [
+                            'location' => [
+                                'description' => 'The city and state, e.g. San Francisco, CA',
+                                'type' => 'string',
+                            ],
+                            'unit' => [
+                                'description' => 'Unit for the output - one of (celsius, fahrenheit)',
+                                'type' => 'string',
+                            ],
+                        ],
                         'required' => ['location'],
                     ],
                     'name' => 'name',
@@ -158,7 +167,16 @@ final class MessagesTest extends TestCase
                 [
                     'inputSchema' => [
                         'type' => 'object',
-                        'properties' => ['location' => 'bar', 'unit' => 'bar'],
+                        'properties' => [
+                            'location' => [
+                                'description' => 'The city and state, e.g. San Francisco, CA',
+                                'type' => 'string',
+                            ],
+                            'unit' => [
+                                'description' => 'Unit for the output - one of (celsius, fahrenheit)',
+                                'type' => 'string',
+                            ],
+                        ],
                         'required' => ['location'],
                     ],
                     'name' => 'name',

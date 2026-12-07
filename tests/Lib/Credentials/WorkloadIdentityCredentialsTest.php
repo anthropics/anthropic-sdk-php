@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Lib\Credentials;
 
+use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Lib\Credentials\IdentityTokenLiteral;
 use Anthropic\Lib\Credentials\OAuthException;
 use Anthropic\Lib\Credentials\WorkloadIdentityCredentials;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Psr7\FnStream;
 use GuzzleHttp\Psr7\HttpFactory;
+use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\Response;
+use GuzzleHttp\Psr7\Utils;
 use Http\Client\Exception\NetworkException;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
@@ -137,9 +144,9 @@ class WorkloadIdentityCredentialsTest extends TestCase
 
         try {
             $this->makeProvider(tokenEndpointBaseUrl: $url)->fetchToken();
-            $this->fail('Expected OAuthException');
-        } catch (OAuthException $e) {
-            $this->assertSame('Anthropic OAuth Error'.PHP_EOL.$message, $e->getMessage());
+            $this->fail('Expected APIConnectionException');
+        } catch (APIConnectionException $e) {
+            $this->assertSame('Anthropic API Connection Error'.PHP_EOL.$message, $e->getMessage());
             $this->assertSame($quotesUrl, $e->getPrevious());
         }
     }
@@ -160,8 +167,9 @@ class WorkloadIdentityCredentialsTest extends TestCase
         yield 'no @' => ['https://gw.invalid', 'Token exchange request failed: Could not resolve host for "https://gw.invalid/v1/oauth/token".'];
     }
 
+    /** @param class-string<AnthropicException> $expected */
     #[DataProvider('clientReasonProvider')]
-    public function testTransportFailureReason(\Exception $clientException, string $message): void
+    public function testTransportFailureReason(\Exception $clientException, string $expected, string $message): void
     {
         $httpClient = new class($clientException) implements ClientInterface {
             public function __construct(private \Exception $exception) {}
@@ -174,15 +182,16 @@ class WorkloadIdentityCredentialsTest extends TestCase
 
         try {
             $this->makeProvider(tokenEndpointBaseUrl: 'https://gw.invalid', httpClient: $httpClient)->fetchToken();
-            $this->fail('Expected OAuthException');
-        } catch (OAuthException $e) {
-            $this->assertSame('Anthropic OAuth Error'.PHP_EOL.$message, $e->getMessage());
+            $this->fail('Expected an exception');
+        } catch (AnthropicException $e) {
+            $this->assertInstanceOf($expected, $e);
+            $this->assertStringEndsWith(PHP_EOL.$message, $e->getMessage());
             $this->assertStringNotContainsString('pw-dummy', $e->getMessage());
             $this->assertSame($clientException, $e->getPrevious());
         }
     }
 
-    /** @return iterable<string, array{\Exception, string}> */
+    /** @return iterable<string, array{\Exception, class-string<AnthropicException>, string}> */
     public static function clientReasonProvider(): iterable
     {
         $request = Psr17FactoryDiscovery::findRequestFactory()->createRequest('POST', '/');
@@ -190,16 +199,19 @@ class WorkloadIdentityCredentialsTest extends TestCase
 
         yield 'proxy password' => [
             new NetworkException('Failed to connect to http://user:pw-dummy@proxy.invalid:8080', $request),
+            APIConnectionException::class,
             $leftOut,
         ];
 
         yield 'no @' => [
             new NetworkException('Failed to connect to http://proxy.invalid:8080', $request),
+            APIConnectionException::class,
             'Token exchange request failed: Failed to connect to http://proxy.invalid:8080',
         ];
 
         yield 'not a PSR-18 exception' => [
             new \InvalidArgumentException('Invalid URL: https://user:pw-dummy@gw.invalid/v1/oauth/token'),
+            OAuthException::class,
             $leftOut,
         ];
     }
@@ -262,6 +274,38 @@ class WorkloadIdentityCredentialsTest extends TestCase
         $this->expectException(OAuthException::class);
 
         $provider->fetchToken();
+    }
+
+    #[DataProvider('cutOffErrorResponses')]
+    public function testErrorResponseWithACutOffBodyThrowsOAuthException(\Exception|ResponseInterface $result): void
+    {
+        if ($result instanceof ResponseInterface) {
+            $this->httpClient->setDefaultResponse($result);
+        } else {
+            $this->httpClient->setDefaultException($result);
+        }
+
+        try {
+            $this->makeProvider()->fetchToken();
+            $this->fail('Expected OAuthException');
+        } catch (OAuthException $e) {
+            $this->assertSame(401, $e->statusCode);
+            $this->assertStringNotContainsString('this-should-not-appear', $e->getMessage());
+        }
+    }
+
+    /** @return iterable<string, array{\Exception|ResponseInterface}> */
+    public static function cutOffErrorResponses(): iterable
+    {
+        yield 'the client reads the body' => [new RequestException(
+            'Transfer closed',
+            new Request('POST', '/'),
+            new Response(401, body: '{"error":"invalid_client","secret_field":"this-should-not-appear'),
+        )];
+
+        yield 'the client leaves the body unread' => [new Response(401, body: FnStream::decorate(Utils::streamFor(), [
+            '__toString' => static fn () => throw new \RuntimeException('Unable to read from stream'),
+        ]))];
     }
 
     public function testErrorBodyIsRedacted(): void

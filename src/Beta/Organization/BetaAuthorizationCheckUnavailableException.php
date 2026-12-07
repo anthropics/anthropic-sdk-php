@@ -10,7 +10,7 @@ use Anthropic\Core\Exceptions\ServiceUnavailableException;
 use Anthropic\Core\Util;
 
 /**
- * One of the organization's approvals from Anthropic could not be read right now, so nothing was done. Retry after the `Retry-After` delay.
+ * One of the organization's approvals from Anthropic could not be read right now, so nothing was done. Retry, after the `Retry-After` delay if the response gives one.
  */
 final class BetaAuthorizationCheckUnavailableException extends ServiceUnavailableException
 {

@@ -92,7 +92,7 @@ final class Page implements BaseModel, BasePage
      */
     public function nextRequest(): ?array
     {
-        if (!($this->hasMore ?? null) || !count($this->getItems())) {
+        if (!($this->hasMore ?? null)) {
             return null;
         }
 

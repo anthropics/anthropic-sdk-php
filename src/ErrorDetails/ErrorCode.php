@@ -162,6 +162,12 @@ enum ErrorCode: string
 
     case INVALID_METADATA = 'invalid_metadata';
 
+    case AUTHORIZATION_CHECK_UNAVAILABLE = 'authorization_check_unavailable';
+
+    case ELIGIBILITY_LIST_NOT_FOUND = 'eligibility_list_not_found';
+
+    case ELIGIBILITY_LIST_FILE_RETIRED = 'eligibility_list_file_retired';
+
     case GRANT_REQUIRED = 'grant_required';
 
     case ORGANIZATION_NOT_ELIGIBLE = 'organization_not_eligible';
@@ -171,8 +177,6 @@ enum ErrorCode: string
     case UNSUPPORTED_REGION = 'unsupported_region';
 
     case STORAGE_ALREADY_REGISTERED = 'storage_already_registered';
-
-    case AUTHORIZATION_CHECK_UNAVAILABLE = 'authorization_check_unavailable';
 
     case INVALID_STORAGE_ARN = 'invalid_storage_arn';
 
@@ -219,6 +223,8 @@ enum ErrorCode: string
     case HUMAN_REVIEW_NOT_AVAILABLE = 'human_review_not_available';
 
     case HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE = 'human_review_on_with_external_storage';
+
+    case STORAGE_CAPACITY_REACHED = 'storage_capacity_reached';
 
     case STORAGE_NOT_ATTACHABLE = 'storage_not_attachable';
 

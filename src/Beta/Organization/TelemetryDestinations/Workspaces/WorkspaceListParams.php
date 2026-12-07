@@ -15,7 +15,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * A destination whose `workspaces.type` is `all` doesn't have a list, so its page is empty. The list includes archived workspaces.
  *
- * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
+ * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
  *
  * @see Anthropic\Services\Beta\Organization\TelemetryDestinations\WorkspacesService::list()
  *
