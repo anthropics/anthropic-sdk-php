@@ -112,6 +112,7 @@ use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
 use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededException;
 use Anthropic\Organization\ChangeOutcomeUnknownException;
+use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseException;
 use Anthropic\Organization\ConcurrentMembershipChangeException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyChangedException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyInWorkspacePolicyException;
@@ -201,6 +202,7 @@ class APIStatusException extends APIException
         '400 compaction_signature_invalid' => CompactionSignatureInvalidException::class,
         '400 compaction_too_many_tool_references' => CompactionTooManyToolReferencesException::class,
         '400 compaction_tool_changes_mismatch' => CompactionToolChangesMismatchException::class,
+        '400 compliance_api_in_use' => ComplianceAPIInUseException::class,
         '400 email_domain_not_allowed' => EmailDomainNotAllowedException::class,
         '400 environment_archived' => BetaEnvironmentArchivedException::class,
         '400 external_key_in_workspace_policy' => ExternalKeyInWorkspacePolicyException::class,

@@ -146,6 +146,8 @@ enum ErrorCode: string
 
     case WORKSPACE_MEMBER_LIMIT_EXCEEDED = 'workspace_member_limit_exceeded';
 
+    case COMPLIANCE_API_IN_USE = 'compliance_api_in_use';
+
     case ORGANIZATION_TYPE_NOT_SUPPORTED = 'organization_type_not_supported';
 
     case PARENT_ORGANIZATION_REQUIRED = 'parent_organization_required';

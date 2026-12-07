@@ -7,6 +7,7 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Util;
+use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseException;
 use Anthropic\Organization\ComplianceSettings\ComplianceSettingsStateDisabledParam;
 use Anthropic\Organization\ComplianceSettings\ComplianceSettingsStateEnabledParam;
 use Anthropic\Organization\ComplianceSettings\OrganizationComplianceSettings;
@@ -69,17 +70,17 @@ final class ComplianceSettingsService implements ComplianceSettingsContract
      * whether the Compliance API is enabled.
      *
      * A request that sets `state` to its current value succeeds and leaves the
-     * resource unchanged. A `disabled` request stays in effect until a later
-     * `enabled` request or the organization's next provisioning action that
-     * enables Access Transparency: enabling Access Transparency also enables
-     * the Compliance API, which serves its activity events, so such
-     * provisioning (including re-runs) re-enables the Compliance API even
-     * after a `disabled` request. Automated provisioning never disables
-     * compliance settings.
+     * resource unchanged. Automated provisioning never disables compliance
+     * settings.
+     *
+     * A `disabled` request that would turn the Compliance API off can be refused
+     * with a 400 error (`error_code` `compliance_api_in_use`) if the organization
+     * has a feature that requires it. The error message says which feature.
      *
      * @param ComplianceSettingsStateParamShape $state Desired state. Accepts the string shorthand "enabled" or "disabled" in place of the object form; the response always returns the canonical object form.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws ComplianceAPIInUseException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
