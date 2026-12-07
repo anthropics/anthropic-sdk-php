@@ -7,6 +7,7 @@ namespace Anthropic\Services\Beta;
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\UserProfiles\BetaDeletedUserProfile;
 use Anthropic\Beta\UserProfiles\BetaUserProfile;
+use Anthropic\Beta\UserProfiles\BetaUserProfileEnforcementStatus;
 use Anthropic\Beta\UserProfiles\BetaUserProfileEnrollmentURL;
 use Anthropic\Beta\UserProfiles\BetaUserProfileExternalUserDetailsParams;
 use Anthropic\Beta\UserProfiles\UserProfileCreateParams\AccessType;
@@ -19,12 +20,14 @@ use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\UserProfilesContract;
 use Anthropic\Services\Beta\UserProfiles\ActionURLsService;
+use Anthropic\Services\Beta\UserProfiles\EligibilityListsService;
 use Anthropic\Services\Beta\UserProfiles\ProvidersService;
 
 /**
  * Register the end customers that your platform serves, so each request can name who it's for. To get started, see the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/user-profiles).
  *
  * @phpstan-import-type BetaUserProfileExternalUserDetailsParamsShape from \Anthropic\Beta\UserProfiles\BetaUserProfileExternalUserDetailsParams
+ * @phpstan-import-type BetaUserProfilePolicyAttestationParamsShape from \Anthropic\Beta\UserProfiles\BetaUserProfilePolicyAttestationParams
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
  */
 final class UserProfilesService implements UserProfilesContract
@@ -42,6 +45,11 @@ final class UserProfilesService implements UserProfilesContract
     /**
      * @api
      */
+    public EligibilityListsService $eligibilityLists;
+
+    /**
+     * @api
+     */
     public ProvidersService $providers;
 
     /**
@@ -51,6 +59,7 @@ final class UserProfilesService implements UserProfilesContract
     {
         $this->raw = new UserProfilesRawService($client);
         $this->actionURLs = new ActionURLsService($client);
+        $this->eligibilityLists = new EligibilityListsService($client);
         $this->providers = new ProvidersService($client);
     }
 
@@ -62,11 +71,10 @@ final class UserProfilesService implements UserProfilesContract
      * See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/user-profiles#create-a-profile-for-each-end-customer) for what to send.
      *
      * @param AccessType|value-of<AccessType> $accessType Body param: How the platform uses the API for this entity. `application` (default): the profile represents an individual end-user of the platform's product. `passthrough`: the profile identifies a company the platform resells Claude access to.
-     * @param string|null $externalID Body param: Platform's own identifier for this user. Not enforced unique. Maximum 255 characters. Legacy field, accepted only under the `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers; without one of them, send `external_user_details.reference_id`.
      * @param BetaUserProfileExternalUserDetailsParams|BetaUserProfileExternalUserDetailsParamsShape $externalUserDetails Body param: Details about the entity this profile represents, as the platform states them. Every field is optional. Not accepted under the legacy `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers, which take the top-level `external_id` (and, under `user-profiles-2026-08-18`, `external_user_onboarded_at`) instead.
-     * @param \DateTimeInterface $externalUserOnboardedAt Body param: When the entity this profile represents opened its account with the platform, in RFC 3339 format: for an `application` profile, when the end-user signed up; for a `passthrough` profile, when the company became the platform's customer. Must be a complete timestamp no more than 1 minute in the future. Optional. Legacy field, accepted only under the `user-profiles-2026-08-18` beta header; without a legacy header, send `external_user_details.onboarded_at`.
      * @param array<string,string> $metadata Body param: Free-form key-value data to attach to this user profile. Maximum 16 keys, with keys up to 64 characters and values up to 512 characters. Values must be non-empty strings.
      * @param string|null $name Body param: Optional for all profiles. Real-world name of the entity this profile represents (company or individual); for a company the platform resells Claude access to (`access_type` `passthrough`), that company's name where known. Maximum 255 characters.
+     * @param array<string,BetaUserProfilePolicyAttestationParamsShape|null> $policyAttestations Body param: Policy attestations to record on the new profile, keyed by attestation key (for example `efs_edc_20261119`). Each value says how the platform established the attestation. A key sent with `null` records nothing. Keys must be attestation keys that Anthropic has published; any other key is rejected. Needs the `platform-efs-attestation-2026-11-05` beta header, and only platforms that Anthropic has approved for this can send it.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional header to specify the beta version(s) you want to use.
      * @param string $workspaceID Header param: Optional header to select the Workspace for this request. The value is a Workspace ID (for example, `wrkspc_011CZkZaBF1tNoB5wlCeusgy`).
      *
@@ -77,11 +85,10 @@ final class UserProfilesService implements UserProfilesContract
      */
     public function create(
         AccessType|string|null $accessType = null,
-        ?string $externalID = null,
         BetaUserProfileExternalUserDetailsParams|array|null $externalUserDetails = null,
-        ?\DateTimeInterface $externalUserOnboardedAt = null,
         ?array $metadata = null,
         ?string $name = null,
+        ?array $policyAttestations = null,
         ?array $betas = null,
         ?string $workspaceID = null,
         RequestOptions|array|null $requestOptions = null,
@@ -89,11 +96,10 @@ final class UserProfilesService implements UserProfilesContract
         $params = Util::removeNulls(
             [
                 'accessType' => $accessType,
-                'externalID' => $externalID,
                 'externalUserDetails' => $externalUserDetails,
-                'externalUserOnboardedAt' => $externalUserOnboardedAt,
                 'metadata' => $metadata,
                 'name' => $name,
+                'policyAttestations' => $policyAttestations,
                 'betas' => $betas,
                 'workspaceID' => $workspaceID,
             ],
@@ -146,11 +152,10 @@ final class UserProfilesService implements UserProfilesContract
      *
      * @param string $userProfileID Path param: The ID of the user profile to update (`uprof_...`).
      * @param \Anthropic\Beta\UserProfiles\UserProfileUpdateParams\AccessType|value-of<\Anthropic\Beta\UserProfiles\UserProfileUpdateParams\AccessType>|null $accessType Body param: If present, replaces the stored access type. Omit to leave unchanged.
-     * @param string|null $externalID Body param: If present, replaces the stored external_id. Omit to leave unchanged. Maximum 255 characters. Legacy field, accepted only under the `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers; without one of them, send `external_user_details.reference_id`.
      * @param BetaUserProfileExternalUserDetailsParams|BetaUserProfileExternalUserDetailsParamsShape $externalUserDetails Body param: Details about the entity this profile represents, as the platform states them. Each field sent replaces the stored value; omit a field to leave it unchanged. Once set, a value cannot be cleared and `null` is rejected. Not accepted under the legacy `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers.
-     * @param \DateTimeInterface $externalUserOnboardedAt Body param: If present, replaces the stored account creation time. Omit to leave unchanged; once set, the value cannot be cleared and `null` is rejected. Must be a complete RFC 3339 timestamp no more than 1 minute in the future. Legacy field, accepted only under the `user-profiles-2026-08-18` beta header; without a legacy header, send `external_user_details.onboarded_at`.
      * @param array<string,string> $metadata Body param: Key-value pairs to merge into the stored metadata. Keys provided overwrite existing values. To remove a key, set its value to an empty string. Keys not provided are left unchanged. Maximum 16 keys, with keys up to 64 characters and values up to 512 characters.
      * @param string|null $name Body param: If present, replaces the stored name. Omit to leave unchanged. Maximum 255 characters.
+     * @param array<string,BetaUserProfilePolicyAttestationParamsShape|null> $policyAttestations Body param: Policy attestations to merge into the stored set, keyed by attestation key (for example `efs_edc_20261119`). Each value says how the platform established the attestation, and replaces the stored value whole. A key sent with `null` is withdrawn. Keys not provided are left unchanged. Keys must be attestation keys that Anthropic has published; any other key is rejected. Needs the `platform-efs-attestation-2026-11-05` beta header, and only platforms that Anthropic has approved for this can send it.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional header to specify the beta version(s) you want to use.
      * @param string $workspaceID Header param: Optional header to select the Workspace for this request. The value is a Workspace ID (for example, `wrkspc_011CZkZaBF1tNoB5wlCeusgy`).
      *
@@ -162,11 +167,10 @@ final class UserProfilesService implements UserProfilesContract
     public function update(
         string $userProfileID,
         \Anthropic\Beta\UserProfiles\UserProfileUpdateParams\AccessType|string|null $accessType = null,
-        ?string $externalID = null,
         BetaUserProfileExternalUserDetailsParams|array|null $externalUserDetails = null,
-        ?\DateTimeInterface $externalUserOnboardedAt = null,
         ?array $metadata = null,
         ?string $name = null,
+        ?array $policyAttestations = null,
         ?array $betas = null,
         ?string $workspaceID = null,
         RequestOptions|array|null $requestOptions = null,
@@ -174,11 +178,10 @@ final class UserProfilesService implements UserProfilesContract
         $params = Util::removeNulls(
             [
                 'accessType' => $accessType,
-                'externalID' => $externalID,
                 'externalUserDetails' => $externalUserDetails,
-                'externalUserOnboardedAt' => $externalUserOnboardedAt,
                 'metadata' => $metadata,
                 'name' => $name,
+                'policyAttestations' => $policyAttestations,
                 'betas' => $betas,
                 'workspaceID' => $workspaceID,
             ],
@@ -197,6 +200,7 @@ final class UserProfilesService implements UserProfilesContract
      *
      * See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/user-profiles) for how to set up and manage profiles.
      *
+     * @param list<BetaUserProfileEnforcementStatus|value-of<BetaUserProfileEnforcementStatus>> $enforcementStatus Query param: Return only the user profiles whose `enforcement_status` is one of these values: `unrestricted`, `pending`, `restricted` or `banned`. Repeat the parameter to match any of several. With it set, a page may hold fewer than `limit` profiles, or none, and still carry a `next_page`: the service examines a bounded number of profiles per request, and only a null `next_page` means the listing is complete. Rejected with `invalid_request_error` under the `user-profiles-2026-09-04` and earlier beta headers. Fails with `overloaded_error` when a profile's enforcement actions cannot be read for the moment.
      * @param int $limit Query param: The maximum number of user profiles to return, from 1 to 100. Defaults to 20.
      * @param Order|value-of<Order> $order Query param: The sort direction, applied to the field that `order_by` selects. Defaults to `desc`.
      * @param OrderBy|value-of<OrderBy> $orderBy Query param: The field to sort user profiles by, in the direction that `order` sets. Defaults to `created_at`.
@@ -214,6 +218,7 @@ final class UserProfilesService implements UserProfilesContract
      * @throws APIException
      */
     public function list(
+        ?array $enforcementStatus = null,
         ?int $limit = null,
         Order|string|null $order = null,
         OrderBy|string|null $orderBy = null,
@@ -224,6 +229,7 @@ final class UserProfilesService implements UserProfilesContract
     ): PageCursor {
         $params = Util::removeNulls(
             [
+                'enforcementStatus' => $enforcementStatus,
                 'limit' => $limit,
                 'order' => $order,
                 'orderBy' => $orderBy,
