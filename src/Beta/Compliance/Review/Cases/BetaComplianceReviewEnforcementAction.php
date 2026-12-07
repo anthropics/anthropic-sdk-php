@@ -19,7 +19,7 @@ final class BetaComplianceReviewEnforcementAction implements BaseModel
     use SdkModel;
 
     /**
-     * The kind of action. New values can appear, so accept a value that you don't know.
+     * The kind of action. `request_blocked` means that the API refused a message that the case lists. New values can appear, so accept a value that you don't know.
      */
     #[Required]
     public string $type;
@@ -58,7 +58,7 @@ final class BetaComplianceReviewEnforcementAction implements BaseModel
     }
 
     /**
-     * The kind of action. New values can appear, so accept a value that you don't know.
+     * The kind of action. `request_blocked` means that the API refused a message that the case lists. New values can appear, so accept a value that you don't know.
      */
     public function withType(string $type): self
     {
