@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Anthropic\ServiceContracts\Beta\UserProfiles;
 
+use Anthropic\Beta\Organization\BetaAuthorizationCheckUnavailableException;
 use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityList;
 use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListDownloadParams;
+use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListFileRetiredException;
 use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListListParams;
+use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListNotFoundException;
 use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListRetrieveParams;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
@@ -27,6 +30,8 @@ interface EligibilityListsRawContract
      *
      * @return BaseResponse<EligibilityList>
      *
+     * @throws EligibilityListNotFoundException
+     * @throws BetaAuthorizationCheckUnavailableException
      * @throws APIException
      */
     public function retrieve(
@@ -43,6 +48,7 @@ interface EligibilityListsRawContract
      *
      * @return BaseResponse<PageCursor<EligibilityList>>
      *
+     * @throws BetaAuthorizationCheckUnavailableException
      * @throws APIException
      */
     public function list(
@@ -59,6 +65,9 @@ interface EligibilityListsRawContract
      *
      * @return BaseResponse<string>
      *
+     * @throws EligibilityListFileRetiredException
+     * @throws EligibilityListNotFoundException
+     * @throws BetaAuthorizationCheckUnavailableException
      * @throws APIException
      */
     public function download(

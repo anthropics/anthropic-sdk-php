@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Anthropic\ServiceContracts\Beta\UserProfiles;
 
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Beta\Organization\BetaAuthorizationCheckUnavailableException;
 use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityList;
+use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListFileRetiredException;
+use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListNotFoundException;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -25,6 +28,8 @@ interface EligibilityListsContract
      * Only needed for credentials that can act on more than one Workspace. A credential that belongs to a specific Workspace may omit it; if sent, it must match that Workspace.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws EligibilityListNotFoundException
+     * @throws BetaAuthorizationCheckUnavailableException
      * @throws APIException
      */
     public function retrieve(
@@ -50,6 +55,7 @@ interface EligibilityListsContract
      *
      * @return PageCursor<EligibilityList>
      *
+     * @throws BetaAuthorizationCheckUnavailableException
      * @throws APIException
      */
     public function list(
@@ -71,6 +77,9 @@ interface EligibilityListsContract
      * Only needed for credentials that can act on more than one Workspace. A credential that belongs to a specific Workspace may omit it; if sent, it must match that Workspace.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws EligibilityListFileRetiredException
+     * @throws EligibilityListNotFoundException
+     * @throws BetaAuthorizationCheckUnavailableException
      * @throws APIException
      */
     public function download(
