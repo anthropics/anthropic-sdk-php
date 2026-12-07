@@ -34,6 +34,8 @@ enum ErrorCode: string
 
     case IMAGE_DIMENSIONS_TOO_LARGE = 'image_dimensions_too_large';
 
+    case INFERENCE_GEO_REQUIRED = 'inference_geo_required';
+
     case ORGANIZATION_ON_HOLD = 'organization_on_hold';
 
     case ORGANIZATION_URL_FETCH_DISABLED = 'organization_url_fetch_disabled';

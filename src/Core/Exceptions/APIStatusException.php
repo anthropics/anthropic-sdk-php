@@ -87,6 +87,7 @@ use Anthropic\ErrorType;
 use Anthropic\Files\FileExpiredException;
 use Anthropic\Files\FileNotDownloadableException;
 use Anthropic\Files\StorageQuotaExceededException;
+use Anthropic\InferenceGeoRequiredException;
 use Anthropic\LinkedOrganizationBillingUnavailableException;
 use Anthropic\LinkedOrganizationSpendLimitReachedException;
 use Anthropic\Messages\AvailableToolsLimitExceededException;
@@ -216,6 +217,7 @@ class APIStatusException extends APIException
         '400 human_review_not_available' => BetaHumanReviewNotAvailableException::class,
         '400 human_review_on_with_external_storage' => HumanReviewOnWithExternalStorageException::class,
         '400 image_dimensions_too_large' => ImageDimensionsTooLargeException::class,
+        '400 inference_geo_required' => InferenceGeoRequiredException::class,
         '400 invalid_config_type_change' => BetaInvalidConfigTypeChangeException::class,
         '400 invalid_metadata' => BetaInvalidMetadataException::class,
         '400 invalid_storage_arn' => InvalidStorageARNException::class,

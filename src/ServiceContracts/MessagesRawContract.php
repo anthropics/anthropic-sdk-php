@@ -14,6 +14,7 @@ use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\EnforcedSpendLimitReachedException;
+use Anthropic\InferenceGeoRequiredException;
 use Anthropic\LinkedOrganizationBillingUnavailableException;
 use Anthropic\LinkedOrganizationSpendLimitReachedException;
 use Anthropic\Messages\AvailableToolsLimitExceededException;
@@ -84,6 +85,7 @@ interface MessagesRawContract
      * @throws CompactionTooManyToolReferencesException
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
+     * @throws InferenceGeoRequiredException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -137,6 +139,7 @@ interface MessagesRawContract
      * @throws CompactionTooManyToolReferencesException
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
+     * @throws InferenceGeoRequiredException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException

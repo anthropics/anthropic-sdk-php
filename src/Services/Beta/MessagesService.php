@@ -50,6 +50,7 @@ use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Lib\Helpers\StructuredOutput;
 use Anthropic\Core\Util;
 use Anthropic\EnforcedSpendLimitReachedException;
+use Anthropic\InferenceGeoRequiredException;
 use Anthropic\Lib\Threads\BetaMessageThread;
 use Anthropic\Lib\Threads\UnsupportedRequestBehavior;
 use Anthropic\Lib\Tools\BetaRunnableTool;
@@ -344,6 +345,7 @@ final class MessagesService implements MessagesContract
      * @throws CompactionTooManyToolReferencesException
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
+     * @throws InferenceGeoRequiredException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -674,6 +676,7 @@ final class MessagesService implements MessagesContract
      * @throws CompactionTooManyToolReferencesException
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
+     * @throws InferenceGeoRequiredException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
