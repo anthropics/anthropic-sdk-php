@@ -10,7 +10,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * This Bundle's instructions are managed in claude.ai and can't be changed through the API.
+ * This Bundle is managed in claude.ai and can't be changed through the API.
  *
  * @phpstan-type BundleOnCallErrorDetailsShape = array{errorCode: 'bundle_on_call'}
  */

@@ -319,4 +319,22 @@ enum ErrorCode: string
     case BUNDLE_ATTACHMENT_NOT_SUPPORTED = 'bundle_attachment_not_supported';
 
     case BUNDLE_ON_CALL = 'bundle_on_call';
+
+    case CMEK_NOT_RULED_OUT = 'cmek_not_ruled_out';
+
+    case CMEK_OPERATION_UNSUPPORTED = 'cmek_operation_unsupported';
+
+    case PLUGIN_LIMIT_EXCEEDED = 'plugin_limit_exceeded';
+
+    case PLUGIN_NOT_AVAILABLE = 'plugin_not_available';
+
+    case REMOTE_SESSIONS_NOT_ENABLED = 'remote_sessions_not_enabled';
+
+    case REPOSITORY_LIMIT_EXCEEDED = 'repository_limit_exceeded';
+
+    case REPOSITORY_NOT_AVAILABLE = 'repository_not_available';
+
+    case REPOSITORY_READ_ONLY = 'repository_read_only';
+
+    case REPOSITORY_RENAMED = 'repository_renamed';
 }

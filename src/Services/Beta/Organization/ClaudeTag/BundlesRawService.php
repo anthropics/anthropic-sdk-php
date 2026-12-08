@@ -39,7 +39,7 @@ final class BundlesRawService implements BundlesRawContract
     /**
      * @api
      *
-     * Get one Bundle. What the Bundle grants (connectors, repositories and credentials) is never returned.
+     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and Get Bundle Repositories return its Plugins and repositories.
      *
      * @param string $bundleID The Bundle's identifier, starting with `capp_`.
      * @param array{

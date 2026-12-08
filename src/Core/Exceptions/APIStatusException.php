@@ -3,12 +3,15 @@
 namespace Anthropic\Core\Exceptions;
 
 use Anthropic\Beta\BetaCMEKNotApprovedException;
+use Anthropic\Beta\BetaCMEKNotRuledOutException;
+use Anthropic\Beta\BetaCMEKOperationUnsupportedException;
 use Anthropic\Beta\BetaExternalKeyNotFoundException;
 use Anthropic\Beta\BetaExternalKeyProviderMismatchException;
 use Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationException;
 use Anthropic\Beta\BetaGCPProjectNotVerifiedException;
 use Anthropic\Beta\BetaOrganizationNotEnrolledInBetaException;
 use Anthropic\Beta\BetaRegionNotSupportedException;
+use Anthropic\Beta\BetaRemoteSessionsNotEnabledException;
 use Anthropic\Beta\BetaRequestBodyTimeoutException;
 use Anthropic\Beta\BetaStorageInUseException;
 use Anthropic\Beta\BetaStorageNotApprovedException;
@@ -38,6 +41,12 @@ use Anthropic\Beta\Organization\ClaudeTag\BundleOnCallException;
 use Anthropic\Beta\Organization\ClaudeTag\ClaudeTagWritesNotEnabledException;
 use Anthropic\Beta\Organization\ClaudeTag\ComplianceConfigurationRestrictedException;
 use Anthropic\Beta\Organization\ClaudeTag\OrganizationLevelScopedAPIKeyRequiredException;
+use Anthropic\Beta\Organization\ClaudeTag\PluginLimitExceededException;
+use Anthropic\Beta\Organization\ClaudeTag\PluginNotAvailableException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryLimitExceededException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryNotAvailableException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryReadOnlyException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryRenamedException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpEnvironmentNotFoundException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsConflictException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsRefusedException;
@@ -208,6 +217,8 @@ class APIStatusException extends APIException
         '400 cmek_key_disabled' => CMEKKeyDisabledException::class,
         '400 cmek_key_network_blocked' => CMEKKeyNetworkBlockedException::class,
         '400 cmek_not_approved' => BetaCMEKNotApprovedException::class,
+        '400 cmek_not_ruled_out' => BetaCMEKNotRuledOutException::class,
+        '400 cmek_operation_unsupported' => BetaCMEKOperationUnsupportedException::class,
         '400 compaction_block_ambiguous' => CompactionBlockAmbiguousException::class,
         '400 compaction_block_misplaced' => CompactionBlockMisplacedException::class,
         '400 compaction_content_mismatch' => CompactionContentMismatchException::class,
@@ -255,12 +266,18 @@ class APIStatusException extends APIException
         '400 organization_type_not_supported' => OrganizationTypeNotSupportedException::class,
         '400 organization_url_fetch_disabled' => OrganizationURLFetchDisabledException::class,
         '400 parent_organization_required' => ParentOrganizationRequiredException::class,
+        '400 plugin_limit_exceeded' => PluginLimitExceededException::class,
+        '400 plugin_not_available' => PluginNotAvailableException::class,
         '400 provider_not_allowed' => ProviderNotAllowedException::class,
         '400 rbac_group_grants_owner_access' => RBACGroupGrantsOwnerAccessException::class,
         '400 rbac_group_order_limit_exceeded' => BetaRBACGroupOrderLimitExceededException::class,
         '400 rbac_group_owner_access_unconfirmed' => RBACGroupOwnerAccessUnconfirmedException::class,
         '400 region_not_supported' => BetaRegionNotSupportedException::class,
         '400 report_page_too_large' => BetaReportPageTooLargeException::class,
+        '400 repository_limit_exceeded' => RepositoryLimitExceededException::class,
+        '400 repository_not_available' => RepositoryNotAvailableException::class,
+        '400 repository_read_only' => RepositoryReadOnlyException::class,
+        '400 repository_renamed' => RepositoryRenamedException::class,
         '400 request_body_encoding_invalid' => RequestBodyEncodingInvalidException::class,
         '400 request_body_encoding_unsupported' => RequestBodyEncodingUnsupportedException::class,
         '400 request_body_timeout' => BetaRequestBodyTimeoutException::class,
@@ -308,6 +325,7 @@ class APIStatusException extends APIException
         '403 environment_create_disabled' => BetaEnvironmentCreateDisabledException::class,
         '403 environment_update_disabled' => BetaEnvironmentUpdateDisabledException::class,
         '403 organization_level_scoped_api_key_required' => OrganizationLevelScopedAPIKeyRequiredException::class,
+        '403 remote_sessions_not_enabled' => BetaRemoteSessionsNotEnabledException::class,
         '403 sandbox_egress_restricted' => SandboxEgressRestrictedException::class,
         '403 spend_limits_admin_api_writes_not_enabled' => SpendLimitsAdminAPIWritesNotEnabledException::class,
         '403 user_profile_billing_not_authorized' => UserProfileBillingNotAuthorizedException::class,
