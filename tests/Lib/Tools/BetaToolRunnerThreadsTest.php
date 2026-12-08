@@ -1076,6 +1076,47 @@ final class BetaToolRunnerThreadsTest extends TestCase
         $this->assertSame([...$history, self::toolUse('toolu_3'), self::results('toolu_3')], $this->body(5)['messages']);
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
+    #[Test]
+    #[DataProvider('paramsSetAfterAReplay')]
+    public function testARunStopsThreadingOnlyWhenTheRequestHasTheFieldsOfTheReplay(array $params, bool $threaded): void
+    {
+        $this->respond(
+            self::calls('msg_1', 'toolu_1'),
+            self::error(404, ['error_code' => 'thread_not_found']),
+            self::calls('msg_2', 'toolu_2'),
+            self::error(404, ['error_code' => 'thread_not_found']),
+            self::says('msg_3', 'Sunny.'),
+        );
+
+        $runner = $this->runner();
+        foreach ($runner as $message) {
+            if ('msg_2' === $message->id) {
+                $runner->setMessagesParams($params);
+                $runner->pushMessages(['role' => 'assistant', 'content' => $message->content]);
+            }
+        }
+
+        $this->assertSame(['toolu_1', 'toolu_2'], $this->ran);
+        $this->assertSame([self::CREATE, self::continues('msg_1'), self::CREATE, self::continues('msg_2'), $threaded ? self::CREATE : null], $this->threads());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, bool}> what setMessagesParams() is given, and whether the next request is replayed on a thread
+     */
+    public static function paramsSetAfterAReplay(): iterable
+    {
+        yield 'a field that changes' => [['maxTokens' => 128], true];
+
+        yield 'a field with the value it has' => [['maxTokens' => 64], false];
+
+        yield 'no field' => [[], false];
+
+        yield 'the request options alone' => [['requestOptions' => ['extraHeaders' => ['x-test' => 'params']]], false];
+    }
+
     #[Test]
     public function testARunnerWithoutAThreadKeepsARefusedReplyAndEveryCacheBreakpoint(): void
     {
