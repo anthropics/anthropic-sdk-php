@@ -33,6 +33,7 @@ use Anthropic\Organization\ChangeOutcomeUnknownException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyChangedException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyValidationFailedException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyValidationTimedOutException;
+use Anthropic\Organization\Workspaces\BAAConfirmationRequiredException;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
 use Anthropic\Organization\Workspaces\StorageAttachedDuringArchiveException;
 use Anthropic\Organization\Workspaces\StorageProfileMismatchException;
@@ -115,6 +116,7 @@ final class WorkspacesService implements WorkspacesContract
      * @param RequestOpts|null $requestOptions
      *
      * @throws BetaApprovalRequiredException
+     * @throws BAAConfirmationRequiredException
      * @throws ExternalKeyValidationFailedException
      * @throws ExternalKeyValidationTimedOutException
      * @throws ExternalStorageNotAvailableException
@@ -219,6 +221,7 @@ final class WorkspacesService implements WorkspacesContract
      * @param RequestOpts|null $requestOptions
      *
      * @throws BetaApprovalRequiredException
+     * @throws BAAConfirmationRequiredException
      * @throws ExternalKeyValidationFailedException
      * @throws ExternalKeyValidationTimedOutException
      * @throws ExternalStorageNotAvailableException

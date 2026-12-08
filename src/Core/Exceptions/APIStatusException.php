@@ -129,6 +129,7 @@ use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
 use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\Organization\RBACRoleNotFoundException;
 use Anthropic\Organization\Users\CannotRemoveLastMemberException;
+use Anthropic\Organization\Workspaces\BAAConfirmationRequiredException;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
 use Anthropic\Organization\Workspaces\StorageAttachedDuringArchiveException;
 use Anthropic\Organization\Workspaces\StorageProfileMismatchException;
@@ -184,6 +185,7 @@ class APIStatusException extends APIException
         '400 already_member' => AlreadyMemberException::class,
         '400 approval_required' => BetaApprovalRequiredException::class,
         '400 available_tools_limit_exceeded' => AvailableToolsLimitExceededException::class,
+        '400 baa_confirmation_required' => BAAConfirmationRequiredException::class,
         '400 bundle_attachment_not_supported' => BundleAttachmentNotSupportedException::class,
         '400 bundle_on_call' => BundleOnCallException::class,
         '400 cannot_invite_emails_with_unverified_domains' => CannotInviteEmailsWithUnverifiedDomainsException::class,

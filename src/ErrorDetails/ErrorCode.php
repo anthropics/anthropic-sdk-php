@@ -140,6 +140,8 @@ enum ErrorCode: string
 
     case WORKSPACE_CREATED_INCOMPLETE = 'workspace_created_incomplete';
 
+    case BAA_CONFIRMATION_REQUIRED = 'baa_confirmation_required';
+
     case STORAGE_PROFILE_MISMATCH = 'storage_profile_mismatch';
 
     case USER_PROFILE_CLEARED = 'user_profile_cleared';
