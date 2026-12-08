@@ -32,7 +32,7 @@ final class SummariesTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->organization->analytics->summaries->list(
-            startingDate: '2019-12-27'
+            startingDate: '2026-09-01'
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -48,7 +48,7 @@ final class SummariesTest extends TestCase
     public function testListWithOptionalParams(): void
     {
         $page = $this->client->organization->analytics->summaries->list(
-            startingDate: '2019-12-27',
+            startingDate: '2026-09-01',
             endingDate: '2019-12-27',
             filter: ['string'],
             limit: 1,
