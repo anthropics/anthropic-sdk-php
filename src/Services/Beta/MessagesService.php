@@ -67,6 +67,7 @@ use Anthropic\Messages\CompactionSignatureInvalidException;
 use Anthropic\Messages\CompactionToolChangesMismatchException;
 use Anthropic\Messages\CompactionTooManyToolReferencesException;
 use Anthropic\Messages\CompactionUnavailableException;
+use Anthropic\Messages\DocumentTextLimitExceededException;
 use Anthropic\Messages\ImageDimensionsTooLargeException;
 use Anthropic\Messages\MediaDownloadFailedException;
 use Anthropic\Messages\MediaProcessingFailedException;
@@ -84,6 +85,7 @@ use Anthropic\RampLimitExceededException;
 use Anthropic\RequestBodyEncodingInvalidException;
 use Anthropic\RequestBodyEncodingUnsupportedException;
 use Anthropic\RequestBodyTooLargeAfterDecodingException;
+use Anthropic\RequestJSONValuesLimitExceededException;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\MessagesContract;
 use Anthropic\Services\Beta\Messages\BatchesService;
@@ -352,6 +354,7 @@ final class MessagesService implements MessagesContract
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
+     * @throws RequestJSONValuesLimitExceededException
      * @throws ThreadAlreadyContinuedException
      * @throws ThreadContinueInFlightException
      * @throws ThreadFingerprintMismatchException
@@ -683,6 +686,7 @@ final class MessagesService implements MessagesContract
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
+     * @throws RequestJSONValuesLimitExceededException
      * @throws ThreadAlreadyContinuedException
      * @throws ThreadContinueInFlightException
      * @throws ThreadFingerprintMismatchException
@@ -938,11 +942,13 @@ final class MessagesService implements MessagesContract
      * @throws CompactionNothingToSummarizeException
      * @throws CompactionSignatureInvalidException
      * @throws CompactionToolChangesMismatchException
+     * @throws DocumentTextLimitExceededException
      * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
+     * @throws RequestJSONValuesLimitExceededException
      * @throws ToolNameConflictException
      * @throws ToolReferenceUnresolvedException
      * @throws RequestBodyTooLargeAfterDecodingException

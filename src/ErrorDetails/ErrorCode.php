@@ -48,6 +48,8 @@ enum ErrorCode: string
 
     case REQUEST_BODY_ENCODING_UNSUPPORTED = 'request_body_encoding_unsupported';
 
+    case REQUEST_JSON_VALUES_LIMIT_EXCEEDED = 'request_json_values_limit_exceeded';
+
     case THREAD_ALREADY_CONTINUED = 'thread_already_continued';
 
     case THREAD_CONTINUE_IN_FLIGHT = 'thread_continue_in_flight';
@@ -87,6 +89,8 @@ enum ErrorCode: string
     case STORAGE_NOT_READY = 'storage_not_ready';
 
     case COMPACTION_UNAVAILABLE = 'compaction_unavailable';
+
+    case DOCUMENT_TEXT_LIMIT_EXCEEDED = 'document_text_limit_exceeded';
 
     case WORKSPACE_HUMAN_REVIEW_DISABLED = 'workspace_human_review_disabled';
 

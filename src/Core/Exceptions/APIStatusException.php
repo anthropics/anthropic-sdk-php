@@ -119,6 +119,7 @@ use Anthropic\Messages\CompactionSignatureInvalidException;
 use Anthropic\Messages\CompactionToolChangesMismatchException;
 use Anthropic\Messages\CompactionTooManyToolReferencesException;
 use Anthropic\Messages\CompactionUnavailableException;
+use Anthropic\Messages\DocumentTextLimitExceededException;
 use Anthropic\Messages\ImageDimensionsTooLargeException;
 use Anthropic\Messages\MediaDownloadFailedException;
 use Anthropic\Messages\MediaProcessingFailedException;
@@ -164,6 +165,7 @@ use Anthropic\RampLimitExceededException;
 use Anthropic\RequestBodyEncodingInvalidException;
 use Anthropic\RequestBodyEncodingUnsupportedException;
 use Anthropic\RequestBodyTooLargeAfterDecodingException;
+use Anthropic\RequestJSONValuesLimitExceededException;
 use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\Skills\SkillReadBlockedUndecryptableException;
 use Anthropic\StorageNotReadyException;
@@ -233,6 +235,7 @@ class APIStatusException extends APIException
         '400 connector_request_denied' => ConnectorRequestDeniedException::class,
         '400 connector_requires_setup' => ConnectorRequiresSetupException::class,
         '400 connector_unavailable' => ConnectorUnavailableException::class,
+        '400 document_text_limit_exceeded' => DocumentTextLimitExceededException::class,
         '400 email_domain_not_allowed' => EmailDomainNotAllowedException::class,
         '400 environment_archived' => BetaEnvironmentArchivedException::class,
         '400 external_key_in_workspace_policy' => ExternalKeyInWorkspacePolicyException::class,
@@ -281,6 +284,7 @@ class APIStatusException extends APIException
         '400 request_body_encoding_invalid' => RequestBodyEncodingInvalidException::class,
         '400 request_body_encoding_unsupported' => RequestBodyEncodingUnsupportedException::class,
         '400 request_body_timeout' => BetaRequestBodyTimeoutException::class,
+        '400 request_json_values_limit_exceeded' => RequestJSONValuesLimitExceededException::class,
         '400 scan_failed' => ScanFailedException::class,
         '400 settings_document_limit_exceeded' => BetaSettingsDocumentLimitExceededException::class,
         '400 settings_history_limit_exceeded' => BetaSettingsHistoryLimitExceededException::class,
