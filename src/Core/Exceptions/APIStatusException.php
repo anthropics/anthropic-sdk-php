@@ -101,6 +101,8 @@ use Anthropic\Messages\CompactionToolChangesMismatchException;
 use Anthropic\Messages\CompactionTooManyToolReferencesException;
 use Anthropic\Messages\CompactionUnavailableException;
 use Anthropic\Messages\ImageDimensionsTooLargeException;
+use Anthropic\Messages\MediaDownloadFailedException;
+use Anthropic\Messages\MediaProcessingFailedException;
 use Anthropic\Messages\ThreadAlreadyContinuedException;
 use Anthropic\Messages\ThreadContinueInFlightException;
 use Anthropic\Messages\ThreadFingerprintMismatchException;
@@ -225,6 +227,8 @@ class APIStatusException extends APIException
         '400 invalid_storage_arn' => InvalidStorageARNException::class,
         '400 invite_already_exists' => InviteAlreadyExistsException::class,
         '400 key_profile_mismatch' => KeyProfileMismatchException::class,
+        '400 media_download_failed' => MediaDownloadFailedException::class,
+        '400 media_processing_failed' => MediaProcessingFailedException::class,
         '400 org_api_key_limit_exceeded' => OrgAPIKeyLimitExceededException::class,
         '400 org_member_limit_exceeded' => OrgMemberLimitExceededException::class,
         '400 organization_not_eligible' => BetaOrganizationNotEligibleException::class,

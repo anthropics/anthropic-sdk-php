@@ -35,6 +35,8 @@ use Anthropic\Messages\CompactionTooManyToolReferencesException;
 use Anthropic\Messages\CompactionUnavailableException;
 use Anthropic\Messages\DiagnosticsParam;
 use Anthropic\Messages\ImageDimensionsTooLargeException;
+use Anthropic\Messages\MediaDownloadFailedException;
+use Anthropic\Messages\MediaProcessingFailedException;
 use Anthropic\Messages\Message;
 use Anthropic\Messages\MessageCountTokensParams;
 use Anthropic\Messages\MessageCreateParams;
@@ -144,6 +146,8 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws InferenceGeoRequiredException
+     * @throws MediaDownloadFailedException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -251,6 +255,8 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws InferenceGeoRequiredException
+     * @throws MediaDownloadFailedException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -355,6 +361,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionNothingToSummarizeException
      * @throws CompactionSignatureInvalidException
      * @throws CompactionToolChangesMismatchException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException

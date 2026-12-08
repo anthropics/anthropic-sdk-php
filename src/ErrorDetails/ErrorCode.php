@@ -36,6 +36,10 @@ enum ErrorCode: string
 
     case INFERENCE_GEO_REQUIRED = 'inference_geo_required';
 
+    case MEDIA_DOWNLOAD_FAILED = 'media_download_failed';
+
+    case MEDIA_PROCESSING_FAILED = 'media_processing_failed';
+
     case ORGANIZATION_ON_HOLD = 'organization_on_hold';
 
     case ORGANIZATION_URL_FETCH_DISABLED = 'organization_url_fetch_disabled';

@@ -38,6 +38,8 @@ use Anthropic\Messages\CompactionToolChangesMismatchException;
 use Anthropic\Messages\CompactionTooManyToolReferencesException;
 use Anthropic\Messages\CompactionUnavailableException;
 use Anthropic\Messages\ImageDimensionsTooLargeException;
+use Anthropic\Messages\MediaDownloadFailedException;
+use Anthropic\Messages\MediaProcessingFailedException;
 use Anthropic\Messages\ThreadAlreadyContinuedException;
 use Anthropic\Messages\ThreadContinueInFlightException;
 use Anthropic\Messages\ThreadFingerprintMismatchException;
@@ -86,6 +88,8 @@ interface MessagesRawContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws InferenceGeoRequiredException
+     * @throws MediaDownloadFailedException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -140,6 +144,8 @@ interface MessagesRawContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws InferenceGeoRequiredException
+     * @throws MediaDownloadFailedException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -187,6 +193,7 @@ interface MessagesRawContract
      * @throws CompactionNothingToSummarizeException
      * @throws CompactionSignatureInvalidException
      * @throws CompactionToolChangesMismatchException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
