@@ -37,9 +37,9 @@ final class AWSExternalKeyConfig implements BaseModel
     public ?string $region;
 
     /**
-     * @deprecated
+     * @deprecated Leave this field out.
      *
-     * IAM role ARN. Deprecated; this field is ignored.
+     * IAM role ARN. This field is ignored.
      */
     #[Optional('role_arn', nullable: true)]
     public ?string $roleARN;
@@ -117,7 +117,7 @@ final class AWSExternalKeyConfig implements BaseModel
     }
 
     /**
-     * IAM role ARN. Deprecated; this field is ignored.
+     * IAM role ARN. This field is ignored.
      */
     public function withRoleARN(?string $roleARN): self
     {

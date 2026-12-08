@@ -241,9 +241,7 @@ final class MessagesService implements MessagesContract
      * @param list<BetaRequestMCPServerURLDefinition|BetaRequestMCPServerURLDefinitionShape> $mcpServers Body param: MCP servers to be utilized in this request
      * @param BetaMetadata|BetaMetadataShape $metadata Body param: An object describing metadata about the request.
      * @param BetaOutputConfig|BetaOutputConfigShape $outputConfig Body param: Configuration options for the model's output, such as the output format.
-     * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat Body param: Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-     *
-     * A schema to specify Claude's output format in responses. This parameter will be removed in a future release.
+     * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat Body param: A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
      * @param ServiceTier|value-of<ServiceTier> $serviceTier Body param: Determines whether to use priority capacity (if available) or standard capacity for this request.
      *
      * Anthropic offers different levels of service for your API requests. See [service-tiers](https://platform.claude.com/docs/en/api/service-tiers) for details.
@@ -572,9 +570,7 @@ final class MessagesService implements MessagesContract
      * @param list<BetaRequestMCPServerURLDefinition|BetaRequestMCPServerURLDefinitionShape> $mcpServers Body param: MCP servers to be utilized in this request
      * @param BetaMetadata|BetaMetadataShape $metadata Body param: An object describing metadata about the request.
      * @param BetaOutputConfig|BetaOutputConfigShape $outputConfig Body param: Configuration options for the model's output, such as the output format.
-     * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat Body param: Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-     *
-     * A schema to specify Claude's output format in responses. This parameter will be removed in a future release.
+     * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat Body param: A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
      * @param ServiceTier|value-of<ServiceTier> $serviceTier Body param: Determines whether to use priority capacity (if available) or standard capacity for this request.
      *
      * Anthropic offers different levels of service for your API requests. See [service-tiers](https://platform.claude.com/docs/en/api/service-tiers) for details.
@@ -853,9 +849,7 @@ final class MessagesService implements MessagesContract
      * This allows you to control how Claude manages context across multiple requests, such as whether to clear function results or not.
      * @param list<BetaRequestMCPServerURLDefinition|BetaRequestMCPServerURLDefinitionShape> $mcpServers Body param: MCP servers to be utilized in this request
      * @param BetaOutputConfig|BetaOutputConfigShape $outputConfig Body param: Configuration options for the model's output, such as the output format.
-     * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat Body param: Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-     *
-     * A schema to specify Claude's output format in responses. This parameter will be removed in a future release.
+     * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat Body param: A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
      * @param \Anthropic\Beta\Messages\MessageCountTokensParams\Speed|value-of<\Anthropic\Beta\Messages\MessageCountTokensParams\Speed>|null $speed Body param: The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
      *
      * Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.
