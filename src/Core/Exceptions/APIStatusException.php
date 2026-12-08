@@ -23,6 +23,7 @@ use Anthropic\Beta\Environments\Work\HeartbeatPreconditionFailedException;
 use Anthropic\Beta\Organization\BetaApprovalRequiredException;
 use Anthropic\Beta\Organization\BetaAuthorizationCheckUnavailableException;
 use Anthropic\Beta\Organization\BetaHumanReviewNotAvailableException;
+use Anthropic\Beta\Organization\BetaLegalAttestationRequiredException;
 use Anthropic\Beta\Organization\BetaOrganizationNotEligibleException;
 use Anthropic\Beta\Organization\BetaReportPageTooLargeException;
 use Anthropic\Beta\Organization\BetaTooManyReportGroupsException;
@@ -40,6 +41,15 @@ use Anthropic\Beta\Organization\ClaudeTag\OrganizationLevelScopedAPIKeyRequiredE
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpEnvironmentNotFoundException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsConflictException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsRefusedException;
+use Anthropic\Beta\Organization\ConnectorRequestBlocks\BlockNotRecordedException;
+use Anthropic\Beta\Organization\ConnectorRequestBlocks\BlockNotRemovedException;
+use Anthropic\Beta\Organization\ConnectorRequests\ConnectorRequestApprovedException;
+use Anthropic\Beta\Organization\ConnectorRequests\ConnectorRequestDeniedException;
+use Anthropic\Beta\Organization\ConnectorRequests\TooManyConnectorRequestsException;
+use Anthropic\Beta\Organization\Connectors\ConnectorPreviouslyRemovedException;
+use Anthropic\Beta\Organization\Connectors\ConnectorRequiresSetupException;
+use Anthropic\Beta\Organization\Connectors\ConnectorUnavailableException;
+use Anthropic\Beta\Organization\Connectors\TooManyConnectorsException;
 use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageInUseException;
 use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageInWorkspacePolicyException;
 use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageNotAvailableException;
@@ -207,6 +217,11 @@ class APIStatusException extends APIException
         '400 compaction_too_many_tool_references' => CompactionTooManyToolReferencesException::class,
         '400 compaction_tool_changes_mismatch' => CompactionToolChangesMismatchException::class,
         '400 compliance_api_in_use' => ComplianceAPIInUseException::class,
+        '400 connector_previously_removed' => ConnectorPreviouslyRemovedException::class,
+        '400 connector_request_approved' => ConnectorRequestApprovedException::class,
+        '400 connector_request_denied' => ConnectorRequestDeniedException::class,
+        '400 connector_requires_setup' => ConnectorRequiresSetupException::class,
+        '400 connector_unavailable' => ConnectorUnavailableException::class,
         '400 email_domain_not_allowed' => EmailDomainNotAllowedException::class,
         '400 environment_archived' => BetaEnvironmentArchivedException::class,
         '400 external_key_in_workspace_policy' => ExternalKeyInWorkspacePolicyException::class,
@@ -229,6 +244,7 @@ class APIStatusException extends APIException
         '400 invalid_storage_arn' => InvalidStorageARNException::class,
         '400 invite_already_exists' => InviteAlreadyExistsException::class,
         '400 key_profile_mismatch' => KeyProfileMismatchException::class,
+        '400 legal_attestation_required' => BetaLegalAttestationRequiredException::class,
         '400 media_download_failed' => MediaDownloadFailedException::class,
         '400 media_processing_failed' => MediaProcessingFailedException::class,
         '400 org_api_key_limit_exceeded' => OrgAPIKeyLimitExceededException::class,
@@ -264,6 +280,8 @@ class APIStatusException extends APIException
         '400 thread_continue_in_flight' => ThreadContinueInFlightException::class,
         '400 thread_fingerprint_mismatch' => ThreadFingerprintMismatchException::class,
         '400 thread_unsupported_request' => ThreadUnsupportedRequestException::class,
+        '400 too_many_connector_requests' => TooManyConnectorRequestsException::class,
+        '400 too_many_connectors' => TooManyConnectorsException::class,
         '400 too_many_report_groups' => BetaTooManyReportGroupsException::class,
         '400 tool_name_conflict' => ToolNameConflictException::class,
         '400 tool_reference_unresolved' => ToolReferenceUnresolvedException::class,
@@ -322,6 +340,8 @@ class APIStatusException extends APIException
         '429 enforced_spend_limit_reached' => EnforcedSpendLimitReachedException::class,
         '429 ramp_limit_exceeded' => RampLimitExceededException::class,
         '503 authorization_check_unavailable' => BetaAuthorizationCheckUnavailableException::class,
+        '503 block_not_recorded' => BlockNotRecordedException::class,
+        '503 block_not_removed' => BlockNotRemovedException::class,
         '503 change_outcome_unknown' => ChangeOutcomeUnknownException::class,
         '503 cmek_context_unavailable' => CMEKContextUnavailableException::class,
         '503 cmek_key_unreachable' => CMEKKeyUnreachableException::class,

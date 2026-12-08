@@ -266,6 +266,26 @@ enum ErrorCode: string
 
     case SCAN_PENDING = 'scan_pending';
 
+    case TOO_MANY_CONNECTORS = 'too_many_connectors';
+
+    case TOO_MANY_CONNECTOR_REQUESTS = 'too_many_connector_requests';
+
+    case CONNECTOR_PREVIOUSLY_REMOVED = 'connector_previously_removed';
+
+    case CONNECTOR_REQUEST_DENIED = 'connector_request_denied';
+
+    case CONNECTOR_REQUIRES_SETUP = 'connector_requires_setup';
+
+    case CONNECTOR_UNAVAILABLE = 'connector_unavailable';
+
+    case LEGAL_ATTESTATION_REQUIRED = 'legal_attestation_required';
+
+    case BLOCK_NOT_REMOVED = 'block_not_removed';
+
+    case CONNECTOR_REQUEST_APPROVED = 'connector_request_approved';
+
+    case BLOCK_NOT_RECORDED = 'block_not_recorded';
+
     case REQUEST_BODY_TIMEOUT = 'request_body_timeout';
 
     case SETTINGS_DOCUMENT_LIMIT_EXCEEDED = 'settings_document_limit_exceeded';

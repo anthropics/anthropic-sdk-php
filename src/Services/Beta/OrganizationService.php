@@ -14,6 +14,9 @@ use Anthropic\Services\Beta\Organization\APIKeysService;
 use Anthropic\Services\Beta\Organization\ClaudeCodeService;
 use Anthropic\Services\Beta\Organization\ClaudeTagService;
 use Anthropic\Services\Beta\Organization\ComplianceSettingsService;
+use Anthropic\Services\Beta\Organization\ConnectorRequestBlocksService;
+use Anthropic\Services\Beta\Organization\ConnectorRequestsService;
+use Anthropic\Services\Beta\Organization\ConnectorsService;
 use Anthropic\Services\Beta\Organization\ExternalKeysService;
 use Anthropic\Services\Beta\Organization\ExternalStorageService;
 use Anthropic\Services\Beta\Organization\FederationService;
@@ -129,6 +132,21 @@ final class OrganizationService implements OrganizationContract
     /**
      * @api
      */
+    public ConnectorsService $connectors;
+
+    /**
+     * @api
+     */
+    public ConnectorRequestsService $connectorRequests;
+
+    /**
+     * @api
+     */
+    public ConnectorRequestBlocksService $connectorRequestBlocks;
+
+    /**
+     * @api
+     */
     public TelemetryDestinationsService $telemetryDestinations;
 
     /**
@@ -169,6 +187,9 @@ final class OrganizationService implements OrganizationContract
         $this->rbacRoles = new RBACRolesService($client);
         $this->plugins = new PluginsService($client);
         $this->pluginMarketplaces = new PluginMarketplacesService($client);
+        $this->connectors = new ConnectorsService($client);
+        $this->connectorRequests = new ConnectorRequestsService($client);
+        $this->connectorRequestBlocks = new ConnectorRequestBlocksService($client);
         $this->telemetryDestinations = new TelemetryDestinationsService($client);
         $this->webhooks = new WebhooksService($client);
         $this->claudeCode = new ClaudeCodeService($client);
