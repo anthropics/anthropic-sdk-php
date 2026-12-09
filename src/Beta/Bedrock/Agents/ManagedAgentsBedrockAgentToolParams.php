@@ -6,6 +6,9 @@ namespace Anthropic\Beta\Bedrock\Agents;
 
 use Anthropic\Beta\Agents\BetaManagedAgentsAgentToolset20260401Params;
 use Anthropic\Beta\Agents\BetaManagedAgentsAgentToolsetDefaultConfigParams;
+use Anthropic\Beta\Agents\BetaManagedAgentsAlwaysAllowPolicy;
+use Anthropic\Beta\Agents\BetaManagedAgentsAlwaysAskPolicy;
+use Anthropic\Beta\Agents\BetaManagedAgentsAutoPolicy;
 use Anthropic\Beta\Agents\BetaManagedAgentsCustomToolInputSchema;
 use Anthropic\Beta\Agents\BetaManagedAgentsCustomToolParams;
 use Anthropic\Beta\Agents\BetaManagedAgentsMCPToolConfigParams;
@@ -31,6 +34,7 @@ use Anthropic\Core\Conversion\Contracts\ConverterSource;
  * @phpstan-import-type BetaManagedAgentsAgentToolsetDefaultConfigParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsAgentToolsetDefaultConfigParams
  * @phpstan-import-type BetaManagedAgentsMCPToolsetDefaultConfigParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsMCPToolsetDefaultConfigParams
  * @phpstan-import-type BetaManagedAgentsCustomToolInputSchemaShape from \Anthropic\Beta\Agents\BetaManagedAgentsCustomToolInputSchema
+ * @phpstan-import-type PermissionPolicyShape from \Anthropic\Beta\Agents\BetaManagedAgentsCustomToolParams\PermissionPolicy
  *
  * @phpstan-type ManagedAgentsBedrockAgentToolParamsVariants = BetaManagedAgentsAgentToolset20260401Params|BetaManagedAgentsMCPToolsetParams|BetaManagedAgentsCustomToolParams|ManagedAgentsMemoryToolset20261030Params
  * @phpstan-type ManagedAgentsBedrockAgentToolParamsShape = ManagedAgentsBedrockAgentToolParamsVariants|BetaManagedAgentsAgentToolset20260401ParamsShape|BetaManagedAgentsMCPToolsetParamsShape|BetaManagedAgentsCustomToolParamsShape|ManagedAgentsMemoryToolset20261030ParamsShape
@@ -63,6 +67,7 @@ final class ManagedAgentsBedrockAgentToolParams implements ConverterSource
      * @param ($type is Type::AGENT_TOOLSET_20260401|'agent_toolset_20260401' ? list<BetaManagedAgentsAgentToolConfigParamsShape>|null : ($type is Type::MCP_TOOLSET|'mcp_toolset' ? list<BetaManagedAgentsMCPToolConfigParams|BetaManagedAgentsMCPToolConfigParamsShape>|null : list<ManagedAgentsMemoryToolConfigParams|ManagedAgentsMemoryToolConfigParamsShape>|null)) $configs
      * @param ($type is Type::AGENT_TOOLSET_20260401|'agent_toolset_20260401'|Type::MEMORY_TOOLSET_20261030|'memory_toolset_20261030' ? BetaManagedAgentsAgentToolsetDefaultConfigParams|BetaManagedAgentsAgentToolsetDefaultConfigParamsShape|null : BetaManagedAgentsMCPToolsetDefaultConfigParams|BetaManagedAgentsMCPToolsetDefaultConfigParamsShape|null) $defaultConfig
      * @param BetaManagedAgentsCustomToolInputSchema|BetaManagedAgentsCustomToolInputSchemaShape|null $inputSchema
+     * @param PermissionPolicyShape|null $permissionPolicy
      *
      * @return ($type is Type::AGENT_TOOLSET_20260401|'agent_toolset_20260401' ? BetaManagedAgentsAgentToolset20260401Params : ($type is Type::MCP_TOOLSET|'mcp_toolset' ? BetaManagedAgentsMCPToolsetParams : ($type is Type::CUSTOM|'custom' ? BetaManagedAgentsCustomToolParams : ($type is Type::MEMORY_TOOLSET_20261030|'memory_toolset_20261030' ? ManagedAgentsMemoryToolset20261030Params : BetaManagedAgentsAgentToolset20260401Params|BetaManagedAgentsMCPToolsetParams|BetaManagedAgentsCustomToolParams|ManagedAgentsMemoryToolset20261030Params))))
      *
@@ -76,6 +81,7 @@ final class ManagedAgentsBedrockAgentToolParams implements ConverterSource
         ?string $description = null,
         BetaManagedAgentsCustomToolInputSchema|array|null $inputSchema = null,
         ?string $name = null,
+        BetaManagedAgentsAlwaysAllowPolicy|array|BetaManagedAgentsAlwaysAskPolicy|BetaManagedAgentsAutoPolicy|null $permissionPolicy = null,
     ): BetaManagedAgentsAgentToolset20260401Params|BetaManagedAgentsMCPToolsetParams|BetaManagedAgentsCustomToolParams|ManagedAgentsMemoryToolset20261030Params {
         return match ($type) {
             Type::AGENT_TOOLSET_20260401, 'agent_toolset_20260401' => BetaManagedAgentsAgentToolset20260401Params::with(
@@ -95,6 +101,7 @@ final class ManagedAgentsBedrockAgentToolParams implements ConverterSource
                 description: $description ?? throw new \ArgumentCountError('$description is required'),
                 inputSchema: $inputSchema ?? throw new \ArgumentCountError('$inputSchema is required'),
                 name: $name ?? throw new \ArgumentCountError('$name is required'),
+                permissionPolicy: $permissionPolicy,
             ),
             Type::MEMORY_TOOLSET_20261030, 'memory_toolset_20261030' => ManagedAgentsMemoryToolset20261030Params::with(
                 // @phpstan-ignore argument.type

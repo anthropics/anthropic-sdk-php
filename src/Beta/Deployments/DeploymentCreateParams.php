@@ -8,6 +8,9 @@ use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\Deployments\DeploymentCreateParams\Resource;
 use Anthropic\Beta\Sessions\BetaManagedAgentsAgentParams;
 use Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit;
+use Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsDisabledParams;
+use Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsEnabledParams;
+use Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsParams;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
@@ -21,11 +24,13 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * @phpstan-import-type AgentShape from \Anthropic\Beta\Deployments\DeploymentCreateParams\Agent
  * @phpstan-import-type BetaManagedAgentsDeploymentInitialEventParamsShape from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentInitialEventParams
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsParamsShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsParams
  * @phpstan-import-type BetaManagedAgentsBudgetLimitShape from \Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit
  * @phpstan-import-type ResourceShape from \Anthropic\Beta\Deployments\DeploymentCreateParams\Resource
  * @phpstan-import-type BetaManagedAgentsScheduleParamsShape from \Anthropic\Beta\Deployments\BetaManagedAgentsScheduleParams
  * @phpstan-import-type AgentVariants from \Anthropic\Beta\Deployments\DeploymentCreateParams\Agent
  * @phpstan-import-type BetaManagedAgentsDeploymentInitialEventParamsVariants from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentInitialEventParams
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsParamsVariants from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsParams
  * @phpstan-import-type ResourceVariants from \Anthropic\Beta\Deployments\DeploymentCreateParams\Resource
  *
  * @phpstan-type DeploymentCreateParamsShape = array{
@@ -33,6 +38,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   environmentID: string,
  *   initialEvents: list<BetaManagedAgentsDeploymentInitialEventParamsShape>,
  *   name: string,
+ *   asyncTools?: BetaManagedAgentsSessionAsyncToolsParamsShape|null,
  *   budget?: null|BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape,
  *   description?: string|null,
  *   metadata?: array<string,string>|null,
@@ -79,6 +85,17 @@ final class DeploymentCreateParams implements BaseModel
      */
     #[Required]
     public string $name;
+
+    /**
+     * Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment. With `enabled`, the request gets a 400 if a model that the agent can use does not support async tools. Defaults to `{"type": "disabled"}`.
+     *
+     * @var BetaManagedAgentsSessionAsyncToolsParamsVariants|null $asyncTools
+     */
+    #[Optional(
+        'async_tools',
+        union: BetaManagedAgentsSessionAsyncToolsParams::class
+    )]
+    public BetaManagedAgentsSessionAsyncToolsEnabledParams|BetaManagedAgentsSessionAsyncToolsDisabledParams|null $asyncTools;
 
     /**
      * Enforced spend ceiling stamped onto each session created from this deployment, copied at session-creation time. Omit to leave sessions uncapped. The deployment agent's model must have a public list price, or the request is rejected; a multiagent roster is re-validated in full when each fire copies the cap, which fails closed the same way.
@@ -170,6 +187,7 @@ final class DeploymentCreateParams implements BaseModel
      *
      * @param AgentShape $agent
      * @param list<BetaManagedAgentsDeploymentInitialEventParamsShape> $initialEvents
+     * @param BetaManagedAgentsSessionAsyncToolsParamsShape|null $asyncTools
      * @param BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape|null $budget
      * @param array<string,string>|null $metadata
      * @param list<ResourceShape>|null $resources
@@ -182,6 +200,7 @@ final class DeploymentCreateParams implements BaseModel
         string $environmentID,
         array $initialEvents,
         string $name,
+        BetaManagedAgentsSessionAsyncToolsEnabledParams|array|BetaManagedAgentsSessionAsyncToolsDisabledParams|null $asyncTools = null,
         BetaManagedAgentsBudgetLimit|array|null $budget = null,
         ?string $description = null,
         ?array $metadata = null,
@@ -198,6 +217,7 @@ final class DeploymentCreateParams implements BaseModel
         $self['initialEvents'] = $initialEvents;
         $self['name'] = $name;
 
+        null !== $asyncTools && $self['asyncTools'] = $asyncTools;
         null !== $budget && $self['budget'] = $budget;
         null !== $description && $self['description'] = $description;
         null !== $metadata && $self['metadata'] = $metadata;
@@ -255,6 +275,20 @@ final class DeploymentCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['name'] = $name;
+
+        return $self;
+    }
+
+    /**
+     * Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment. With `enabled`, the request gets a 400 if a model that the agent can use does not support async tools. Defaults to `{"type": "disabled"}`.
+     *
+     * @param BetaManagedAgentsSessionAsyncToolsParamsShape $asyncTools
+     */
+    public function withAsyncTools(
+        BetaManagedAgentsSessionAsyncToolsEnabledParams|array|BetaManagedAgentsSessionAsyncToolsDisabledParams $asyncTools,
+    ): self {
+        $self = clone $this;
+        $self['asyncTools'] = $asyncTools;
 
         return $self;
     }

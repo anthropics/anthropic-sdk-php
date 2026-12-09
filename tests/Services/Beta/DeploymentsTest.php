@@ -78,6 +78,7 @@ final class DeploymentsTest extends TestCase
                 ],
             ],
             name: 'Daily order report',
+            asyncTools: ['type' => 'enabled'],
             budget: [
                 'maxListCost' => ['amount' => '2500', 'currency' => BetaCurrency::USD],
                 'type' => 'limit',

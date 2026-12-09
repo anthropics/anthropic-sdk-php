@@ -9,6 +9,7 @@ use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 use Anthropic\Messages\ContentBlockParam\Type;
 use Anthropic\Messages\ServerToolUseBlockParam\Name;
+use Anthropic\Messages\ToolResultBlockParam\Status;
 
 /**
  * @phpstan-import-type TextBlockParamShape from \Anthropic\Messages\TextBlockParam
@@ -93,6 +94,7 @@ final class ContentBlockParam implements ConverterSource
      * @param array<string,mixed>|null $input
      * @param ($type is Type::TOOL_USE|'tool_use' ? string|null : Name|value-of<Name>|null) $name
      * @param ($type is Type::TOOL_USE|'tool_use' ? CallerShape|null : ($type is Type::SERVER_TOOL_USE|'server_tool_use' ? CallerShape1|null : ($type is Type::WEB_SEARCH_TOOL_RESULT|'web_search_tool_result' ? CallerShape2|null : CallerShape3|null))) $caller
+     * @param Status|value-of<Status>|null $status
      *
      * @return ($type is Type::TEXT|'text' ? TextBlockParam : ($type is Type::IMAGE|'image' ? ImageBlockParam : ($type is Type::DOCUMENT|'document' ? DocumentBlockParam : ($type is Type::SEARCH_RESULT|'search_result' ? SearchResultBlockParam : ($type is Type::THINKING|'thinking' ? ThinkingBlockParam : ($type is Type::REDACTED_THINKING|'redacted_thinking' ? RedactedThinkingBlockParam : ($type is Type::TOOL_USE|'tool_use' ? ToolUseBlockParam : ($type is Type::TOOL_RESULT|'tool_result' ? ToolResultBlockParam : ($type is Type::SERVER_TOOL_USE|'server_tool_use' ? ServerToolUseBlockParam : ($type is Type::WEB_SEARCH_TOOL_RESULT|'web_search_tool_result' ? WebSearchToolResultBlockParam : ($type is Type::WEB_FETCH_TOOL_RESULT|'web_fetch_tool_result' ? WebFetchToolResultBlockParam : ($type is Type::CODE_EXECUTION_TOOL_RESULT|'code_execution_tool_result' ? CodeExecutionToolResultBlockParam : ($type is Type::BASH_CODE_EXECUTION_TOOL_RESULT|'bash_code_execution_tool_result' ? BashCodeExecutionToolResultBlockParam : ($type is Type::TEXT_EDITOR_CODE_EXECUTION_TOOL_RESULT|'text_editor_code_execution_tool_result' ? TextEditorCodeExecutionToolResultBlockParam : ($type is Type::TOOL_SEARCH_TOOL_RESULT|'tool_search_tool_result' ? ToolSearchToolResultBlockParam : ($type is Type::CONTAINER_UPLOAD|'container_upload' ? ContainerUploadBlockParam : TextBlockParam|ImageBlockParam|DocumentBlockParam|SearchResultBlockParam|ThinkingBlockParam|RedactedThinkingBlockParam|ToolUseBlockParam|ToolResultBlockParam|ServerToolUseBlockParam|WebSearchToolResultBlockParam|WebFetchToolResultBlockParam|CodeExecutionToolResultBlockParam|BashCodeExecutionToolResultBlockParam|TextEditorCodeExecutionToolResultBlockParam|ToolSearchToolResultBlockParam|ContainerUploadBlockParam))))))))))))))))
      *
@@ -118,6 +120,7 @@ final class ContentBlockParam implements ConverterSource
         ?string $toolsetName = null,
         ?string $toolUseID = null,
         ?bool $isError = null,
+        Status|string|null $status = null,
         ?string $fileID = null,
     ): TextBlockParam|ImageBlockParam|DocumentBlockParam|SearchResultBlockParam|ThinkingBlockParam|RedactedThinkingBlockParam|ToolUseBlockParam|ToolResultBlockParam|ServerToolUseBlockParam|WebSearchToolResultBlockParam|WebFetchToolResultBlockParam|CodeExecutionToolResultBlockParam|BashCodeExecutionToolResultBlockParam|TextEditorCodeExecutionToolResultBlockParam|ToolSearchToolResultBlockParam|ContainerUploadBlockParam {
         return match ($type) {
@@ -175,6 +178,7 @@ final class ContentBlockParam implements ConverterSource
                 // @phpstan-ignore argument.type
                 content: $content,
                 isError: $isError,
+                status: $status,
                 toolsetName: $toolsetName,
             ),
             Type::SERVER_TOOL_USE, 'server_tool_use' => ServerToolUseBlockParam::with(

@@ -30,9 +30,10 @@ use Anthropic\Core\Conversion\Contracts\ConverterSource;
  * @phpstan-import-type WebFetchTool20260318Shape from \Anthropic\Messages\WebFetchTool20260318
  * @phpstan-import-type ToolSearchToolBm25_20251119Shape from \Anthropic\Messages\ToolSearchToolBm25_20251119
  * @phpstan-import-type ToolSearchToolRegex20251119Shape from \Anthropic\Messages\ToolSearchToolRegex20251119
+ * @phpstan-import-type WaitTool20261101Shape from \Anthropic\Messages\WaitTool20261101
  *
- * @phpstan-type MessageCountTokensToolVariants = Tool|ToolBash20250124|CodeExecutionTool20250522|CodeExecutionTool20250825|CodeExecutionTool20260120|CodeExecutionTool20260521|BrowserToolset20260801|MemoryTool20250818|ComputerToolset20260801|ToolTextEditor20250124|ToolTextEditor20250429|ToolTextEditor20250728|WebSearchTool20250305|WebFetchTool20250910|WebSearchTool20260209|WebFetchTool20260209|WebFetchTool20260309|WebSearchTool20260318|WebFetchTool20260318|ToolSearchToolBm25_20251119|ToolSearchToolRegex20251119
- * @phpstan-type MessageCountTokensToolShape = MessageCountTokensToolVariants|ToolShape|ToolBash20250124Shape|CodeExecutionTool20250522Shape|CodeExecutionTool20250825Shape|CodeExecutionTool20260120Shape|CodeExecutionTool20260521Shape|BrowserToolset20260801Shape|MemoryTool20250818Shape|ComputerToolset20260801Shape|ToolTextEditor20250124Shape|ToolTextEditor20250429Shape|ToolTextEditor20250728Shape|WebSearchTool20250305Shape|WebFetchTool20250910Shape|WebSearchTool20260209Shape|WebFetchTool20260209Shape|WebFetchTool20260309Shape|WebSearchTool20260318Shape|WebFetchTool20260318Shape|ToolSearchToolBm25_20251119Shape|ToolSearchToolRegex20251119Shape
+ * @phpstan-type MessageCountTokensToolVariants = Tool|ToolBash20250124|CodeExecutionTool20250522|CodeExecutionTool20250825|CodeExecutionTool20260120|CodeExecutionTool20260521|BrowserToolset20260801|MemoryTool20250818|ComputerToolset20260801|ToolTextEditor20250124|ToolTextEditor20250429|ToolTextEditor20250728|WebSearchTool20250305|WebFetchTool20250910|WebSearchTool20260209|WebFetchTool20260209|WebFetchTool20260309|WebSearchTool20260318|WebFetchTool20260318|ToolSearchToolBm25_20251119|ToolSearchToolRegex20251119|WaitTool20261101
+ * @phpstan-type MessageCountTokensToolShape = MessageCountTokensToolVariants|ToolShape|ToolBash20250124Shape|CodeExecutionTool20250522Shape|CodeExecutionTool20250825Shape|CodeExecutionTool20260120Shape|CodeExecutionTool20260521Shape|BrowserToolset20260801Shape|MemoryTool20250818Shape|ComputerToolset20260801Shape|ToolTextEditor20250124Shape|ToolTextEditor20250429Shape|ToolTextEditor20250728Shape|WebSearchTool20250305Shape|WebFetchTool20250910Shape|WebSearchTool20260209Shape|WebFetchTool20260209Shape|WebFetchTool20260309Shape|WebSearchTool20260318Shape|WebFetchTool20260318Shape|ToolSearchToolBm25_20251119Shape|ToolSearchToolRegex20251119Shape|WaitTool20261101Shape
  */
 final class MessageCountTokensTool implements ConverterSource
 {
@@ -65,6 +66,7 @@ final class MessageCountTokensTool implements ConverterSource
             WebFetchTool20260318::class,
             ToolSearchToolBm25_20251119::class,
             ToolSearchToolRegex20251119::class,
+            WaitTool20261101::class,
         ];
     }
 }

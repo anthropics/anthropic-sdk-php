@@ -50,6 +50,7 @@ final class SessionsTest extends TestCase
         $result = $this->client->beta->sessions->create(
             agent: 'agent_011CZkYpogX7uDKUyvBTophP',
             environmentID: 'env_011CZkZ9X2dpNyB7HsEFoRfW',
+            asyncTools: ['type' => 'enabled'],
             budget: [
                 'maxListCost' => ['amount' => '2500', 'currency' => BetaCurrency::USD],
                 'type' => 'limit',

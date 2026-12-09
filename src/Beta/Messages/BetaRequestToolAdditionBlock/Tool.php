@@ -30,6 +30,7 @@ use Anthropic\Beta\Messages\BetaToolTextEditor20241022;
 use Anthropic\Beta\Messages\BetaToolTextEditor20250124;
 use Anthropic\Beta\Messages\BetaToolTextEditor20250429;
 use Anthropic\Beta\Messages\BetaToolTextEditor20250728;
+use Anthropic\Beta\Messages\BetaWaitTool20261101;
 use Anthropic\Beta\Messages\BetaWebFetchTool20250910;
 use Anthropic\Beta\Messages\BetaWebFetchTool20260209;
 use Anthropic\Beta\Messages\BetaWebFetchTool20260309;
@@ -86,7 +87,7 @@ final class Tool implements ConverterSource
         Type|string $type,
         ?string $name = null,
         ?string $serverName = null,
-        BetaTool|array|BetaToolBash20241022|BetaToolBash20250124|BetaCodeExecutionTool20250522|BetaCodeExecutionTool20250825|BetaCodeExecutionTool20260120|BetaCodeExecutionTool20260521|BetaBrowserToolset20260801|BetaToolComputerUse20241022|BetaMemoryTool20250818|BetaToolComputerUse20250124|BetaToolTextEditor20241022|BetaToolComputerUse20251124|BetaComputerToolset20260801|BetaToolTextEditor20250124|BetaToolTextEditor20250429|BetaToolTextEditor20250728|BetaWebSearchTool20250305|BetaWebFetchTool20250910|BetaWebSearchTool20260209|BetaWebFetchTool20260209|BetaWebFetchTool20260309|BetaWebSearchTool20260318|BetaWebFetchTool20260318|BetaAdvisorTool20260301|BetaToolSearchToolBm25_20251119|BetaToolSearchToolRegex20251119|BetaMCPToolset|null $definition = null,
+        BetaTool|array|BetaToolBash20241022|BetaToolBash20250124|BetaCodeExecutionTool20250522|BetaCodeExecutionTool20250825|BetaCodeExecutionTool20260120|BetaCodeExecutionTool20260521|BetaBrowserToolset20260801|BetaToolComputerUse20241022|BetaMemoryTool20250818|BetaToolComputerUse20250124|BetaToolTextEditor20241022|BetaToolComputerUse20251124|BetaComputerToolset20260801|BetaToolTextEditor20250124|BetaToolTextEditor20250429|BetaToolTextEditor20250728|BetaWebSearchTool20250305|BetaWebFetchTool20250910|BetaWebSearchTool20260209|BetaWebFetchTool20260209|BetaWebFetchTool20260309|BetaWebSearchTool20260318|BetaWebFetchTool20260318|BetaAdvisorTool20260301|BetaToolSearchToolBm25_20251119|BetaToolSearchToolRegex20251119|BetaMCPToolset|BetaWaitTool20261101|null $definition = null,
     ): BetaToolChangeToolReference|BetaToolChangeMCPToolReference|BetaToolChangeMCPToolsetReference|BetaToolChangeToolDefinitionParam {
         return match ($type) {
             Type::TOOL_REFERENCE, 'tool_reference' => BetaToolChangeToolReference::with(

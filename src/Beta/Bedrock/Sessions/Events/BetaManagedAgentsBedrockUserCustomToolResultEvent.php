@@ -49,7 +49,7 @@ final class BetaManagedAgentsBedrockUserCustomToolResultEvent implements BaseMod
     public string $id;
 
     /**
-     * The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` event's `stop_reason.event_ids` field.
+     * The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
      */
     #[Required('custom_tool_use_id')]
     public string $customToolUseID;
@@ -155,7 +155,7 @@ final class BetaManagedAgentsBedrockUserCustomToolResultEvent implements BaseMod
     }
 
     /**
-     * The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` event's `stop_reason.event_ids` field.
+     * The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
      */
     public function withCustomToolUseID(string $customToolUseID): self
     {
