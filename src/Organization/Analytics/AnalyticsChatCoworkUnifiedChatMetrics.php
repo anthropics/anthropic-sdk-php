@@ -45,19 +45,19 @@ final class AnalyticsChatCoworkUnifiedChatMetrics implements BaseModel
     public int $distinctArtifactsCreatedCount;
 
     /**
-     * Same measure as `chat_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Same measure as `chat_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_connectors_used_count')]
     public ?int $distinctConnectorsUsedCount;
 
     /**
-     * Number of distinct chat conversations the user participated in while they had Chat and Cowork unified turned on. A chat can be left out on a day when all its messages count in `sessions.message_count`. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct chat conversations the user participated in while they had Chat and Cowork unified turned on. A chat can be left out on a day when all its messages count in `sessions.message_count`. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_conversation_count')]
     public ?int $distinctConversationCount;
 
     /**
-     * Number of distinct files linked to the user while they had Chat and Cowork unified turned on, such as files they upload and images Claude's tools return while it works. Unlike `chat_metrics.distinct_files_uploaded_count`, it often includes files Claude delivers to them in Chat. Long text pasted into Chat usually counts as one file. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct files linked to the user while they had Chat and Cowork unified turned on, such as files they upload and images Claude's tools return while it works. Unlike `chat_metrics.distinct_files_uploaded_count`, it often includes files Claude delivers to them in Chat. Long text pasted into Chat usually counts as one file. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_files_uploaded_count')]
     public ?int $distinctFilesUploadedCount;
@@ -69,7 +69,7 @@ final class AnalyticsChatCoworkUnifiedChatMetrics implements BaseModel
     public int $distinctProjectsCreatedCount;
 
     /**
-     * Same measure as `chat_metrics.distinct_projects_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Same measure as `chat_metrics.distinct_projects_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_projects_used_count')]
     public ?int $distinctProjectsUsedCount;
@@ -81,7 +81,7 @@ final class AnalyticsChatCoworkUnifiedChatMetrics implements BaseModel
     public ?int $distinctSharedArtifactsViewedCount;
 
     /**
-     * Same measure as `chat_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Same measure as `chat_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_skills_used_count')]
     public ?int $distinctSkillsUsedCount;
@@ -215,7 +215,7 @@ final class AnalyticsChatCoworkUnifiedChatMetrics implements BaseModel
     }
 
     /**
-     * Same measure as `chat_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Same measure as `chat_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctConnectorsUsedCount(
         ?int $distinctConnectorsUsedCount
@@ -227,7 +227,7 @@ final class AnalyticsChatCoworkUnifiedChatMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct chat conversations the user participated in while they had Chat and Cowork unified turned on. A chat can be left out on a day when all its messages count in `sessions.message_count`. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct chat conversations the user participated in while they had Chat and Cowork unified turned on. A chat can be left out on a day when all its messages count in `sessions.message_count`. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctConversationCount(
         ?int $distinctConversationCount
@@ -239,7 +239,7 @@ final class AnalyticsChatCoworkUnifiedChatMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct files linked to the user while they had Chat and Cowork unified turned on, such as files they upload and images Claude's tools return while it works. Unlike `chat_metrics.distinct_files_uploaded_count`, it often includes files Claude delivers to them in Chat. Long text pasted into Chat usually counts as one file. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct files linked to the user while they had Chat and Cowork unified turned on, such as files they upload and images Claude's tools return while it works. Unlike `chat_metrics.distinct_files_uploaded_count`, it often includes files Claude delivers to them in Chat. Long text pasted into Chat usually counts as one file. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctFilesUploadedCount(
         ?int $distinctFilesUploadedCount
@@ -263,7 +263,7 @@ final class AnalyticsChatCoworkUnifiedChatMetrics implements BaseModel
     }
 
     /**
-     * Same measure as `chat_metrics.distinct_projects_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Same measure as `chat_metrics.distinct_projects_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctProjectsUsedCount(
         ?int $distinctProjectsUsedCount
@@ -287,7 +287,7 @@ final class AnalyticsChatCoworkUnifiedChatMetrics implements BaseModel
     }
 
     /**
-     * Same measure as `chat_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Same measure as `chat_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctSkillsUsedCount(
         ?int $distinctSkillsUsedCount

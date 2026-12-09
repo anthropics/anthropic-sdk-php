@@ -51,7 +51,7 @@ final class AnalyticsProjectActivity implements BaseModel
     public ?int $distinctConversationCount;
 
     /**
-     * Number of distinct users who used the project on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+     * Number of distinct users who used the project on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
      */
     #[Required('distinct_user_count')]
     public int $distinctUserCount;
@@ -199,7 +199,7 @@ final class AnalyticsProjectActivity implements BaseModel
     }
 
     /**
-     * Number of distinct users who used the project on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+     * Number of distinct users who used the project on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
      */
     public function withDistinctUserCount(int $distinctUserCount): self
     {

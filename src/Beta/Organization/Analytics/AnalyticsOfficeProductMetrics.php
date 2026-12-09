@@ -32,19 +32,19 @@ final class AnalyticsOfficeProductMetrics implements BaseModel
     public int $connectorsUsedCount;
 
     /**
-     * Number of distinct MCP connectors used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct MCP connectors used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_connectors_used_count')]
     public ?int $distinctConnectorsUsedCount;
 
     /**
-     * Number of distinct Office Agent sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Office Agent sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_session_count')]
     public ?int $distinctSessionCount;
 
     /**
-     * Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_skills_used_count')]
     public ?int $distinctSkillsUsedCount;
@@ -130,7 +130,7 @@ final class AnalyticsOfficeProductMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct MCP connectors used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct MCP connectors used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctConnectorsUsedCount(
         ?int $distinctConnectorsUsedCount
@@ -142,7 +142,7 @@ final class AnalyticsOfficeProductMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct Office Agent sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Office Agent sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctSessionCount(?int $distinctSessionCount): self
     {
@@ -153,7 +153,7 @@ final class AnalyticsOfficeProductMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctSkillsUsedCount(
         ?int $distinctSkillsUsedCount

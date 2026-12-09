@@ -55,13 +55,13 @@ final class AnalyticsPluginActivity implements BaseModel
     public AnalyticsPluginCoworkMetrics $coworkMetrics;
 
     /**
-     * Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+     * Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
      */
     #[Required('distinct_user_count')]
     public int $distinctUserCount;
 
     /**
-     * Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+     * Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
      */
     #[Required('install_count')]
     public ?int $installCount;
@@ -219,7 +219,7 @@ final class AnalyticsPluginActivity implements BaseModel
     }
 
     /**
-     * Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+     * Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
      */
     public function withDistinctUserCount(int $distinctUserCount): self
     {
@@ -230,7 +230,7 @@ final class AnalyticsPluginActivity implements BaseModel
     }
 
     /**
-     * Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+     * Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
      */
     public function withInstallCount(?int $installCount): self
     {
