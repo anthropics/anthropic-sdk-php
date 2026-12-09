@@ -9,6 +9,7 @@ use Anthropic\Beta\Organization\ComplianceSettings\ComplianceSettings;
 use Anthropic\Beta\Organization\ComplianceSettings\ComplianceSettingsStateDisabledParam;
 use Anthropic\Beta\Organization\ComplianceSettings\ComplianceSettingsStateEnabledParam;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseException;
 use Anthropic\RequestOptions;
 use Anthropic\SandboxEgressRestrictedException;
 
@@ -38,6 +39,7 @@ interface ComplianceSettingsContract
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional. Send `efs-2026-10-01` in this header to use this endpoint's beta features: additional parameters, accepted values and response fields.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws ComplianceAPIInUseException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */

@@ -271,6 +271,25 @@ class RefusalFallbackStreamingTest extends TestCase
         $this->assertArrayHasKey('signature', self::arr(self::items($appended['content'])[0]));
     }
 
+    public function testAFailedCompactionIsSentBackWithNullContent(): void
+    {
+        $this->serve(
+            self::sseResponse(implode('', [
+                self::messageStart(),
+                self::ev(['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'compaction', 'content' => null]]),
+                self::ev(['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'compaction_delta', 'content' => null]]),
+                self::ev(['type' => 'content_block_stop', 'index' => 0]),
+                self::refusalDelta(),
+                self::ev(['type' => 'message_stop']),
+            ])),
+            self::sseResponse(self::servingStream()),
+        );
+
+        self::collect($this->createStream($this->makeClient(new RefusalFallbackMiddleware(self::FALLBACKS))));
+
+        $this->assertSame([['type' => 'compaction', 'content' => null]], self::at($this->requestBodies(), 1, 'messages', 1, 'content'));
+    }
+
     public function testAppendsTheFallbackCreditBetaToBothTheOriginalAndHopRequests(): void
     {
         $this->serve(self::sseResponse(self::streamA()), self::sseResponse(self::streamB()));

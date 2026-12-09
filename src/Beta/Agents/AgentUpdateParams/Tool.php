@@ -7,6 +7,9 @@ namespace Anthropic\Beta\Agents\AgentUpdateParams;
 use Anthropic\Beta\Agents\AgentUpdateParams\Tool\Type;
 use Anthropic\Beta\Agents\BetaManagedAgentsAgentToolset20260401Params;
 use Anthropic\Beta\Agents\BetaManagedAgentsAgentToolsetDefaultConfigParams;
+use Anthropic\Beta\Agents\BetaManagedAgentsAlwaysAllowPolicy;
+use Anthropic\Beta\Agents\BetaManagedAgentsAlwaysAskPolicy;
+use Anthropic\Beta\Agents\BetaManagedAgentsAutoPolicy;
 use Anthropic\Beta\Agents\BetaManagedAgentsCustomToolInputSchema;
 use Anthropic\Beta\Agents\BetaManagedAgentsCustomToolParams;
 use Anthropic\Beta\Agents\BetaManagedAgentsMCPToolConfigParams;
@@ -27,6 +30,7 @@ use Anthropic\Core\Conversion\Contracts\ConverterSource;
  * @phpstan-import-type BetaManagedAgentsAgentToolsetDefaultConfigParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsAgentToolsetDefaultConfigParams
  * @phpstan-import-type BetaManagedAgentsMCPToolsetDefaultConfigParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsMCPToolsetDefaultConfigParams
  * @phpstan-import-type BetaManagedAgentsCustomToolInputSchemaShape from \Anthropic\Beta\Agents\BetaManagedAgentsCustomToolInputSchema
+ * @phpstan-import-type PermissionPolicyShape from \Anthropic\Beta\Agents\BetaManagedAgentsCustomToolParams\PermissionPolicy
  *
  * @phpstan-type ToolVariants = BetaManagedAgentsAgentToolset20260401Params|BetaManagedAgentsMCPToolsetParams|BetaManagedAgentsCustomToolParams
  * @phpstan-type ToolShape = ToolVariants|BetaManagedAgentsAgentToolset20260401ParamsShape|BetaManagedAgentsMCPToolsetParamsShape|BetaManagedAgentsCustomToolParamsShape
@@ -58,6 +62,7 @@ final class Tool implements ConverterSource
      * @param ($type is Type::AGENT_TOOLSET_20260401|'agent_toolset_20260401' ? list<BetaManagedAgentsAgentToolConfigParamsShape>|null : list<BetaManagedAgentsMCPToolConfigParams|BetaManagedAgentsMCPToolConfigParamsShape>|null) $configs
      * @param ($type is Type::AGENT_TOOLSET_20260401|'agent_toolset_20260401' ? BetaManagedAgentsAgentToolsetDefaultConfigParams|BetaManagedAgentsAgentToolsetDefaultConfigParamsShape|null : BetaManagedAgentsMCPToolsetDefaultConfigParams|BetaManagedAgentsMCPToolsetDefaultConfigParamsShape|null) $defaultConfig
      * @param BetaManagedAgentsCustomToolInputSchema|BetaManagedAgentsCustomToolInputSchemaShape|null $inputSchema
+     * @param PermissionPolicyShape|null $permissionPolicy
      *
      * @return ($type is Type::AGENT_TOOLSET_20260401|'agent_toolset_20260401' ? BetaManagedAgentsAgentToolset20260401Params : ($type is Type::MCP_TOOLSET|'mcp_toolset' ? BetaManagedAgentsMCPToolsetParams : ($type is Type::CUSTOM|'custom' ? BetaManagedAgentsCustomToolParams : BetaManagedAgentsAgentToolset20260401Params|BetaManagedAgentsMCPToolsetParams|BetaManagedAgentsCustomToolParams)))
      *
@@ -71,6 +76,7 @@ final class Tool implements ConverterSource
         ?string $description = null,
         BetaManagedAgentsCustomToolInputSchema|array|null $inputSchema = null,
         ?string $name = null,
+        BetaManagedAgentsAlwaysAllowPolicy|array|BetaManagedAgentsAlwaysAskPolicy|BetaManagedAgentsAutoPolicy|null $permissionPolicy = null,
     ): BetaManagedAgentsAgentToolset20260401Params|BetaManagedAgentsMCPToolsetParams|BetaManagedAgentsCustomToolParams {
         return match ($type) {
             Type::AGENT_TOOLSET_20260401, 'agent_toolset_20260401' => BetaManagedAgentsAgentToolset20260401Params::with(
@@ -90,6 +96,7 @@ final class Tool implements ConverterSource
                 description: $description ?? throw new \ArgumentCountError('$description is required'),
                 inputSchema: $inputSchema ?? throw new \ArgumentCountError('$inputSchema is required'),
                 name: $name ?? throw new \ArgumentCountError('$name is required'),
+                permissionPolicy: $permissionPolicy,
             ),
             default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };

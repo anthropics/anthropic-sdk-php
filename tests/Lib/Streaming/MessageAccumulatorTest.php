@@ -16,6 +16,7 @@ use Anthropic\Messages\RawContentBlockStartEvent;
 use Anthropic\Messages\RawMessageDeltaEvent;
 use Anthropic\Messages\RawMessageDeltaEvent\Delta as MessageDelta;
 use Anthropic\Messages\RawMessageStartEvent;
+use Anthropic\Messages\ToolUseBlock;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -129,6 +130,21 @@ class MessageAccumulatorTest extends TestCase
         ;
 
         $this->assertSame([], (array) self::blockField($accumulator->message()->jsonSerialize(), index: 0, field: 'input'));
+    }
+
+    public function testToolCallWithNoArgumentsHasAnEmptyInput(): void
+    {
+        $block = MessageAccumulator::forMessages()
+            ->accumulate(['type' => 'message_start', 'message' => self::startMessage()])
+            ->accumulate(['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'tool_use', 'id' => 'toolu_1', 'name' => 'get_time', 'input' => (object) [], 'new_field' => (object) []]])
+            ->accumulate(['type' => 'content_block_stop', 'index' => 0])
+            ->message()->content[0]
+        ;
+
+        $this->assertInstanceOf(ToolUseBlock::class, $block);
+        $this->assertSame([], $block->input);
+        $this->assertStringContainsString('"input":{}', (string) json_encode($block));
+        $this->assertStringContainsString('"new_field":{}', (string) json_encode($block));
     }
 
     public function testMessageDeltaAppliesContainerAndEveryUsageField(): void

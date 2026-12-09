@@ -137,7 +137,11 @@ enum AnthropicBeta: string
     /** @deprecated This value is no longer needed. Remove it from your requests. */
     case CE_USER_MANAGEMENT_2026_07_13 = 'ce-user-management-2026-07-13';
 
+    case ADMIN_IP_ALLOWLIST_2026_10_22 = 'admin-ip-allowlist-2026-10-22';
+
     case CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06 = 'ce-claude-code-managed-settings-2026-10-06';
+
+    case CE_CONNECTORS_2026_09_16 = 'ce-connectors-2026-09-16';
 
     case EFS_2026_10_01 = 'efs-2026-10-01';
 

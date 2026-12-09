@@ -93,7 +93,7 @@ final class TelemetryDestinationUpdateParams implements BaseModel
     /**
      * The new workspace scope, in the same form as on create. The field can't be `null`.
      *
-     * The API refuses an update that changes the type or sends `workspace_ids` while the destination's list has more than 750 workspaces. Remove workspaces one at a time until 750 or fewer remain, then send the update again.
+     * The API refuses an update that changes the type or sends `workspace_ids` while the destination's list has more than 750 workspaces.
      *
      * @var TelemetryDestinationWorkspacesParamsVariants|null $workspaces
      */
@@ -222,7 +222,7 @@ final class TelemetryDestinationUpdateParams implements BaseModel
     /**
      * The new workspace scope, in the same form as on create. The field can't be `null`.
      *
-     * The API refuses an update that changes the type or sends `workspace_ids` while the destination's list has more than 750 workspaces. Remove workspaces one at a time until 750 or fewer remain, then send the update again.
+     * The API refuses an update that changes the type or sends `workspace_ids` while the destination's list has more than 750 workspaces.
      *
      * @param TelemetryDestinationWorkspacesParamsShape $workspaces
      */

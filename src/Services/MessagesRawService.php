@@ -18,7 +18,9 @@ use Anthropic\Core\Implementation\ApiCallInfo;
 use Anthropic\Core\Implementation\RawResponse;
 use Anthropic\Core\Util;
 use Anthropic\EnforcedSpendLimitReachedException;
+use Anthropic\InferenceGeoRequiredException;
 use Anthropic\Lib\Tracing\Tracing;
+use Anthropic\LinkedBillingRequiredException;
 use Anthropic\LinkedOrganizationBillingUnavailableException;
 use Anthropic\LinkedOrganizationSpendLimitReachedException;
 use Anthropic\Messages\AvailableToolsLimitExceededException;
@@ -33,7 +35,10 @@ use Anthropic\Messages\CompactionToolChangesMismatchException;
 use Anthropic\Messages\CompactionTooManyToolReferencesException;
 use Anthropic\Messages\CompactionUnavailableException;
 use Anthropic\Messages\DiagnosticsParam;
+use Anthropic\Messages\DocumentTextLimitExceededException;
 use Anthropic\Messages\ImageDimensionsTooLargeException;
+use Anthropic\Messages\MediaDownloadFailedException;
+use Anthropic\Messages\MediaProcessingFailedException;
 use Anthropic\Messages\Message;
 use Anthropic\Messages\MessageCountTokensParams;
 use Anthropic\Messages\MessageCreateParams;
@@ -63,6 +68,7 @@ use Anthropic\RampLimitExceededException;
 use Anthropic\RequestBodyEncodingInvalidException;
 use Anthropic\RequestBodyEncodingUnsupportedException;
 use Anthropic\RequestBodyTooLargeAfterDecodingException;
+use Anthropic\RequestJSONValuesLimitExceededException;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\MessagesRawContract;
 use Anthropic\Skills\SkillReadBlockedUndecryptableException;
@@ -142,10 +148,14 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionTooManyToolReferencesException
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
+     * @throws InferenceGeoRequiredException
+     * @throws MediaDownloadFailedException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
+     * @throws RequestJSONValuesLimitExceededException
      * @throws ThreadAlreadyContinuedException
      * @throws ThreadContinueInFlightException
      * @throws ThreadFingerprintMismatchException
@@ -155,6 +165,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws UserProfileRequiredException
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
+     * @throws LinkedBillingRequiredException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -248,10 +259,14 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionTooManyToolReferencesException
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
+     * @throws InferenceGeoRequiredException
+     * @throws MediaDownloadFailedException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
+     * @throws RequestJSONValuesLimitExceededException
      * @throws ThreadAlreadyContinuedException
      * @throws ThreadContinueInFlightException
      * @throws ThreadFingerprintMismatchException
@@ -261,6 +276,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws UserProfileRequiredException
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
+     * @throws LinkedBillingRequiredException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -352,10 +368,13 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionNothingToSummarizeException
      * @throws CompactionSignatureInvalidException
      * @throws CompactionToolChangesMismatchException
+     * @throws DocumentTextLimitExceededException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
+     * @throws RequestJSONValuesLimitExceededException
      * @throws ToolNameConflictException
      * @throws ToolReferenceUnresolvedException
      * @throws RequestBodyTooLargeAfterDecodingException

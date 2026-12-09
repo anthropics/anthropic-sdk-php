@@ -9,6 +9,7 @@ use Anthropic\Organization\ChangeOutcomeUnknownException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyChangedException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyValidationFailedException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyValidationTimedOutException;
+use Anthropic\Organization\Workspaces\BAAConfirmationRequiredException;
 use Anthropic\Organization\Workspaces\DataResidencyCreateConfig;
 use Anthropic\Organization\Workspaces\DataResidencyUpdateConfig;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
@@ -107,6 +108,7 @@ interface WorkspacesContract
      * @param string $userProfileID ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. Once set, it can't be replaced or removed (sending the same ID again changes nothing), and the user profile can't be deleted until every Workspace that has it is archived. It can't be set on a Workspace whose External Key isn't bound to this user profile. The default Workspace can't have a user profile.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws BAAConfirmationRequiredException
      * @throws ExternalKeyValidationFailedException
      * @throws ExternalKeyValidationTimedOutException
      * @throws KeyProfileMismatchException

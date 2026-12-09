@@ -9,6 +9,7 @@ use Anthropic\Beta\Organization\ComplianceSettings\ComplianceSettings;
 use Anthropic\Beta\Organization\ComplianceSettings\ComplianceSettingUpdateParams;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseException;
 use Anthropic\RequestOptions;
 use Anthropic\SandboxEgressRestrictedException;
 
@@ -40,6 +41,7 @@ interface ComplianceSettingsRawContract
      *
      * @return BaseResponse<ComplianceSettings>
      *
+     * @throws ComplianceAPIInUseException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */

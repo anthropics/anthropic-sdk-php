@@ -28,6 +28,7 @@ use Anthropic\ServiceContracts\Beta\SessionsRawContract;
 
 /**
  * @phpstan-import-type AgentShape from \Anthropic\Beta\Sessions\SessionCreateParams\Agent
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsParamsShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsParams
  * @phpstan-import-type BetaManagedAgentsBudgetLimitShape from \Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit
  * @phpstan-import-type InitialEventShape from \Anthropic\Beta\Sessions\SessionCreateParams\InitialEvent
  * @phpstan-import-type ResourceShape from \Anthropic\Beta\Sessions\SessionCreateParams\Resource
@@ -50,6 +51,7 @@ final class SessionsRawService implements SessionsRawContract
      * @param array{
      *   agent: AgentShape,
      *   environmentID: string,
+     *   asyncTools?: BetaManagedAgentsSessionAsyncToolsParamsShape,
      *   budget?: BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape,
      *   initialEvents?: list<InitialEventShape>,
      *   metadata?: array<string,string>,

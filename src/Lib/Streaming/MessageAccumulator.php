@@ -132,6 +132,11 @@ final class MessageAccumulator
                     $content[$index] = $block;
                 }
             }
+            foreach ($content as $index => $block) {
+                if (is_array($block) && isset($block['input']) && [] === (array) $block['input']) {
+                    $content[$index] = [...$block, 'input' => []];
+                }
+            }
             $snapshot['content'] = $content;
         }
 
@@ -265,7 +270,7 @@ final class MessageAccumulator
                 break;
 
             case 'compaction_delta':
-                $block['content'] = self::str($block['content'] ?? null).self::str($delta['content'] ?? null);
+                $block['content'] = $delta['content'] ?? null;
                 $block['encrypted_content'] = $delta['encrypted_content'] ?? null;
 
                 break;

@@ -10,7 +10,7 @@ use Anthropic\Core\Exceptions\BadRequestException;
 use Anthropic\Core\Util;
 
 /**
- * This Bundle's instructions are managed in claude.ai and can't be changed through the API.
+ * This Bundle is managed in claude.ai and can't be changed through the API.
  */
 final class BundleOnCallException extends BadRequestException
 {

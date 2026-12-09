@@ -32,7 +32,7 @@ final class SummariesTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->beta->organization->analytics->summaries->list(
-            startingDate: '2019-12-27',
+            startingDate: '2026-09-01',
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
@@ -49,7 +49,7 @@ final class SummariesTest extends TestCase
     public function testListWithOptionalParams(): void
     {
         $page = $this->client->beta->organization->analytics->summaries->list(
-            startingDate: '2019-12-27',
+            startingDate: '2026-09-01',
             endingDate: '2019-12-27',
             filter: ['string'],
             limit: 1,

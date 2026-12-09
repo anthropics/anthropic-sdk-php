@@ -9,6 +9,7 @@ use Anthropic\CMEKKeyDisabledException;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\EnforcedSpendLimitReachedException;
+use Anthropic\LinkedBillingRequiredException;
 use Anthropic\Messages\Batches\BatchCreateParams\Request;
 use Anthropic\Messages\Batches\DeletedMessageBatch;
 use Anthropic\Messages\Batches\MessageBatch;
@@ -38,6 +39,7 @@ interface BatchesContract
      * @throws CMEKKeyDisabledException
      * @throws OrganizationOnHoldException
      * @throws WorkspaceHumanReviewDisabledException
+     * @throws LinkedBillingRequiredException
      * @throws EnforcedSpendLimitReachedException
      * @throws APIException
      */

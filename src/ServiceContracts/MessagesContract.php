@@ -13,6 +13,8 @@ use Anthropic\ContractSpendLimitReachedException;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\EnforcedSpendLimitReachedException;
+use Anthropic\InferenceGeoRequiredException;
+use Anthropic\LinkedBillingRequiredException;
 use Anthropic\LinkedOrganizationBillingUnavailableException;
 use Anthropic\LinkedOrganizationSpendLimitReachedException;
 use Anthropic\Messages\AvailableToolsLimitExceededException;
@@ -28,7 +30,10 @@ use Anthropic\Messages\CompactionTooManyToolReferencesException;
 use Anthropic\Messages\CompactionUnavailableException;
 use Anthropic\Messages\ContainerParams;
 use Anthropic\Messages\DiagnosticsParam;
+use Anthropic\Messages\DocumentTextLimitExceededException;
 use Anthropic\Messages\ImageDimensionsTooLargeException;
+use Anthropic\Messages\MediaDownloadFailedException;
+use Anthropic\Messages\MediaProcessingFailedException;
 use Anthropic\Messages\Message;
 use Anthropic\Messages\MessageCreateParams\ServiceTier;
 use Anthropic\Messages\MessageCreateParams\Speed;
@@ -63,6 +68,7 @@ use Anthropic\RampLimitExceededException;
 use Anthropic\RequestBodyEncodingInvalidException;
 use Anthropic\RequestBodyEncodingUnsupportedException;
 use Anthropic\RequestBodyTooLargeAfterDecodingException;
+use Anthropic\RequestJSONValuesLimitExceededException;
 use Anthropic\RequestOptions;
 use Anthropic\Skills\SkillReadBlockedUndecryptableException;
 use Anthropic\StorageNotReadyException;
@@ -255,10 +261,14 @@ interface MessagesContract
      * @throws CompactionTooManyToolReferencesException
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
+     * @throws InferenceGeoRequiredException
+     * @throws MediaDownloadFailedException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
+     * @throws RequestJSONValuesLimitExceededException
      * @throws ThreadAlreadyContinuedException
      * @throws ThreadContinueInFlightException
      * @throws ThreadFingerprintMismatchException
@@ -268,6 +278,7 @@ interface MessagesContract
      * @throws UserProfileRequiredException
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
+     * @throws LinkedBillingRequiredException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -473,10 +484,14 @@ interface MessagesContract
      * @throws CompactionTooManyToolReferencesException
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
+     * @throws InferenceGeoRequiredException
+     * @throws MediaDownloadFailedException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
+     * @throws RequestJSONValuesLimitExceededException
      * @throws ThreadAlreadyContinuedException
      * @throws ThreadContinueInFlightException
      * @throws ThreadFingerprintMismatchException
@@ -486,6 +501,7 @@ interface MessagesContract
      * @throws UserProfileRequiredException
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
+     * @throws LinkedBillingRequiredException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -664,10 +680,13 @@ interface MessagesContract
      * @throws CompactionNothingToSummarizeException
      * @throws CompactionSignatureInvalidException
      * @throws CompactionToolChangesMismatchException
+     * @throws DocumentTextLimitExceededException
+     * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
+     * @throws RequestJSONValuesLimitExceededException
      * @throws ToolNameConflictException
      * @throws ToolReferenceUnresolvedException
      * @throws RequestBodyTooLargeAfterDecodingException

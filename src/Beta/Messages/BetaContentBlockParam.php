@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Messages;
 
 use Anthropic\Beta\Messages\BetaContentBlockParam\Type;
 use Anthropic\Beta\Messages\BetaServerToolUseBlockParam\Name;
+use Anthropic\Beta\Messages\BetaToolResultBlockParam\Status;
 use Anthropic\Core\Concerns\SdkUnion;
 use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
@@ -116,6 +117,7 @@ final class BetaContentBlockParam implements ConverterSource
      * @param array<string,mixed>|null $input
      * @param ($type is Type::TOOL_USE|'tool_use'|Type::MCP_TOOL_USE|'mcp_tool_use' ? string|null : Name|value-of<Name>|null) $name
      * @param ($type is Type::TOOL_USE|'tool_use' ? CallerShape|null : ($type is Type::SERVER_TOOL_USE|'server_tool_use' ? CallerShape1|null : ($type is Type::WEB_SEARCH_TOOL_RESULT|'web_search_tool_result' ? CallerShape2|null : CallerShape3|null))) $caller
+     * @param Status|value-of<Status>|null $status
      * @param list<ToolChangeShape>|null $toolChanges
      * @param ($type is Type::TOOL_ADDITION|'tool_addition' ? ToolShape|null : ToolShape1|null) $tool
      * @param list<BetaMCPToolParam|BetaMCPToolParamShape>|null $tools
@@ -146,6 +148,7 @@ final class BetaContentBlockParam implements ConverterSource
         ?string $toolsetName = null,
         ?string $toolUseID = null,
         ?bool $isError = null,
+        Status|string|null $status = null,
         ?string $serverName = null,
         ?string $fileID = null,
         ?string $encryptedContent = null,
@@ -212,6 +215,7 @@ final class BetaContentBlockParam implements ConverterSource
                 // @phpstan-ignore argument.type
                 content: $content,
                 isError: $isError,
+                status: $status,
                 toolsetName: $toolsetName,
             ),
             Type::SERVER_TOOL_USE, 'server_tool_use' => BetaServerToolUseBlockParam::with(

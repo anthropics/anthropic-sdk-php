@@ -11,6 +11,8 @@ use Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit;
 use Anthropic\Beta\Sessions\BetaManagedAgentsDeletedSession;
 use Anthropic\Beta\Sessions\BetaManagedAgentsSession;
 use Anthropic\Beta\Sessions\BetaManagedAgentsSessionAgentUpdate;
+use Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsDisabledParams;
+use Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsEnabledParams;
 use Anthropic\Beta\Sessions\SessionListParams\Order;
 use Anthropic\Beta\Sessions\SessionListParams\Status;
 use Anthropic\BidirectionalPageCursor;
@@ -19,6 +21,7 @@ use Anthropic\RequestOptions;
 
 /**
  * @phpstan-import-type AgentShape from \Anthropic\Beta\Sessions\SessionCreateParams\Agent
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsParamsShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsParams
  * @phpstan-import-type BetaManagedAgentsBudgetLimitShape from \Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit
  * @phpstan-import-type InitialEventShape from \Anthropic\Beta\Sessions\SessionCreateParams\InitialEvent
  * @phpstan-import-type ResourceShape from \Anthropic\Beta\Sessions\SessionCreateParams\Resource
@@ -32,6 +35,7 @@ interface SessionsContract
      *
      * @param AgentShape $agent Body param: Agent identifier. Accepts the `agent` ID string, which pins the latest version for the session, or an `agent` object with both id and version specified.
      * @param string $environmentID Body param: ID of the `environment` defining the container configuration for this session.
+     * @param BetaManagedAgentsSessionAsyncToolsParamsShape $asyncTools Body param: Whether the agent can keep working and respond to messages while its tool calls run. Defaults to disabled. Supported on select models; with `enabled`, session creation fails with an error if the model does not support async tools.
      * @param BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape $budget Body param: Enforced spend ceiling for the session. Omit to create an uncapped session. Every model the session can run — the agent's model and each callable agent's model — must have a public list price, or the request is rejected with reason `model_not_budgetable`.
      * @param list<InitialEventShape> $initialEvents Body param: Initial events to send to the `session` at creation, processed in order. Supports `user.message` and `user.define_outcome` events. Maximum 50 events.
      * @param array<string,string> $metadata Body param: Arbitrary key-value metadata attached to the session. Maximum 16 pairs, keys up to 64 chars, values up to 512 chars.
@@ -49,6 +53,7 @@ interface SessionsContract
     public function create(
         string|BetaManagedAgentsAgentParams|array|BetaManagedAgentsAgentWithOverridesParams $agent,
         string $environmentID,
+        BetaManagedAgentsSessionAsyncToolsEnabledParams|array|BetaManagedAgentsSessionAsyncToolsDisabledParams|null $asyncTools = null,
         BetaManagedAgentsBudgetLimit|array|null $budget = null,
         ?array $initialEvents = null,
         ?array $metadata = null,

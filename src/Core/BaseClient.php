@@ -11,7 +11,6 @@ use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
-use Anthropic\Core\Exceptions\RetryableException;
 use Anthropic\Core\Implementation\RawResponse;
 use Anthropic\Core\Implementation\SentRequests;
 use Anthropic\Lib\Tracing\Tracing;
@@ -427,17 +426,10 @@ abstract class BaseClient
     protected function shouldRetry(
         RequestOptions $opts,
         int $retryCount,
-        ?ResponseInterface $rsp,
-        bool $wantsRetryFromException = false,
+        ?ResponseInterface $rsp
     ): bool {
         if ($retryCount >= ($opts->maxRetries ?? RequestOptions::DEFAULT_MAX_RETRIES)) {
             return false;
-        }
-
-        // A middleware threw RetryableException to opt this attempt back
-        // into the retry policy; only maxRetries gates it (no response).
-        if ($wantsRetryFromException) {
-            return true;
         }
 
         // No response means the transport failed (connection refused/reset, DNS, TLS, timeout).
@@ -616,7 +608,7 @@ abstract class BaseClient
 
         try {
             $rsp = $sendRequest($req);
-        } catch (RetryableException $e) {
+        } catch (\Anthropic\Core\Exceptions\RetryableException $e) {
             $middlewareRetry = $e;
         } catch (ClientExceptionInterface $e) {
             $err = $e;
@@ -650,8 +642,20 @@ abstract class BaseClient
         }
         $toldNotToRetry = $interrupted instanceof ResponseInterface && 'false' === $interrupted->getHeaderLine('x-should-retry');
 
-        // A body that cannot seek cannot be replayed, so a retry could send it empty or truncated.
-        if (($code >= 400 || is_null($rsp)) && $body->isSeekable() && !$toldNotToRetry && $this->shouldRetry($opts, retryCount: $retryCount, rsp: $rsp, wantsRetryFromException: null !== $middlewareRetry)) {
+        if ($code >= 400 || is_null($rsp)) {
+            // A body that cannot seek cannot be replayed, so a retry could send it empty or truncated.
+            if (!$body->isSeekable() || $toldNotToRetry || !$this->shouldRetry($opts, retryCount: $retryCount, rsp: $rsp)) {
+                if (null !== $middlewareRetry) {
+                    throw $middlewareRetry;
+                }
+
+                $reported = self::withEndpointOf($req, $sent);
+
+                throw is_null($rsp)
+                    ? new APIConnectionException($reported, previous: $err)
+                    : APIStatusException::from(request: $reported, response: $rsp);
+            }
+
             $seconds = $this->retryDelay($opts, retryCount: $retryCount, rsp: $rsp);
 
             // Release the connection before sleeping so it can be reused for the retry.
@@ -659,21 +663,6 @@ abstract class BaseClient
             $this->sleep($seconds);
 
             return $this->sendRequest($opts, req: $req, data: $data, retryCount: ++$retryCount, redirectCount: $redirectCount, crossOrigin: $crossOrigin, span: $span, spanRequests: $spanRequests);
-        }
-
-        // Not retrying: a middleware RetryableException surfaces as-is, a
-        // connection failure as APIConnectionException, an error status as
-        // APIStatusException.
-        if (null !== $middlewareRetry) {
-            throw $middlewareRetry;
-        }
-
-        if ($code >= 400 || is_null($rsp)) {
-            $reported = self::withEndpointOf($req, $sent);
-
-            throw is_null($rsp)
-                ? new APIConnectionException($reported, previous: $err)
-                : APIStatusException::from(request: $reported, response: $rsp);
         }
 
         return [$sent, $rsp];

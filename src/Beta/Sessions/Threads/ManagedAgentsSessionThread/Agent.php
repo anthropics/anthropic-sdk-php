@@ -19,7 +19,7 @@ use Anthropic\Core\Conversion\Contracts\ConverterSource;
  * @phpstan-import-type ManagedAgentsInlineAgentShape from \Anthropic\Beta\Sessions\Threads\ManagedAgentsInlineAgent
  *
  * @phpstan-type AgentVariants = BetaManagedAgentsSessionThreadAgent|BetaManagedAgentsAdvisor|ManagedAgentsInlineAgent
- * @phpstan-type AgentShape = AgentVariants|BetaManagedAgentsSessionThreadAgentShape|BetaManagedAgentsAdvisorShape|ManagedAgentsInlineAgentShape
+ * @phpstan-type AgentShape = AgentVariants|BetaManagedAgentsSessionThreadAgentShape|BetaManagedAgentsAdvisorShape|ManagedAgentsInlineAgentShape|array{}
  */
 final class Agent implements ConverterSource
 {

@@ -271,8 +271,7 @@ class Client extends BaseClient
     protected function shouldRetry(
         RequestOptions $opts,
         int $retryCount,
-        ?ResponseInterface $rsp,
-        bool $wantsRetryFromException = false,
+        ?ResponseInterface $rsp
     ): bool {
         // On 401 with OAuth credentials, invalidate the token cache and retry once.
         if (401 === $rsp?->getStatusCode() && $this->credentialResult?->provider instanceof TokenCache) {
@@ -281,7 +280,7 @@ class Client extends BaseClient
             return $retryCount < 1;
         }
 
-        return parent::shouldRetry($opts, $retryCount, $rsp, $wantsRetryFromException);
+        return parent::shouldRetry($opts, $retryCount, $rsp);
     }
 
     /**

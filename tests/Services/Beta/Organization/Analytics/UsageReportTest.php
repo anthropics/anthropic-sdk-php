@@ -36,7 +36,7 @@ final class UsageReportTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->beta->organization->analytics->usageReport->list(
-            startingAt: new \DateTimeImmutable('2019-12-27T18:11:19.117Z'),
+            startingAt: new \DateTimeImmutable('2026-09-01T00:00:00Z'),
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
@@ -53,7 +53,7 @@ final class UsageReportTest extends TestCase
     public function testListWithOptionalParams(): void
     {
         $page = $this->client->beta->organization->analytics->usageReport->list(
-            startingAt: new \DateTimeImmutable('2019-12-27T18:11:19.117Z'),
+            startingAt: new \DateTimeImmutable('2026-09-01T00:00:00Z'),
             bucketWidth: '1d',
             claudeTagCategories: [AnalyticsClaudeTagCategory::ENGAGED],
             claudeTagUserIDs: ['U0123ABCDEF'],

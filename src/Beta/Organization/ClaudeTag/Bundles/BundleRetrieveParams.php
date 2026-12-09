@@ -11,7 +11,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Get one Bundle. What the Bundle grants (connectors, repositories and credentials) is never returned.
+ * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and Get Bundle Repositories return its Plugins and repositories.
  *
  * @see Anthropic\Services\Beta\Organization\ClaudeTag\BundlesService::retrieve()
  *

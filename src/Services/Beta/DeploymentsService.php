@@ -11,6 +11,8 @@ use Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentStatus;
 use Anthropic\Beta\Deployments\BetaManagedAgentsScheduleParams;
 use Anthropic\Beta\Sessions\BetaManagedAgentsAgentParams;
 use Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit;
+use Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsDisabledParams;
+use Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsEnabledParams;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Util;
@@ -21,6 +23,7 @@ use Anthropic\ServiceContracts\Beta\DeploymentsContract;
 /**
  * @phpstan-import-type AgentShape from \Anthropic\Beta\Deployments\DeploymentCreateParams\Agent
  * @phpstan-import-type BetaManagedAgentsDeploymentInitialEventParamsShape from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentInitialEventParams
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsParamsShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsParams
  * @phpstan-import-type BetaManagedAgentsBudgetLimitShape from \Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit
  * @phpstan-import-type ResourceShape from \Anthropic\Beta\Deployments\DeploymentCreateParams\Resource
  * @phpstan-import-type BetaManagedAgentsScheduleParamsShape from \Anthropic\Beta\Deployments\BetaManagedAgentsScheduleParams
@@ -52,6 +55,7 @@ final class DeploymentsService implements DeploymentsContract
      * @param string $environmentID Body param: ID of the `environment` defining the container configuration for sessions created from this deployment.
      * @param list<BetaManagedAgentsDeploymentInitialEventParamsShape> $initialEvents Body param: Events to send to each session immediately after creation. At least 1, maximum 50.
      * @param string $name Body param: Human-readable name for the deployment.
+     * @param BetaManagedAgentsSessionAsyncToolsParamsShape $asyncTools Body param: Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment. With `enabled`, the request gets a 400 if a model that the agent can use does not support async tools. Defaults to `{"type": "disabled"}`.
      * @param BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape|null $budget Body param: Enforced spend ceiling stamped onto each session created from this deployment, copied at session-creation time. Omit to leave sessions uncapped. The deployment agent's model must have a public list price, or the request is rejected; a multiagent roster is re-validated in full when each fire copies the cap, which fails closed the same way.
      * @param string|null $description Body param: Description of what the deployment does.
      * @param array<string,string> $metadata Body param: Arbitrary key-value metadata. Maximum 16 pairs, keys up to 64 chars, values up to 512 chars.
@@ -71,6 +75,7 @@ final class DeploymentsService implements DeploymentsContract
         string $environmentID,
         array $initialEvents,
         string $name,
+        BetaManagedAgentsSessionAsyncToolsEnabledParams|array|BetaManagedAgentsSessionAsyncToolsDisabledParams|null $asyncTools = null,
         BetaManagedAgentsBudgetLimit|array|null $budget = null,
         ?string $description = null,
         ?array $metadata = null,
@@ -87,6 +92,7 @@ final class DeploymentsService implements DeploymentsContract
                 'environmentID' => $environmentID,
                 'initialEvents' => $initialEvents,
                 'name' => $name,
+                'asyncTools' => $asyncTools,
                 'budget' => $budget,
                 'description' => $description,
                 'metadata' => $metadata,
@@ -141,6 +147,7 @@ final class DeploymentsService implements DeploymentsContract
      *
      * @param string $deploymentID Path param: Unique identifier of the deployment to update.
      * @param AgentShape1 $agent Body param: Agent to deploy. Accepts the `agent` ID string, which re-pins to the latest version, or an `agent` object with both id and version specified. Omit to preserve. Cannot be cleared.
+     * @param BetaManagedAgentsSessionAsyncToolsParamsShape $asyncTools Body param: Whether the agent in future sessions can keep working and respond to messages while its tool calls run. With `enabled`, the request gets a 400 if a model that the agent can use does not support async tools. Omit to preserve; cannot be null. Applies from the next run.
      * @param BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape|null $budget Body param: Spend ceiling for future sessions. Full replacement. Omit to preserve; send null to clear (sessions created afterwards are uncapped). The deployment agent's model must have a public list price, or the request is rejected; a multiagent roster is re-validated in full when each fire copies the cap, which fails closed the same way.
      * @param string|null $description Body param: Description. Omit to preserve; send empty string or null to clear.
      * @param string $environmentID Body param: ID of the `environment` where sessions run. Omit to preserve. Cannot be cleared.
@@ -161,6 +168,7 @@ final class DeploymentsService implements DeploymentsContract
     public function update(
         string $deploymentID,
         string|BetaManagedAgentsAgentParams|array|null $agent = null,
+        BetaManagedAgentsSessionAsyncToolsEnabledParams|array|BetaManagedAgentsSessionAsyncToolsDisabledParams|null $asyncTools = null,
         BetaManagedAgentsBudgetLimit|array|null $budget = null,
         ?string $description = null,
         ?string $environmentID = null,
@@ -177,6 +185,7 @@ final class DeploymentsService implements DeploymentsContract
         $params = Util::removeNulls(
             [
                 'agent' => $agent,
+                'asyncTools' => $asyncTools,
                 'budget' => $budget,
                 'description' => $description,
                 'environmentID' => $environmentID,

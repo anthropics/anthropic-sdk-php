@@ -14,10 +14,14 @@ use Anthropic\Services\Beta\Organization\APIKeysService;
 use Anthropic\Services\Beta\Organization\ClaudeCodeService;
 use Anthropic\Services\Beta\Organization\ClaudeTagService;
 use Anthropic\Services\Beta\Organization\ComplianceSettingsService;
+use Anthropic\Services\Beta\Organization\ConnectorRequestBlocksService;
+use Anthropic\Services\Beta\Organization\ConnectorRequestsService;
+use Anthropic\Services\Beta\Organization\ConnectorsService;
 use Anthropic\Services\Beta\Organization\ExternalKeysService;
 use Anthropic\Services\Beta\Organization\ExternalStorageService;
 use Anthropic\Services\Beta\Organization\FederationService;
 use Anthropic\Services\Beta\Organization\InvitesService;
+use Anthropic\Services\Beta\Organization\IPAllowlistService;
 use Anthropic\Services\Beta\Organization\PluginMarketplacesService;
 use Anthropic\Services\Beta\Organization\PluginsService;
 use Anthropic\Services\Beta\Organization\ProvidersService;
@@ -99,6 +103,11 @@ final class OrganizationService implements OrganizationContract
     /**
      * @api
      */
+    public IPAllowlistService $ipAllowlist;
+
+    /**
+     * @api
+     */
     public AnalyticsService $analytics;
 
     /**
@@ -125,6 +134,21 @@ final class OrganizationService implements OrganizationContract
      * @api
      */
     public PluginMarketplacesService $pluginMarketplaces;
+
+    /**
+     * @api
+     */
+    public ConnectorsService $connectors;
+
+    /**
+     * @api
+     */
+    public ConnectorRequestsService $connectorRequests;
+
+    /**
+     * @api
+     */
+    public ConnectorRequestBlocksService $connectorRequestBlocks;
 
     /**
      * @api
@@ -163,12 +187,16 @@ final class OrganizationService implements OrganizationContract
         $this->workspaces = new WorkspacesService($client);
         $this->rateLimits = new RateLimitsService($client);
         $this->complianceSettings = new ComplianceSettingsService($client);
+        $this->ipAllowlist = new IPAllowlistService($client);
         $this->analytics = new AnalyticsService($client);
         $this->spendLimits = new SpendLimitsService($client);
         $this->rbacGroups = new RBACGroupsService($client);
         $this->rbacRoles = new RBACRolesService($client);
         $this->plugins = new PluginsService($client);
         $this->pluginMarketplaces = new PluginMarketplacesService($client);
+        $this->connectors = new ConnectorsService($client);
+        $this->connectorRequests = new ConnectorRequestsService($client);
+        $this->connectorRequestBlocks = new ConnectorRequestBlocksService($client);
         $this->telemetryDestinations = new TelemetryDestinationsService($client);
         $this->webhooks = new WebhooksService($client);
         $this->claudeCode = new ClaudeCodeService($client);

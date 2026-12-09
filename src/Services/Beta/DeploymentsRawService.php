@@ -30,6 +30,7 @@ use Anthropic\ServiceContracts\Beta\DeploymentsRawContract;
 /**
  * @phpstan-import-type AgentShape from \Anthropic\Beta\Deployments\DeploymentCreateParams\Agent
  * @phpstan-import-type BetaManagedAgentsDeploymentInitialEventParamsShape from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentInitialEventParams
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsParamsShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsParams
  * @phpstan-import-type BetaManagedAgentsBudgetLimitShape from \Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit
  * @phpstan-import-type ResourceShape from \Anthropic\Beta\Deployments\DeploymentCreateParams\Resource
  * @phpstan-import-type BetaManagedAgentsScheduleParamsShape from \Anthropic\Beta\Deployments\BetaManagedAgentsScheduleParams
@@ -55,6 +56,7 @@ final class DeploymentsRawService implements DeploymentsRawContract
      *   environmentID: string,
      *   initialEvents: list<BetaManagedAgentsDeploymentInitialEventParamsShape>,
      *   name: string,
+     *   asyncTools?: BetaManagedAgentsSessionAsyncToolsParamsShape,
      *   budget?: BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape|null,
      *   description?: string|null,
      *   metadata?: array<string,string>,
@@ -162,6 +164,7 @@ final class DeploymentsRawService implements DeploymentsRawContract
      * @param string $deploymentID Path param: Unique identifier of the deployment to update.
      * @param array{
      *   agent?: AgentShape1,
+     *   asyncTools?: BetaManagedAgentsSessionAsyncToolsParamsShape,
      *   budget?: BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape|null,
      *   description?: string|null,
      *   environmentID?: string,
