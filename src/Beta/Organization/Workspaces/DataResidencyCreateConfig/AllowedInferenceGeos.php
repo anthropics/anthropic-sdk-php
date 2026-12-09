@@ -15,7 +15,7 @@ use Anthropic\Core\Conversion\ListOf;
  * Permitted inference geo values. Defaults to 'unrestricted' if omitted, which allows all geos. Use the string 'unrestricted' to allow all geos, or a list of specific geos.
  *
  * @phpstan-type AllowedInferenceGeosVariants = 'unrestricted'|list<value-of<AllowedInferenceGeo>>
- * @phpstan-type AllowedInferenceGeosShape = AllowedInferenceGeosVariants
+ * @phpstan-type AllowedInferenceGeosShape = AllowedInferenceGeosVariants|list<AllowedInferenceGeo|value-of<AllowedInferenceGeo>>
  */
 final class AllowedInferenceGeos implements ConverterSource
 {
