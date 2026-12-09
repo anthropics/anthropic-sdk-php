@@ -25,6 +25,7 @@ use Anthropic\Core\Implementation\ApiCallInfo;
 use Anthropic\Core\Util;
 use Anthropic\EnforcedSpendLimitReachedException;
 use Anthropic\JsonLStream;
+use Anthropic\LinkedBillingRequiredException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
@@ -66,6 +67,7 @@ final class BatchesRawService implements BatchesRawContract
      * @throws CMEKKeyDisabledException
      * @throws OrganizationOnHoldException
      * @throws WorkspaceHumanReviewDisabledException
+     * @throws LinkedBillingRequiredException
      * @throws EnforcedSpendLimitReachedException
      * @throws APIException
      */

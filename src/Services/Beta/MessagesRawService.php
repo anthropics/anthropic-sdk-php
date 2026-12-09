@@ -43,6 +43,7 @@ use Anthropic\Core\Util;
 use Anthropic\EnforcedSpendLimitReachedException;
 use Anthropic\InferenceGeoRequiredException;
 use Anthropic\Lib\Tracing\Tracing;
+use Anthropic\LinkedBillingRequiredException;
 use Anthropic\LinkedOrganizationBillingUnavailableException;
 use Anthropic\LinkedOrganizationSpendLimitReachedException;
 use Anthropic\Messages\AvailableToolsLimitExceededException;
@@ -187,6 +188,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws UserProfileRequiredException
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
+     * @throws LinkedBillingRequiredException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -309,6 +311,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws UserProfileRequiredException
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
+     * @throws LinkedBillingRequiredException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException

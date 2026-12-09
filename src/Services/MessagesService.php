@@ -17,6 +17,7 @@ use Anthropic\Lib\Helpers\StructuredOutput;
 use Anthropic\Core\Util;
 use Anthropic\EnforcedSpendLimitReachedException;
 use Anthropic\InferenceGeoRequiredException;
+use Anthropic\LinkedBillingRequiredException;
 use Anthropic\LinkedOrganizationBillingUnavailableException;
 use Anthropic\LinkedOrganizationSpendLimitReachedException;
 use Anthropic\Messages\AvailableToolsLimitExceededException;
@@ -308,6 +309,7 @@ final class MessagesService implements MessagesContract
      * @throws UserProfileRequiredException
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
+     * @throws LinkedBillingRequiredException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -588,6 +590,7 @@ final class MessagesService implements MessagesContract
      * @throws UserProfileRequiredException
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
+     * @throws LinkedBillingRequiredException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException

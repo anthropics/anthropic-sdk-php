@@ -107,6 +107,7 @@ use Anthropic\Files\FileExpiredException;
 use Anthropic\Files\FileNotDownloadableException;
 use Anthropic\Files\StorageQuotaExceededException;
 use Anthropic\InferenceGeoRequiredException;
+use Anthropic\LinkedBillingRequiredException;
 use Anthropic\LinkedOrganizationBillingUnavailableException;
 use Anthropic\LinkedOrganizationSpendLimitReachedException;
 use Anthropic\Messages\AvailableToolsLimitExceededException;
@@ -328,6 +329,7 @@ class APIStatusException extends APIException
         '403 compliance_configuration_restricted' => ComplianceConfigurationRestrictedException::class,
         '403 environment_create_disabled' => BetaEnvironmentCreateDisabledException::class,
         '403 environment_update_disabled' => BetaEnvironmentUpdateDisabledException::class,
+        '403 linked_billing_required' => LinkedBillingRequiredException::class,
         '403 organization_level_scoped_api_key_required' => OrganizationLevelScopedAPIKeyRequiredException::class,
         '403 remote_sessions_not_enabled' => BetaRemoteSessionsNotEnabledException::class,
         '403 sandbox_egress_restricted' => SandboxEgressRestrictedException::class,
