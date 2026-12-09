@@ -21,6 +21,7 @@ use Anthropic\Services\Beta\Organization\ExternalKeysService;
 use Anthropic\Services\Beta\Organization\ExternalStorageService;
 use Anthropic\Services\Beta\Organization\FederationService;
 use Anthropic\Services\Beta\Organization\InvitesService;
+use Anthropic\Services\Beta\Organization\IPAllowlistService;
 use Anthropic\Services\Beta\Organization\PluginMarketplacesService;
 use Anthropic\Services\Beta\Organization\PluginsService;
 use Anthropic\Services\Beta\Organization\ProvidersService;
@@ -98,6 +99,11 @@ final class OrganizationService implements OrganizationContract
      * @api
      */
     public ComplianceSettingsService $complianceSettings;
+
+    /**
+     * @api
+     */
+    public IPAllowlistService $ipAllowlist;
 
     /**
      * @api
@@ -181,6 +187,7 @@ final class OrganizationService implements OrganizationContract
         $this->workspaces = new WorkspacesService($client);
         $this->rateLimits = new RateLimitsService($client);
         $this->complianceSettings = new ComplianceSettingsService($client);
+        $this->ipAllowlist = new IPAllowlistService($client);
         $this->analytics = new AnalyticsService($client);
         $this->spendLimits = new SpendLimitsService($client);
         $this->rbacGroups = new RBACGroupsService($client);

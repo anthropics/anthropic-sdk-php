@@ -254,6 +254,26 @@ enum ErrorCode: string
 
     case WORKSPACE_CHANGED_CONCURRENTLY = 'workspace_changed_concurrently';
 
+    case IP_NOT_IN_ALLOWED_RANGE = 'ip_not_in_allowed_range';
+
+    case IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE = 'ip_allowlist_cannot_remove_last_range';
+
+    case IP_ALLOWLIST_DUPLICATE_RANGE = 'ip_allowlist_duplicate_range';
+
+    case IP_ALLOWLIST_RANGE_TOO_BROAD = 'ip_allowlist_range_too_broad';
+
+    case IP_ALLOWLIST_TOO_MANY_CHANGES = 'ip_allowlist_too_many_changes';
+
+    case IP_ALLOWLIST_TOO_MANY_RANGES = 'ip_allowlist_too_many_ranges';
+
+    case IP_ALLOWLIST_WOULD_LOCK_OUT = 'ip_allowlist_would_lock_out';
+
+    case IP_ALLOWLIST_CHANGES_DISABLED = 'ip_allowlist_changes_disabled';
+
+    case IP_ALLOWLIST_BUSY = 'ip_allowlist_busy';
+
+    case IP_ALLOWLIST_VERSION_MISMATCH = 'ip_allowlist_version_mismatch';
+
     case REPORT_PAGE_TOO_LARGE = 'report_page_too_large';
 
     case TOO_MANY_REPORT_GROUPS = 'too_many_report_groups';

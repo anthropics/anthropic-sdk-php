@@ -9,6 +9,7 @@ use Anthropic\Beta\BetaExternalKeyNotFoundException;
 use Anthropic\Beta\BetaExternalKeyProviderMismatchException;
 use Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationException;
 use Anthropic\Beta\BetaGCPProjectNotVerifiedException;
+use Anthropic\Beta\BetaIPNotInAllowedRangeException;
 use Anthropic\Beta\BetaOrganizationNotEnrolledInBetaException;
 use Anthropic\Beta\BetaRegionNotSupportedException;
 use Anthropic\Beta\BetaRemoteSessionsNotEnabledException;
@@ -73,6 +74,15 @@ use Anthropic\Beta\Organization\ExternalStorage\StorageNotAttachableException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageProfileStillRequiredException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageVerificationFailedException;
 use Anthropic\Beta\Organization\ExternalStorage\UnsupportedRegionException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistBusyException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistCannotRemoveLastRangeException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistChangesDisabledException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistDuplicateRangeException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistRangeTooBroadException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyChangesException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyRangesException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistVersionMismatchException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistWouldLockOutException;
 use Anthropic\Beta\Organization\Plugins\PluginNameTakenException;
 use Anthropic\Beta\Organization\Plugins\RegistrationPendingException;
 use Anthropic\Beta\Organization\Plugins\ScanFailedException;
@@ -258,6 +268,12 @@ class APIStatusException extends APIException
         '400 invalid_metadata' => BetaInvalidMetadataException::class,
         '400 invalid_storage_arn' => InvalidStorageARNException::class,
         '400 invite_already_exists' => InviteAlreadyExistsException::class,
+        '400 ip_allowlist_cannot_remove_last_range' => IPAllowlistCannotRemoveLastRangeException::class,
+        '400 ip_allowlist_duplicate_range' => IPAllowlistDuplicateRangeException::class,
+        '400 ip_allowlist_range_too_broad' => IPAllowlistRangeTooBroadException::class,
+        '400 ip_allowlist_too_many_changes' => IPAllowlistTooManyChangesException::class,
+        '400 ip_allowlist_too_many_ranges' => IPAllowlistTooManyRangesException::class,
+        '400 ip_allowlist_would_lock_out' => IPAllowlistWouldLockOutException::class,
         '400 key_profile_mismatch' => KeyProfileMismatchException::class,
         '400 legal_attestation_required' => BetaLegalAttestationRequiredException::class,
         '400 media_download_failed' => MediaDownloadFailedException::class,
@@ -329,6 +345,8 @@ class APIStatusException extends APIException
         '403 compliance_configuration_restricted' => ComplianceConfigurationRestrictedException::class,
         '403 environment_create_disabled' => BetaEnvironmentCreateDisabledException::class,
         '403 environment_update_disabled' => BetaEnvironmentUpdateDisabledException::class,
+        '403 ip_allowlist_changes_disabled' => IPAllowlistChangesDisabledException::class,
+        '403 ip_not_in_allowed_range' => BetaIPNotInAllowedRangeException::class,
         '403 linked_billing_required' => LinkedBillingRequiredException::class,
         '403 organization_level_scoped_api_key_required' => OrganizationLevelScopedAPIKeyRequiredException::class,
         '403 remote_sessions_not_enabled' => BetaRemoteSessionsNotEnabledException::class,
@@ -348,6 +366,8 @@ class APIStatusException extends APIException
         '409 concurrent_membership_change' => ConcurrentMembershipChangeException::class,
         '409 external_key_changed' => ExternalKeyChangedException::class,
         '409 gcp_project_controlled_by_another_organization' => BetaGCPProjectControlledByAnotherOrganizationException::class,
+        '409 ip_allowlist_busy' => IPAllowlistBusyException::class,
+        '409 ip_allowlist_version_mismatch' => IPAllowlistVersionMismatchException::class,
         '409 plugin_name_taken' => PluginNameTakenException::class,
         '409 scan_pending' => ScanPendingException::class,
         '409 skill_name_taken' => SkillNameTakenException::class,
