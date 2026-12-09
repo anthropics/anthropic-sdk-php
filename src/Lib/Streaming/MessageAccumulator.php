@@ -132,6 +132,11 @@ final class MessageAccumulator
                     $content[$index] = $block;
                 }
             }
+            foreach ($content as $index => $block) {
+                if (is_array($block) && isset($block['input']) && [] === (array) $block['input']) {
+                    $content[$index] = [...$block, 'input' => []];
+                }
+            }
             $snapshot['content'] = $content;
         }
 
