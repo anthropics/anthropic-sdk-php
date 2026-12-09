@@ -14,10 +14,10 @@ use Psr\Http\Message\ResponseInterface;
  * client's retry loop, so it re-runs on every SDK retry and redirect hop.
  *
  * `$callNext($request)` runs the rest of the pipeline (remaining middleware,
- * per-backend signing/URL rewriting, the HTTP transport) and returns the
+ * any request signing, the HTTP transport) and returns the
  * response for *every* HTTP status — it does not throw on non-2xx. A
  * middleware may modify the request before forwarding (PSR-7 messages are
- * immutable; modifications are re-signed inside `$callNext`), short-circuit
+ * immutable; any signing happens inside `$callNext`), short-circuit
  * by returning a response without calling `$callNext`, or call `$callNext`
  * more than once for custom retries or fallbacks.
  *
@@ -27,8 +27,8 @@ use Psr\Http\Message\ResponseInterface;
  *
  * The pipeline always invokes middleware with a third argument: the
  * attempt's fully merged {@see RequestOptions}. A middleware that reads
- * request-level options (e.g. `fallbackState`) declares an optional third
- * parameter — `?RequestOptions $options = null` — which is a compatible
+ * request-level options declares an optional third parameter —
+ * `?RequestOptions $options = null` — which is a compatible
  * implementation of this interface; one declared with two parameters simply
  * never sees the argument. A middleware whose third parameter serves any
  * other purpose must be rewritten: the pipeline fills that slot on every
@@ -44,9 +44,8 @@ use Psr\Http\Message\ResponseInterface;
  *
  * Contract:
  *
- *  - Credentials are visible: the request already carries an API key or auth
- *    token in `Authorization`, or a Foundry API key in `x-api-key` (OAuth and
- *    SigV4 are added later, inside `$callNext`). Redact when logging.
+ *  - Credentials are visible: the request can already carry an API key or other
+ *    credentials. Redact when logging.
  *  - A middleware that reads the response body must restore it before
  *    returning: rewind a seekable body, or return
  *    `$response->withBody(...)` with a fresh body. Streaming (SSE) bodies

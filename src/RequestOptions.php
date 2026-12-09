@@ -294,6 +294,17 @@ final class RequestOptions implements BaseModel
         return $self;
     }
 
+    /**
+     * @param list<MiddlewareItem> $middleware
+     */
+    public function withMiddleware(array $middleware): self
+    {
+        $self = clone $this;
+        $self->middleware = $middleware;
+
+        return $self;
+    }
+
     public function withTransporter(ClientInterface $transporter): self
     {
         $self = clone $this;
