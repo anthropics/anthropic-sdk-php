@@ -1230,7 +1230,7 @@ final class RefusalFallbackMiddleware implements Middleware
                 }
 
                 if (array_key_exists('compaction_content', $raw)) {
-                    $block['content'] = self::str($block['content'] ?? null).self::str($raw['compaction_content']);
+                    $block['content'] = $raw['compaction_content'];
                 }
                 if (array_key_exists('compaction_encrypted', $raw)) {
                     $block['encrypted_content'] = $raw['compaction_encrypted'];
@@ -1247,7 +1247,7 @@ final class RefusalFallbackMiddleware implements Middleware
              */
             private static function foldCompaction(array $raw, array $delta): array
             {
-                $raw['compaction_content'] = self::str($raw['compaction_content'] ?? null).self::str($delta['content'] ?? null);
+                $raw['compaction_content'] = $delta['content'] ?? null;
                 if (array_key_exists('encrypted_content', $delta)) {
                     $raw['compaction_encrypted'] = $delta['encrypted_content'];
                 }
@@ -1269,8 +1269,6 @@ final class RefusalFallbackMiddleware implements Middleware
                     'signature_delta' => $raw['signature'] = self::str($raw['signature'] ?? null).self::str($delta['signature'] ?? null),
                     'input_json_delta' => $raw['partial_json'] = self::str($raw['partial_json'] ?? null).self::str($delta['partial_json'] ?? null),
                     'citations_delta' => $raw['citations'] = [...(is_array($raw['citations'] ?? null) ? $raw['citations'] : []), $delta['citation'] ?? null],
-                    // compaction content accumulates like the accumulator's fold —
-                    // a claim that drops it can never match the mint-side hash
                     'compaction_delta' => $raw = self::foldCompaction($raw, delta: $delta),
                     default => null,
                 };
