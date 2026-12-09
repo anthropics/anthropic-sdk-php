@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic;
 
 use Anthropic\Core\BaseClient;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Implementation\StreamingHttpClient;
 use Anthropic\Core\Util;
 use Anthropic\Lib\Credentials\CredentialResult;
@@ -148,7 +149,7 @@ class Client extends BaseClient
                     uriFactory: Psr17FactoryDiscovery::findUriFactory(),
                     streamFactory: Psr17FactoryDiscovery::findStreamFactory(),
                     requestFactory: Psr17FactoryDiscovery::findRequestFactory(),
-                    transporter: Psr18ClientDiscovery::find(),
+                    transporter: DiscoveredHttpClient::wrap(Psr18ClientDiscovery::find()),
                 ),
                 $requestOptions,
             );
@@ -158,7 +159,7 @@ class Client extends BaseClient
 
         if (is_null($options->streamingTransporter)) {
             assert(!is_null($options->transporter));
-            $options->streamingTransporter = new StreamingHttpClient($options->transporter);
+            $options->streamingTransporter = $options->transporter instanceof DiscoveredHttpClient ? $options->transporter : new StreamingHttpClient($options->transporter);
         }
 
         /** @var array<string, string|null> $headers */

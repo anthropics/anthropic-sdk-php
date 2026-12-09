@@ -7,6 +7,7 @@ namespace Anthropic\Bedrock;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\RequestTransformer;
 use Anthropic\Core\Util;
 use Anthropic\Middleware;
@@ -116,7 +117,7 @@ final class BedrockMiddleware implements Middleware
                 try {
                     $decoded = json_decode((string) $response->getBody(), true);
                 } catch (\RuntimeException $exception) {
-                    throw new APIConnectionException($request, previous: $exception, message: 'Connection dropped while reading the response');
+                    throw DiscoveredHttpClient::readError($response->getBody(), $request, $exception);
                 }
                 if (is_array($decoded) && array_key_exists('inputTokens', $decoded)) {
                     $decoded = ['input_tokens' => $decoded['inputTokens']] + $decoded;
@@ -160,11 +161,11 @@ final class BedrockMiddleware implements Middleware
             parser: new RestJsonParser($service),
         );
 
-        $read = static function (\Closure $move) use ($request): void {
+        $read = static function (\Closure $move) use ($body, $request): void {
             try {
                 $move();
             } catch (\Throwable $exception) {
-                throw new APIConnectionException($request, previous: $exception, message: 'Connection dropped while reading the response');
+                throw DiscoveredHttpClient::readError($body, $request, $exception);
             }
         };
 

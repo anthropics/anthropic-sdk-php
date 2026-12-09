@@ -17,7 +17,10 @@ use Psr\Http\Message\ResponseInterface;
  */
 final class StreamingHttpClient implements ClientInterface
 {
-    public function __construct(private ClientInterface $inner) {}
+    /**
+     * @param array<string,mixed> $options for Guzzle
+     */
+    public function __construct(private ClientInterface $inner, private array $options = []) {}
 
     public function sendRequest(RequestInterface $request): ResponseInterface
     {
@@ -28,6 +31,7 @@ final class StreamingHttpClient implements ClientInterface
                 'stream' => true,
                 'http_errors' => false,
                 'allow_redirects' => false,
+                ...$this->options,
             ]);
             // PHP's HTTP wrapper takes a connection that closes inside the headers for the end of them, and is
             // then at the end of the stream before anything has read the body. Guzzle reads it to decode it.

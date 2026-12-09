@@ -8,6 +8,7 @@ use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Tracing;
 use Anthropic\Lib\Middleware\BetaFallbackState;
 use Psr\Http\Client\ClientInterface;
@@ -35,6 +36,7 @@ use Psr\Http\Message\UriFactoryInterface;
  *   streamFactory?: StreamFactoryInterface|null,
  *   requestFactory?: RequestFactoryInterface|null,
  *   openTelemetry?: array{conversationId?: string|null}|null,
+ *   streamIdleTimeout?: float|null,
  * }
  * @phpstan-type RequestOpts = null|RequestOptions|RequestOptionShape
  */
@@ -50,9 +52,8 @@ final class RequestOptions implements BaseModel
     public const DEFAULT_MAX_RETRY_DELAY = 8.0;
 
     /**
-     * Request timeout in seconds. When unset the intended default is 600s,
-     * but that is advisory only: the timeout is enforced by the
-     * caller-supplied transport, not by this SDK, so nothing in src reads it.
+     * Seconds that an attempt, or the opening of a stream, may take. Defaults to 600.
+     * Works with the Guzzle or Symfony client that the SDK finds. With your own `transporter` or `streamingTransporter` it throws: set the timeout there instead.
      */
     #[Optional]
     public ?float $timeout;
@@ -124,6 +125,13 @@ final class RequestOptions implements BaseModel
     public ?array $openTelemetry;
 
     /**
+     * Seconds that an open stream may go without data. Pings count as data. Defaults to 300.
+     * Works with the Guzzle or Symfony client that the SDK finds. With your own `transporter` or `streamingTransporter` it throws: set the timeout there instead.
+     */
+    #[Optional]
+    public ?float $streamIdleTimeout;
+
+    /**
      * The query pairs that tell the operation apart from the others with its path in the OpenAPI document. Only the SDK
      * sets them, with {@see self::withQualifiers()}: they are no request option, so an array of request options has no key for them.
      *
@@ -161,6 +169,15 @@ final class RequestOptions implements BaseModel
             }
         }
 
+        foreach (['transporter', 'streamingTransporter'] as $name) {
+            $client = $self->{$name};
+            if ($client instanceof DiscoveredHttpClient) {
+                $self->{$name} = $client->withTimeouts($self->timeout, $self->streamIdleTimeout);
+            } elseif (!is_null($client) && (isset($self->timeout) || isset($self->streamIdleTimeout))) {
+                throw new \InvalidArgumentException('`timeout` and `streamIdleTimeout` only work with a Guzzle or Symfony client that the SDK finds. Set the timeout on your `transporter` instead.');
+            }
+        }
+
         return $self;
     }
 
@@ -186,6 +203,7 @@ final class RequestOptions implements BaseModel
         ?StreamFactoryInterface $streamFactory = null,
         ?RequestFactoryInterface $requestFactory = null,
         ?array $openTelemetry = null,
+        ?float $streamIdleTimeout = null,
     ): self {
         Tracing::validateRequestOption($openTelemetry);
         $self = new self;
@@ -207,6 +225,9 @@ final class RequestOptions implements BaseModel
         null !== $streamFactory && $self->streamFactory = $streamFactory;
         null !== $requestFactory && $self->requestFactory = $requestFactory;
         null !== $openTelemetry && $self->openTelemetry = $openTelemetry;
+        null !== $streamIdleTimeout && $self
+            ->streamIdleTimeout = $streamIdleTimeout
+        ;
 
         return $self;
     }
@@ -324,6 +345,14 @@ final class RequestOptions implements BaseModel
         Tracing::validateRequestOption($openTelemetry);
         $self = clone $this;
         $self->openTelemetry = $openTelemetry;
+
+        return $self;
+    }
+
+    public function withStreamIdleTimeout(float $streamIdleTimeout): self
+    {
+        $self = clone $this;
+        $self->streamIdleTimeout = $streamIdleTimeout;
 
         return $self;
     }

@@ -4290,7 +4290,7 @@ final class TracingTest extends TestCase
     {
         $this->transporter->addResponse(self::sse(self::streamEvents(id: 'msg_a')));
         $this->transporter->addResponse(self::sse(self::streamEvents(id: 'msg_b')));
-        $options = RequestOptions::with(timeout: 30);
+        $options = RequestOptions::with(maxRetries: 1);
         $client = $this->client();
 
         $a = $client->messages->createStream(maxTokens: 16, messages: [['role' => 'user', 'content' => 'a']], model: 'claude-test', requestOptions: $options)->getIterator();

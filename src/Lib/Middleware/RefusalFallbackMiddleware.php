@@ -10,7 +10,7 @@ use Anthropic\Beta\Messages\BetaFallbackCreditTokenParam\Mode as BetaFallbackCre
 use Anthropic\Beta\Messages\BetaFallbackParam;
 use Anthropic\Core\Conversion;
 use Anthropic\Core\Exceptions\AnthropicException;
-use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Util;
 use Anthropic\Lib\Helpers\StainlessHelperHeader;
 use Anthropic\Middleware;
@@ -1788,7 +1788,7 @@ final class RefusalFallbackMiddleware implements Middleware
 
             return $stream->getContents();
         } catch (\RuntimeException $e) {
-            throw new APIConnectionException($request, previous: $e, message: 'Connection dropped while reading the response');
+            throw DiscoveredHttpClient::readError($stream, $request, $e);
         }
     }
 

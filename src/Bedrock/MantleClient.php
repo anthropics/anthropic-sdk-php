@@ -8,6 +8,7 @@ use Anthropic\Aws\AwsAuth;
 use Anthropic\Bedrock\Services\MantleMessagesService;
 use Anthropic\Client;
 use Anthropic\Core\BaseClient;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use Http\Discovery\Exception\NotFoundException;
@@ -85,7 +86,7 @@ final class MantleClient extends BaseClient
                     uriFactory: Psr17FactoryDiscovery::findUriFactory(),
                     streamFactory: Psr17FactoryDiscovery::findStreamFactory(),
                     requestFactory: Psr17FactoryDiscovery::findRequestFactory(),
-                    transporter: Psr18ClientDiscovery::find(),
+                    transporter: DiscoveredHttpClient::wrap(Psr18ClientDiscovery::find()),
                 ),
                 $requestOptions,
             );

@@ -1203,7 +1203,7 @@ final class BetaMessageThreadTest extends TestCase
         $turn = ['two' => 'turn'];
         $thread->send(self::HI, requestOptions: ['extraHeaders' => $turn, 'extraQueryParams' => $turn, 'extraBodyParams' => $turn]);
         iterator_to_array($thread->sendStream(self::MORE, requestOptions: RequestOptions::with(extraHeaders: $turn)), false);
-        $thread->send(self::MORE, requestOptions: ['timeout' => 5.0]);
+        $thread->send(self::MORE, requestOptions: ['maxRetries' => 1]);
         $thread->update([], ['extraHeaders' => ['three' => 'update']]);
         $thread->send(self::MORE);
         $thread->send(self::MORE, requestOptions: ['extraHeaders' => []]);

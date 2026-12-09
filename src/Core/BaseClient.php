@@ -11,6 +11,7 @@ use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
+use Anthropic\Core\Exceptions\APITimeoutException;
 use Anthropic\Core\Implementation\RawResponse;
 use Anthropic\Core\Implementation\SentRequests;
 use Anthropic\Lib\Tracing\Tracing;
@@ -651,9 +652,11 @@ abstract class BaseClient
 
                 $reported = self::withEndpointOf($req, $sent);
 
-                throw is_null($rsp)
-                    ? new APIConnectionException($reported, previous: $err)
-                    : APIStatusException::from(request: $reported, response: $rsp);
+                throw match (true) {
+                    !is_null($rsp) => APIStatusException::from(request: $reported, response: $rsp),
+                    $err instanceof APITimeoutException => new APITimeoutException($reported, previous: $err->getPrevious()),
+                    default => new APIConnectionException($reported, previous: $err),
+                };
             }
 
             $seconds = $this->retryDelay($opts, retryCount: $retryCount, rsp: $rsp);
