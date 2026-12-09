@@ -90,6 +90,7 @@ final class TargetsRawService implements TargetsRawContract
                 attributes: [
                     'anthropic.organization.claude_tag.bundle.id' => $bundleID,
                 ],
+                createdId: 'anthropic.organization.claude_tag.bundle.target.id',
             )),
             convert: BetaClaudeTagBundleTarget::class,
         );
