@@ -52,9 +52,13 @@ final class BetaOutputBehavior implements ConverterSource
         return match ($type) {
             Type::CREATE_NEW, 'create_new' => BetaOutputBehaviorCreateNew::with(),
             Type::UPDATE_EXISTING, 'update_existing' => BetaOutputBehaviorUpdateExisting::with(
-                memoryStoreID: $memoryStoreID ?? throw new \ArgumentCountError('$memoryStoreID is required'),
+                memoryStoreID: $memoryStoreID ?? throw new \ArgumentCountError(
+                    '$memoryStoreID is required'
+                ),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

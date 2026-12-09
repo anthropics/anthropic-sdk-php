@@ -87,7 +87,10 @@ final class FilesTest extends TestCase
     public function testUpload(): void
     {
         $result = $this->client->beta->files->upload(
-            file: FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+            file: FileParam::fromString(
+                'Example data',
+                filename: uniqid('file-upload-', true)
+            ),
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
@@ -99,7 +102,10 @@ final class FilesTest extends TestCase
     public function testUploadWithOptionalParams(): void
     {
         $result = $this->client->beta->files->upload(
-            file: FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+            file: FileParam::fromString(
+                'Example data',
+                filename: uniqid('file-upload-', true)
+            ),
             expiresInSeconds: 3600,
             betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',

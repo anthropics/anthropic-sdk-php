@@ -40,7 +40,7 @@ final class DataControlsTest extends TestCase
             ->dataControls
             ->retrieve(
                 '123456789012',
-                requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
@@ -64,7 +64,7 @@ final class DataControlsTest extends TestCase
             ->dataControls
             ->update(
                 '123456789012',
-                requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 

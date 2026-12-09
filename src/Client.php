@@ -27,8 +27,8 @@ use Psr\Http\Message\ResponseInterface;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
- * @phpstan-import-type NormalizedRequest from \Anthropic\Core\BaseClient
  * @phpstan-import-type OpenTelemetryOptions from \Anthropic\Core\BaseClient
+ * @phpstan-import-type NormalizedRequest from \Anthropic\Core\BaseClient
  */
 class Client extends BaseClient
 {
@@ -154,12 +154,17 @@ class Client extends BaseClient
                 $requestOptions,
             );
         } catch (NotFoundException $e) {
-            throw new NotFoundException("No PSR-18 HTTP client or PSR-17 factory found. If you don't have one in your project, run `composer require guzzlehttp/guzzle`.", previous: $e);
+            throw new NotFoundException(
+                'No PSR-18 HTTP client or PSR-17 factory found. If you don\'t have one in your project, run `composer require guzzlehttp/guzzle`.',
+                previous: $e,
+            );
         }
 
         if (is_null($options->streamingTransporter)) {
             assert(!is_null($options->transporter));
-            $options->streamingTransporter = $options->transporter instanceof DiscoveredHttpClient ? $options->transporter : new StreamingHttpClient($options->transporter);
+            $options->streamingTransporter = $options->transporter instanceof DiscoveredHttpClient ? $options->transporter : new StreamingHttpClient(
+                $options->transporter
+            );
         }
 
         /** @var array<string, string|null> $headers */
@@ -181,7 +186,9 @@ class Client extends BaseClient
             foreach (explode("\n", $customHeadersEnv) as $line) {
                 $colon = strpos($line, ':');
                 if (false !== $colon) {
-                    $headers[trim(substr($line, 0, $colon))] = trim(substr($line, $colon + 1));
+                    $headers[trim(substr($line, 0, $colon))] = trim(
+                        substr($line, $colon + 1)
+                    );
                 }
             }
         }
@@ -190,7 +197,7 @@ class Client extends BaseClient
             headers: $headers,
             baseUrl: $baseUrl,
             options: $options,
-            openTelemetry: $openTelemetry
+            openTelemetry: $openTelemetry,
         );
 
         $this->messages = new MessagesService($this);

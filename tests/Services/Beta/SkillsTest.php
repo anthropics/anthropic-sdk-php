@@ -36,7 +36,10 @@ final class SkillsTest extends TestCase
     {
         $result = $this->client->beta->skills->create(
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
             ],
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
@@ -50,7 +53,10 @@ final class SkillsTest extends TestCase
     {
         $result = $this->client->beta->skills->create(
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
             ],
             displayName: 'display_name',
             betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],

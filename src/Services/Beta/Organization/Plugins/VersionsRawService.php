@@ -89,7 +89,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -114,12 +114,14 @@ final class VersionsRawService implements VersionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.versions.create',
-                route: '/v1/organizations/plugins/{plugin_id}/versions',
-                attributes: ['anthropic.organization.plugin.id' => $pluginID],
-                createdId: 'anthropic.organization.plugin.version.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.versions.create',
+                    route: '/v1/organizations/plugins/{plugin_id}/versions',
+                    attributes: ['anthropic.organization.plugin.id' => $pluginID],
+                    createdId: 'anthropic.organization.plugin.version.id',
+                ),
+            ),
             convert: BetaPluginVersion::class,
         );
     }
@@ -152,7 +154,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $pluginID = $parsed['pluginID'];
         unset($parsed['pluginID']);
@@ -178,15 +180,17 @@ final class VersionsRawService implements VersionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.versions.retrieve',
-                route: '/v1/organizations/plugins/{plugin_id}/versions/{version}',
-                query: ['organization_id'],
-                attributes: [
-                    'anthropic.organization.plugin.id' => $pluginID,
-                    'anthropic.organization.plugin.version.id' => $version,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.versions.retrieve',
+                    route: '/v1/organizations/plugins/{plugin_id}/versions/{version}',
+                    query: ['organization_id'],
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                        'anthropic.organization.plugin.version.id' => $version,
+                    ],
+                ),
+            ),
             convert: BetaPluginVersion::class,
         );
     }
@@ -223,7 +227,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['limit', 'organizationID', 'page']);
 
@@ -245,12 +249,14 @@ final class VersionsRawService implements VersionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.versions.list',
-                route: '/v1/organizations/plugins/{plugin_id}/versions',
-                query: ['limit', 'organization_id', 'page'],
-                attributes: ['anthropic.organization.plugin.id' => $pluginID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.versions.list',
+                    route: '/v1/organizations/plugins/{plugin_id}/versions',
+                    query: ['limit', 'organization_id', 'page'],
+                    attributes: ['anthropic.organization.plugin.id' => $pluginID],
+                ),
+            ),
             convert: BetaPluginVersion::class,
             page: PageCursor::class,
         );
@@ -305,7 +311,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionDownloadParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $pluginID = $parsed['pluginID'];
         unset($parsed['pluginID']);
@@ -333,15 +339,17 @@ final class VersionsRawService implements VersionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.versions.download',
-                route: '/v1/organizations/plugins/{plugin_id}/versions/{version}/content',
-                query: ['organization_id'],
-                attributes: [
-                    'anthropic.organization.plugin.id' => $pluginID,
-                    'anthropic.organization.plugin.version.id' => $version,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.versions.download',
+                    route: '/v1/organizations/plugins/{plugin_id}/versions/{version}/content',
+                    query: ['organization_id'],
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                        'anthropic.organization.plugin.version.id' => $version,
+                    ],
+                ),
+            ),
             convert: 'binary',
         );
     }

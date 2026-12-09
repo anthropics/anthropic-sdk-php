@@ -68,7 +68,9 @@ final class ContentBlockSourceContent implements ConverterSource
                 cacheControl: $cacheControl,
                 transformations: $transformations,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

@@ -52,9 +52,13 @@ final class BetaMessageThreadParam implements ConverterSource
         return match ($type) {
             Type::CREATE, 'create' => BetaThreadCreateParams::with(),
             Type::CONTINUE, 'continue' => BetaThreadContinueParams::with(
-                previousMessageID: $previousMessageID ?? throw new \ArgumentCountError('$previousMessageID is required'),
+                previousMessageID: $previousMessageID ?? throw new \ArgumentCountError(
+                    '$previousMessageID is required'
+                ),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

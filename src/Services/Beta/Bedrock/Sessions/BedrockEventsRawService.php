@@ -106,7 +106,7 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockEventListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             [
@@ -144,23 +144,23 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.events.list',
-                route: '/v1/sessions/{session_id}/events',
-                query: [
-                    'created_at[gt]',
-                    'created_at[gte]',
-                    'created_at[lt]',
-                    'created_at[lte]',
-                    'limit',
-                    'order',
-                    'page',
-                    'types',
-                ],
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.events.list',
+                    route: '/v1/sessions/{session_id}/events',
+                    query: [
+                        'created_at[gt]',
+                        'created_at[gte]',
+                        'created_at[lt]',
+                        'created_at[lte]',
+                        'limit',
+                        'order',
+                        'page',
+                        'types',
+                    ],
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: BetaManagedAgentsBedrockSessionEvent::class,
             page: PageCursor::class,
         );
@@ -189,7 +189,7 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockEventSendParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -208,13 +208,13 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.events.send',
-                route: '/v1/sessions/{session_id}/events',
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.events.send',
+                    route: '/v1/sessions/{session_id}/events',
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: BetaManagedAgentsSendBedrockSessionEvents::class,
         );
     }
@@ -240,7 +240,7 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockEventStreamParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['eventDeltas']);
 
@@ -262,14 +262,14 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.events.stream',
-                route: '/v1/sessions/{session_id}/events/stream',
-                query: ['event_deltas'],
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.events.stream',
+                    route: '/v1/sessions/{session_id}/events/stream',
+                    query: ['event_deltas'],
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: BetaManagedAgentsStreamBedrockSessionEvents::class,
             stream: SSEStream::class,
         );

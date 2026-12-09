@@ -72,7 +72,7 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockAgentCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -91,13 +91,13 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.create',
-                route: '/v1/agents',
-                createdId: 'gen_ai.agent.id',
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.create',
+                    route: '/v1/agents',
+                    createdId: 'gen_ai.agent.id',
+                ),
+            ),
             convert: ManagedAgentsBedrockAgent::class,
         );
     }
@@ -124,7 +124,7 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockAgentRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['version']);
 
@@ -143,14 +143,14 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.retrieve',
-                route: '/v1/agents/{agent_id}',
-                query: ['version'],
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.retrieve',
+                    route: '/v1/agents/{agent_id}',
+                    query: ['version'],
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: ManagedAgentsBedrockAgent::class,
         );
     }
@@ -187,7 +187,7 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockAgentUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -206,13 +206,13 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.update',
-                route: '/v1/agents/{agent_id}',
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.update',
+                    route: '/v1/agents/{agent_id}',
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: ManagedAgentsBedrockAgent::class,
         );
     }
@@ -242,7 +242,7 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockAgentListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             ['createdAtGte', 'createdAtLte', 'includeArchived', 'limit', 'page']
@@ -270,19 +270,19 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.list',
-                route: '/v1/agents',
-                query: [
-                    'created_at[gte]',
-                    'created_at[lte]',
-                    'include_archived',
-                    'limit',
-                    'page',
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.list',
+                    route: '/v1/agents',
+                    query: [
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'include_archived',
+                        'limit',
+                        'page',
+                    ],
+                ),
+            ),
             convert: ManagedAgentsBedrockAgentListItem::class,
             page: PageCursor::class,
         );
@@ -310,7 +310,7 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockAgentArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -324,13 +324,13 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.archive',
-                route: '/v1/agents/{agent_id}/archive',
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.archive',
+                    route: '/v1/agents/{agent_id}/archive',
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: ManagedAgentsBedrockAgent::class,
         );
     }

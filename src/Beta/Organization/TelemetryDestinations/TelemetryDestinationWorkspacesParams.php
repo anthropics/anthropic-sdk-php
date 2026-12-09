@@ -61,7 +61,9 @@ final class TelemetryDestinationWorkspacesParams implements ConverterSource
             Type::EXCLUDE, 'exclude' => TelemetryDestinationWorkspacesExcludeParams::with(
                 workspaceIDs: $workspaceIDs
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

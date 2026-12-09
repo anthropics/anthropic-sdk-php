@@ -51,13 +51,14 @@ class StreamingHttpClientTest extends TestCase
         ];
 
         foreach ($cases as $sent => $fails) {
-            $child = proc_open([PHP_BINARY, '-r', <<<'PHP'
+            $script = <<<'PHP'
                 $server = stream_socket_server('tcp://127.0.0.1:0');
                 echo stream_socket_get_name($server, false), "\n";
                 $conn = stream_socket_accept($server, 30);
                 while (!in_array(fgets($conn), ["\r\n", false], true));
                 fwrite($conn, $argv[1]);
-                PHP, '--', $sent], [1 => ['pipe', 'w']], $pipes);
+                PHP;
+            $child = proc_open([PHP_BINARY, '-r', $script, '--', $sent], [1 => ['pipe', 'w']], $pipes);
             $this->assertIsResource($child);
 
             $thrown = null;
@@ -81,7 +82,7 @@ class StreamingHttpClientTest extends TestCase
     {
         // The first chunk comes 0.2 s after the headers because PHP hands over at once what arrives with them;
         // a read that waits for a full buffer returns both chunks.
-        $child = proc_open([PHP_BINARY, '-r', <<<'PHP'
+        $script = <<<'PHP'
             $server = stream_socket_server('tcp://127.0.0.1:0');
             echo stream_socket_get_name($server, false), "\n";
             $conn = stream_socket_accept($server, 30);
@@ -91,7 +92,8 @@ class StreamingHttpClientTest extends TestCase
             fwrite($conn, "5\r\nhello\r\n");
             sleep(5);
             fwrite($conn, "4\r\nlate\r\n0\r\n\r\n");
-            PHP], [1 => ['pipe', 'w']], $pipes);
+            PHP;
+        $child = proc_open([PHP_BINARY, '-r', $script], [1 => ['pipe', 'w']], $pipes);
         $this->assertIsResource($child);
 
         try {

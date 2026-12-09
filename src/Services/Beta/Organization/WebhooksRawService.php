@@ -71,7 +71,7 @@ final class WebhooksRawService implements WebhooksRawContract
     ): BaseResponse {
         [$parsed, $options] = WebhookCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -90,11 +90,13 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.webhooks.create',
-                route: '/v1/organizations/webhooks',
-                createdId: 'anthropic.organization.webhook.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.webhooks.create',
+                    route: '/v1/organizations/webhooks',
+                    createdId: 'anthropic.organization.webhook.id',
+                ),
+            ),
             convert: NewOrganizationWebhookEndpoint::class,
         );
     }
@@ -123,7 +125,7 @@ final class WebhooksRawService implements WebhooksRawContract
     ): BaseResponse {
         [$parsed, $options] = WebhookRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -137,11 +139,15 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.webhooks.retrieve',
-                route: '/v1/organizations/webhooks/{webhook_endpoint_id}',
-                attributes: ['anthropic.organization.webhook.id' => $webhookEndpointID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.webhooks.retrieve',
+                    route: '/v1/organizations/webhooks/{webhook_endpoint_id}',
+                    attributes: [
+                        'anthropic.organization.webhook.id' => $webhookEndpointID,
+                    ],
+                ),
+            ),
             convert: OrganizationWebhookEndpoint::class,
         );
     }
@@ -175,7 +181,7 @@ final class WebhooksRawService implements WebhooksRawContract
     ): BaseResponse {
         [$parsed, $options] = WebhookUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -194,11 +200,15 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.webhooks.update',
-                route: '/v1/organizations/webhooks/{webhook_endpoint_id}',
-                attributes: ['anthropic.organization.webhook.id' => $webhookEndpointID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.webhooks.update',
+                    route: '/v1/organizations/webhooks/{webhook_endpoint_id}',
+                    attributes: [
+                        'anthropic.organization.webhook.id' => $webhookEndpointID,
+                    ],
+                ),
+            ),
             convert: OrganizationWebhookEndpoint::class,
         );
     }
@@ -232,7 +242,7 @@ final class WebhooksRawService implements WebhooksRawContract
     ): BaseResponse {
         [$parsed, $options] = WebhookListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['afterID', 'beforeID', 'limit', 'order']);
 
@@ -254,11 +264,13 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.webhooks.list',
-                route: '/v1/organizations/webhooks',
-                query: ['after_id', 'before_id', 'limit', 'order'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.webhooks.list',
+                    route: '/v1/organizations/webhooks',
+                    query: ['after_id', 'before_id', 'limit', 'order'],
+                ),
+            ),
             convert: OrganizationWebhookEndpoint::class,
             page: Page::class,
         );
@@ -289,7 +301,7 @@ final class WebhooksRawService implements WebhooksRawContract
     ): BaseResponse {
         [$parsed, $options] = WebhookDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -303,11 +315,15 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.webhooks.delete',
-                route: '/v1/organizations/webhooks/{webhook_endpoint_id}',
-                attributes: ['anthropic.organization.webhook.id' => $webhookEndpointID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.webhooks.delete',
+                    route: '/v1/organizations/webhooks/{webhook_endpoint_id}',
+                    attributes: [
+                        'anthropic.organization.webhook.id' => $webhookEndpointID,
+                    ],
+                ),
+            ),
             convert: DeletedOrganizationWebhookEndpoint::class,
         );
     }
@@ -338,7 +354,7 @@ final class WebhooksRawService implements WebhooksRawContract
     ): BaseResponse {
         [$parsed, $options] = WebhookRegenerateSigningSecretParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -355,11 +371,15 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.webhooks.regenerate_signing_secret',
-                route: '/v1/organizations/webhooks/{webhook_endpoint_id}/regenerate_signing_secret',
-                attributes: ['anthropic.organization.webhook.id' => $webhookEndpointID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.webhooks.regenerate_signing_secret',
+                    route: '/v1/organizations/webhooks/{webhook_endpoint_id}/regenerate_signing_secret',
+                    attributes: [
+                        'anthropic.organization.webhook.id' => $webhookEndpointID,
+                    ],
+                ),
+            ),
             convert: OrganizationWebhookEndpointSigningSecret::class,
         );
     }

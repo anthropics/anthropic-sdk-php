@@ -59,12 +59,18 @@ final class Tool implements ConverterSource
             ),
             Type::MCP_TOOL_REFERENCE, 'mcp_tool_reference' => BetaToolChangeMCPToolReference::with(
                 name: $name ?? throw new \ArgumentCountError('$name is required'),
-                serverName: $serverName ?? throw new \ArgumentCountError('$serverName is required'),
+                serverName: $serverName ?? throw new \ArgumentCountError(
+                    '$serverName is required'
+                ),
             ),
             Type::MCP_TOOLSET_REFERENCE, 'mcp_toolset_reference' => BetaToolChangeMCPToolsetReference::with(
-                serverName: $serverName ?? throw new \ArgumentCountError('$serverName is required'),
+                serverName: $serverName ?? throw new \ArgumentCountError(
+                    '$serverName is required'
+                ),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

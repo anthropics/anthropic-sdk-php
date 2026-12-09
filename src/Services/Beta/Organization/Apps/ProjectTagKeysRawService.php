@@ -56,7 +56,7 @@ final class ProjectTagKeysRawService implements ProjectTagKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = ProjectTagKeyRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -70,13 +70,15 @@ final class ProjectTagKeysRawService implements ProjectTagKeysRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-project-tags-2026-10-09']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.apps.project_tag_keys.retrieve',
-                route: '/v1/organizations/apps/project_tag_keys/{project_tag_key_id}',
-                attributes: [
-                    'anthropic.organization.app.project_tag_key.id' => $projectTagKeyID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.apps.project_tag_keys.retrieve',
+                    route: '/v1/organizations/apps/project_tag_keys/{project_tag_key_id}',
+                    attributes: [
+                        'anthropic.organization.app.project_tag_key.id' => $projectTagKeyID,
+                    ],
+                ),
+            ),
             convert: BetaProjectTagKey::class,
         );
     }
@@ -109,7 +111,7 @@ final class ProjectTagKeysRawService implements ProjectTagKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = ProjectTagKeyListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['includeArchived', 'limit', 'page']);
 
@@ -131,11 +133,13 @@ final class ProjectTagKeysRawService implements ProjectTagKeysRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-project-tags-2026-10-09']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.apps.project_tag_keys.list',
-                route: '/v1/organizations/apps/project_tag_keys',
-                query: ['include_archived', 'limit', 'page'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.apps.project_tag_keys.list',
+                    route: '/v1/organizations/apps/project_tag_keys',
+                    query: ['include_archived', 'limit', 'page'],
+                ),
+            ),
             convert: BetaProjectTagKey::class,
             page: PageCursor::class,
         );

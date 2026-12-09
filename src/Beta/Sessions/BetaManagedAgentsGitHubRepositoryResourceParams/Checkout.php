@@ -59,7 +59,9 @@ final class Checkout implements ConverterSource
             Type::COMMIT, 'commit' => BetaManagedAgentsCommitCheckout::with(
                 sha: $sha ?? throw new \ArgumentCountError('$sha is required')
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

@@ -196,9 +196,11 @@ class ClientTest extends TestCase
         } catch (\InvalidArgumentException $e) {
             $trace = print_r($e->getTrace(), true);
             $this->assertStringContainsString('http://:', $trace);
-            $this->assertStringNotContainsString('my-anthropic-api-key', $trace);
-            $this->assertStringNotContainsString('my-auth-token', $trace);
-            $this->assertStringNotContainsString('My Webhook Key', $trace);
+            foreach ([
+                'my-anthropic-api-key', 'my-auth-token', 'My Webhook Key',
+            ] as $credential) {
+                $this->assertStringNotContainsString($credential, $trace);
+            }
         } finally {
             ini_restore('zend.exception_ignore_args');
         }
@@ -222,6 +224,7 @@ class ClientTest extends TestCase
             requestOptions: ['transporter' => $transporter],
         );
 
+        $credentials = ['my-anthropic-api-key'];
         ini_set('zend.exception_ignore_args', '0');
 
         try {
@@ -234,7 +237,7 @@ class ClientTest extends TestCase
                 [200, 'v1/thing', ['Content-Type' => 'application/json'], ["\xE9"]],
             ];
             // The request for a next page passes the query of the page before, which holds a credential that is sent in the query.
-            $query = ['credential' => 'my-anthropic-api-key'];
+            $query = ['credential' => $credentials[0]];
             foreach ($cases as [$status, $path, $headers, $body]) {
                 $transporter->setDefaultResponse($mockRsp->withStatus($status));
 
@@ -246,7 +249,9 @@ class ClientTest extends TestCase
                     $transporter->reset();
                     $trace = print_r($e->getTrace(), true);
                     $this->assertStringContainsString('v1/thing', $trace);
-                    $this->assertStringNotContainsString('my-anthropic-api-key', $trace);
+                    foreach ($credentials as $credential) {
+                        $this->assertStringNotContainsString($credential, $trace);
+                    }
                 }
             }
 
@@ -265,7 +270,9 @@ class ClientTest extends TestCase
                     $this->fail('Expected an exception');
                 } catch (APIException|\JsonException $e) {
                     $trace = print_r($e->getTrace(), true);
-                    $this->assertStringNotContainsString('my-anthropic-api-key', $trace);
+                    foreach ($credentials as $credential) {
+                        $this->assertStringNotContainsString($credential, $trace);
+                    }
                 }
             }
         } finally {

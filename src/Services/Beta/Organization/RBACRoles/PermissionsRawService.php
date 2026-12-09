@@ -53,7 +53,7 @@ final class PermissionsRawService implements PermissionsRawContract
     ): BaseResponse {
         [$parsed, $options] = PermissionListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -61,14 +61,14 @@ final class PermissionsRawService implements PermissionsRawContract
             method: 'get',
             path: ['v1/organizations/rbac_roles/%1$s/permissions', $rbacRoleID],
             query: $parsed,
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_roles.permissions.list',
-                route: '/v1/organizations/rbac_roles/{rbac_role_id}/permissions',
-                query: ['limit', 'page'],
-                attributes: ['anthropic.organization.rbac_role.id' => $rbacRoleID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_roles.permissions.list',
+                    route: '/v1/organizations/rbac_roles/{rbac_role_id}/permissions',
+                    query: ['limit', 'page'],
+                    attributes: ['anthropic.organization.rbac_role.id' => $rbacRoleID],
+                ),
+            ),
             convert: BetaRBACRolePermission::class,
             page: PageCursor::class,
         );

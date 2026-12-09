@@ -61,7 +61,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $workspaceID = $parsed['workspaceID'];
         unset($parsed['workspaceID']);
@@ -74,14 +74,16 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $workspaceID,
                 $serviceAccountID,
             ],
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.service_accounts.retrieve',
-                route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
-                attributes: [
-                    'anthropic.organization.workspace.id' => $workspaceID,
-                    'anthropic.organization.workspace.service_account.id' => $serviceAccountID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.service_accounts.retrieve',
+                    route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccountWorkspaceMember::class,
         );
     }
@@ -118,7 +120,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $workspaceID = $parsed['workspaceID'];
         unset($parsed['workspaceID']);
@@ -132,14 +134,16 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $serviceAccountID,
             ],
             body: (object) array_diff_key($parsed, array_flip(['workspaceID'])),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.service_accounts.update',
-                route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
-                attributes: [
-                    'anthropic.organization.workspace.id' => $workspaceID,
-                    'anthropic.organization.workspace.service_account.id' => $serviceAccountID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.service_accounts.update',
+                    route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccountWorkspaceMember::class,
         );
     }
@@ -173,7 +177,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -181,12 +185,14 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
             method: 'get',
             path: ['v1/organizations/workspaces/%1$s/service_accounts', $workspaceID],
             query: $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.service_accounts.list',
-                route: '/v1/organizations/workspaces/{workspace_id}/service_accounts',
-                query: ['limit', 'page'],
-                attributes: ['anthropic.organization.workspace.id' => $workspaceID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.service_accounts.list',
+                    route: '/v1/organizations/workspaces/{workspace_id}/service_accounts',
+                    query: ['limit', 'page'],
+                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                ),
+            ),
             convert: ServiceAccountWorkspaceMember::class,
             page: PageCursor::class,
         );
@@ -226,7 +232,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountAddParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -234,14 +240,16 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
             method: 'post',
             path: ['v1/organizations/workspaces/%1$s/service_accounts', $workspaceID],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.service_accounts.add',
-                route: '/v1/organizations/workspaces/{workspace_id}/service_accounts',
-                attributes: ['anthropic.organization.workspace.id' => $workspaceID],
-                createdId: [
-                    'anthropic.organization.workspace.service_account.id' => 'service_account_id',
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.service_accounts.add',
+                    route: '/v1/organizations/workspaces/{workspace_id}/service_accounts',
+                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                    createdId: [
+                        'anthropic.organization.workspace.service_account.id' => 'service_account_id',
+                    ],
+                ),
+            ),
             convert: ServiceAccountWorkspaceMember::class,
         );
     }
@@ -275,7 +283,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountRemoveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $workspaceID = $parsed['workspaceID'];
         unset($parsed['workspaceID']);
@@ -288,14 +296,16 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $workspaceID,
                 $serviceAccountID,
             ],
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.service_accounts.remove',
-                route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
-                attributes: [
-                    'anthropic.organization.workspace.id' => $workspaceID,
-                    'anthropic.organization.workspace.service_account.id' => $serviceAccountID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.service_accounts.remove',
+                    route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccountRemoveResponse::class,
         );
     }

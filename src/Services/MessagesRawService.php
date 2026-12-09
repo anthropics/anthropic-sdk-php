@@ -185,7 +185,7 @@ final class MessagesRawService implements MessagesRawContract
     ): BaseResponse {
         [$parsed, $options] = MessageCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'userProfileID' => 'anthropic-user-profile-id',
@@ -296,7 +296,7 @@ final class MessagesRawService implements MessagesRawContract
     ): BaseResponse {
         [$parsed, $options] = MessageCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $parsed['stream'] = true;
         $header_params = [
@@ -388,7 +388,7 @@ final class MessagesRawService implements MessagesRawContract
     ): BaseResponse {
         [$parsed, $options] = MessageCountTokensParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'userProfileID' => 'anthropic-user-profile-id',

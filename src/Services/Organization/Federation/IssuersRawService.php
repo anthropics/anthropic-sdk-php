@@ -68,7 +68,7 @@ final class IssuersRawService implements IssuersRawContract
     ): BaseResponse {
         [$parsed, $options] = IssuerCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -76,11 +76,13 @@ final class IssuersRawService implements IssuersRawContract
             method: 'post',
             path: 'v1/organizations/federation_issuers',
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.issuers.create',
-                route: '/v1/organizations/federation_issuers',
-                createdId: 'anthropic.organization.federation_issuer.id',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.issuers.create',
+                    route: '/v1/organizations/federation_issuers',
+                    createdId: 'anthropic.organization.federation_issuer.id',
+                ),
+            ),
             convert: FederationIssuer::class,
         );
     }
@@ -107,13 +109,15 @@ final class IssuersRawService implements IssuersRawContract
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/federation_issuers/%1$s', $federationIssuerID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.issuers.retrieve',
-                route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
-                attributes: [
-                    'anthropic.organization.federation_issuer.id' => $federationIssuerID,
-                ],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.issuers.retrieve',
+                    route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
+                    attributes: [
+                        'anthropic.organization.federation_issuer.id' => $federationIssuerID,
+                    ],
+                ),
+            ),
             convert: FederationIssuer::class,
         );
     }
@@ -155,7 +159,7 @@ final class IssuersRawService implements IssuersRawContract
     ): BaseResponse {
         [$parsed, $options] = IssuerUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -163,13 +167,15 @@ final class IssuersRawService implements IssuersRawContract
             method: 'post',
             path: ['v1/organizations/federation_issuers/%1$s', $federationIssuerID],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.issuers.update',
-                route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
-                attributes: [
-                    'anthropic.organization.federation_issuer.id' => $federationIssuerID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.issuers.update',
+                    route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
+                    attributes: [
+                        'anthropic.organization.federation_issuer.id' => $federationIssuerID,
+                    ],
+                ),
+            ),
             convert: FederationIssuer::class,
         );
     }
@@ -198,7 +204,7 @@ final class IssuersRawService implements IssuersRawContract
     ): BaseResponse {
         [$parsed, $options] = IssuerListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -209,11 +215,13 @@ final class IssuersRawService implements IssuersRawContract
                 $parsed,
                 ['includeArchived' => 'include_archived']
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.issuers.list',
-                route: '/v1/organizations/federation_issuers',
-                query: ['include_archived', 'limit', 'page'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.issuers.list',
+                    route: '/v1/organizations/federation_issuers',
+                    query: ['include_archived', 'limit', 'page'],
+                ),
+            ),
             convert: FederationIssuer::class,
             page: PageCursor::class,
         );
@@ -249,13 +257,15 @@ final class IssuersRawService implements IssuersRawContract
             path: [
                 'v1/organizations/federation_issuers/%1$s/archive', $federationIssuerID,
             ],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.issuers.archive',
-                route: '/v1/organizations/federation_issuers/{federation_issuer_id}/archive',
-                attributes: [
-                    'anthropic.organization.federation_issuer.id' => $federationIssuerID,
-                ],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.issuers.archive',
+                    route: '/v1/organizations/federation_issuers/{federation_issuer_id}/archive',
+                    attributes: [
+                        'anthropic.organization.federation_issuer.id' => $federationIssuerID,
+                    ],
+                ),
+            ),
             convert: FederationIssuer::class,
         );
     }

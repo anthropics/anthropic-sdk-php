@@ -71,7 +71,7 @@ final class AgentsRawService implements AgentsRawContract
     ): BaseResponse {
         [$parsed, $options] = AgentCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -92,11 +92,13 @@ final class AgentsRawService implements AgentsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.create',
-                route: '/v1/agents',
-                createdId: 'gen_ai.agent.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.create',
+                    route: '/v1/agents',
+                    createdId: 'gen_ai.agent.id',
+                ),
+            ),
             convert: BetaManagedAgentsAgent::class,
         );
     }
@@ -125,7 +127,7 @@ final class AgentsRawService implements AgentsRawContract
     ): BaseResponse {
         [$parsed, $options] = AgentRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['version']);
 
@@ -146,12 +148,14 @@ final class AgentsRawService implements AgentsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.retrieve',
-                route: '/v1/agents/{agent_id}',
-                query: ['version'],
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.retrieve',
+                    route: '/v1/agents/{agent_id}',
+                    query: ['version'],
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: BetaManagedAgentsAgent::class,
         );
     }
@@ -190,7 +194,7 @@ final class AgentsRawService implements AgentsRawContract
     ): BaseResponse {
         [$parsed, $options] = AgentUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -211,11 +215,13 @@ final class AgentsRawService implements AgentsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.update',
-                route: '/v1/agents/{agent_id}',
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.update',
+                    route: '/v1/agents/{agent_id}',
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: BetaManagedAgentsAgent::class,
         );
     }
@@ -246,7 +252,7 @@ final class AgentsRawService implements AgentsRawContract
     ): BaseResponse {
         [$parsed, $options] = AgentListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             ['createdAtGte', 'createdAtLte', 'includeArchived', 'limit', 'page']
@@ -276,17 +282,19 @@ final class AgentsRawService implements AgentsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.list',
-                route: '/v1/agents',
-                query: [
-                    'created_at[gte]',
-                    'created_at[lte]',
-                    'include_archived',
-                    'limit',
-                    'page',
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.list',
+                    route: '/v1/agents',
+                    query: [
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'include_archived',
+                        'limit',
+                        'page',
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsAgent::class,
             page: PageCursor::class,
         );
@@ -315,7 +323,7 @@ final class AgentsRawService implements AgentsRawContract
     ): BaseResponse {
         [$parsed, $options] = AgentArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -331,11 +339,13 @@ final class AgentsRawService implements AgentsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.archive',
-                route: '/v1/agents/{agent_id}/archive',
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.archive',
+                    route: '/v1/agents/{agent_id}/archive',
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: BetaManagedAgentsAgent::class,
         );
     }

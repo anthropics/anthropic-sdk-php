@@ -55,12 +55,16 @@ final class BetaManagedAgentsBedrockDocumentSource implements ConverterSource
         return match ($type) {
             Type::BASE64, 'base64' => ManagedAgentsBase64DocumentSource::with(
                 data: $data,
-                mediaType: $mediaType ?? throw new \ArgumentCountError('$mediaType is required'),
+                mediaType: $mediaType ?? throw new \ArgumentCountError(
+                    '$mediaType is required'
+                ),
             ),
             Type::TEXT, 'text' => ManagedAgentsPlainTextDocumentSource::with(
                 data: $data
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

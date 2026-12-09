@@ -71,7 +71,9 @@ final class JWKS implements ConverterSource
             Type::INLINE, 'inline' => JWKSInline::with(
                 keys: $keys ?? throw new \ArgumentCountError('$keys is required')
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

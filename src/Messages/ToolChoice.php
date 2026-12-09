@@ -66,7 +66,9 @@ final class ToolChoice implements ConverterSource
                 disableParallelToolUse: $disableParallelToolUse,
             ),
             Type::NONE, 'none' => ToolChoiceNone::with(),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

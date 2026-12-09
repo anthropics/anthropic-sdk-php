@@ -41,10 +41,12 @@ final class OrganizationRawService implements OrganizationRawContract
         return $this->client->request(
             method: 'get',
             path: 'v1/organizations/me',
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.retrieve',
-                route: '/v1/organizations/me',
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.retrieve',
+                    route: '/v1/organizations/me'
+                ),
+            ),
             convert: OrganizationInfo::class,
         );
     }

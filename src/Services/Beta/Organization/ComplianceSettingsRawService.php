@@ -55,7 +55,7 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
     ): BaseResponse {
         [$parsed, $options] = ComplianceSettingRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -66,12 +66,12 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
                 $parsed,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.compliance_settings.retrieve',
-                route: '/v1/organizations/compliance_settings',
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.compliance_settings.retrieve',
+                    route: '/v1/organizations/compliance_settings',
+                ),
+            ),
             convert: ComplianceSettings::class,
         );
     }
@@ -114,7 +114,7 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
     ): BaseResponse {
         [$parsed, $options] = ComplianceSettingUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -130,12 +130,12 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.compliance_settings.update',
-                route: '/v1/organizations/compliance_settings',
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.compliance_settings.update',
+                    route: '/v1/organizations/compliance_settings',
+                ),
+            ),
             convert: ComplianceSettings::class,
         );
     }

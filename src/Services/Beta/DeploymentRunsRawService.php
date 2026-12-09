@@ -52,7 +52,7 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
     ): BaseResponse {
         [$parsed, $options] = DeploymentRunRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -68,11 +68,13 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.deployment_runs.retrieve',
-                route: '/v1/deployment_runs/{deployment_run_id}',
-                attributes: ['anthropic.deployment_run.id' => $deploymentRunID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.deployment_runs.retrieve',
+                    route: '/v1/deployment_runs/{deployment_run_id}',
+                    attributes: ['anthropic.deployment_run.id' => $deploymentRunID],
+                ),
+            ),
             convert: BetaManagedAgentsDeploymentRun::class,
         );
     }
@@ -107,7 +109,7 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
     ): BaseResponse {
         [$parsed, $options] = DeploymentRunListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             [
@@ -151,21 +153,23 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.deployment_runs.list',
-                route: '/v1/deployment_runs',
-                query: [
-                    'created_at[gt]',
-                    'created_at[gte]',
-                    'created_at[lt]',
-                    'created_at[lte]',
-                    'deployment_id',
-                    'has_error',
-                    'limit',
-                    'page',
-                    'trigger_type',
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.deployment_runs.list',
+                    route: '/v1/deployment_runs',
+                    query: [
+                        'created_at[gt]',
+                        'created_at[gte]',
+                        'created_at[lt]',
+                        'created_at[lte]',
+                        'deployment_id',
+                        'has_error',
+                        'limit',
+                        'page',
+                        'trigger_type',
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsDeploymentRun::class,
             page: PageCursor::class,
         );

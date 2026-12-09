@@ -113,7 +113,9 @@ final class Content implements ConverterSource
                 transformations: $transformations,
             ),
             Type::SEARCH_RESULT, 'search_result' => BetaSearchResultBlockParam::with(
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
                 // @phpstan-ignore argument.type
                 source: $source ?? throw new \ArgumentCountError('$source is required'),
                 title: $title ?? throw new \ArgumentCountError('$title is required'),
@@ -131,7 +133,9 @@ final class Content implements ConverterSource
                 title: $title,
             ),
             Type::TOOL_REFERENCE, 'tool_reference' => BetaToolReferenceBlockParam::with(
-                toolName: $toolName ?? throw new \ArgumentCountError('$toolName is required'),
+                toolName: $toolName ?? throw new \ArgumentCountError(
+                    '$toolName is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::BROWSER_STATE, 'browser_state' => BetaBrowserStateBlockParam::with(
@@ -139,7 +143,9 @@ final class Content implements ConverterSource
                 cacheControl: $cacheControl,
                 stateChanges: $stateChanges,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

@@ -54,16 +54,22 @@ final class ProviderConfig implements ConverterSource
     ): AWSExternalStorageConfigParam|GCPExternalStorageConfigParam {
         return match ($type) {
             Type::AWS, 'aws' => AWSExternalStorageConfigParam::with(
-                accountID: $accountID ?? throw new \ArgumentCountError('$accountID is required'),
+                accountID: $accountID ?? throw new \ArgumentCountError(
+                    '$accountID is required'
+                ),
                 bucketName: $bucketName,
                 region: $region,
             ),
             Type::GCP, 'gcp' => GCPExternalStorageConfigParam::with(
                 bucketName: $bucketName,
-                projectNumber: $projectNumber ?? throw new \ArgumentCountError('$projectNumber is required'),
+                projectNumber: $projectNumber ?? throw new \ArgumentCountError(
+                    '$projectNumber is required'
+                ),
                 region: $region,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

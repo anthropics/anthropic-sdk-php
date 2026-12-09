@@ -37,7 +37,10 @@ final class VersionsTest extends TestCase
         $result = $this->client->beta->skills->versions->create(
             'skill_id',
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
             ],
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
@@ -52,7 +55,10 @@ final class VersionsTest extends TestCase
         $result = $this->client->beta->skills->versions->create(
             'skill_id',
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
             ],
             betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',

@@ -65,7 +65,9 @@ final class BetaManagedAgentsWebFetchURLSourceToolFilter implements ConverterSou
             Type::EXCEPT, 'except' => BetaManagedAgentsWebFetchURLSourceExcept::with(
                 tools: $tools ?? throw new \ArgumentCountError('$tools is required')
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

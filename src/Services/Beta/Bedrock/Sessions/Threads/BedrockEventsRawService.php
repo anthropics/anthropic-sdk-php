@@ -96,7 +96,7 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockEventListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $sessionID = $parsed['sessionID'];
         unset($parsed['sessionID']);
@@ -117,17 +117,17 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.threads.events.list',
-                route: '/v1/sessions/{session_id}/threads/{thread_id}/events',
-                query: ['limit', 'page'],
-                attributes: [
-                    'anthropic.session.id' => $sessionID,
-                    'anthropic.session.thread.id' => $threadID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.threads.events.list',
+                    route: '/v1/sessions/{session_id}/threads/{thread_id}/events',
+                    query: ['limit', 'page'],
+                    attributes: [
+                        'anthropic.session.id' => $sessionID,
+                        'anthropic.session.thread.id' => $threadID,
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsBedrockSessionEvent::class,
             page: PageCursor::class,
         );
@@ -155,7 +155,7 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockEventStreamParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $sessionID = $parsed['sessionID'];
         unset($parsed['sessionID']);
@@ -179,17 +179,17 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.threads.events.stream',
-                route: '/v1/sessions/{session_id}/threads/{thread_id}/stream',
-                query: ['event_deltas'],
-                attributes: [
-                    'anthropic.session.id' => $sessionID,
-                    'anthropic.session.thread.id' => $threadID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.threads.events.stream',
+                    route: '/v1/sessions/{session_id}/threads/{thread_id}/stream',
+                    query: ['event_deltas'],
+                    attributes: [
+                        'anthropic.session.id' => $sessionID,
+                        'anthropic.session.thread.id' => $threadID,
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsStreamBedrockSessionThreadEvents::class,
             stream: SSEStream::class,
         );

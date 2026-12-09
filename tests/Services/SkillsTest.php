@@ -35,7 +35,10 @@ final class SkillsTest extends TestCase
     {
         $result = $this->client->skills->create(
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
             ],
         );
 
@@ -48,7 +51,10 @@ final class SkillsTest extends TestCase
     {
         $result = $this->client->skills->create(
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
             ],
             displayName: 'display_name',
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',

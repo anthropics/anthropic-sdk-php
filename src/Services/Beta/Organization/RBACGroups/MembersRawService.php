@@ -53,7 +53,7 @@ final class MembersRawService implements MembersRawContract
     ): BaseResponse {
         [$parsed, $options] = MemberListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -61,14 +61,14 @@ final class MembersRawService implements MembersRawContract
             method: 'get',
             path: ['v1/organizations/rbac_groups/%1$s/members', $rbacGroupID],
             query: $parsed,
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_groups.members.list',
-                route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
-                query: ['limit', 'page'],
-                attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_groups.members.list',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
+                    query: ['limit', 'page'],
+                    attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
+                ),
+            ),
             convert: BetaRBACGroupMember::class,
             page: PageCursor::class,
         );
@@ -99,7 +99,7 @@ final class MembersRawService implements MembersRawContract
     ): BaseResponse {
         [$parsed, $options] = MemberAddParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -107,14 +107,16 @@ final class MembersRawService implements MembersRawContract
             method: 'post',
             path: ['v1/organizations/rbac_groups/%1$s/members', $rbacGroupID],
             body: (object) $parsed,
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_groups.members.add',
-                route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
-                attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
-                createdId: ['anthropic.organization.rbac_group.member.id' => 'user_id'],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_groups.members.add',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
+                    attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
+                    createdId: [
+                        'anthropic.organization.rbac_group.member.id' => 'user_id',
+                    ],
+                ),
+            ),
             convert: BetaRBACGroupMember::class,
         );
     }
@@ -144,7 +146,7 @@ final class MembersRawService implements MembersRawContract
     ): BaseResponse {
         [$parsed, $options] = MemberRemoveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $rbacGroupID = $parsed['rbacGroupID'];
         unset($parsed['rbacGroupID']);
@@ -155,16 +157,16 @@ final class MembersRawService implements MembersRawContract
             path: [
                 'v1/organizations/rbac_groups/%1$s/members/%2$s', $rbacGroupID, $userID,
             ],
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_groups.members.remove',
-                route: '/v1/organizations/rbac_groups/{rbac_group_id}/members/{user_id}',
-                attributes: [
-                    'anthropic.organization.rbac_group.id' => $rbacGroupID,
-                    'anthropic.organization.rbac_group.member.id' => $userID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_groups.members.remove',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}/members/{user_id}',
+                    attributes: [
+                        'anthropic.organization.rbac_group.id' => $rbacGroupID,
+                        'anthropic.organization.rbac_group.member.id' => $userID,
+                    ],
+                ),
+            ),
             convert: BetaDeletedRBACGroupMember::class,
         );
     }

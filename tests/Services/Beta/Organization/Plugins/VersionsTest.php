@@ -36,7 +36,10 @@ final class VersionsTest extends TestCase
         $result = $this->client->beta->organization->plugins->versions->create(
             'plugin_id',
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
             ],
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
@@ -51,7 +54,10 @@ final class VersionsTest extends TestCase
         $result = $this->client->beta->organization->plugins->versions->create(
             'plugin_id',
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
             ],
             releaseNotes: 'release_notes',
             betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],

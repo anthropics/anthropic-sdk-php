@@ -72,7 +72,7 @@ final class IssuersRawService implements IssuersRawContract
     ): BaseResponse {
         [$parsed, $options] = IssuerCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -88,13 +88,13 @@ final class IssuersRawService implements IssuersRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.issuers.create',
-                route: '/v1/organizations/federation_issuers',
-                createdId: 'anthropic.organization.federation_issuer.id',
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.issuers.create',
+                    route: '/v1/organizations/federation_issuers',
+                    createdId: 'anthropic.organization.federation_issuer.id',
+                ),
+            ),
             convert: BetaFederationIssuer::class,
         );
     }
@@ -123,7 +123,7 @@ final class IssuersRawService implements IssuersRawContract
     ): BaseResponse {
         [$parsed, $options] = IssuerRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -134,15 +134,15 @@ final class IssuersRawService implements IssuersRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.issuers.retrieve',
-                route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
-                attributes: [
-                    'anthropic.organization.federation_issuer.id' => $federationIssuerID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.issuers.retrieve',
+                    route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
+                    attributes: [
+                        'anthropic.organization.federation_issuer.id' => $federationIssuerID,
+                    ],
+                ),
+            ),
             convert: BetaFederationIssuer::class,
         );
     }
@@ -185,7 +185,7 @@ final class IssuersRawService implements IssuersRawContract
     ): BaseResponse {
         [$parsed, $options] = IssuerUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -201,15 +201,15 @@ final class IssuersRawService implements IssuersRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.issuers.update',
-                route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
-                attributes: [
-                    'anthropic.organization.federation_issuer.id' => $federationIssuerID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.issuers.update',
+                    route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
+                    attributes: [
+                        'anthropic.organization.federation_issuer.id' => $federationIssuerID,
+                    ],
+                ),
+            ),
             convert: BetaFederationIssuer::class,
         );
     }
@@ -241,7 +241,7 @@ final class IssuersRawService implements IssuersRawContract
     ): BaseResponse {
         [$parsed, $options] = IssuerListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['includeArchived', 'limit', 'page']);
 
@@ -260,13 +260,13 @@ final class IssuersRawService implements IssuersRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.issuers.list',
-                route: '/v1/organizations/federation_issuers',
-                query: ['include_archived', 'limit', 'page'],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.issuers.list',
+                    route: '/v1/organizations/federation_issuers',
+                    query: ['include_archived', 'limit', 'page'],
+                ),
+            ),
             convert: BetaFederationIssuer::class,
             page: PageCursor::class,
         );
@@ -302,7 +302,7 @@ final class IssuersRawService implements IssuersRawContract
     ): BaseResponse {
         [$parsed, $options] = IssuerArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -315,15 +315,15 @@ final class IssuersRawService implements IssuersRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.issuers.archive',
-                route: '/v1/organizations/federation_issuers/{federation_issuer_id}/archive',
-                attributes: [
-                    'anthropic.organization.federation_issuer.id' => $federationIssuerID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.issuers.archive',
+                    route: '/v1/organizations/federation_issuers/{federation_issuer_id}/archive',
+                    attributes: [
+                        'anthropic.organization.federation_issuer.id' => $federationIssuerID,
+                    ],
+                ),
+            ),
             convert: BetaFederationIssuer::class,
         );
     }

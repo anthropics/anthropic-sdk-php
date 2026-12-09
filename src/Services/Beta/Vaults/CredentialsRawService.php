@@ -63,7 +63,7 @@ final class CredentialsRawService implements CredentialsRawContract
     ): BaseResponse {
         [$parsed, $options] = CredentialCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -84,12 +84,14 @@ final class CredentialsRawService implements CredentialsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.credentials.create',
-                route: '/v1/vaults/{vault_id}/credentials',
-                attributes: ['anthropic.vault.id' => $vaultID],
-                createdId: 'anthropic.vault.credential.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.credentials.create',
+                    route: '/v1/vaults/{vault_id}/credentials',
+                    attributes: ['anthropic.vault.id' => $vaultID],
+                    createdId: 'anthropic.vault.credential.id',
+                ),
+            ),
             convert: ManagedAgentsCredential::class,
         );
     }
@@ -118,7 +120,7 @@ final class CredentialsRawService implements CredentialsRawContract
     ): BaseResponse {
         [$parsed, $options] = CredentialRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $vaultID = $parsed['vaultID'];
         unset($parsed['vaultID']);
@@ -136,14 +138,16 @@ final class CredentialsRawService implements CredentialsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.credentials.retrieve',
-                route: '/v1/vaults/{vault_id}/credentials/{credential_id}',
-                attributes: [
-                    'anthropic.vault.id' => $vaultID,
-                    'anthropic.vault.credential.id' => $credentialID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.credentials.retrieve',
+                    route: '/v1/vaults/{vault_id}/credentials/{credential_id}',
+                    attributes: [
+                        'anthropic.vault.id' => $vaultID,
+                        'anthropic.vault.credential.id' => $credentialID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsCredential::class,
         );
     }
@@ -175,7 +179,7 @@ final class CredentialsRawService implements CredentialsRawContract
     ): BaseResponse {
         [$parsed, $options] = CredentialUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $vaultID = $parsed['vaultID'];
         unset($parsed['vaultID']);
@@ -198,14 +202,16 @@ final class CredentialsRawService implements CredentialsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.credentials.update',
-                route: '/v1/vaults/{vault_id}/credentials/{credential_id}',
-                attributes: [
-                    'anthropic.vault.id' => $vaultID,
-                    'anthropic.vault.credential.id' => $credentialID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.credentials.update',
+                    route: '/v1/vaults/{vault_id}/credentials/{credential_id}',
+                    attributes: [
+                        'anthropic.vault.id' => $vaultID,
+                        'anthropic.vault.credential.id' => $credentialID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsCredential::class,
         );
     }
@@ -236,7 +242,7 @@ final class CredentialsRawService implements CredentialsRawContract
     ): BaseResponse {
         [$parsed, $options] = CredentialListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['includeArchived', 'limit', 'page']);
 
@@ -260,12 +266,14 @@ final class CredentialsRawService implements CredentialsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.credentials.list',
-                route: '/v1/vaults/{vault_id}/credentials',
-                query: ['include_archived', 'limit', 'page'],
-                attributes: ['anthropic.vault.id' => $vaultID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.credentials.list',
+                    route: '/v1/vaults/{vault_id}/credentials',
+                    query: ['include_archived', 'limit', 'page'],
+                    attributes: ['anthropic.vault.id' => $vaultID],
+                ),
+            ),
             convert: ManagedAgentsCredential::class,
             page: PageCursor::class,
         );
@@ -295,7 +303,7 @@ final class CredentialsRawService implements CredentialsRawContract
     ): BaseResponse {
         [$parsed, $options] = CredentialDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $vaultID = $parsed['vaultID'];
         unset($parsed['vaultID']);
@@ -313,14 +321,16 @@ final class CredentialsRawService implements CredentialsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.credentials.delete',
-                route: '/v1/vaults/{vault_id}/credentials/{credential_id}',
-                attributes: [
-                    'anthropic.vault.id' => $vaultID,
-                    'anthropic.vault.credential.id' => $credentialID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.credentials.delete',
+                    route: '/v1/vaults/{vault_id}/credentials/{credential_id}',
+                    attributes: [
+                        'anthropic.vault.id' => $vaultID,
+                        'anthropic.vault.credential.id' => $credentialID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsDeletedCredential::class,
         );
     }
@@ -349,7 +359,7 @@ final class CredentialsRawService implements CredentialsRawContract
     ): BaseResponse {
         [$parsed, $options] = CredentialArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $vaultID = $parsed['vaultID'];
         unset($parsed['vaultID']);
@@ -369,14 +379,16 @@ final class CredentialsRawService implements CredentialsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.credentials.archive',
-                route: '/v1/vaults/{vault_id}/credentials/{credential_id}/archive',
-                attributes: [
-                    'anthropic.vault.id' => $vaultID,
-                    'anthropic.vault.credential.id' => $credentialID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.credentials.archive',
+                    route: '/v1/vaults/{vault_id}/credentials/{credential_id}/archive',
+                    attributes: [
+                        'anthropic.vault.id' => $vaultID,
+                        'anthropic.vault.credential.id' => $credentialID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsCredential::class,
         );
     }
@@ -405,7 +417,7 @@ final class CredentialsRawService implements CredentialsRawContract
     ): BaseResponse {
         [$parsed, $options] = CredentialMCPOAuthValidateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $vaultID = $parsed['vaultID'];
         unset($parsed['vaultID']);
@@ -427,14 +439,16 @@ final class CredentialsRawService implements CredentialsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.credentials.mcp_oauth_validate',
-                route: '/v1/vaults/{vault_id}/credentials/{credential_id}/mcp_oauth_validate',
-                attributes: [
-                    'anthropic.vault.id' => $vaultID,
-                    'anthropic.vault.credential.id' => $credentialID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.credentials.mcp_oauth_validate',
+                    route: '/v1/vaults/{vault_id}/credentials/{credential_id}/mcp_oauth_validate',
+                    attributes: [
+                        'anthropic.vault.id' => $vaultID,
+                        'anthropic.vault.credential.id' => $credentialID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsCredentialValidation::class,
         );
     }

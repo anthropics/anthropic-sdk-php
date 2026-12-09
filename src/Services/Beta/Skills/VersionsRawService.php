@@ -69,7 +69,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -93,14 +93,14 @@ final class VersionsRawService implements VersionsRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.versions.create',
-                route: '/v1/skills/{skill_id}/versions',
-                attributes: ['anthropic.skill.id' => $skillID],
-                createdId: 'anthropic.skill.version.id',
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.versions.create',
+                    route: '/v1/skills/{skill_id}/versions',
+                    attributes: ['anthropic.skill.id' => $skillID],
+                    createdId: 'anthropic.skill.version.id',
+                ),
+            ),
             convert: SkillVersion::class,
         );
     }
@@ -133,7 +133,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $skillID = $parsed['skillID'];
         unset($parsed['skillID']);
@@ -148,16 +148,16 @@ final class VersionsRawService implements VersionsRawContract
                     'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.versions.retrieve',
-                route: '/v1/skills/{skill_id}/versions/{version}',
-                attributes: [
-                    'anthropic.skill.id' => $skillID,
-                    'anthropic.skill.version.id' => $version,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.versions.retrieve',
+                    route: '/v1/skills/{skill_id}/versions/{version}',
+                    attributes: [
+                        'anthropic.skill.id' => $skillID,
+                        'anthropic.skill.version.id' => $version,
+                    ],
+                ),
+            ),
             convert: SkillVersion::class,
         );
     }
@@ -191,7 +191,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -209,14 +209,14 @@ final class VersionsRawService implements VersionsRawContract
                     'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.versions.list',
-                route: '/v1/skills/{skill_id}/versions',
-                query: ['limit', 'page'],
-                attributes: ['anthropic.skill.id' => $skillID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.versions.list',
+                    route: '/v1/skills/{skill_id}/versions',
+                    query: ['limit', 'page'],
+                    attributes: ['anthropic.skill.id' => $skillID],
+                ),
+            ),
             convert: SkillVersion::class,
             page: PageCursor::class,
         );
@@ -250,7 +250,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $skillID = $parsed['skillID'];
         unset($parsed['skillID']);
@@ -265,16 +265,16 @@ final class VersionsRawService implements VersionsRawContract
                     'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.versions.delete',
-                route: '/v1/skills/{skill_id}/versions/{version}',
-                attributes: [
-                    'anthropic.skill.id' => $skillID,
-                    'anthropic.skill.version.id' => $version,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.versions.delete',
+                    route: '/v1/skills/{skill_id}/versions/{version}',
+                    attributes: [
+                        'anthropic.skill.id' => $skillID,
+                        'anthropic.skill.version.id' => $version,
+                    ],
+                ),
+            ),
             convert: DeletedSkillVersion::class,
         );
     }
@@ -305,7 +305,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionDownloadParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $skillID = $parsed['skillID'];
         unset($parsed['skillID']);
@@ -320,16 +320,16 @@ final class VersionsRawService implements VersionsRawContract
                     'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.versions.download',
-                route: '/v1/skills/{skill_id}/versions/{version}/content',
-                attributes: [
-                    'anthropic.skill.id' => $skillID,
-                    'anthropic.skill.version.id' => $version,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.versions.download',
+                    route: '/v1/skills/{skill_id}/versions/{version}/content',
+                    attributes: [
+                        'anthropic.skill.id' => $skillID,
+                        'anthropic.skill.version.id' => $version,
+                    ],
+                ),
+            ),
             convert: 'binary',
         );
     }

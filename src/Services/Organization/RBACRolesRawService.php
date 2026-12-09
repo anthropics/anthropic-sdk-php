@@ -53,11 +53,13 @@ final class RBACRolesRawService implements RBACRolesRawContract
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/rbac_roles/%1$s', $rbacRoleID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_roles.retrieve',
-                route: '/v1/organizations/rbac_roles/{rbac_role_id}',
-                attributes: ['anthropic.organization.rbac_role.id' => $rbacRoleID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_roles.retrieve',
+                    route: '/v1/organizations/rbac_roles/{rbac_role_id}',
+                    attributes: ['anthropic.organization.rbac_role.id' => $rbacRoleID],
+                ),
+            ),
             convert: RBACRole::class,
         );
     }
@@ -84,7 +86,7 @@ final class RBACRolesRawService implements RBACRolesRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACRoleListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -92,11 +94,13 @@ final class RBACRolesRawService implements RBACRolesRawContract
             method: 'get',
             path: 'v1/organizations/rbac_roles',
             query: $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_roles.list',
-                route: '/v1/organizations/rbac_roles',
-                query: ['limit', 'page'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_roles.list',
+                    route: '/v1/organizations/rbac_roles',
+                    query: ['limit', 'page'],
+                ),
+            ),
             convert: RBACRole::class,
             page: PageCursor::class,
         );

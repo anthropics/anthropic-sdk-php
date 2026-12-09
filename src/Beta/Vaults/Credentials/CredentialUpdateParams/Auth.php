@@ -85,7 +85,9 @@ final class Auth implements ConverterSource
                 networking: $networking,
                 secretValue: $secretValue,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

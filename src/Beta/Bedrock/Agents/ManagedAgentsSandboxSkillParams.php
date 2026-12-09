@@ -57,11 +57,15 @@ final class ManagedAgentsSandboxSkillParams implements ConverterSource
                 path: $path ?? throw new \ArgumentCountError('$path is required')
             ),
             Type::S3_MOUNT, 's3_mount' => ManagedAgentsS3MountSkillParams::with(
-                mountPath: $mountPath ?? throw new \ArgumentCountError('$mountPath is required'),
+                mountPath: $mountPath ?? throw new \ArgumentCountError(
+                    '$mountPath is required'
+                ),
                 region: $region ?? throw new \ArgumentCountError('$region is required'),
                 s3URI: $s3URI ?? throw new \ArgumentCountError('$s3URI is required'),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

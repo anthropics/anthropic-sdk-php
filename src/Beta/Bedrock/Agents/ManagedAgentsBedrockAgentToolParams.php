@@ -91,15 +91,21 @@ final class ManagedAgentsBedrockAgentToolParams implements ConverterSource
                 defaultConfig: $defaultConfig,
             ),
             Type::MCP_TOOLSET, 'mcp_toolset' => BetaManagedAgentsMCPToolsetParams::with(
-                mcpServerName: $mcpServerName ?? throw new \ArgumentCountError('$mcpServerName is required'),
+                mcpServerName: $mcpServerName ?? throw new \ArgumentCountError(
+                    '$mcpServerName is required'
+                ),
                 // @phpstan-ignore argument.type
                 configs: $configs,
                 // @phpstan-ignore argument.type
                 defaultConfig: $defaultConfig,
             ),
             Type::CUSTOM, 'custom' => BetaManagedAgentsCustomToolParams::with(
-                description: $description ?? throw new \ArgumentCountError('$description is required'),
-                inputSchema: $inputSchema ?? throw new \ArgumentCountError('$inputSchema is required'),
+                description: $description ?? throw new \ArgumentCountError(
+                    '$description is required'
+                ),
+                inputSchema: $inputSchema ?? throw new \ArgumentCountError(
+                    '$inputSchema is required'
+                ),
                 name: $name ?? throw new \ArgumentCountError('$name is required'),
                 permissionPolicy: $permissionPolicy,
             ),
@@ -109,7 +115,9 @@ final class ManagedAgentsBedrockAgentToolParams implements ConverterSource
                 // @phpstan-ignore argument.type
                 defaultConfig: $defaultConfig,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

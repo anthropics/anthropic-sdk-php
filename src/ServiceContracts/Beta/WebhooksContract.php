@@ -34,6 +34,6 @@ interface WebhooksContract
         string $body,
         array $headers,
         #[\SensitiveParameter]
-        ?string $secret = null,
+        ?string $secret = null
     ): BetaWebhookEvent;
 }

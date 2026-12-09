@@ -72,7 +72,7 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['organizationID']);
 
@@ -94,14 +94,16 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connector_requests.retrieve',
-                route: '/v1/organizations/connector_requests/{directory_connector_id}',
-                query: ['organization_id'],
-                attributes: [
-                    'anthropic.organization.connector_request.id' => $directoryConnectorID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connector_requests.retrieve',
+                    route: '/v1/organizations/connector_requests/{directory_connector_id}',
+                    query: ['organization_id'],
+                    attributes: [
+                        'anthropic.organization.connector_request.id' => $directoryConnectorID,
+                    ],
+                ),
+            ),
             convert: ConnectorRequest::class,
         );
     }
@@ -152,7 +154,7 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             [
@@ -187,18 +189,20 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connector_requests.list',
-                route: '/v1/organizations/connector_requests',
-                query: [
-                    'actor_ids',
-                    'directory_connector_ids',
-                    'limit',
-                    'organization_id',
-                    'page',
-                    'status',
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connector_requests.list',
+                    route: '/v1/organizations/connector_requests',
+                    query: [
+                        'actor_ids',
+                        'directory_connector_ids',
+                        'limit',
+                        'organization_id',
+                        'page',
+                        'status',
+                    ],
+                ),
+            ),
             convert: ConnectorRequest::class,
             page: PageCursor::class,
         );
@@ -273,7 +277,7 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestApproveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -290,13 +294,15 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connector_requests.approve',
-                route: '/v1/organizations/connector_requests/{directory_connector_id}/approve',
-                attributes: [
-                    'anthropic.organization.connector_request.id' => $directoryConnectorID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connector_requests.approve',
+                    route: '/v1/organizations/connector_requests/{directory_connector_id}/approve',
+                    attributes: [
+                        'anthropic.organization.connector_request.id' => $directoryConnectorID,
+                    ],
+                ),
+            ),
             convert: ConnectorRequest::class,
         );
     }
@@ -345,7 +351,7 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestDenyParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -366,13 +372,15 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connector_requests.deny',
-                route: '/v1/organizations/connector_requests/{directory_connector_id}/deny',
-                attributes: [
-                    'anthropic.organization.connector_request.id' => $directoryConnectorID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connector_requests.deny',
+                    route: '/v1/organizations/connector_requests/{directory_connector_id}/deny',
+                    attributes: [
+                        'anthropic.organization.connector_request.id' => $directoryConnectorID,
+                    ],
+                ),
+            ),
             convert: ConnectorRequest::class,
         );
     }

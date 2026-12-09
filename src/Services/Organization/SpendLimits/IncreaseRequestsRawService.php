@@ -58,13 +58,15 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
                 'v1/organizations/spend_limit_increase_requests/%1$s',
                 $spendLimitIncreaseRequestID,
             ],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.spend_limits.increase_requests.retrieve',
-                route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}',
-                attributes: [
-                    'anthropic.organization.spend_limit_increase_request.id' => $spendLimitIncreaseRequestID,
-                ],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.spend_limits.increase_requests.retrieve',
+                    route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}',
+                    attributes: [
+                        'anthropic.organization.spend_limit_increase_request.id' => $spendLimitIncreaseRequestID,
+                    ],
+                ),
+            ),
             convert: SpendLimitIncreaseRequest::class,
         );
     }
@@ -95,7 +97,7 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = IncreaseRequestListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -103,11 +105,13 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
             method: 'get',
             path: 'v1/organizations/spend_limit_increase_requests',
             query: Util::array_transform_keys($parsed, ['actorIDs' => 'actor_ids']),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.spend_limits.increase_requests.list',
-                route: '/v1/organizations/spend_limit_increase_requests',
-                query: ['actor_ids', 'limit', 'page', 'status'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.spend_limits.increase_requests.list',
+                    route: '/v1/organizations/spend_limit_increase_requests',
+                    query: ['actor_ids', 'limit', 'page', 'status'],
+                ),
+            ),
             convert: SpendLimitIncreaseRequest::class,
             page: PageCursor::class,
         );
@@ -143,7 +147,7 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = IncreaseRequestApproveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -154,13 +158,15 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
                 $spendLimitIncreaseRequestID,
             ],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.spend_limits.increase_requests.approve',
-                route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/approve',
-                attributes: [
-                    'anthropic.organization.spend_limit_increase_request.id' => $spendLimitIncreaseRequestID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.spend_limits.increase_requests.approve',
+                    route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/approve',
+                    attributes: [
+                        'anthropic.organization.spend_limit_increase_request.id' => $spendLimitIncreaseRequestID,
+                    ],
+                ),
+            ),
             convert: IncreaseRequestApproveResponse::class,
         );
     }
@@ -189,7 +195,7 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = IncreaseRequestDenyParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -200,13 +206,15 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
                 $spendLimitIncreaseRequestID,
             ],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.spend_limits.increase_requests.deny',
-                route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/deny',
-                attributes: [
-                    'anthropic.organization.spend_limit_increase_request.id' => $spendLimitIncreaseRequestID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.spend_limits.increase_requests.deny',
+                    route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/deny',
+                    attributes: [
+                        'anthropic.organization.spend_limit_increase_request.id' => $spendLimitIncreaseRequestID,
+                    ],
+                ),
+            ),
             convert: SpendLimitIncreaseRequest::class,
         );
     }

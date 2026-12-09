@@ -65,8 +65,10 @@ final class BetaManagedAgentsAgentToolset20260401ReadInput implements BaseModel
      *
      * @param list<int>|null $viewRange
      */
-    public static function with(string $filePath, ?array $viewRange = null): self
-    {
+    public static function with(
+        string $filePath,
+        ?array $viewRange = null
+    ): self {
         $self = new self;
 
         $self['filePath'] = $filePath;

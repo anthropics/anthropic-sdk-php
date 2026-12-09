@@ -54,7 +54,7 @@ final class ThreadsRawService implements ThreadsRawContract
     ): BaseResponse {
         [$parsed, $options] = ThreadRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $sessionID = $parsed['sessionID'];
         unset($parsed['sessionID']);
@@ -72,14 +72,16 @@ final class ThreadsRawService implements ThreadsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.threads.retrieve',
-                route: '/v1/sessions/{session_id}/threads/{thread_id}',
-                attributes: [
-                    'anthropic.session.id' => $sessionID,
-                    'anthropic.session.thread.id' => $threadID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.threads.retrieve',
+                    route: '/v1/sessions/{session_id}/threads/{thread_id}',
+                    attributes: [
+                        'anthropic.session.id' => $sessionID,
+                        'anthropic.session.thread.id' => $threadID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsSessionThread::class,
         );
     }
@@ -110,7 +112,7 @@ final class ThreadsRawService implements ThreadsRawContract
     ): BaseResponse {
         [$parsed, $options] = ThreadListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['limit', 'page', 'statuses']);
 
@@ -131,12 +133,14 @@ final class ThreadsRawService implements ThreadsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.threads.list',
-                route: '/v1/sessions/{session_id}/threads',
-                query: ['limit', 'page', 'statuses'],
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.threads.list',
+                    route: '/v1/sessions/{session_id}/threads',
+                    query: ['limit', 'page', 'statuses'],
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: ManagedAgentsSessionThread::class,
             page: PageCursor::class,
         );
@@ -166,7 +170,7 @@ final class ThreadsRawService implements ThreadsRawContract
     ): BaseResponse {
         [$parsed, $options] = ThreadArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $sessionID = $parsed['sessionID'];
         unset($parsed['sessionID']);
@@ -184,14 +188,16 @@ final class ThreadsRawService implements ThreadsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.threads.archive',
-                route: '/v1/sessions/{session_id}/threads/{thread_id}/archive',
-                attributes: [
-                    'anthropic.session.id' => $sessionID,
-                    'anthropic.session.thread.id' => $threadID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.threads.archive',
+                    route: '/v1/sessions/{session_id}/threads/{thread_id}/archive',
+                    attributes: [
+                        'anthropic.session.id' => $sessionID,
+                        'anthropic.session.thread.id' => $threadID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsSessionThread::class,
         );
     }

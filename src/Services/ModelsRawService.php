@@ -54,7 +54,7 @@ final class ModelsRawService implements ModelsRawContract
     ): BaseResponse {
         [$parsed, $options] = ModelRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -65,11 +65,13 @@ final class ModelsRawService implements ModelsRawContract
                 $parsed,
                 ['workspaceID' => 'anthropic-workspace-id']
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.models.retrieve',
-                route: '/v1/models/{model_id}',
-                attributes: ['anthropic.model.id' => $modelID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.models.retrieve',
+                    route: '/v1/models/{model_id}',
+                    attributes: ['anthropic.model.id' => $modelID],
+                ),
+            ),
             convert: ModelInfo::class,
         );
     }
@@ -102,7 +104,7 @@ final class ModelsRawService implements ModelsRawContract
     ): BaseResponse {
         [$parsed, $options] = ModelListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['afterID', 'beforeID', 'lifecycle', 'limit']);
 
@@ -121,11 +123,13 @@ final class ModelsRawService implements ModelsRawContract
                 $header_params,
                 ['workspaceID' => 'anthropic-workspace-id']
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.models.list',
-                route: '/v1/models',
-                query: ['after_id', 'before_id', 'lifecycle', 'limit'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.models.list',
+                    route: '/v1/models',
+                    query: ['after_id', 'before_id', 'lifecycle', 'limit'],
+                ),
+            ),
             convert: ModelInfo::class,
             page: Page::class,
         );

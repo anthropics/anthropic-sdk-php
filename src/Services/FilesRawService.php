@@ -63,7 +63,7 @@ final class FilesRawService implements FilesRawContract
     ): BaseResponse {
         [$parsed, $options] = FileListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['ids', 'limit', 'page']);
 
@@ -79,11 +79,13 @@ final class FilesRawService implements FilesRawContract
                 $header_params,
                 ['workspaceID' => 'anthropic-workspace-id']
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.files.list',
-                route: '/v1/files',
-                query: ['ids', 'limit', 'page'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.files.list',
+                    route: '/v1/files',
+                    query: ['ids', 'limit', 'page'],
+                ),
+            ),
             convert: FileMetadata::class,
             page: PageCursor::class,
         );
@@ -113,7 +115,7 @@ final class FilesRawService implements FilesRawContract
     ): BaseResponse {
         [$parsed, $options] = FileDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -124,11 +126,13 @@ final class FilesRawService implements FilesRawContract
                 $parsed,
                 ['workspaceID' => 'anthropic-workspace-id']
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.files.delete',
-                route: '/v1/files/{file_id}',
-                attributes: ['anthropic.file.id' => $fileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.files.delete',
+                    route: '/v1/files/{file_id}',
+                    attributes: ['anthropic.file.id' => $fileID],
+                ),
+            ),
             convert: DeletedFile::class,
         );
     }
@@ -159,7 +163,7 @@ final class FilesRawService implements FilesRawContract
     ): BaseResponse {
         [$parsed, $options] = FileDownloadParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -170,11 +174,13 @@ final class FilesRawService implements FilesRawContract
                 ['Accept' => 'application/binary', ...$parsed],
                 ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.files.download',
-                route: '/v1/files/{file_id}/content',
-                attributes: ['anthropic.file.id' => $fileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.files.download',
+                    route: '/v1/files/{file_id}/content',
+                    attributes: ['anthropic.file.id' => $fileID],
+                ),
+            ),
             convert: 'binary',
         );
     }
@@ -203,7 +209,7 @@ final class FilesRawService implements FilesRawContract
     ): BaseResponse {
         [$parsed, $options] = FileRetrieveMetadataParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -214,11 +220,13 @@ final class FilesRawService implements FilesRawContract
                 $parsed,
                 ['workspaceID' => 'anthropic-workspace-id']
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.files.retrieve_metadata',
-                route: '/v1/files/{file_id}',
-                attributes: ['anthropic.file.id' => $fileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.files.retrieve_metadata',
+                    route: '/v1/files/{file_id}',
+                    attributes: ['anthropic.file.id' => $fileID],
+                ),
+            ),
             convert: FileMetadata::class,
         );
     }
@@ -248,7 +256,7 @@ final class FilesRawService implements FilesRawContract
     ): BaseResponse {
         [$parsed, $options] = FileUploadParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['workspaceID' => 'anthropic-workspace-id'];
 
@@ -270,11 +278,13 @@ final class FilesRawService implements FilesRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.files.upload',
-                route: '/v1/files',
-                createdId: 'anthropic.file.id',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.files.upload',
+                    route: '/v1/files',
+                    createdId: 'anthropic.file.id',
+                ),
+            ),
             convert: FileMetadata::class,
         );
     }

@@ -56,7 +56,7 @@ final class VaultsRawService implements VaultsRawContract
     ): BaseResponse {
         [$parsed, $options] = VaultCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -77,11 +77,13 @@ final class VaultsRawService implements VaultsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.create',
-                route: '/v1/vaults',
-                createdId: 'anthropic.vault.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.create',
+                    route: '/v1/vaults',
+                    createdId: 'anthropic.vault.id',
+                ),
+            ),
             convert: BetaManagedAgentsVault::class,
         );
     }
@@ -109,7 +111,7 @@ final class VaultsRawService implements VaultsRawContract
     ): BaseResponse {
         [$parsed, $options] = VaultRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -125,11 +127,13 @@ final class VaultsRawService implements VaultsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.retrieve',
-                route: '/v1/vaults/{vault_id}',
-                attributes: ['anthropic.vault.id' => $vaultID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.retrieve',
+                    route: '/v1/vaults/{vault_id}',
+                    attributes: ['anthropic.vault.id' => $vaultID],
+                ),
+            ),
             convert: BetaManagedAgentsVault::class,
         );
     }
@@ -159,7 +163,7 @@ final class VaultsRawService implements VaultsRawContract
     ): BaseResponse {
         [$parsed, $options] = VaultUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -180,11 +184,13 @@ final class VaultsRawService implements VaultsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.update',
-                route: '/v1/vaults/{vault_id}',
-                attributes: ['anthropic.vault.id' => $vaultID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.update',
+                    route: '/v1/vaults/{vault_id}',
+                    attributes: ['anthropic.vault.id' => $vaultID],
+                ),
+            ),
             convert: BetaManagedAgentsVault::class,
         );
     }
@@ -213,7 +219,7 @@ final class VaultsRawService implements VaultsRawContract
     ): BaseResponse {
         [$parsed, $options] = VaultListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['includeArchived', 'limit', 'page']);
 
@@ -237,11 +243,13 @@ final class VaultsRawService implements VaultsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.list',
-                route: '/v1/vaults',
-                query: ['include_archived', 'limit', 'page'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.list',
+                    route: '/v1/vaults',
+                    query: ['include_archived', 'limit', 'page'],
+                ),
+            ),
             convert: BetaManagedAgentsVault::class,
             page: PageCursor::class,
         );
@@ -270,7 +278,7 @@ final class VaultsRawService implements VaultsRawContract
     ): BaseResponse {
         [$parsed, $options] = VaultDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -286,11 +294,13 @@ final class VaultsRawService implements VaultsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.delete',
-                route: '/v1/vaults/{vault_id}',
-                attributes: ['anthropic.vault.id' => $vaultID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.delete',
+                    route: '/v1/vaults/{vault_id}',
+                    attributes: ['anthropic.vault.id' => $vaultID],
+                ),
+            ),
             convert: BetaManagedAgentsDeletedVault::class,
         );
     }
@@ -318,7 +328,7 @@ final class VaultsRawService implements VaultsRawContract
     ): BaseResponse {
         [$parsed, $options] = VaultArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -334,11 +344,13 @@ final class VaultsRawService implements VaultsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.vaults.archive',
-                route: '/v1/vaults/{vault_id}/archive',
-                attributes: ['anthropic.vault.id' => $vaultID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.vaults.archive',
+                    route: '/v1/vaults/{vault_id}/archive',
+                    attributes: ['anthropic.vault.id' => $vaultID],
+                ),
+            ),
             convert: BetaManagedAgentsVault::class,
         );
     }

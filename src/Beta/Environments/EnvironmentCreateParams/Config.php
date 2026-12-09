@@ -66,7 +66,9 @@ final class Config implements ConverterSource
                 packages: $packages
             ),
             Type::SELF_HOSTED, 'self_hosted' => BetaSelfHostedConfigParams::with(),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

@@ -59,7 +59,9 @@ final class BetaManagedAgentsSkillParams implements ConverterSource
                 skillID: $skillID,
                 version: $version
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

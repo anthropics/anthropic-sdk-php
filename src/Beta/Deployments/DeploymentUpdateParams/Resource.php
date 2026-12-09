@@ -80,11 +80,15 @@ final class Resource implements ConverterSource
                 mountPath: $mountPath,
             ),
             Type::MEMORY_STORE, 'memory_store' => BetaManagedAgentsMemoryStoreResourceParam::with(
-                memoryStoreID: $memoryStoreID ?? throw new \ArgumentCountError('$memoryStoreID is required'),
+                memoryStoreID: $memoryStoreID ?? throw new \ArgumentCountError(
+                    '$memoryStoreID is required'
+                ),
                 access: $access,
                 instructions: $instructions,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

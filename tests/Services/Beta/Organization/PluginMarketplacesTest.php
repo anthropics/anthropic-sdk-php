@@ -95,7 +95,10 @@ final class PluginMarketplacesTest extends TestCase
             ->organization
             ->pluginMarketplaces
             ->validateArchive(
-                archive: FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                archive: FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
                 requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
@@ -113,7 +116,10 @@ final class PluginMarketplacesTest extends TestCase
             ->organization
             ->pluginMarketplaces
             ->validateArchive(
-                archive: FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                archive: FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
                 betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
                 requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )

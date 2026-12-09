@@ -63,7 +63,7 @@ final class TagsRawService implements TagsRawContract
     ): BaseResponse {
         [$parsed, $options] = TagRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -77,13 +77,15 @@ final class TagsRawService implements TagsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-project-tags-2026-10-09']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.apps.projects.tags.retrieve',
-                route: '/v1/organizations/apps/projects/{claude_project_id}/tags',
-                attributes: [
-                    'anthropic.organization.app.project.id' => $claudeProjectID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.apps.projects.tags.retrieve',
+                    route: '/v1/organizations/apps/projects/{claude_project_id}/tags',
+                    attributes: [
+                        'anthropic.organization.app.project.id' => $claudeProjectID,
+                    ],
+                ),
+            ),
             convert: BetaProjectTags::class,
         );
     }
@@ -130,7 +132,7 @@ final class TagsRawService implements TagsRawContract
     ): BaseResponse {
         [$parsed, $options] = TagUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -149,13 +151,15 @@ final class TagsRawService implements TagsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-project-tags-2026-10-09']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.apps.projects.tags.update',
-                route: '/v1/organizations/apps/projects/{claude_project_id}/tags',
-                attributes: [
-                    'anthropic.organization.app.project.id' => $claudeProjectID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.apps.projects.tags.update',
+                    route: '/v1/organizations/apps/projects/{claude_project_id}/tags',
+                    attributes: [
+                        'anthropic.organization.app.project.id' => $claudeProjectID,
+                    ],
+                ),
+            ),
             convert: BetaProjectTags::class,
         );
     }

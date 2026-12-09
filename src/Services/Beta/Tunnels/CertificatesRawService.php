@@ -56,7 +56,7 @@ final class CertificatesRawService implements CertificatesRawContract
     ): BaseResponse {
         [$parsed, $options] = CertificateCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -77,12 +77,14 @@ final class CertificatesRawService implements CertificatesRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.tunnels.certificates.create',
-                route: '/v1/tunnels/{tunnel_id}/certificates',
-                attributes: ['anthropic.tunnel.id' => $tunnelID],
-                createdId: 'anthropic.tunnel.certificate.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.tunnels.certificates.create',
+                    route: '/v1/tunnels/{tunnel_id}/certificates',
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                    createdId: 'anthropic.tunnel.certificate.id',
+                ),
+            ),
             convert: TunnelCertificate::class,
         );
     }
@@ -113,7 +115,7 @@ final class CertificatesRawService implements CertificatesRawContract
     ): BaseResponse {
         [$parsed, $options] = CertificateRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $tunnelID = $parsed['tunnelID'];
         unset($parsed['tunnelID']);
@@ -131,14 +133,16 @@ final class CertificatesRawService implements CertificatesRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.tunnels.certificates.retrieve',
-                route: '/v1/tunnels/{tunnel_id}/certificates/{certificate_id}',
-                attributes: [
-                    'anthropic.tunnel.id' => $tunnelID,
-                    'anthropic.tunnel.certificate.id' => $certificateID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.tunnels.certificates.retrieve',
+                    route: '/v1/tunnels/{tunnel_id}/certificates/{certificate_id}',
+                    attributes: [
+                        'anthropic.tunnel.id' => $tunnelID,
+                        'anthropic.tunnel.certificate.id' => $certificateID,
+                    ],
+                ),
+            ),
             convert: TunnelCertificate::class,
         );
     }
@@ -171,7 +175,7 @@ final class CertificatesRawService implements CertificatesRawContract
     ): BaseResponse {
         [$parsed, $options] = CertificateListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['includeArchived', 'limit', 'page']);
 
@@ -195,12 +199,14 @@ final class CertificatesRawService implements CertificatesRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.tunnels.certificates.list',
-                route: '/v1/tunnels/{tunnel_id}/certificates',
-                query: ['include_archived', 'limit', 'page'],
-                attributes: ['anthropic.tunnel.id' => $tunnelID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.tunnels.certificates.list',
+                    route: '/v1/tunnels/{tunnel_id}/certificates',
+                    query: ['include_archived', 'limit', 'page'],
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                ),
+            ),
             convert: TunnelCertificate::class,
             page: PageCursor::class,
         );
@@ -232,7 +238,7 @@ final class CertificatesRawService implements CertificatesRawContract
     ): BaseResponse {
         [$parsed, $options] = CertificateArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $tunnelID = $parsed['tunnelID'];
         unset($parsed['tunnelID']);
@@ -252,14 +258,16 @@ final class CertificatesRawService implements CertificatesRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.tunnels.certificates.archive',
-                route: '/v1/tunnels/{tunnel_id}/certificates/{certificate_id}/archive',
-                attributes: [
-                    'anthropic.tunnel.id' => $tunnelID,
-                    'anthropic.tunnel.certificate.id' => $certificateID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.tunnels.certificates.archive',
+                    route: '/v1/tunnels/{tunnel_id}/certificates/{certificate_id}/archive',
+                    attributes: [
+                        'anthropic.tunnel.id' => $tunnelID,
+                        'anthropic.tunnel.certificate.id' => $certificateID,
+                    ],
+                ),
+            ),
             convert: TunnelCertificate::class,
         );
     }

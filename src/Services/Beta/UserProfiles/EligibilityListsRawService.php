@@ -57,7 +57,7 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
     ): BaseResponse {
         [$parsed, $options] = EligibilityListRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -77,13 +77,15 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.eligibility_lists.retrieve',
-                route: '/v1/user_profiles/eligibility_lists/{eligibility_list_id}',
-                attributes: [
-                    'anthropic.user_profile.eligibility_list.id' => $eligibilityListID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.eligibility_lists.retrieve',
+                    route: '/v1/user_profiles/eligibility_lists/{eligibility_list_id}',
+                    attributes: [
+                        'anthropic.user_profile.eligibility_list.id' => $eligibilityListID,
+                    ],
+                ),
+            ),
             convert: EligibilityList::class,
         );
     }
@@ -113,7 +115,7 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
     ): BaseResponse {
         [$parsed, $options] = EligibilityListListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['policy', 'limit', 'page']);
 
@@ -138,11 +140,13 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.eligibility_lists.list',
-                route: '/v1/user_profiles/eligibility_lists',
-                query: ['limit', 'page', 'policy'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.eligibility_lists.list',
+                    route: '/v1/user_profiles/eligibility_lists',
+                    query: ['limit', 'page', 'policy'],
+                ),
+            ),
             convert: EligibilityList::class,
             page: PageCursor::class,
         );
@@ -174,7 +178,7 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
     ): BaseResponse {
         [$parsed, $options] = EligibilityListDownloadParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -196,13 +200,15 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.eligibility_lists.download',
-                route: '/v1/user_profiles/eligibility_lists/{eligibility_list_id}/content',
-                attributes: [
-                    'anthropic.user_profile.eligibility_list.id' => $eligibilityListID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.eligibility_lists.download',
+                    route: '/v1/user_profiles/eligibility_lists/{eligibility_list_id}/content',
+                    attributes: [
+                        'anthropic.user_profile.eligibility_list.id' => $eligibilityListID,
+                    ],
+                ),
+            ),
             convert: 'binary',
         );
     }

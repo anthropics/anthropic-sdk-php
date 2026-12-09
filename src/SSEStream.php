@@ -29,7 +29,8 @@ final class SSEStream implements BaseStream
         foreach ($this->stream as $row) {
             switch ($row['event'] ?? null) {
                 case 'ping':
-                case null: break;
+                case null:
+                    break;
 
                 case 'error':
                     if ($data = $row['data'] ?? '') {

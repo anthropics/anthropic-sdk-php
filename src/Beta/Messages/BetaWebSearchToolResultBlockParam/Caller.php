@@ -55,12 +55,14 @@ final class Caller implements ConverterSource
         return match ($type) {
             Type::DIRECT, 'direct' => BetaDirectCaller::with(),
             Type::CODE_EXECUTION_20250825, 'code_execution_20250825' => BetaServerToolCaller::with(
-                toolID: $toolID ?? throw new \ArgumentCountError('$toolID is required'),
+                toolID: $toolID ?? throw new \ArgumentCountError('$toolID is required')
             ),
             Type::CODE_EXECUTION_20260120, 'code_execution_20260120' => BetaServerToolCaller20260120::with(
-                toolID: $toolID ?? throw new \ArgumentCountError('$toolID is required'),
+                toolID: $toolID ?? throw new \ArgumentCountError('$toolID is required')
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

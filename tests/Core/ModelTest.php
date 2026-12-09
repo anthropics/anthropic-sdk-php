@@ -134,7 +134,7 @@ class Crate implements BaseModel
     public ?string $size;
 
     /** @var list<string>|null */
-    #[Optional(list: Size::class)]
+    #[Optional(type: new ListOf(Size::class))]
     public ?array $sizes;
 
     /** @var array<string, string>|null */
@@ -318,7 +318,7 @@ class Shelter implements BaseModel
     public ?Microchip $chip;
 
     /** @var list<Microchip>|null */
-    #[Optional(list: Microchip::class)]
+    #[Optional(type: new ListOf(Microchip::class))]
     public ?array $chips;
 
     #[Optional]

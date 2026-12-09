@@ -117,7 +117,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -133,13 +133,13 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.create',
-                route: '/v1/organizations/workspaces',
-                createdId: 'anthropic.organization.workspace.id',
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.create',
+                    route: '/v1/organizations/workspaces',
+                    createdId: 'anthropic.organization.workspace.id',
+                ),
+            ),
             convert: Workspace::class,
         );
     }
@@ -166,7 +166,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -177,13 +177,13 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.retrieve',
-                route: '/v1/organizations/workspaces/{workspace_id}',
-                attributes: ['anthropic.organization.workspace.id' => $workspaceID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.retrieve',
+                    route: '/v1/organizations/workspaces/{workspace_id}',
+                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                ),
+            ),
             convert: Workspace::class,
         );
     }
@@ -244,7 +244,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -260,13 +260,13 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.update',
-                route: '/v1/organizations/workspaces/{workspace_id}',
-                attributes: ['anthropic.organization.workspace.id' => $workspaceID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.update',
+                    route: '/v1/organizations/workspaces/{workspace_id}',
+                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                ),
+            ),
             convert: Workspace::class,
         );
     }
@@ -298,7 +298,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             [
@@ -333,21 +333,21 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.list',
-                route: '/v1/organizations/workspaces',
-                query: [
-                    'after_id',
-                    'before_id',
-                    'ids',
-                    'include_archived',
-                    'include_default',
-                    'limit',
-                    'user_profile_ids',
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.list',
+                    route: '/v1/organizations/workspaces',
+                    query: [
+                        'after_id',
+                        'before_id',
+                        'ids',
+                        'include_archived',
+                        'include_default',
+                        'limit',
+                        'user_profile_ids',
+                    ],
+                ),
+            ),
             convert: Workspace::class,
             page: Page::class,
         );
@@ -376,7 +376,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -387,13 +387,13 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.archive',
-                route: '/v1/organizations/workspaces/{workspace_id}/archive',
-                attributes: ['anthropic.organization.workspace.id' => $workspaceID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.archive',
+                    route: '/v1/organizations/workspaces/{workspace_id}/archive',
+                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                ),
+            ),
             convert: Workspace::class,
         );
     }

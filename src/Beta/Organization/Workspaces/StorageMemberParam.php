@@ -50,9 +50,13 @@ final class StorageMemberParam implements ConverterSource
         return match ($type) {
             Type::INTERNAL, 'internal' => InternalStorageParam::with(),
             Type::EXTERNAL, 'external' => ExternalStorageMemberParam::with(
-                externalStorageID: $externalStorageID ?? throw new \ArgumentCountError('$externalStorageID is required'),
+                externalStorageID: $externalStorageID ?? throw new \ArgumentCountError(
+                    '$externalStorageID is required'
+                ),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

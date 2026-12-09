@@ -62,7 +62,7 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestBlockRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['organizationID']);
 
@@ -86,14 +86,16 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connector_request_blocks.retrieve',
-                route: '/v1/organizations/connector_request_blocks/{directory_connector_id}',
-                query: ['organization_id'],
-                attributes: [
-                    'anthropic.organization.connector_request_block.id' => $directoryConnectorID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connector_request_blocks.retrieve',
+                    route: '/v1/organizations/connector_request_blocks/{directory_connector_id}',
+                    query: ['organization_id'],
+                    attributes: [
+                        'anthropic.organization.connector_request_block.id' => $directoryConnectorID,
+                    ],
+                ),
+            ),
             convert: ConnectorRequestBlock::class,
         );
     }
@@ -134,7 +136,7 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestBlockListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['limit', 'organizationID', 'page']);
 
@@ -156,11 +158,13 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connector_request_blocks.list',
-                route: '/v1/organizations/connector_request_blocks',
-                query: ['limit', 'organization_id', 'page'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connector_request_blocks.list',
+                    route: '/v1/organizations/connector_request_blocks',
+                    query: ['limit', 'organization_id', 'page'],
+                ),
+            ),
             convert: ConnectorRequestBlock::class,
             page: PageCursor::class,
         );
@@ -198,7 +202,7 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestBlockDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -214,13 +218,15 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connector_request_blocks.delete',
-                route: '/v1/organizations/connector_request_blocks/{directory_connector_id}',
-                attributes: [
-                    'anthropic.organization.connector_request_block.id' => $directoryConnectorID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connector_request_blocks.delete',
+                    route: '/v1/organizations/connector_request_blocks/{directory_connector_id}',
+                    attributes: [
+                        'anthropic.organization.connector_request_block.id' => $directoryConnectorID,
+                    ],
+                ),
+            ),
             convert: DeletedConnectorRequestBlock::class,
         );
     }
@@ -270,7 +276,7 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestBlockSetParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -286,13 +292,15 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connector_request_blocks.set',
-                route: '/v1/organizations/connector_request_blocks/{directory_connector_id}',
-                attributes: [
-                    'anthropic.organization.connector_request_block.id' => $directoryConnectorID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connector_request_blocks.set',
+                    route: '/v1/organizations/connector_request_blocks/{directory_connector_id}',
+                    attributes: [
+                        'anthropic.organization.connector_request_block.id' => $directoryConnectorID,
+                    ],
+                ),
+            ),
             convert: ConnectorRequestBlock::class,
         );
     }

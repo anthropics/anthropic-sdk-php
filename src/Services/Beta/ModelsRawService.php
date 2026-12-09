@@ -58,7 +58,7 @@ final class ModelsRawService implements ModelsRawContract
     ): BaseResponse {
         [$parsed, $options] = ModelRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -71,13 +71,13 @@ final class ModelsRawService implements ModelsRawContract
                     'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.models.retrieve',
-                route: '/v1/models/{model_id}',
-                attributes: ['anthropic.model.id' => $modelID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.models.retrieve',
+                    route: '/v1/models/{model_id}',
+                    attributes: ['anthropic.model.id' => $modelID],
+                ),
+            ),
             convert: BetaModelInfo::class,
         );
     }
@@ -111,7 +111,7 @@ final class ModelsRawService implements ModelsRawContract
     ): BaseResponse {
         [$parsed, $options] = ModelListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['afterID', 'beforeID', 'lifecycle', 'limit']);
 
@@ -132,13 +132,13 @@ final class ModelsRawService implements ModelsRawContract
                     'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.models.list',
-                route: '/v1/models',
-                query: ['after_id', 'before_id', 'lifecycle', 'limit'],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.models.list',
+                    route: '/v1/models',
+                    query: ['after_id', 'before_id', 'lifecycle', 'limit'],
+                ),
+            ),
             convert: BetaModelInfo::class,
             page: Page::class,
         );

@@ -65,7 +65,7 @@ final class DataControlsRawService implements DataControlsRawContract
     ): BaseResponse {
         [$parsed, $options] = DataControlRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -86,13 +86,15 @@ final class DataControlsRawService implements DataControlsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.providers.google.projects.data_controls.retrieve',
-                route: '/v1/organizations/providers/google/projects/{project_number}/data_controls',
-                attributes: [
-                    'anthropic.organization.provider.google.project.id' => $projectNumber,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.providers.google.projects.data_controls.retrieve',
+                    route: '/v1/organizations/providers/google/projects/{project_number}/data_controls',
+                    attributes: [
+                        'anthropic.organization.provider.google.project.id' => $projectNumber,
+                    ],
+                ),
+            ),
             convert: BetaGoogleManagedProjectDataControls::class,
         );
     }
@@ -137,7 +139,7 @@ final class DataControlsRawService implements DataControlsRawContract
     ): BaseResponse {
         [$parsed, $options] = DataControlUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -163,13 +165,15 @@ final class DataControlsRawService implements DataControlsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.providers.google.projects.data_controls.update',
-                route: '/v1/organizations/providers/google/projects/{project_number}/data_controls',
-                attributes: [
-                    'anthropic.organization.provider.google.project.id' => $projectNumber,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.providers.google.projects.data_controls.update',
+                    route: '/v1/organizations/providers/google/projects/{project_number}/data_controls',
+                    attributes: [
+                        'anthropic.organization.provider.google.project.id' => $projectNumber,
+                    ],
+                ),
+            ),
             convert: BetaGoogleManagedProjectDataControls::class,
         );
     }

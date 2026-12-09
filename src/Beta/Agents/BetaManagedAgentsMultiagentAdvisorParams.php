@@ -53,9 +53,10 @@ final class BetaManagedAgentsMultiagentAdvisorParams implements ConverterSource
             Type::ENABLED, 'enabled' => BetaManagedAgentsMultiagentAdvisorEnabledParams::with(
                 model: $model ?? throw new \ArgumentCountError('$model is required')
             ),
-            Type::DISABLED, 'disabled' => BetaManagedAgentsMultiagentAdvisorDisabledParams::with(
+            Type::DISABLED, 'disabled' => BetaManagedAgentsMultiagentAdvisorDisabledParams::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

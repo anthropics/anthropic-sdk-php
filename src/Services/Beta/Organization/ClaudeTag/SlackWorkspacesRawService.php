@@ -65,7 +65,7 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackWorkspaceRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['includeInherited']);
 
@@ -91,14 +91,16 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_workspaces.retrieve',
-                route: '/v1/organizations/claude_tag/slack_workspaces/{id}',
-                query: ['include_inherited'],
-                attributes: [
-                    'anthropic.organization.claude_tag.slack_workspace.id' => $id,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_workspaces.retrieve',
+                    route: '/v1/organizations/claude_tag/slack_workspaces/{id}',
+                    query: ['include_inherited'],
+                    attributes: [
+                        'anthropic.organization.claude_tag.slack_workspace.id' => $id,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagSlackWorkspace::class,
         );
     }
@@ -133,7 +135,7 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackWorkspaceUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -156,13 +158,15 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_workspaces.update',
-                route: '/v1/organizations/claude_tag/slack_workspaces/{id}',
-                attributes: [
-                    'anthropic.organization.claude_tag.slack_workspace.id' => $id,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_workspaces.update',
+                    route: '/v1/organizations/claude_tag/slack_workspaces/{id}',
+                    attributes: [
+                        'anthropic.organization.claude_tag.slack_workspace.id' => $id,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagSlackWorkspace::class,
         );
     }
@@ -195,7 +199,7 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackWorkspaceListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             ['includeInherited', 'limit', 'page', 'slackWorkspaceID']
@@ -226,11 +230,13 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_workspaces.list',
-                route: '/v1/organizations/claude_tag/slack_workspaces',
-                query: ['include_inherited', 'limit', 'page', 'slack_workspace_id'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_workspaces.list',
+                    route: '/v1/organizations/claude_tag/slack_workspaces',
+                    query: ['include_inherited', 'limit', 'page', 'slack_workspace_id'],
+                ),
+            ),
             convert: BetaClaudeTagSlackWorkspace::class,
             page: PageCursor::class,
         );

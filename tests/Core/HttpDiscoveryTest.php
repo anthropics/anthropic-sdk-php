@@ -60,12 +60,22 @@ class HttpDiscoveryTest extends TestCase
             return $handler->getLastOptions()['timeout'];
         };
 
-        $this->assertEquals(600, $timeout(new Client(apiKey: 'my-anthropic-api-key')));
-        $this->assertEquals(4, $timeout(new Client(requestOptions: ['timeout' => 4], apiKey: 'my-anthropic-api-key')));
-        $this->assertEquals(5, $timeout(new Client(apiKey: 'my-anthropic-api-key'), 5));
+        $this->assertEquals(600, $timeout(new Client(
+            apiKey: 'my-anthropic-api-key'
+        )));
+        $this->assertEquals(4, $timeout(new Client(
+            requestOptions: ['timeout' => 4],
+            apiKey: 'my-anthropic-api-key',
+        )));
+        $this->assertEquals(5, $timeout(new Client(
+            apiKey: 'my-anthropic-api-key'
+        ), 5));
 
         $passed = new GuzzleClient(['handler' => $handler, 'timeout' => 6]);
-        $this->assertEquals(6, $timeout(new Client(requestOptions: ['transporter' => $passed], apiKey: 'my-anthropic-api-key')));
+        $this->assertEquals(6, $timeout(new Client(
+            requestOptions: ['transporter' => $passed],
+            apiKey: 'my-anthropic-api-key',
+        )));
     }
 
     #[DataProvider('timeoutsThatCannotWork')]
@@ -80,18 +90,33 @@ class HttpDiscoveryTest extends TestCase
     {
         $passed = new GuzzleClient;
 
-        yield 'client timeout' => [static fn () => new Client(requestOptions: ['transporter' => $passed, 'timeout' => 5], apiKey: 'my-anthropic-api-key')];
+        yield 'client timeout' => [static fn () => new Client(
+            requestOptions: ['transporter' => $passed, 'timeout' => 5],
+            apiKey: 'my-anthropic-api-key',
+        )];
 
-        yield 'client idle timeout' => [static fn () => new Client(requestOptions: ['transporter' => $passed, 'streamIdleTimeout' => 5], apiKey: 'my-anthropic-api-key')];
+        yield 'client idle timeout' => [static fn () => new Client(
+            requestOptions: ['transporter' => $passed, 'streamIdleTimeout' => 5],
+            apiKey: 'my-anthropic-api-key',
+        )];
 
-        yield 'request timeout' => [static fn () => (new Client(requestOptions: ['transporter' => $passed], apiKey: 'my-anthropic-api-key'))->request('GET', '/', options: ['timeout' => 5])];
+        yield 'request timeout' => [static fn () => (new Client(
+            requestOptions: ['transporter' => $passed],
+            apiKey: 'my-anthropic-api-key',
+        ))->request('GET', '/', options: ['timeout' => 5])];
 
-        yield 'streaming transporter' => [static fn () => new Client(requestOptions: ['streamingTransporter' => $passed, 'timeout' => 5], apiKey: 'my-anthropic-api-key')];
+        yield 'streaming transporter' => [static fn () => new Client(
+            requestOptions: ['streamingTransporter' => $passed, 'timeout' => 5],
+            apiKey: 'my-anthropic-api-key',
+        )];
 
         yield 'discovered client of another kind' => [static function (): void {
             DiscoverClient::$client = new MockClient;
             ClassDiscovery::prependStrategy(DiscoverClient::class);
-            new Client(requestOptions: ['timeout' => 5], apiKey: 'my-anthropic-api-key');
+            new Client(
+                requestOptions: ['timeout' => 5],
+                apiKey: 'my-anthropic-api-key',
+            );
         }];
     }
 }

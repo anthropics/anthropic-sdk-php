@@ -52,7 +52,7 @@ final class DataControlsRawService implements DataControlsRawContract
     ): BaseResponse {
         [$parsed, $options] = DataControlRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -74,11 +74,13 @@ final class DataControlsRawService implements DataControlsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.providers.google.data_controls.retrieve',
-                route: '/v1/user_profiles/{user_profile_id}/providers/google/data_controls',
-                attributes: ['anthropic.user_profile.id' => $userProfileID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.providers.google.data_controls.retrieve',
+                    route: '/v1/user_profiles/{user_profile_id}/providers/google/data_controls',
+                    attributes: ['anthropic.user_profile.id' => $userProfileID],
+                ),
+            ),
             convert: BetaGoogleManagedDataControls::class,
         );
     }
@@ -108,7 +110,7 @@ final class DataControlsRawService implements DataControlsRawContract
     ): BaseResponse {
         [$parsed, $options] = DataControlUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -135,11 +137,13 @@ final class DataControlsRawService implements DataControlsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.providers.google.data_controls.update',
-                route: '/v1/user_profiles/{user_profile_id}/providers/google/data_controls',
-                attributes: ['anthropic.user_profile.id' => $userProfileID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.providers.google.data_controls.update',
+                    route: '/v1/user_profiles/{user_profile_id}/providers/google/data_controls',
+                    attributes: ['anthropic.user_profile.id' => $userProfileID],
+                ),
+            ),
             convert: BetaGoogleManagedDataControls::class,
         );
     }

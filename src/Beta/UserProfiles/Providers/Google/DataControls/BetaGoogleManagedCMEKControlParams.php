@@ -52,12 +52,13 @@ final class BetaGoogleManagedCMEKControlParams implements ConverterSource
         ?array $externalKeyIDs = null
     ): BetaGoogleManagedCMEKDisabledParams|BetaGoogleManagedCMEKEnabledParams {
         return match ($type) {
-            Type::DISABLED, 'disabled' => BetaGoogleManagedCMEKDisabledParams::with(
-            ),
+            Type::DISABLED, 'disabled' => BetaGoogleManagedCMEKDisabledParams::with(),
             Type::ENABLED, 'enabled' => BetaGoogleManagedCMEKEnabledParams::with(
                 externalKeyIDs: $externalKeyIDs
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

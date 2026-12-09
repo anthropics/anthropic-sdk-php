@@ -59,7 +59,7 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupDefaultRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -77,10 +77,12 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_group_default.retrieve',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_group_default',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_group_default.retrieve',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_group_default',
+                ),
+            ),
             convert: BetaClaudeCodeRBACGroupDefaultManagedSettings::class,
         );
     }
@@ -118,7 +120,7 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupDefaultUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -141,10 +143,12 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_group_default.update',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_group_default',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_group_default.update',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_group_default',
+                ),
+            ),
             convert: BetaClaudeCodeRBACGroupDefaultManagedSettings::class,
         );
     }

@@ -70,7 +70,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -91,13 +91,15 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.retrieve',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
-                attributes: [
-                    'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.retrieve',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
+                    attributes: [
+                        'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeCodeRBACGroupManagedSettings::class,
         );
     }
@@ -130,7 +132,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -153,11 +155,13 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.list',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_groups',
-                query: ['limit', 'page'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.list',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_groups',
+                    query: ['limit', 'page'],
+                ),
+            ),
             convert: BetaClaudeCodeRBACGroupManagedSettingsSummary::class,
             page: PageCursor::class,
         );
@@ -197,7 +201,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -218,13 +222,15 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.delete',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
-                attributes: [
-                    'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.delete',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
+                    attributes: [
+                        'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
+                    ],
+                ),
+            ),
             convert: BetaDeletedClaudeCodeRBACGroupManagedSettings::class,
         );
     }
@@ -270,7 +276,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupSetParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -296,13 +302,15 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.set',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
-                attributes: [
-                    'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.set',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
+                    attributes: [
+                        'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeCodeRBACGroupManagedSettings::class,
         );
     }

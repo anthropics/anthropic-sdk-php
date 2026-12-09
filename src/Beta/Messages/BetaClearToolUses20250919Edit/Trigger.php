@@ -55,10 +55,10 @@ final class Trigger implements ConverterSource
             Type::INPUT_TOKENS, 'input_tokens' => BetaInputTokensTrigger::with(
                 value: $value
             ),
-            Type::TOOL_USES, 'tool_uses' => BetaToolUsesTrigger::with(
-                value: $value
+            Type::TOOL_USES, 'tool_uses' => BetaToolUsesTrigger::with(value: $value),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

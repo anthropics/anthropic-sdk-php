@@ -50,10 +50,12 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
         return $this->client->request(
             method: 'get',
             path: 'v1/organizations/compliance_settings',
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.compliance_settings.retrieve',
-                route: '/v1/organizations/compliance_settings',
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.compliance_settings.retrieve',
+                    route: '/v1/organizations/compliance_settings',
+                ),
+            ),
             convert: OrganizationComplianceSettings::class,
         );
     }
@@ -95,7 +97,7 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
     ): BaseResponse {
         [$parsed, $options] = ComplianceSettingUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -103,10 +105,12 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
             method: 'post',
             path: 'v1/organizations/compliance_settings',
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.compliance_settings.update',
-                route: '/v1/organizations/compliance_settings',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.compliance_settings.update',
+                    route: '/v1/organizations/compliance_settings',
+                ),
+            ),
             convert: OrganizationComplianceSettings::class,
         );
     }

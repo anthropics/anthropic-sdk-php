@@ -67,7 +67,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -83,13 +83,13 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.service_accounts.create',
-                route: '/v1/organizations/service_accounts',
-                createdId: 'anthropic.organization.service_account.id',
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.service_accounts.create',
+                    route: '/v1/organizations/service_accounts',
+                    createdId: 'anthropic.organization.service_account.id',
+                ),
+            ),
             convert: ServiceAccount::class,
         );
     }
@@ -118,7 +118,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -129,15 +129,15 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.service_accounts.retrieve',
-                route: '/v1/organizations/service_accounts/{service_account_id}',
-                attributes: [
-                    'anthropic.organization.service_account.id' => $serviceAccountID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.service_accounts.retrieve',
+                    route: '/v1/organizations/service_accounts/{service_account_id}',
+                    attributes: [
+                        'anthropic.organization.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccount::class,
         );
     }
@@ -174,7 +174,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -190,15 +190,15 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.service_accounts.update',
-                route: '/v1/organizations/service_accounts/{service_account_id}',
-                attributes: [
-                    'anthropic.organization.service_account.id' => $serviceAccountID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.service_accounts.update',
+                    route: '/v1/organizations/service_accounts/{service_account_id}',
+                    attributes: [
+                        'anthropic.organization.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccount::class,
         );
     }
@@ -232,7 +232,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['includeArchived', 'limit', 'page']);
 
@@ -251,13 +251,13 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.service_accounts.list',
-                route: '/v1/organizations/service_accounts',
-                query: ['include_archived', 'limit', 'page'],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.service_accounts.list',
+                    route: '/v1/organizations/service_accounts',
+                    query: ['include_archived', 'limit', 'page'],
+                ),
+            ),
             convert: ServiceAccount::class,
             page: PageCursor::class,
         );
@@ -294,7 +294,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -307,15 +307,15 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.service_accounts.archive',
-                route: '/v1/organizations/service_accounts/{service_account_id}/archive',
-                attributes: [
-                    'anthropic.organization.service_account.id' => $serviceAccountID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.service_accounts.archive',
+                    route: '/v1/organizations/service_accounts/{service_account_id}/archive',
+                    attributes: [
+                        'anthropic.organization.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccount::class,
         );
     }

@@ -84,7 +84,9 @@ final class Block implements ConverterSource
                 tool: $tool ?? throw new \ArgumentCountError('$tool is required'),
                 cacheControl: $cacheControl,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

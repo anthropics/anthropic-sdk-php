@@ -60,7 +60,7 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalKeyCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -68,13 +68,13 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
             method: 'post',
             path: 'v1/organizations/external_keys',
             body: (object) $parsed,
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.external_keys.create',
-                route: '/v1/organizations/external_keys',
-                createdId: 'anthropic.organization.external_key.id',
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.external_keys.create',
+                    route: '/v1/organizations/external_keys',
+                    createdId: 'anthropic.organization.external_key.id',
+                ),
+            ),
             convert: ExternalKey::class,
         );
     }
@@ -99,15 +99,17 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/external_keys/%1$s', $externalKeyID],
-            options: RequestOptions::parse($requestOptions)->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.external_keys.retrieve',
-                route: '/v1/organizations/external_keys/{external_key_id}',
-                attributes: [
-                    'anthropic.organization.external_key.id' => $externalKeyID,
-                ],
-            )),
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.external_keys.retrieve',
+                    route: '/v1/organizations/external_keys/{external_key_id}',
+                    attributes: [
+                        'anthropic.organization.external_key.id' => $externalKeyID,
+                    ],
+                ),
+            ),
             convert: ExternalKey::class,
         );
     }
@@ -142,7 +144,7 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalKeyUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -150,15 +152,15 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
             method: 'post',
             path: ['v1/organizations/external_keys/%1$s', $externalKeyID],
             body: (object) $parsed,
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.external_keys.update',
-                route: '/v1/organizations/external_keys/{external_key_id}',
-                attributes: [
-                    'anthropic.organization.external_key.id' => $externalKeyID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.external_keys.update',
+                    route: '/v1/organizations/external_keys/{external_key_id}',
+                    attributes: [
+                        'anthropic.organization.external_key.id' => $externalKeyID,
+                    ],
+                ),
+            ),
             convert: ExternalKey::class,
         );
     }
@@ -184,7 +186,7 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalKeyListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -192,13 +194,13 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
             method: 'get',
             path: 'v1/organizations/external_keys',
             query: $parsed,
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.external_keys.list',
-                route: '/v1/organizations/external_keys',
-                query: ['limit', 'page'],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.external_keys.list',
+                    route: '/v1/organizations/external_keys',
+                    query: ['limit', 'page'],
+                ),
+            ),
             convert: ExternalKey::class,
             page: PageCursor::class,
         );
@@ -228,15 +230,17 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
         return $this->client->request(
             method: 'delete',
             path: ['v1/organizations/external_keys/%1$s', $externalKeyID],
-            options: RequestOptions::parse($requestOptions)->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.external_keys.delete',
-                route: '/v1/organizations/external_keys/{external_key_id}',
-                attributes: [
-                    'anthropic.organization.external_key.id' => $externalKeyID,
-                ],
-            )),
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.external_keys.delete',
+                    route: '/v1/organizations/external_keys/{external_key_id}',
+                    attributes: [
+                        'anthropic.organization.external_key.id' => $externalKeyID,
+                    ],
+                ),
+            ),
             convert: ExternalKeyDeleteResponse::class,
         );
     }
@@ -267,15 +271,17 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
         return $this->client->request(
             method: 'post',
             path: ['v1/organizations/external_keys/%1$s/validate', $externalKeyID],
-            options: RequestOptions::parse($requestOptions)->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.external_keys.validate',
-                route: '/v1/organizations/external_keys/{external_key_id}/validate',
-                attributes: [
-                    'anthropic.organization.external_key.id' => $externalKeyID,
-                ],
-            )),
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.external_keys.validate',
+                    route: '/v1/organizations/external_keys/{external_key_id}/validate',
+                    attributes: [
+                        'anthropic.organization.external_key.id' => $externalKeyID,
+                    ],
+                ),
+            ),
             convert: ExternalKeyValidateResponse::class,
         );
     }

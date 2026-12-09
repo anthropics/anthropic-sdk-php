@@ -65,15 +65,25 @@ final class ProviderConfig implements ConverterSource
                 region: $region,
             ),
             Type::GCP, 'gcp' => GCPExternalKeyConfig::with(
-                keyName: $keyName ?? throw new \ArgumentCountError('$keyName is required'),
+                keyName: $keyName ?? throw new \ArgumentCountError(
+                    '$keyName is required'
+                ),
             ),
             Type::AZURE, 'azure' => AzureExternalKeyConfigParam::with(
-                keyName: $keyName ?? throw new \ArgumentCountError('$keyName is required'),
-                tenantID: $tenantID ?? throw new \ArgumentCountError('$tenantID is required'),
-                vaultURI: $vaultURI ?? throw new \ArgumentCountError('$vaultURI is required'),
+                keyName: $keyName ?? throw new \ArgumentCountError(
+                    '$keyName is required'
+                ),
+                tenantID: $tenantID ?? throw new \ArgumentCountError(
+                    '$tenantID is required'
+                ),
+                vaultURI: $vaultURI ?? throw new \ArgumentCountError(
+                    '$vaultURI is required'
+                ),
                 clientID: $clientID,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

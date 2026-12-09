@@ -62,7 +62,7 @@ final class BundlesRawService implements BundlesRawContract
     ): BaseResponse {
         [$parsed, $options] = BundleRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -80,13 +80,15 @@ final class BundlesRawService implements BundlesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.bundles.retrieve',
-                route: '/v1/organizations/claude_tag/bundles/{bundle_id}',
-                attributes: [
-                    'anthropic.organization.claude_tag.bundle.id' => $bundleID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.bundles.retrieve',
+                    route: '/v1/organizations/claude_tag/bundles/{bundle_id}',
+                    attributes: [
+                        'anthropic.organization.claude_tag.bundle.id' => $bundleID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagBundle::class,
         );
     }
@@ -121,7 +123,7 @@ final class BundlesRawService implements BundlesRawContract
     ): BaseResponse {
         [$parsed, $options] = BundleUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -144,13 +146,15 @@ final class BundlesRawService implements BundlesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.bundles.update',
-                route: '/v1/organizations/claude_tag/bundles/{bundle_id}',
-                attributes: [
-                    'anthropic.organization.claude_tag.bundle.id' => $bundleID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.bundles.update',
+                    route: '/v1/organizations/claude_tag/bundles/{bundle_id}',
+                    attributes: [
+                        'anthropic.organization.claude_tag.bundle.id' => $bundleID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagBundle::class,
         );
     }
@@ -181,7 +185,7 @@ final class BundlesRawService implements BundlesRawContract
     ): BaseResponse {
         [$parsed, $options] = BundleListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -204,11 +208,13 @@ final class BundlesRawService implements BundlesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.bundles.list',
-                route: '/v1/organizations/claude_tag/bundles',
-                query: ['limit', 'page'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.bundles.list',
+                    route: '/v1/organizations/claude_tag/bundles',
+                    query: ['limit', 'page'],
+                ),
+            ),
             convert: BetaClaudeTagBundle::class,
             page: PageCursor::class,
         );

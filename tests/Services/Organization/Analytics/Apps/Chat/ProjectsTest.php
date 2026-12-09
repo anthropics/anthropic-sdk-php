@@ -31,8 +31,15 @@ final class ProjectsTest extends TestCase
     #[Test]
     public function testList(): void
     {
-        $page = $this->client->organization->analytics->apps->chat->projects->list(
-        );
+        $page = $this
+            ->client
+            ->organization
+            ->analytics
+            ->apps
+            ->chat
+            ->projects
+            ->list()
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(PageCursor::class, $page);

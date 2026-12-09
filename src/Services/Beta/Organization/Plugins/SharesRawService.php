@@ -63,7 +63,7 @@ final class SharesRawService implements SharesRawContract
     ): BaseResponse {
         [$parsed, $options] = ShareListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             ['limit', 'organizationID', 'page', 'targetType']
@@ -87,12 +87,14 @@ final class SharesRawService implements SharesRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.shares.list',
-                route: '/v1/organizations/plugins/{plugin_id}/shares',
-                query: ['limit', 'organization_id', 'page', 'target_type'],
-                attributes: ['anthropic.organization.plugin.id' => $pluginID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.shares.list',
+                    route: '/v1/organizations/plugins/{plugin_id}/shares',
+                    query: ['limit', 'organization_id', 'page', 'target_type'],
+                    attributes: ['anthropic.organization.plugin.id' => $pluginID],
+                ),
+            ),
             convert: BetaPluginShare::class,
             page: PageCursor::class,
         );

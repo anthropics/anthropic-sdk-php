@@ -66,7 +66,7 @@ final class TunnelCreateParams implements BaseModel
     public static function with(
         ?string $displayName = null,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

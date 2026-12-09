@@ -72,15 +72,19 @@ final class Source implements ConverterSource
                 data: $data ?? throw new \ArgumentCountError('$data is required')
             ),
             Type::CONTENT, 'content' => ContentBlockSource::with(
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
             ),
             Type::URL, 'url' => URLPDFSource::with(
                 url: $url ?? throw new \ArgumentCountError('$url is required')
             ),
             Type::FILE, 'file' => FileDocumentSource::with(
-                fileID: $fileID ?? throw new \ArgumentCountError('$fileID is required'),
+                fileID: $fileID ?? throw new \ArgumentCountError('$fileID is required')
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

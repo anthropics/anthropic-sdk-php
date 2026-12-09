@@ -60,7 +60,7 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryStoreCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -79,13 +79,13 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.create',
-                route: '/v1/memory_stores',
-                createdId: 'gen_ai.memory.store.id',
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.create',
+                    route: '/v1/memory_stores',
+                    createdId: 'gen_ai.memory.store.id',
+                ),
+            ),
             convert: ManagedAgentsBedrockMemoryStore::class,
         );
     }
@@ -112,7 +112,7 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryStoreRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -126,13 +126,13 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.retrieve',
-                route: '/v1/memory_stores/{memory_store_id}',
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.retrieve',
+                    route: '/v1/memory_stores/{memory_store_id}',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: ManagedAgentsBedrockMemoryStore::class,
         );
     }
@@ -162,7 +162,7 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryStoreUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -181,13 +181,13 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.update',
-                route: '/v1/memory_stores/{memory_store_id}',
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.update',
+                    route: '/v1/memory_stores/{memory_store_id}',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: ManagedAgentsBedrockMemoryStore::class,
         );
     }
@@ -218,7 +218,7 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryStoreListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             [
@@ -254,20 +254,20 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.list',
-                route: '/v1/memory_stores',
-                query: [
-                    'created_at[gte]',
-                    'created_at[lte]',
-                    'created_by_me',
-                    'include_archived',
-                    'limit',
-                    'page',
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.list',
+                    route: '/v1/memory_stores',
+                    query: [
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'created_by_me',
+                        'include_archived',
+                        'limit',
+                        'page',
+                    ],
+                ),
+            ),
             convert: ManagedAgentsBedrockMemoryStoreListItem::class,
             page: PageCursor::class,
         );
@@ -295,7 +295,7 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryStoreDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -309,13 +309,13 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.delete',
-                route: '/v1/memory_stores/{memory_store_id}',
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.delete',
+                    route: '/v1/memory_stores/{memory_store_id}',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: BetaManagedAgentsDeletedMemoryStore::class,
         );
     }
@@ -342,7 +342,7 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryStoreArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -356,13 +356,13 @@ final class BedrockMemoryStoresRawService implements BedrockMemoryStoresRawContr
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.archive',
-                route: '/v1/memory_stores/{memory_store_id}/archive',
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.archive',
+                    route: '/v1/memory_stores/{memory_store_id}/archive',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: ManagedAgentsBedrockMemoryStore::class,
         );
     }

@@ -65,7 +65,7 @@ final class PluginsRawService implements PluginsRawContract
     ): BaseResponse {
         [$parsed, $options] = PluginRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -83,13 +83,15 @@ final class PluginsRawService implements PluginsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.bundles.plugins.retrieve',
-                route: '/v1/organizations/claude_tag/bundles/{bundle_id}/plugins',
-                attributes: [
-                    'anthropic.organization.claude_tag.bundle.id' => $bundleID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.bundles.plugins.retrieve',
+                    route: '/v1/organizations/claude_tag/bundles/{bundle_id}/plugins',
+                    attributes: [
+                        'anthropic.organization.claude_tag.bundle.id' => $bundleID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagBundlePlugins::class,
         );
     }
@@ -129,7 +131,7 @@ final class PluginsRawService implements PluginsRawContract
     ): BaseResponse {
         [$parsed, $options] = PluginUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -152,13 +154,15 @@ final class PluginsRawService implements PluginsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.bundles.plugins.update',
-                route: '/v1/organizations/claude_tag/bundles/{bundle_id}/plugins',
-                attributes: [
-                    'anthropic.organization.claude_tag.bundle.id' => $bundleID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.bundles.plugins.update',
+                    route: '/v1/organizations/claude_tag/bundles/{bundle_id}/plugins',
+                    attributes: [
+                        'anthropic.organization.claude_tag.bundle.id' => $bundleID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagBundlePlugins::class,
         );
     }

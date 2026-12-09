@@ -57,7 +57,7 @@ final class ArtifactsRawService implements ArtifactsRawContract
     ): BaseResponse {
         [$parsed, $options] = ArtifactListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -65,11 +65,13 @@ final class ArtifactsRawService implements ArtifactsRawContract
             method: 'get',
             path: 'v1/organizations/analytics/artifacts',
             query: Util::array_transform_keys($parsed, ['groupBy' => 'group_by']),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.analytics.artifacts.list',
-                route: '/v1/organizations/analytics/artifacts',
-                query: ['date', 'filter', 'group_by', 'limit', 'page'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.analytics.artifacts.list',
+                    route: '/v1/organizations/analytics/artifacts',
+                    query: ['date', 'filter', 'group_by', 'limit', 'page'],
+                ),
+            ),
             convert: AnalyticsArtifactActivity::class,
             page: PageCursor::class,
         );

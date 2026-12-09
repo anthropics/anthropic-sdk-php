@@ -77,7 +77,7 @@ final class UserCostReportRawService implements UserCostReportRawContract
     ): BaseResponse {
         [$parsed, $options] = UserCostReportListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -102,33 +102,33 @@ final class UserCostReportRawService implements UserCostReportRawContract
                     'userIDs' => 'user_ids',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.analytics.user_cost_report.list',
-                route: '/v1/organizations/analytics/user_cost_report',
-                query: [
-                    'bucket_width',
-                    'claude_tag_categories',
-                    'claude_tag_user_ids',
-                    'context_windows',
-                    'ending_at',
-                    'exclude_deleted_users',
-                    'group_by',
-                    'inference_geos',
-                    'limit',
-                    'models',
-                    'order',
-                    'order_by',
-                    'page',
-                    'products',
-                    'rbac_group_ids',
-                    'slack_channel_ids',
-                    'speeds',
-                    'starting_at',
-                    'user_ids',
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.analytics.user_cost_report.list',
+                    route: '/v1/organizations/analytics/user_cost_report',
+                    query: [
+                        'bucket_width',
+                        'claude_tag_categories',
+                        'claude_tag_user_ids',
+                        'context_windows',
+                        'ending_at',
+                        'exclude_deleted_users',
+                        'group_by',
+                        'inference_geos',
+                        'limit',
+                        'models',
+                        'order',
+                        'order_by',
+                        'page',
+                        'products',
+                        'rbac_group_ids',
+                        'slack_channel_ids',
+                        'speeds',
+                        'starting_at',
+                        'user_ids',
+                    ],
+                ),
+            ),
             convert: AnalyticsCostUsersItem::class,
             page: ReportPageCursor::class,
         );

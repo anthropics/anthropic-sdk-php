@@ -52,7 +52,7 @@ interface IssuersContract
      */
     public function retrieve(
         string $federationIssuerID,
-        RequestOptions|array|null $requestOptions = null,
+        RequestOptions|array|null $requestOptions = null
     ): FederationIssuer;
 
     /**
@@ -111,6 +111,6 @@ interface IssuersContract
      */
     public function archive(
         string $federationIssuerID,
-        RequestOptions|array|null $requestOptions = null,
+        RequestOptions|array|null $requestOptions = null
     ): FederationIssuer;
 }

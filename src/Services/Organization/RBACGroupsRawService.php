@@ -52,7 +52,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -60,11 +60,13 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             method: 'post',
             path: 'v1/organizations/rbac_groups',
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_groups.create',
-                route: '/v1/organizations/rbac_groups',
-                createdId: 'anthropic.organization.rbac_group.id',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_groups.create',
+                    route: '/v1/organizations/rbac_groups',
+                    createdId: 'anthropic.organization.rbac_group.id',
+                ),
+            ),
             convert: RBACGroup::class,
         );
     }
@@ -91,11 +93,13 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/rbac_groups/%1$s', $rbacGroupID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_groups.retrieve',
-                route: '/v1/organizations/rbac_groups/{rbac_group_id}',
-                attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_groups.retrieve',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}',
+                    attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
+                ),
+            ),
             convert: RBACGroup::class,
         );
     }
@@ -123,7 +127,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -131,11 +135,13 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             method: 'post',
             path: ['v1/organizations/rbac_groups/%1$s', $rbacGroupID],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_groups.update',
-                route: '/v1/organizations/rbac_groups/{rbac_group_id}',
-                attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_groups.update',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}',
+                    attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
+                ),
+            ),
             convert: RBACGroup::class,
         );
     }
@@ -160,7 +166,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -168,11 +174,13 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             method: 'get',
             path: 'v1/organizations/rbac_groups',
             query: $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_groups.list',
-                route: '/v1/organizations/rbac_groups',
-                query: ['limit', 'page'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_groups.list',
+                    route: '/v1/organizations/rbac_groups',
+                    query: ['limit', 'page'],
+                ),
+            ),
             convert: RBACGroup::class,
             page: PageCursor::class,
         );
@@ -203,11 +211,13 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
         return $this->client->request(
             method: 'delete',
             path: ['v1/organizations/rbac_groups/%1$s', $rbacGroupID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_groups.delete',
-                route: '/v1/organizations/rbac_groups/{rbac_group_id}',
-                attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_groups.delete',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}',
+                    attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
+                ),
+            ),
             convert: DeletedRBACGroup::class,
         );
     }

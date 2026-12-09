@@ -59,7 +59,7 @@ final class ConnectorsRawService implements ConnectorsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['organizationID']);
 
@@ -81,12 +81,14 @@ final class ConnectorsRawService implements ConnectorsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connectors.retrieve',
-                route: '/v1/organizations/connectors/{connector_id}',
-                query: ['organization_id'],
-                attributes: ['anthropic.organization.connector.id' => $connectorID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connectors.retrieve',
+                    route: '/v1/organizations/connectors/{connector_id}',
+                    query: ['organization_id'],
+                    attributes: ['anthropic.organization.connector.id' => $connectorID],
+                ),
+            ),
             convert: Connector::class,
         );
     }
@@ -133,7 +135,7 @@ final class ConnectorsRawService implements ConnectorsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             [
@@ -176,22 +178,24 @@ final class ConnectorsRawService implements ConnectorsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connectors.list',
-                route: '/v1/organizations/connectors',
-                query: [
-                    'created_at[gt]',
-                    'created_at[gte]',
-                    'created_at[lt]',
-                    'created_at[lte]',
-                    'directory_connector_ids',
-                    'enabled',
-                    'installation_source',
-                    'limit',
-                    'organization_id',
-                    'page',
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connectors.list',
+                    route: '/v1/organizations/connectors',
+                    query: [
+                        'created_at[gt]',
+                        'created_at[gte]',
+                        'created_at[lt]',
+                        'created_at[lte]',
+                        'directory_connector_ids',
+                        'enabled',
+                        'installation_source',
+                        'limit',
+                        'organization_id',
+                        'page',
+                    ],
+                ),
+            ),
             convert: Connector::class,
             page: PageCursor::class,
         );

@@ -63,7 +63,7 @@ final class SkillsRawService implements SkillsRawContract
     ): BaseResponse {
         [$parsed, $options] = SkillListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -79,24 +79,24 @@ final class SkillsRawService implements SkillsRawContract
                     'startingDate' => 'starting_date',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.analytics.skills.list',
-                route: '/v1/organizations/analytics/skills',
-                query: [
-                    'date',
-                    'ending_date',
-                    'filter',
-                    'group_by',
-                    'limit',
-                    'order',
-                    'order_by',
-                    'page',
-                    'starting_date',
-                ],
-                contentQuery: ['filter'],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.analytics.skills.list',
+                    route: '/v1/organizations/analytics/skills',
+                    query: [
+                        'date',
+                        'ending_date',
+                        'filter',
+                        'group_by',
+                        'limit',
+                        'order',
+                        'order_by',
+                        'page',
+                        'starting_date',
+                    ],
+                    contentQuery: ['filter'],
+                ),
+            ),
             convert: AnalyticsSkillActivity::class,
             page: PageCursor::class,
         );

@@ -36,7 +36,10 @@ final class PluginsTest extends TestCase
     {
         $result = $this->client->beta->organization->plugins->create(
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
             ],
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
@@ -50,7 +53,10 @@ final class PluginsTest extends TestCase
     {
         $result = $this->client->beta->organization->plugins->create(
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true)
+                ),
             ],
             marketplaceID: 'marketplace_id',
             releaseNotes: 'release_notes',

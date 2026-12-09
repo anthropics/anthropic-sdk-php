@@ -56,7 +56,7 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryVersionRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $memoryStoreID = $parsed['memoryStoreID'];
         unset($parsed['memoryStoreID']);
@@ -83,15 +83,17 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memory_versions.retrieve',
-                route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}',
-                query: ['view'],
-                attributes: [
-                    'gen_ai.memory.store.id' => $memoryStoreID,
-                    'anthropic.memory_store.memory_version.id' => $memoryVersionID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memory_versions.retrieve',
+                    route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}',
+                    query: ['view'],
+                    attributes: [
+                        'gen_ai.memory.store.id' => $memoryStoreID,
+                        'anthropic.memory_store.memory_version.id' => $memoryVersionID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsMemoryVersion::class,
         );
     }
@@ -129,7 +131,7 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryVersionListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             [
@@ -173,23 +175,25 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memory_versions.list',
-                route: '/v1/memory_stores/{memory_store_id}/memory_versions',
-                query: [
-                    'api_key_id',
-                    'created_at[gte]',
-                    'created_at[lte]',
-                    'limit',
-                    'memory_id',
-                    'operation',
-                    'page',
-                    'service_account_id',
-                    'session_id',
-                    'view',
-                ],
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memory_versions.list',
+                    route: '/v1/memory_stores/{memory_store_id}/memory_versions',
+                    query: [
+                        'api_key_id',
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'limit',
+                        'memory_id',
+                        'operation',
+                        'page',
+                        'service_account_id',
+                        'session_id',
+                        'view',
+                    ],
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: ManagedAgentsMemoryVersion::class,
             page: PageCursor::class,
         );
@@ -219,7 +223,7 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryVersionRedactParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $memoryStoreID = $parsed['memoryStoreID'];
         unset($parsed['memoryStoreID']);
@@ -241,14 +245,16 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memory_versions.redact',
-                route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact',
-                attributes: [
-                    'gen_ai.memory.store.id' => $memoryStoreID,
-                    'anthropic.memory_store.memory_version.id' => $memoryVersionID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memory_versions.redact',
+                    route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact',
+                    attributes: [
+                        'gen_ai.memory.store.id' => $memoryStoreID,
+                        'anthropic.memory_store.memory_version.id' => $memoryVersionID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsMemoryVersion::class,
         );
     }

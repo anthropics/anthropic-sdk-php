@@ -68,7 +68,7 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
     ): BaseResponse {
         [$parsed, $options] = IPAllowlistRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -86,10 +86,12 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.ip_allowlist.retrieve',
-                route: '/v1/organizations/ip_allowlist',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.ip_allowlist.retrieve',
+                    route: '/v1/organizations/ip_allowlist',
+                ),
+            ),
             convert: IPAllowlist::class,
         );
     }
@@ -142,7 +144,7 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
     ): BaseResponse {
         [$parsed, $options] = IPAllowlistUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -165,10 +167,12 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.ip_allowlist.update',
-                route: '/v1/organizations/ip_allowlist',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.ip_allowlist.update',
+                    route: '/v1/organizations/ip_allowlist',
+                ),
+            ),
             convert: IPAllowlist::class,
         );
     }

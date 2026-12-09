@@ -112,7 +112,7 @@ final class EventsRawService implements EventsRawContract
     ): BaseResponse {
         [$parsed, $options] = EventListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             [
@@ -152,21 +152,23 @@ final class EventsRawService implements EventsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.events.list',
-                route: '/v1/sessions/{session_id}/events',
-                query: [
-                    'created_at[gt]',
-                    'created_at[gte]',
-                    'created_at[lt]',
-                    'created_at[lte]',
-                    'limit',
-                    'order',
-                    'page',
-                    'types',
-                ],
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.events.list',
+                    route: '/v1/sessions/{session_id}/events',
+                    query: [
+                        'created_at[gt]',
+                        'created_at[gte]',
+                        'created_at[lt]',
+                        'created_at[lte]',
+                        'limit',
+                        'order',
+                        'page',
+                        'types',
+                    ],
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: ManagedAgentsSessionEvent::class,
             page: PageCursor::class,
         );
@@ -196,7 +198,7 @@ final class EventsRawService implements EventsRawContract
     ): BaseResponse {
         [$parsed, $options] = EventSendParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -217,11 +219,13 @@ final class EventsRawService implements EventsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.events.send',
-                route: '/v1/sessions/{session_id}/events',
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.events.send',
+                    route: '/v1/sessions/{session_id}/events',
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: ManagedAgentsSendSessionEvents::class,
         );
     }
@@ -248,7 +252,7 @@ final class EventsRawService implements EventsRawContract
     ): BaseResponse {
         [$parsed, $options] = EventStreamParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['eventDeltas']);
 
@@ -272,12 +276,14 @@ final class EventsRawService implements EventsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.events.stream',
-                route: '/v1/sessions/{session_id}/events/stream',
-                query: ['event_deltas'],
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.events.stream',
+                    route: '/v1/sessions/{session_id}/events/stream',
+                    query: ['event_deltas'],
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: ManagedAgentsStreamSessionEvents::class,
             stream: SSEStream::class,
         );

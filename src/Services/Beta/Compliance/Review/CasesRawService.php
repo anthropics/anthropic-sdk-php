@@ -62,7 +62,7 @@ final class CasesRawService implements CasesRawContract
     ): BaseResponse {
         [$parsed, $options] = CaseRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -73,13 +73,13 @@ final class CasesRawService implements CasesRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.compliance.review.cases.retrieve',
-                route: '/v1/compliance/review/cases/{case_id}',
-                attributes: ['anthropic.compliance.review.case.id' => $caseID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.compliance.review.cases.retrieve',
+                    route: '/v1/compliance/review/cases/{case_id}',
+                    attributes: ['anthropic.compliance.review.case.id' => $caseID],
+                ),
+            ),
             convert: BetaComplianceReviewCase::class,
         );
     }
@@ -124,7 +124,7 @@ final class CasesRawService implements CasesRawContract
     ): BaseResponse {
         [$parsed, $options] = CaseListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             [
@@ -171,28 +171,28 @@ final class CasesRawService implements CasesRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.compliance.review.cases.list',
-                route: '/v1/compliance/review/cases',
-                query: [
-                    'created_at[gt]',
-                    'created_at[gte]',
-                    'created_at[lt]',
-                    'created_at[lte]',
-                    'limit',
-                    'order',
-                    'order_by',
-                    'page',
-                    'status',
-                    'updated_at[gt]',
-                    'updated_at[gte]',
-                    'updated_at[lt]',
-                    'updated_at[lte]',
-                    'user_profile_id',
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.compliance.review.cases.list',
+                    route: '/v1/compliance/review/cases',
+                    query: [
+                        'created_at[gt]',
+                        'created_at[gte]',
+                        'created_at[lt]',
+                        'created_at[lte]',
+                        'limit',
+                        'order',
+                        'order_by',
+                        'page',
+                        'status',
+                        'updated_at[gt]',
+                        'updated_at[gte]',
+                        'updated_at[lt]',
+                        'updated_at[lte]',
+                        'user_profile_id',
+                    ],
+                ),
+            ),
             convert: BetaComplianceReviewCase::class,
             page: PageCursor::class,
         );
@@ -229,7 +229,7 @@ final class CasesRawService implements CasesRawContract
     ): BaseResponse {
         [$parsed, $options] = CaseRespondParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -245,13 +245,13 @@ final class CasesRawService implements CasesRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.compliance.review.cases.respond',
-                route: '/v1/compliance/review/cases/{case_id}/respond',
-                attributes: ['anthropic.compliance.review.case.id' => $caseID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.compliance.review.cases.respond',
+                    route: '/v1/compliance/review/cases/{case_id}/respond',
+                    attributes: ['anthropic.compliance.review.case.id' => $caseID],
+                ),
+            ),
             convert: BetaComplianceReviewCase::class,
         );
     }

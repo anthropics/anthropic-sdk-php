@@ -50,12 +50,15 @@ final class ManagedAgentsCredentialNetworkingParams implements ConverterSource
         ?array $allowedHosts = null
     ): ManagedAgentsUnrestrictedCredentialNetworkingParams|ManagedAgentsLimitedCredentialNetworkingParams {
         return match ($type) {
-            Type::UNRESTRICTED, 'unrestricted' => ManagedAgentsUnrestrictedCredentialNetworkingParams::with(
-            ),
+            Type::UNRESTRICTED, 'unrestricted' => ManagedAgentsUnrestrictedCredentialNetworkingParams::with(),
             Type::LIMITED, 'limited' => ManagedAgentsLimitedCredentialNetworkingParams::with(
-                allowedHosts: $allowedHosts ?? throw new \ArgumentCountError('$allowedHosts is required'),
+                allowedHosts: $allowedHosts ?? throw new \ArgumentCountError(
+                    '$allowedHosts is required'
+                ),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

@@ -67,7 +67,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -90,11 +90,13 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.create',
-                route: '/v1/organizations/telemetry_destinations',
-                createdId: 'anthropic.organization.telemetry_destination.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.create',
+                    route: '/v1/organizations/telemetry_destinations',
+                    createdId: 'anthropic.organization.telemetry_destination.id',
+                ),
+            ),
             convert: TelemetryDestination::class,
         );
     }
@@ -123,7 +125,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -141,13 +143,15 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.retrieve',
-                route: '/v1/organizations/telemetry_destinations/{destination_id}',
-                attributes: [
-                    'anthropic.organization.telemetry_destination.id' => $destinationID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.retrieve',
+                    route: '/v1/organizations/telemetry_destinations/{destination_id}',
+                    attributes: [
+                        'anthropic.organization.telemetry_destination.id' => $destinationID,
+                    ],
+                ),
+            ),
             convert: TelemetryDestination::class,
         );
     }
@@ -186,7 +190,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -209,13 +213,15 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.update',
-                route: '/v1/organizations/telemetry_destinations/{destination_id}',
-                attributes: [
-                    'anthropic.organization.telemetry_destination.id' => $destinationID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.update',
+                    route: '/v1/organizations/telemetry_destinations/{destination_id}',
+                    attributes: [
+                        'anthropic.organization.telemetry_destination.id' => $destinationID,
+                    ],
+                ),
+            ),
             convert: TelemetryDestination::class,
         );
     }
@@ -245,7 +251,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['limit', 'page', 'workspaceIDs']);
 
@@ -271,11 +277,13 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.list',
-                route: '/v1/organizations/telemetry_destinations',
-                query: ['limit', 'page', 'workspace_ids'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.list',
+                    route: '/v1/organizations/telemetry_destinations',
+                    query: ['limit', 'page', 'workspace_ids'],
+                ),
+            ),
             convert: TelemetryDestination::class,
             page: PageCursor::class,
         );
@@ -307,7 +315,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -325,13 +333,15 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.delete',
-                route: '/v1/organizations/telemetry_destinations/{destination_id}',
-                attributes: [
-                    'anthropic.organization.telemetry_destination.id' => $destinationID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.delete',
+                    route: '/v1/organizations/telemetry_destinations/{destination_id}',
+                    attributes: [
+                        'anthropic.organization.telemetry_destination.id' => $destinationID,
+                    ],
+                ),
+            ),
             convert: DeletedTelemetryDestination::class,
         );
     }
@@ -358,7 +368,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationTestParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -378,13 +388,15 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.test',
-                route: '/v1/organizations/telemetry_destinations/{destination_id}/test',
-                attributes: [
-                    'anthropic.organization.telemetry_destination.id' => $destinationID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.test',
+                    route: '/v1/organizations/telemetry_destinations/{destination_id}/test',
+                    attributes: [
+                        'anthropic.organization.telemetry_destination.id' => $destinationID,
+                    ],
+                ),
+            ),
             convert: TelemetryDestinationTestResponse::class,
         );
     }

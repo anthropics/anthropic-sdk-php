@@ -65,7 +65,7 @@ final class UserProfilesRawService implements UserProfilesRawContract
     ): BaseResponse {
         [$parsed, $options] = UserProfileCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['workspaceID' => 'anthropic-workspace-id'];
 
@@ -81,11 +81,13 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.create',
-                route: '/v1/user_profiles',
-                createdId: 'anthropic.user_profile.id',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.create',
+                    route: '/v1/user_profiles',
+                    createdId: 'anthropic.user_profile.id',
+                ),
+            ),
             convert: UserProfile::class,
         );
     }
@@ -112,7 +114,7 @@ final class UserProfilesRawService implements UserProfilesRawContract
     ): BaseResponse {
         [$parsed, $options] = UserProfileRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -123,11 +125,13 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 ['workspaceID' => 'anthropic-workspace-id']
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.retrieve',
-                route: '/v1/user_profiles/{user_profile_id}',
-                attributes: ['anthropic.user_profile.id' => $userProfileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.retrieve',
+                    route: '/v1/user_profiles/{user_profile_id}',
+                    attributes: ['anthropic.user_profile.id' => $userProfileID],
+                ),
+            ),
             convert: UserProfile::class,
         );
     }
@@ -160,7 +164,7 @@ final class UserProfilesRawService implements UserProfilesRawContract
     ): BaseResponse {
         [$parsed, $options] = UserProfileUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['workspaceID' => 'anthropic-workspace-id'];
 
@@ -176,11 +180,13 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.update',
-                route: '/v1/user_profiles/{user_profile_id}',
-                attributes: ['anthropic.user_profile.id' => $userProfileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.update',
+                    route: '/v1/user_profiles/{user_profile_id}',
+                    attributes: ['anthropic.user_profile.id' => $userProfileID],
+                ),
+            ),
             convert: UserProfile::class,
         );
     }
@@ -212,7 +218,7 @@ final class UserProfilesRawService implements UserProfilesRawContract
     ): BaseResponse {
         [$parsed, $options] = UserProfileListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             ['enforcementStatus', 'limit', 'order', 'orderBy', 'page']
@@ -233,11 +239,13 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $header_params,
                 ['workspaceID' => 'anthropic-workspace-id']
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.list',
-                route: '/v1/user_profiles',
-                query: ['enforcement_status', 'limit', 'order', 'order_by', 'page'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.list',
+                    route: '/v1/user_profiles',
+                    query: ['enforcement_status', 'limit', 'order', 'order_by', 'page'],
+                ),
+            ),
             convert: UserProfile::class,
             page: PageCursor::class,
         );
@@ -265,7 +273,7 @@ final class UserProfilesRawService implements UserProfilesRawContract
     ): BaseResponse {
         [$parsed, $options] = UserProfileDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -276,11 +284,13 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 ['workspaceID' => 'anthropic-workspace-id']
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.delete',
-                route: '/v1/user_profiles/{user_profile_id}',
-                attributes: ['anthropic.user_profile.id' => $userProfileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.delete',
+                    route: '/v1/user_profiles/{user_profile_id}',
+                    attributes: ['anthropic.user_profile.id' => $userProfileID],
+                ),
+            ),
             convert: DeletedUserProfile::class,
         );
     }

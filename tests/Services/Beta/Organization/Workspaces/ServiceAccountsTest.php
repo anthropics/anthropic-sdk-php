@@ -126,7 +126,7 @@ final class ServiceAccountsTest extends TestCase
             ->serviceAccounts
             ->list(
                 'workspace_id',
-                requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 

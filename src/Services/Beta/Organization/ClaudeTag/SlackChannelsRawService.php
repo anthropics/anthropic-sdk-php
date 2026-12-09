@@ -76,7 +76,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackChannelCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -99,11 +99,13 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_channels.create',
-                route: '/v1/organizations/claude_tag/slack_channels',
-                createdId: 'anthropic.organization.claude_tag.slack_channel.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_channels.create',
+                    route: '/v1/organizations/claude_tag/slack_channels',
+                    createdId: 'anthropic.organization.claude_tag.slack_channel.id',
+                ),
+            ),
             convert: BetaClaudeTagSlackChannel::class,
         );
     }
@@ -135,7 +137,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackChannelRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['includeInherited']);
 
@@ -161,14 +163,16 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_channels.retrieve',
-                route: '/v1/organizations/claude_tag/slack_channels/{id}',
-                query: ['include_inherited'],
-                attributes: [
-                    'anthropic.organization.claude_tag.slack_channel.id' => $id,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_channels.retrieve',
+                    route: '/v1/organizations/claude_tag/slack_channels/{id}',
+                    query: ['include_inherited'],
+                    attributes: [
+                        'anthropic.organization.claude_tag.slack_channel.id' => $id,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagSlackChannel::class,
         );
     }
@@ -203,7 +207,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackChannelUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -226,13 +230,15 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_channels.update',
-                route: '/v1/organizations/claude_tag/slack_channels/{id}',
-                attributes: [
-                    'anthropic.organization.claude_tag.slack_channel.id' => $id,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_channels.update',
+                    route: '/v1/organizations/claude_tag/slack_channels/{id}',
+                    attributes: [
+                        'anthropic.organization.claude_tag.slack_channel.id' => $id,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagSlackChannel::class,
         );
     }
@@ -266,7 +272,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackChannelListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             [
@@ -304,17 +310,19 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_channels.list',
-                route: '/v1/organizations/claude_tag/slack_channels',
-                query: [
-                    'include_inherited',
-                    'limit',
-                    'page',
-                    'slack_channel_id',
-                    'slack_workspace_id',
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_channels.list',
+                    route: '/v1/organizations/claude_tag/slack_channels',
+                    query: [
+                        'include_inherited',
+                        'limit',
+                        'page',
+                        'slack_channel_id',
+                        'slack_workspace_id',
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagSlackChannel::class,
             page: PageCursor::class,
         );
@@ -347,7 +355,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackChannelDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -365,13 +373,15 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_channels.delete',
-                route: '/v1/organizations/claude_tag/slack_channels/{id}',
-                attributes: [
-                    'anthropic.organization.claude_tag.slack_channel.id' => $id,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_channels.delete',
+                    route: '/v1/organizations/claude_tag/slack_channels/{id}',
+                    attributes: [
+                        'anthropic.organization.claude_tag.slack_channel.id' => $id,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagDeletedSlackChannel::class,
         );
     }

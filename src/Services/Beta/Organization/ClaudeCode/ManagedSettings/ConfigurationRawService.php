@@ -57,7 +57,7 @@ final class ConfigurationRawService implements ConfigurationRawContract
     ): BaseResponse {
         [$parsed, $options] = ConfigurationRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -75,10 +75,12 @@ final class ConfigurationRawService implements ConfigurationRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.configuration.retrieve',
-                route: '/v1/organizations/claude_code/managed_settings/configuration',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.configuration.retrieve',
+                    route: '/v1/organizations/claude_code/managed_settings/configuration',
+                ),
+            ),
             convert: BetaClaudeCodeManagedSettingsConfiguration::class,
         );
     }
@@ -123,7 +125,7 @@ final class ConfigurationRawService implements ConfigurationRawContract
     ): BaseResponse {
         [$parsed, $options] = ConfigurationUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -146,10 +148,12 @@ final class ConfigurationRawService implements ConfigurationRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.configuration.update',
-                route: '/v1/organizations/claude_code/managed_settings/configuration',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.configuration.update',
+                    route: '/v1/organizations/claude_code/managed_settings/configuration',
+                ),
+            ),
             convert: BetaClaudeCodeManagedSettingsConfiguration::class,
         );
     }

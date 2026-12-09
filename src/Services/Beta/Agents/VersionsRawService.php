@@ -52,7 +52,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -73,12 +73,14 @@ final class VersionsRawService implements VersionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.versions.list',
-                route: '/v1/agents/{agent_id}/versions',
-                query: ['limit', 'page'],
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.versions.list',
+                    route: '/v1/agents/{agent_id}/versions',
+                    query: ['limit', 'page'],
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: BetaManagedAgentsAgent::class,
             page: PageCursor::class,
         );

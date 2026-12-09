@@ -57,7 +57,7 @@ final class TunnelsRawService implements TunnelsRawContract
     ): BaseResponse {
         [$parsed, $options] = TunnelCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -78,11 +78,13 @@ final class TunnelsRawService implements TunnelsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.tunnels.create',
-                route: '/v1/tunnels',
-                createdId: 'anthropic.tunnel.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.tunnels.create',
+                    route: '/v1/tunnels',
+                    createdId: 'anthropic.tunnel.id',
+                ),
+            ),
             convert: BetaTunnel::class,
         );
     }
@@ -112,7 +114,7 @@ final class TunnelsRawService implements TunnelsRawContract
     ): BaseResponse {
         [$parsed, $options] = TunnelRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -128,11 +130,13 @@ final class TunnelsRawService implements TunnelsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.tunnels.retrieve',
-                route: '/v1/tunnels/{tunnel_id}',
-                attributes: ['anthropic.tunnel.id' => $tunnelID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.tunnels.retrieve',
+                    route: '/v1/tunnels/{tunnel_id}',
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                ),
+            ),
             convert: BetaTunnel::class,
         );
     }
@@ -163,7 +167,7 @@ final class TunnelsRawService implements TunnelsRawContract
     ): BaseResponse {
         [$parsed, $options] = TunnelListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(['includeArchived', 'limit', 'page']);
 
@@ -187,11 +191,13 @@ final class TunnelsRawService implements TunnelsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.tunnels.list',
-                route: '/v1/tunnels',
-                query: ['include_archived', 'limit', 'page'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.tunnels.list',
+                    route: '/v1/tunnels',
+                    query: ['include_archived', 'limit', 'page'],
+                ),
+            ),
             convert: BetaTunnel::class,
             page: PageCursor::class,
         );
@@ -222,7 +228,7 @@ final class TunnelsRawService implements TunnelsRawContract
     ): BaseResponse {
         [$parsed, $options] = TunnelArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -238,11 +244,13 @@ final class TunnelsRawService implements TunnelsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.tunnels.archive',
-                route: '/v1/tunnels/{tunnel_id}/archive',
-                attributes: ['anthropic.tunnel.id' => $tunnelID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.tunnels.archive',
+                    route: '/v1/tunnels/{tunnel_id}/archive',
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                ),
+            ),
             convert: BetaTunnel::class,
         );
     }
@@ -272,7 +280,7 @@ final class TunnelsRawService implements TunnelsRawContract
     ): BaseResponse {
         [$parsed, $options] = TunnelRevealTokenParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -288,11 +296,13 @@ final class TunnelsRawService implements TunnelsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.tunnels.reveal_token',
-                route: '/v1/tunnels/{tunnel_id}/reveal_token',
-                attributes: ['anthropic.tunnel.id' => $tunnelID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.tunnels.reveal_token',
+                    route: '/v1/tunnels/{tunnel_id}/reveal_token',
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                ),
+            ),
             convert: BetaTunnelToken::class,
         );
     }
@@ -323,7 +333,7 @@ final class TunnelsRawService implements TunnelsRawContract
     ): BaseResponse {
         [$parsed, $options] = TunnelRotateTokenParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -344,11 +354,13 @@ final class TunnelsRawService implements TunnelsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.tunnels.rotate_token',
-                route: '/v1/tunnels/{tunnel_id}/rotate_token',
-                attributes: ['anthropic.tunnel.id' => $tunnelID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.tunnels.rotate_token',
+                    route: '/v1/tunnels/{tunnel_id}/rotate_token',
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                ),
+            ),
             convert: BetaTunnelToken::class,
         );
     }

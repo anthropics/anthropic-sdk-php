@@ -83,7 +83,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -99,13 +99,13 @@ final class RulesRawService implements RulesRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.create',
-                route: '/v1/organizations/federation_rules',
-                createdId: 'anthropic.organization.federation_rule.id',
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.create',
+                    route: '/v1/organizations/federation_rules',
+                    createdId: 'anthropic.organization.federation_rule.id',
+                ),
+            ),
             convert: BetaFederationRule::class,
         );
     }
@@ -134,7 +134,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -145,15 +145,15 @@ final class RulesRawService implements RulesRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.retrieve',
-                route: '/v1/organizations/federation_rules/{federation_rule_id}',
-                attributes: [
-                    'anthropic.organization.federation_rule.id' => $federationRuleID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.retrieve',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: BetaFederationRule::class,
         );
     }
@@ -208,7 +208,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -224,15 +224,15 @@ final class RulesRawService implements RulesRawContract
                 $parsed,
                 array_flip(array_keys($header_params))
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.update',
-                route: '/v1/organizations/federation_rules/{federation_rule_id}',
-                attributes: [
-                    'anthropic.organization.federation_rule.id' => $federationRuleID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.update',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: BetaFederationRule::class,
         );
     }
@@ -266,7 +266,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             ['includeArchived', 'issuerID', 'limit', 'page']
@@ -287,13 +287,13 @@ final class RulesRawService implements RulesRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.list',
-                route: '/v1/organizations/federation_rules',
-                query: ['include_archived', 'issuer_id', 'limit', 'page'],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.list',
+                    route: '/v1/organizations/federation_rules',
+                    query: ['include_archived', 'issuer_id', 'limit', 'page'],
+                ),
+            ),
             convert: BetaFederationRule::class,
             page: PageCursor::class,
         );
@@ -332,7 +332,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -345,15 +345,15 @@ final class RulesRawService implements RulesRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta']
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.archive',
-                route: '/v1/organizations/federation_rules/{federation_rule_id}/archive',
-                attributes: [
-                    'anthropic.organization.federation_rule.id' => $federationRuleID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.archive',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}/archive',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: BetaFederationRule::class,
         );
     }

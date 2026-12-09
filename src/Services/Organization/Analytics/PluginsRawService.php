@@ -83,7 +83,7 @@ final class PluginsRawService implements PluginsRawContract
     ): BaseResponse {
         [$parsed, $options] = PluginListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -99,22 +99,24 @@ final class PluginsRawService implements PluginsRawContract
                     'startingDate' => 'starting_date',
                 ],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.analytics.plugins.list',
-                route: '/v1/organizations/analytics/plugins',
-                query: [
-                    'date',
-                    'ending_date',
-                    'filter',
-                    'group_by',
-                    'limit',
-                    'order',
-                    'order_by',
-                    'page',
-                    'starting_date',
-                ],
-                contentQuery: ['filter'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.analytics.plugins.list',
+                    route: '/v1/organizations/analytics/plugins',
+                    query: [
+                        'date',
+                        'ending_date',
+                        'filter',
+                        'group_by',
+                        'limit',
+                        'order',
+                        'order_by',
+                        'page',
+                        'starting_date',
+                    ],
+                    contentQuery: ['filter'],
+                ),
+            ),
             convert: AnalyticsPluginActivity::class,
             page: PageCursor::class,
         );

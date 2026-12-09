@@ -57,7 +57,7 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryStoreCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -78,11 +78,13 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.create',
-                route: '/v1/memory_stores',
-                createdId: 'gen_ai.memory.store.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.create',
+                    route: '/v1/memory_stores',
+                    createdId: 'gen_ai.memory.store.id',
+                ),
+            ),
             convert: BetaManagedAgentsMemoryStore::class,
         );
     }
@@ -110,7 +112,7 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryStoreRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -126,11 +128,13 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.retrieve',
-                route: '/v1/memory_stores/{memory_store_id}',
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.retrieve',
+                    route: '/v1/memory_stores/{memory_store_id}',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: BetaManagedAgentsMemoryStore::class,
         );
     }
@@ -163,7 +167,7 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryStoreUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -184,11 +188,13 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.update',
-                route: '/v1/memory_stores/{memory_store_id}',
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.update',
+                    route: '/v1/memory_stores/{memory_store_id}',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: BetaManagedAgentsMemoryStore::class,
         );
     }
@@ -219,7 +225,7 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryStoreListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             ['createdAtGte', 'createdAtLte', 'includeArchived', 'limit', 'page']
@@ -249,17 +255,19 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.list',
-                route: '/v1/memory_stores',
-                query: [
-                    'created_at[gte]',
-                    'created_at[lte]',
-                    'include_archived',
-                    'limit',
-                    'page',
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.list',
+                    route: '/v1/memory_stores',
+                    query: [
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'include_archived',
+                        'limit',
+                        'page',
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsMemoryStore::class,
             page: PageCursor::class,
         );
@@ -290,7 +298,7 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryStoreDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -306,11 +314,13 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.delete',
-                route: '/v1/memory_stores/{memory_store_id}',
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.delete',
+                    route: '/v1/memory_stores/{memory_store_id}',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: BetaManagedAgentsDeletedMemoryStore::class,
         );
     }
@@ -340,7 +350,7 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryStoreArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -356,11 +366,13 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.archive',
-                route: '/v1/memory_stores/{memory_store_id}/archive',
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.archive',
+                    route: '/v1/memory_stores/{memory_store_id}/archive',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: BetaManagedAgentsMemoryStore::class,
         );
     }

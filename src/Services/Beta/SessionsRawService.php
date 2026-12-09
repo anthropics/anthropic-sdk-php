@@ -73,7 +73,7 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionCreateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -129,7 +129,7 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionRetrieveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -145,11 +145,13 @@ final class SessionsRawService implements SessionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.retrieve',
-                route: '/v1/sessions/{session_id}',
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.retrieve',
+                    route: '/v1/sessions/{session_id}',
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: BetaManagedAgentsSession::class,
         );
     }
@@ -182,7 +184,7 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionUpdateParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $header_params = [
             'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
@@ -203,11 +205,13 @@ final class SessionsRawService implements SessionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.update',
-                route: '/v1/sessions/{session_id}',
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.update',
+                    route: '/v1/sessions/{session_id}',
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: BetaManagedAgentsSession::class,
         );
     }
@@ -246,7 +250,7 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionListParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
         $query_params = array_flip(
             [
@@ -296,25 +300,27 @@ final class SessionsRawService implements SessionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.list',
-                route: '/v1/sessions',
-                query: [
-                    'agent_id',
-                    'agent_version',
-                    'created_at[gt]',
-                    'created_at[gte]',
-                    'created_at[lt]',
-                    'created_at[lte]',
-                    'deployment_id',
-                    'include_archived',
-                    'limit',
-                    'memory_store_id',
-                    'order',
-                    'page',
-                    'statuses',
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.list',
+                    route: '/v1/sessions',
+                    query: [
+                        'agent_id',
+                        'agent_version',
+                        'created_at[gt]',
+                        'created_at[gte]',
+                        'created_at[lt]',
+                        'created_at[lte]',
+                        'deployment_id',
+                        'include_archived',
+                        'limit',
+                        'memory_store_id',
+                        'order',
+                        'page',
+                        'statuses',
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsSession::class,
             page: BidirectionalPageCursor::class,
         );
@@ -342,7 +348,7 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionDeleteParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -358,11 +364,13 @@ final class SessionsRawService implements SessionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.delete',
-                route: '/v1/sessions/{session_id}',
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.delete',
+                    route: '/v1/sessions/{session_id}',
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: BetaManagedAgentsDeletedSession::class,
         );
     }
@@ -389,7 +397,7 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionArchiveParams::parseRequest(
             $params,
-            $requestOptions,
+            $requestOptions
         );
 
         // @phpstan-ignore-next-line return.type
@@ -405,11 +413,13 @@ final class SessionsRawService implements SessionsRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.archive',
-                route: '/v1/sessions/{session_id}/archive',
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.archive',
+                    route: '/v1/sessions/{session_id}/archive',
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: BetaManagedAgentsSession::class,
         );
     }

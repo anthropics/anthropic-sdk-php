@@ -66,20 +66,23 @@ final class BetaThinkingConfigParam implements ConverterSource
     ): BetaThinkingConfigEnabled|BetaThinkingConfigDisabled|BetaThinkingConfigBetweenTools|BetaThinkingConfigAdaptive {
         return match ($type) {
             Type::ENABLED, 'enabled' => BetaThinkingConfigEnabled::with(
-                budgetTokens: $budgetTokens ?? throw new \ArgumentCountError('$budgetTokens is required'),
+                budgetTokens: $budgetTokens ?? throw new \ArgumentCountError(
+                    '$budgetTokens is required'
+                ),
                 blockBinding: $blockBinding,
                 // @phpstan-ignore argument.type
                 display: $display,
             ),
             Type::DISABLED, 'disabled' => BetaThinkingConfigDisabled::with(),
-            Type::BETWEEN_TOOLS, 'between_tools' => BetaThinkingConfigBetweenTools::with(
-            ),
+            Type::BETWEEN_TOOLS, 'between_tools' => BetaThinkingConfigBetweenTools::with(),
             Type::ADAPTIVE, 'adaptive' => BetaThinkingConfigAdaptive::with(
                 blockBinding: $blockBinding,
                 // @phpstan-ignore argument.type
                 display: $display,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }
