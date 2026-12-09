@@ -16,6 +16,7 @@ use Anthropic\Core\Conversion\DumpState;
 use Anthropic\Core\Conversion\ListOf;
 use Anthropic\Core\Conversion\MapOf;
 use Anthropic\Core\Conversion\UnionOf;
+use Anthropic\Core\Util;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -640,6 +641,43 @@ class ModelTest extends TestCase
         foreach ($cases as $name => [$type, $value, $sent]) {
             $this->assertSame($sent, Conversion::dump($type, value: $value), $name);
         }
+    }
+
+    #[Test]
+    public function testReceivedObjectReadsAsAnArrayAndIsSentBackAsAnObject(): void
+    {
+        $json = '{"name":"k","collar":{"tag":{"a":{},"b":[],"c":[{},[]]}},"extra":{"0":{"0":1}}}';
+        $kennel = Conversion::coerce(Kennel::class, value: Util::decodeJson($json));
+
+        $this->assertInstanceOf(Kennel::class, $kennel);
+        $this->assertSame(['a' => [], 'b' => [], 'c' => [[], []]], $kennel->collar['tag'] ?? null);
+        $this->assertSame([[1]], $kennel['extra']);
+        $this->assertSame($json, json_encode($kennel));
+        $this->assertSame($json, json_encode(Conversion::dump(Kennel::class, value: $kennel->jsonSerialize())));
+    }
+
+    #[Test]
+    public function testEditedValueIsSentInPlaceOfTheReceivedOne(): void
+    {
+        $kennel = Conversion::coerce(Kennel::class, value: Util::decodeJson('{"name":"k","kept":{},"edited":{},"removed":{}}'));
+
+        $this->assertInstanceOf(Kennel::class, $kennel);
+        $kennel['edited'] = [];
+        unset($kennel['removed']);
+
+        $this->assertSame('{"name":"k","kept":{},"edited":[]}', json_encode($kennel));
+    }
+
+    #[Test]
+    public function testSendingLeavesAReferencedValueAnArray(): void
+    {
+        $kennel = Conversion::coerce(Kennel::class, value: Util::decodeJson('{"name":"k","extra":{}}'));
+
+        $this->assertInstanceOf(Kennel::class, $kennel);
+        $extra = &$kennel['extra'];
+
+        $this->assertSame('{"name":"k","extra":{}}', json_encode($kennel));
+        $this->assertSame([], $extra);
     }
 
     #[Test]

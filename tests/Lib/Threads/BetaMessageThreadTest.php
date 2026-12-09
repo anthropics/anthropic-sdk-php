@@ -152,6 +152,33 @@ final class BetaMessageThreadTest extends TestCase
     }
 
     #[Test]
+    public function testStagingACopyOfAReplyWithAnEmptyObjectIsANoOp(): void
+    {
+        $block = static fn (mixed $options): array => ['type' => 'tool_use', 'id' => 'toolu_1', 'input' => ['options' => $options], 'name' => 'get_weather'];
+        $this->respond(self::json(200, self::message('msg_1', [$block(new \stdClass)], 'tool_use')), $this->reply('msg_2', 'Two'));
+        $thread = $this->newThread();
+        $thread->send(self::HI);
+
+        $thread->send([['role' => 'assistant', 'content' => [$block([])]], self::MORE]);
+
+        $this->assertSame([self::MORE], $this->body(1)['messages']);
+    }
+
+    #[Test]
+    public function testAHistoryWithACopyOfAReplyWithAnEmptyObjectKeepsTheThread(): void
+    {
+        $block = static fn (mixed $options): array => ['type' => 'tool_use', 'id' => 'toolu_1', 'input' => ['options' => $options], 'name' => 'get_weather'];
+        $this->respond(self::json(200, self::message('msg_1', [$block(new \stdClass)], 'tool_use')), $this->reply('msg_2', 'Two'));
+        $thread = $this->newThread();
+        $thread->send(self::HI);
+
+        $thread->setMessages([self::HI, ['role' => 'assistant', 'content' => [$block([])]], self::MORE]);
+        $thread->send();
+
+        $this->assertSame([self::MORE], $this->body(1)['messages']);
+    }
+
+    #[Test]
     public function testTheReplyAppendedAfterAnotherMessageIsStaged(): void
     {
         $this->respond($this->reply('msg_1', 'One'), $this->reply('msg_2', 'Two'));

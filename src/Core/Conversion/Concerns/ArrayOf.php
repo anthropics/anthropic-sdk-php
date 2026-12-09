@@ -9,6 +9,7 @@ use Anthropic\Core\Conversion\CoerceState;
 use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 use Anthropic\Core\Conversion\DumpState;
+use Anthropic\Core\JsonObject;
 
 /**
  * @internal
@@ -32,6 +33,12 @@ trait ArrayOf
 
     public function coerce(mixed $value, CoerceState $state): mixed
     {
+        if ($value instanceof JsonObject) {
+            $coerced = (array) $this->coerce((array) $value, state: $state);
+
+            // An empty map is already sent as `{}`.
+            return empty($coerced) ? $coerced : new JsonObject($coerced);
+        }
         if (!is_array($value)) {
             return $value;
         }

@@ -9,6 +9,7 @@ use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion;
 use Anthropic\Core\Conversion\Contracts\Converter;
+use Anthropic\Core\JsonObject;
 
 /**
  * @internal
@@ -52,6 +53,7 @@ final class ModelOf implements Converter
             return $value;
         }
 
+        $value = $value instanceof JsonObject ? (array) $value : $value;
         if (!is_array($value) || (!empty($value) && array_is_list($value))) {
             ++$state->no;
 
@@ -101,7 +103,7 @@ final class ModelOf implements Converter
     {
         $isModel = $value instanceof BaseModel;
         if ($isModel) {
-            $value = $value->toProperties();
+            $value = $value->toSend();
         }
 
         if (is_array($value) && (empty($value) || !array_is_list($value))) {

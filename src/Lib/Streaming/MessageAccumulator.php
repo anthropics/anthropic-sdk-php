@@ -6,6 +6,7 @@ namespace Anthropic\Lib\Streaming;
 
 use Anthropic\Beta\Messages\BetaMessage;
 use Anthropic\Core\Conversion;
+use Anthropic\Core\Util;
 use Anthropic\Messages\Message;
 
 /**
@@ -125,7 +126,7 @@ final class MessageAccumulator
             foreach ($this->inputBuffers as $index => $buffer) {
                 // an incomplete buffer (stream still mid-block) decodes to
                 // null and the start event's placeholder stays
-                $decoded = json_decode($buffer, associative: true);
+                $decoded = self::decodeInput($buffer);
                 $block = $content[$index] ?? null;
                 if (!is_null($decoded) && is_array($block)) {
                     $block['input'] = $decoded;
@@ -140,7 +141,7 @@ final class MessageAccumulator
             $snapshot['content'] = $content;
         }
 
-        $message = Conversion::coerce($this->convert, value: $snapshot);
+        $message = Conversion::coerce($this->convert, value: Util::keepObjects($snapshot));
         assert($message instanceof Message || $message instanceof BetaMessage);
 
         return $message;
@@ -292,7 +293,7 @@ final class MessageAccumulator
         }
         unset($this->inputBuffers[$index]);
 
-        $decoded = json_decode($buffer, associative: true);
+        $decoded = self::decodeInput($buffer);
         if (is_null($decoded)) {
             // a block cut open by a refusal can complete with an incomplete
             // buffer; the start event's placeholder stays
@@ -314,6 +315,15 @@ final class MessageAccumulator
             $snapshot['content'] = $content;
         }
         $this->snapshot = $snapshot;
+    }
+
+    private static function decodeInput(string $buffer): mixed
+    {
+        try {
+            return Util::decodeJson($buffer);
+        } catch (\JsonException) {
+            return null;
+        }
     }
 
     private static function str(mixed $value): string

@@ -616,7 +616,23 @@ final class Util
 
     public static function decodeJson(string $json): mixed
     {
-        return json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
+        // The fallback reports invalid JSON, and reads keys that start with a NUL byte, which PHP objects can't hold.
+        return self::keepObjects(json_decode($json)) ?? json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public static function keepObjects(mixed $value): mixed
+    {
+        if (!is_array($value) && !$value instanceof \stdClass) {
+            return $value;
+        }
+        $array = array_map(self::keepObjects(...), array: (array) $value);
+
+        return is_object($value) && array_is_list($array) ? new JsonObject($array) : $array;
+    }
+
+    public static function plainArrays(mixed $value): mixed
+    {
+        return is_array($value) || $value instanceof JsonObject ? array_map(self::plainArrays(...), array: (array) $value) : $value;
     }
 
     public static function decodeContent(

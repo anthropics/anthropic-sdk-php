@@ -46,15 +46,21 @@ final class Conversion
             }
 
             $acc = get_object_vars($value);
+            $dumped = self::dump_unknown($acc, state: $state);
 
-            return empty($acc) ? (object) $acc : self::dump_unknown($acc, state: $state);
+            return is_array($dumped) && array_is_list($dumped) ? (object) $dumped : $dumped;
         }
 
         return $value;
     }
 
-    public static function coerce(Converter|ConverterSource|string $target, mixed $value, CoerceState $state = new CoerceState): mixed
+    public static function coerce(Converter|ConverterSource|string $target, mixed $value, ?CoerceState $state = null): mixed
     {
+        // Only the outermost call has no state, and its result goes to the caller.
+        if (is_null($state)) {
+            return Util::plainArrays(self::coerce($target, value: $value, state: new CoerceState));
+        }
+
         if ($value instanceof $target && !$value instanceof \BackedEnum) {
             ++$state->yes;
 

@@ -547,7 +547,7 @@ class APIStatusException extends APIException
         }
 
         try {
-            return Util::decodeJson($body);
+            return json_decode($body, associative: true, flags: JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
             return '' == $body ? null : $body;
         }

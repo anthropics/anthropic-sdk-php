@@ -284,7 +284,7 @@ final class BetaMessageThread
 
         $sent = array_map(self::messageParam(...), $this->stored);
         $given = array_slice(array_map(self::messageParam(...), $messages), 0, count($sent));
-        if ($given !== $sent && self::json($given) !== self::json($sent)) {
+        if ($given !== $sent && !self::sameJson($given, $sent)) {
             $this->stored = [];
             $this->startNewThread();
         }
@@ -346,7 +346,7 @@ final class BetaMessageThread
      */
     public static function sameMessage(array|BaseModel $message, array|BaseModel $other): bool
     {
-        return self::json($message) === self::json($other);
+        return self::sameJson($message, $other);
     }
 
     /**
@@ -791,6 +791,14 @@ final class BetaMessageThread
 
         // @phpstan-ignore return.type
         return is_array($messages) && array_is_list($messages) ? $messages : [$messages];
+    }
+
+    /**
+     * Compared as arrays, because a caller's copy of a reply has `[]` where the reply has `{}`.
+     */
+    private static function sameJson(mixed $value, mixed $other): bool
+    {
+        return json_decode(self::json($value), associative: true) === json_decode(self::json($other), associative: true);
     }
 
     private static function json(mixed $value): string
