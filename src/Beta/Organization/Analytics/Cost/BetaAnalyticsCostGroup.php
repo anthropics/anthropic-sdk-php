@@ -17,6 +17,7 @@ use Anthropic\Beta\Organization\Analytics\AnalyticsServiceTier;
 use Anthropic\Beta\Organization\Analytics\AnalyticsSpeed;
 use Anthropic\Beta\Organization\Analytics\AnalyticsTokenType;
 use Anthropic\Beta\Organization\Analytics\AnalyticsUsageCostInferenceGeo;
+use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
@@ -51,6 +52,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   tokenType: null|AnalyticsTokenType|value-of<AnalyticsTokenType>,
  *   userProfileID: string|null,
  *   workspaceID: string|null,
+ *   claudeProjectID?: string|null,
  * }
  */
 final class BetaAnalyticsCostGroup implements BaseModel
@@ -209,6 +211,12 @@ final class BetaAnalyticsCostGroup implements BaseModel
     public ?string $workspaceID;
 
     /**
+     * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...`), never the Project name. Claude Enterprise organizations only: where the organization can't use this dimension, rows leave the field out, and a request that groups or filters by it gets a 400. Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project, for products that do not record a Project, and for usage from before Project IDs were captured. Grouping by it cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped by it alone (on `/cost`, `cost_type` and `token_type` don't count as other dimensions), the date range may span at most 3 days with `time_bucket_width` "1h" and at most 6 hours with "1m"; a parent organization's API key can group by it only with daily buckets or none. Grouping by it with any other dimension needs daily buckets or none, an `ending_at`, and a date range of at most 3 days; a parent organization's API key can't group that way.
+     */
+    #[Optional('claude_project_id', nullable: true)]
+    public ?string $claudeProjectID;
+
+    /**
      * `new BetaAnalyticsCostGroup()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -310,6 +318,7 @@ final class BetaAnalyticsCostGroup implements BaseModel
         AnalyticsTokenType|string|null $tokenType,
         ?string $userProfileID,
         ?string $workspaceID,
+        ?string $claudeProjectID = null,
     ): self {
         $self = new self;
 
@@ -335,6 +344,8 @@ final class BetaAnalyticsCostGroup implements BaseModel
         $self['tokenType'] = $tokenType;
         $self['userProfileID'] = $userProfileID;
         $self['workspaceID'] = $workspaceID;
+
+        null !== $claudeProjectID && $self['claudeProjectID'] = $claudeProjectID;
 
         return $self;
     }
@@ -603,6 +614,17 @@ final class BetaAnalyticsCostGroup implements BaseModel
     {
         $self = clone $this;
         $self['workspaceID'] = $workspaceID;
+
+        return $self;
+    }
+
+    /**
+     * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...`), never the Project name. Claude Enterprise organizations only: where the organization can't use this dimension, rows leave the field out, and a request that groups or filters by it gets a 400. Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project, for products that do not record a Project, and for usage from before Project IDs were captured. Grouping by it cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped by it alone (on `/cost`, `cost_type` and `token_type` don't count as other dimensions), the date range may span at most 3 days with `time_bucket_width` "1h" and at most 6 hours with "1m"; a parent organization's API key can group by it only with daily buckets or none. Grouping by it with any other dimension needs daily buckets or none, an `ending_at`, and a date range of at most 3 days; a parent organization's API key can't group that way.
+     */
+    public function withClaudeProjectID(?string $claudeProjectID): self
+    {
+        $self = clone $this;
+        $self['claudeProjectID'] = $claudeProjectID;
 
         return $self;
     }

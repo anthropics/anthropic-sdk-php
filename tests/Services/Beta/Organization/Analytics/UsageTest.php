@@ -66,6 +66,7 @@ final class UsageTest extends TestCase
             actorTypes: [AnalyticsActorType::SERVICE_ACCOUNT_ACTOR],
             agentIDs: ['agent_01VHd3EAGJ6PLkP9LM7DDu3f'],
             apiKeyIDs: ['apikey_01BcDeFgHjKmNpQrStUvWxYz'],
+            claudeProjectIDs: ['claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH'],
             claudeTagCategories: [AnalyticsClaudeTagCategory::ENGAGED],
             claudeTagUserIDs: ['U0123ABCDEF'],
             contextWindows: [AnalyticsContextWindow::FROM_0_TO_200K],

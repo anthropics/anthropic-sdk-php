@@ -45,6 +45,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   actorTypes?: list<AnalyticsActorType|value-of<AnalyticsActorType>>|null,
  *   agentIDs?: list<string>|null,
  *   apiKeyIDs?: list<string>|null,
+ *   claudeProjectIDs?: list<string>|null,
  *   claudeTagCategories?: list<AnalyticsClaudeTagCategory|value-of<AnalyticsClaudeTagCategory>>|null,
  *   claudeTagUserIDs?: list<string>|null,
  *   contextWindows?: list<AnalyticsContextWindow|value-of<AnalyticsContextWindow>>|null,
@@ -115,6 +116,14 @@ final class CostListParams implements BaseModel
      */
     #[Optional(list: 'string', nullable: true)]
     public ?array $apiKeyIDs;
+
+    /**
+     * Filter to usage in specific claude.ai Projects, by Project ID (for example `claude_proj_...`), matched exactly. Usage outside a Project never matches. Use `group_by[]=claude_project_id` to break out per-Project values.
+     *
+     * @var list<string>|null $claudeProjectIDs
+     */
+    #[Optional(list: 'string', nullable: true)]
+    public ?array $claudeProjectIDs;
 
     /**
      * Filter to Claude Tag (Claude in Slack) usage in specific spend categories. Usage with no category never matches. Use `group_by[]=claude_tag_category` to break out per-category values.
@@ -336,6 +345,7 @@ final class CostListParams implements BaseModel
      * @param list<AnalyticsActorType|value-of<AnalyticsActorType>>|null $actorTypes
      * @param list<string>|null $agentIDs
      * @param list<string>|null $apiKeyIDs
+     * @param list<string>|null $claudeProjectIDs
      * @param list<AnalyticsClaudeTagCategory|value-of<AnalyticsClaudeTagCategory>>|null $claudeTagCategories
      * @param list<string>|null $claudeTagUserIDs
      * @param list<AnalyticsContextWindow|value-of<AnalyticsContextWindow>>|null $contextWindows
@@ -364,6 +374,7 @@ final class CostListParams implements BaseModel
         ?array $actorTypes = null,
         ?array $agentIDs = null,
         ?array $apiKeyIDs = null,
+        ?array $claudeProjectIDs = null,
         ?array $claudeTagCategories = null,
         ?array $claudeTagUserIDs = null,
         ?array $contextWindows = null,
@@ -398,6 +409,7 @@ final class CostListParams implements BaseModel
         null !== $actorTypes && $self['actorTypes'] = $actorTypes;
         null !== $agentIDs && $self['agentIDs'] = $agentIDs;
         null !== $apiKeyIDs && $self['apiKeyIDs'] = $apiKeyIDs;
+        null !== $claudeProjectIDs && $self['claudeProjectIDs'] = $claudeProjectIDs;
         null !== $claudeTagCategories && $self['claudeTagCategories'] = $claudeTagCategories;
         null !== $claudeTagUserIDs && $self['claudeTagUserIDs'] = $claudeTagUserIDs;
         null !== $contextWindows && $self['contextWindows'] = $contextWindows;
@@ -486,6 +498,19 @@ final class CostListParams implements BaseModel
     {
         $self = clone $this;
         $self['apiKeyIDs'] = $apiKeyIDs;
+
+        return $self;
+    }
+
+    /**
+     * Filter to usage in specific claude.ai Projects, by Project ID (for example `claude_proj_...`), matched exactly. Usage outside a Project never matches. Use `group_by[]=claude_project_id` to break out per-Project values.
+     *
+     * @param list<string>|null $claudeProjectIDs
+     */
+    public function withClaudeProjectIDs(?array $claudeProjectIDs): self
+    {
+        $self = clone $this;
+        $self['claudeProjectIDs'] = $claudeProjectIDs;
 
         return $self;
     }
