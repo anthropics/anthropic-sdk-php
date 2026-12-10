@@ -168,9 +168,7 @@ trait StructuredOutputModelTrait
             }
 
             // Determine the target class for hydration
-            $targetClass = self::resolveTargetClass($property);
-
-            if (null !== $targetClass && is_array($value)) {
+            if (is_array($value) && null !== ($targetClass = self::resolveTargetClass($property))) {
                 // Check if it's a nested object (associative array) or array of objects (sequential array)
                 $propertyType = $property->getType();
                 $isArray = $propertyType instanceof \ReflectionNamedType && 'array' === $propertyType->getName();

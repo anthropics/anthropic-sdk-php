@@ -546,6 +546,27 @@ class StructuredOutputTest extends TestCase
     }
 
     #[Test]
+    public function testParseDoesNotAskTheAutoloadersAboutScalarValues(): void
+    {
+        $asked = [];
+        $autoloader = static function (string $class) use (&$asked): void {
+            $asked[] = $class;
+        };
+        spl_autoload_register($autoloader);
+
+        try {
+            $nested = ModelWithNestedObject::fromArray(['name' => 'Alice', 'address' => ['street' => '123 Main St', 'city' => 'San Francisco', 'country' => 'USA']]);
+            $list = ModelWithArrayOfObjects::fromArray(['name' => 'Bob', 'skills' => [['name' => 'PHP', 'level' => 'expert']]]);
+        } finally {
+            spl_autoload_unregister($autoloader);
+        }
+
+        $this->assertSame([], $asked);
+        $this->assertSame('San Francisco', $nested->address->city);
+        $this->assertSame('PHP', $list->skills[0]->name);
+    }
+
+    #[Test]
     public function testModelSerializesToJson(): void
     {
         $data = [
