@@ -13,7 +13,9 @@ use Anthropic\Core\Conversion\ConstantOf;
  * Confirmation that a destination was deleted.
  *
  * @phpstan-type DeletedTelemetryDestinationShape = array{
- *   id: string, type: 'telemetry_destination_deleted'
+ *   id: string,
+ *   telemetryDestinationID: string,
+ *   type: 'telemetry_destination_deleted',
  * }
  */
 final class DeletedTelemetryDestination implements BaseModel
@@ -26,23 +28,33 @@ final class DeletedTelemetryDestination implements BaseModel
     public string $type = 'telemetry_destination_deleted';
 
     /**
+     * @deprecated Use `telemetry_destination_id` instead; `id` always has the same value.
+     *
      * ID of the deleted destination (`tdst_...`).
      */
     #[Required]
     public string $id;
 
     /**
+     * ID of the deleted destination (`tdst_...`).
+     */
+    #[Required('telemetry_destination_id')]
+    public string $telemetryDestinationID;
+
+    /**
      * `new DeletedTelemetryDestination()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * DeletedTelemetryDestination::with(id: ...)
+     * DeletedTelemetryDestination::with(id: ..., telemetryDestinationID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new DeletedTelemetryDestination())->withID(...)
+     * (new DeletedTelemetryDestination())
+     *   ->withID(...)
+     *   ->withTelemetryDestinationID(...)
      * ```
      */
     public function __construct()
@@ -55,11 +67,14 @@ final class DeletedTelemetryDestination implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
-    {
+    public static function with(
+        string $id,
+        string $telemetryDestinationID,
+    ): self {
         $self = new self;
 
         $self['id'] = $id;
+        $self['telemetryDestinationID'] = $telemetryDestinationID;
 
         return $self;
     }
@@ -71,6 +86,18 @@ final class DeletedTelemetryDestination implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the deleted destination (`tdst_...`).
+     */
+    public function withTelemetryDestinationID(
+        string $telemetryDestinationID
+    ): self {
+        $self = clone $this;
+        $self['telemetryDestinationID'] = $telemetryDestinationID;
 
         return $self;
     }
