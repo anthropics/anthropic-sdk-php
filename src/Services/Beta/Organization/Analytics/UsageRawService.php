@@ -18,6 +18,7 @@ use Anthropic\Beta\Organization\Analytics\Usage\BetaAnalyticsUsageGroupBy;
 use Anthropic\Beta\Organization\Analytics\Usage\BetaAnalyticsUsageItem;
 use Anthropic\Beta\Organization\Analytics\Usage\BetaAnalyticsUsageOrderBy;
 use Anthropic\Beta\Organization\Analytics\Usage\UsageListParams;
+use Anthropic\Beta\Organization\Analytics\Usage\UsageListParams\Tags;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
@@ -28,6 +29,7 @@ use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Organization\Analytics\UsageRawContract;
 
 /**
+ * @phpstan-import-type TagsShape from \Anthropic\Beta\Organization\Analytics\Usage\UsageListParams\Tags
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
  */
 final class UsageRawService implements UsageRawContract
@@ -71,7 +73,7 @@ final class UsageRawService implements UsageRawContract
      *   endingAt?: \DateTimeInterface|null,
      *   environmentIDs?: list<string>|null,
      *   excludeDeletedUsers?: bool,
-     *   groupBy?: list<BetaAnalyticsUsageGroupBy|value-of<BetaAnalyticsUsageGroupBy>>|null,
+     *   groupBy?: list<string|BetaAnalyticsUsageGroupBy|value-of<BetaAnalyticsUsageGroupBy>>|null,
      *   inferenceGeos?: list<AnalyticsInferenceGeoFilter|value-of<AnalyticsInferenceGeoFilter>>|null,
      *   limit?: int,
      *   models?: list<string>|null,
@@ -85,6 +87,7 @@ final class UsageRawService implements UsageRawContract
      *   sessionIDs?: list<string>|null,
      *   slackChannelIDs?: list<string>|null,
      *   speeds?: list<AnalyticsSpeed|value-of<AnalyticsSpeed>>|null,
+     *   tags?: Tags|TagsShape,
      *   timeBucketWidth?: AnalyticsTimeBucketWidth|value-of<AnalyticsTimeBucketWidth>|null,
      *   userProfileIDs?: list<string>|null,
      *   workspaceIDs?: list<string>|null,
@@ -133,6 +136,7 @@ final class UsageRawService implements UsageRawContract
                 'sessionIDs',
                 'slackChannelIDs',
                 'speeds',
+                'tags',
                 'timeBucketWidth',
                 'userProfileIDs',
                 'workspaceIDs',
@@ -218,6 +222,7 @@ final class UsageRawService implements UsageRawContract
                         'slack_channel_ids',
                         'speeds',
                         'starting_at',
+                        'tags',
                         'time_bucket_width',
                         'user_profile_ids',
                         'workspace_ids',

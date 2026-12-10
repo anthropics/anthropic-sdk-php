@@ -14,6 +14,7 @@ use Anthropic\Beta\Organization\Analytics\AnalyticsSpeed;
 use Anthropic\Beta\Organization\Analytics\AnalyticsTimeBucketWidth;
 use Anthropic\Beta\Organization\Analytics\AnalyticsUsageCostProductFilter;
 use Anthropic\Beta\Organization\Analytics\AnalyticsUsageCostSortOrder;
+use Anthropic\Beta\Organization\Analytics\Cost\CostListParams\Tags;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
@@ -39,6 +40,8 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * @see Anthropic\Services\Beta\Organization\Analytics\CostService::list()
  *
+ * @phpstan-import-type TagsShape from \Anthropic\Beta\Organization\Analytics\Cost\CostListParams\Tags
+ *
  * @phpstan-type CostListParamsShape = array{
  *   startingAt: \DateTimeInterface,
  *   actorIDs?: list<string>|null,
@@ -53,7 +56,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   endingAt?: \DateTimeInterface|null,
  *   environmentIDs?: list<string>|null,
  *   excludeDeletedUsers?: bool|null,
- *   groupBy?: list<BetaAnalyticsCostGroupBy|value-of<BetaAnalyticsCostGroupBy>>|null,
+ *   groupBy?: list<string|BetaAnalyticsCostGroupBy|value-of<BetaAnalyticsCostGroupBy>>|null,
  *   inferenceGeos?: list<AnalyticsInferenceGeoFilter|value-of<AnalyticsInferenceGeoFilter>>|null,
  *   limit?: int|null,
  *   models?: list<string>|null,
@@ -67,6 +70,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   sessionIDs?: list<string>|null,
  *   slackChannelIDs?: list<string>|null,
  *   speeds?: list<AnalyticsSpeed|value-of<AnalyticsSpeed>>|null,
+ *   tags?: null|Tags|TagsShape,
  *   timeBucketWidth?: null|AnalyticsTimeBucketWidth|value-of<AnalyticsTimeBucketWidth>,
  *   userProfileIDs?: list<string>|null,
  *   workspaceIDs?: list<string>|null,
@@ -118,7 +122,7 @@ final class CostListParams implements BaseModel
     public ?array $apiKeyIDs;
 
     /**
-     * Filter to usage in specific claude.ai Projects, by Project ID (for example `claude_proj_...`), matched exactly. Usage outside a Project never matches. Use `group_by[]=claude_project_id` to break out per-Project values.
+     * Filter to usage in specific claude.ai Projects, by Project ID (for example `claude_proj_...` or `chan_...`), matched exactly. Usage outside a Project never matches. Use `group_by[]=claude_project_id` to break out per-Project values.
      *
      * @var list<string>|null $claudeProjectIDs
      */
@@ -158,7 +162,7 @@ final class CostListParams implements BaseModel
     public ?array $deploymentIDs;
 
     /**
-     * End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days.
+     * End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a Project tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field.
      */
     #[Optional(nullable: true)]
     public ?\DateTimeInterface $endingAt;
@@ -178,9 +182,9 @@ final class CostListParams implements BaseModel
     public ?bool $excludeDeletedUsers;
 
     /**
-     * Dimensions to break cost out by (at most 5, not counting `cost_type` and `token_type`): one row per combination of their values with cost in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. `cost_type` and `token_type` do not count toward `limit`: `cost_type` returns one row per cost component (tokens, web search, code execution, and `session_usage`, Claude Managed Agents session time); `token_type` returns one row per token type, each with `cost_type: "tokens"`; combining both returns the per-token-type rows plus the web-search, code-execution and session-usage rows. When omitted, a single row aggregates the whole range.
+     * Dimensions to break cost out by (at most 5, not counting `cost_type` and `token_type`): one row per combination of their values with cost in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. `cost_type` and `token_type` do not count toward `limit`: `cost_type` returns one row per cost component (tokens, web search, code execution, and `session_usage`, Claude Managed Agents session time); `token_type` returns one row per token type, each with `cost_type: "tokens"`; combining both returns the per-token-type rows plus the web-search, code-execution and session-usage rows. When omitted, a single row aggregates the whole range. Also takes up to 5 claude.ai Project tags, as `tags.claude_project[<key>]`, such as `tags.claude_project[cost_code]`; these don't count toward the 5 dimensions. With `time_bucket_width` "1h" or "1m" it takes only 1 tag. Grouping by a tag has the date-range limits given on the `claude_project_id` row field, and cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. For a parent organization's API key, or where the organization can't use Project tags, a request that groups by one gets a 400.
      *
-     * @var list<value-of<BetaAnalyticsCostGroupBy>>|null $groupBy
+     * @var list<string|value-of<BetaAnalyticsCostGroupBy>>|null $groupBy
      */
     #[Optional(list: BetaAnalyticsCostGroupBy::class, nullable: true)]
     public ?array $groupBy;
@@ -286,7 +290,13 @@ final class CostListParams implements BaseModel
     public ?array $speeds;
 
     /**
-     * Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
+     * Filters by the tags of the claude.ai Project the usage ran in, such as `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and different keys combine with AND. An empty value matches usage with no value for that key. A request may hold at most 20 values across all keys. A filter's keys and values are part of the URL, so they can appear in request logs. For a parent organization's API key, or where the organization can't use Project tags, a request with this filter gets a 400.
+     */
+    #[Optional]
+    public ?Tags $tags;
+
+    /**
+     * Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours, or 6 hours when `group_by[]` has `claude_project_id` or a Project tag. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
      *
      * @var value-of<AnalyticsTimeBucketWidth>|null $timeBucketWidth
      */
@@ -351,7 +361,7 @@ final class CostListParams implements BaseModel
      * @param list<AnalyticsContextWindow|value-of<AnalyticsContextWindow>>|null $contextWindows
      * @param list<string>|null $deploymentIDs
      * @param list<string>|null $environmentIDs
-     * @param list<BetaAnalyticsCostGroupBy|value-of<BetaAnalyticsCostGroupBy>>|null $groupBy
+     * @param list<string|BetaAnalyticsCostGroupBy|value-of<BetaAnalyticsCostGroupBy>>|null $groupBy
      * @param list<AnalyticsInferenceGeoFilter|value-of<AnalyticsInferenceGeoFilter>>|null $inferenceGeos
      * @param list<string>|null $models
      * @param AnalyticsUsageCostSortOrder|value-of<AnalyticsUsageCostSortOrder>|null $order
@@ -363,6 +373,7 @@ final class CostListParams implements BaseModel
      * @param list<string>|null $sessionIDs
      * @param list<string>|null $slackChannelIDs
      * @param list<AnalyticsSpeed|value-of<AnalyticsSpeed>>|null $speeds
+     * @param Tags|TagsShape|null $tags
      * @param AnalyticsTimeBucketWidth|value-of<AnalyticsTimeBucketWidth>|null $timeBucketWidth
      * @param list<string>|null $userProfileIDs
      * @param list<string>|null $workspaceIDs
@@ -396,6 +407,7 @@ final class CostListParams implements BaseModel
         ?array $sessionIDs = null,
         ?array $slackChannelIDs = null,
         ?array $speeds = null,
+        Tags|array|null $tags = null,
         AnalyticsTimeBucketWidth|string|null $timeBucketWidth = null,
         ?array $userProfileIDs = null,
         ?array $workspaceIDs = null,
@@ -431,6 +443,7 @@ final class CostListParams implements BaseModel
         null !== $sessionIDs && $self['sessionIDs'] = $sessionIDs;
         null !== $slackChannelIDs && $self['slackChannelIDs'] = $slackChannelIDs;
         null !== $speeds && $self['speeds'] = $speeds;
+        null !== $tags && $self['tags'] = $tags;
         null !== $timeBucketWidth && $self['timeBucketWidth'] = $timeBucketWidth;
         null !== $userProfileIDs && $self['userProfileIDs'] = $userProfileIDs;
         null !== $workspaceIDs && $self['workspaceIDs'] = $workspaceIDs;
@@ -503,7 +516,7 @@ final class CostListParams implements BaseModel
     }
 
     /**
-     * Filter to usage in specific claude.ai Projects, by Project ID (for example `claude_proj_...`), matched exactly. Usage outside a Project never matches. Use `group_by[]=claude_project_id` to break out per-Project values.
+     * Filter to usage in specific claude.ai Projects, by Project ID (for example `claude_proj_...` or `chan_...`), matched exactly. Usage outside a Project never matches. Use `group_by[]=claude_project_id` to break out per-Project values.
      *
      * @param list<string>|null $claudeProjectIDs
      */
@@ -568,7 +581,7 @@ final class CostListParams implements BaseModel
     }
 
     /**
-     * End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days.
+     * End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a Project tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field.
      */
     public function withEndingAt(?\DateTimeInterface $endingAt): self
     {
@@ -603,9 +616,9 @@ final class CostListParams implements BaseModel
     }
 
     /**
-     * Dimensions to break cost out by (at most 5, not counting `cost_type` and `token_type`): one row per combination of their values with cost in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. `cost_type` and `token_type` do not count toward `limit`: `cost_type` returns one row per cost component (tokens, web search, code execution, and `session_usage`, Claude Managed Agents session time); `token_type` returns one row per token type, each with `cost_type: "tokens"`; combining both returns the per-token-type rows plus the web-search, code-execution and session-usage rows. When omitted, a single row aggregates the whole range.
+     * Dimensions to break cost out by (at most 5, not counting `cost_type` and `token_type`): one row per combination of their values with cost in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. `cost_type` and `token_type` do not count toward `limit`: `cost_type` returns one row per cost component (tokens, web search, code execution, and `session_usage`, Claude Managed Agents session time); `token_type` returns one row per token type, each with `cost_type: "tokens"`; combining both returns the per-token-type rows plus the web-search, code-execution and session-usage rows. When omitted, a single row aggregates the whole range. Also takes up to 5 claude.ai Project tags, as `tags.claude_project[<key>]`, such as `tags.claude_project[cost_code]`; these don't count toward the 5 dimensions. With `time_bucket_width` "1h" or "1m" it takes only 1 tag. Grouping by a tag has the date-range limits given on the `claude_project_id` row field, and cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. For a parent organization's API key, or where the organization can't use Project tags, a request that groups by one gets a 400.
      *
-     * @param list<BetaAnalyticsCostGroupBy|value-of<BetaAnalyticsCostGroupBy>>|null $groupBy
+     * @param list<string|BetaAnalyticsCostGroupBy|value-of<BetaAnalyticsCostGroupBy>>|null $groupBy
      */
     public function withGroupBy(?array $groupBy): self
     {
@@ -781,7 +794,20 @@ final class CostListParams implements BaseModel
     }
 
     /**
-     * Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
+     * Filters by the tags of the claude.ai Project the usage ran in, such as `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and different keys combine with AND. An empty value matches usage with no value for that key. A request may hold at most 20 values across all keys. A filter's keys and values are part of the URL, so they can appear in request logs. For a parent organization's API key, or where the organization can't use Project tags, a request with this filter gets a 400.
+     *
+     * @param Tags|TagsShape $tags
+     */
+    public function withTags(Tags|array $tags): self
+    {
+        $self = clone $this;
+        $self['tags'] = $tags;
+
+        return $self;
+    }
+
+    /**
+     * Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours, or 6 hours when `group_by[]` has `claude_project_id` or a Project tag. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
      *
      * @param AnalyticsTimeBucketWidth|value-of<AnalyticsTimeBucketWidth>|null $timeBucketWidth
      */

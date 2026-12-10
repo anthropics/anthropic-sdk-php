@@ -17,10 +17,10 @@ use Anthropic\Beta\Organization\Analytics\AnalyticsServiceTier;
 use Anthropic\Beta\Organization\Analytics\AnalyticsSpeed;
 use Anthropic\Beta\Organization\Analytics\AnalyticsTokenType;
 use Anthropic\Beta\Organization\Analytics\AnalyticsUsageCostInferenceGeo;
-use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\MapOf;
 
 /**
  * The dimension values one cost row is broken out by, including
@@ -34,6 +34,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   actorType: null|AnalyticsActorType|value-of<AnalyticsActorType>,
  *   agentID: string|null,
  *   apiKeyID: string|null,
+ *   claudeProjectID: string|null,
  *   claudeTagCategory: null|AnalyticsClaudeTagCategory|value-of<AnalyticsClaudeTagCategory>,
  *   claudeTagUserID: string|null,
  *   contextWindow: null|AnalyticsContextWindow|value-of<AnalyticsContextWindow>,
@@ -49,10 +50,10 @@ use Anthropic\Core\Contracts\BaseModel;
  *   sessionID: string|null,
  *   slackChannelID: string|null,
  *   speed: null|AnalyticsSpeed|value-of<AnalyticsSpeed>,
+ *   tags: array<string,array<string,string|null>>|null,
  *   tokenType: null|AnalyticsTokenType|value-of<AnalyticsTokenType>,
  *   userProfileID: string|null,
  *   workspaceID: string|null,
- *   claudeProjectID?: string|null,
  * }
  */
 final class BetaAnalyticsCostGroup implements BaseModel
@@ -87,6 +88,12 @@ final class BetaAnalyticsCostGroup implements BaseModel
      */
     #[Required('api_key_id')]
     public ?string $apiKeyID;
+
+    /**
+     * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...` or `chan_...`), never the Project name. Claude Enterprise organizations only: where the organization can't use this dimension, a request that groups or filters by it gets a 400. Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project, for products that do not record a Project, for most usage from before Project IDs were captured, and for some usage that had no Project assigned when it ran. Grouping by it cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped only by it, by Project tags, or by both (on `/cost`, `cost_type` and `token_type` don't count as other dimensions), the date range may span at most 3 days with `time_bucket_width` "1h" and at most 6 hours with "1m"; a parent organization's API key can group by it only with daily buckets or none, and can't group by a Project tag. Grouping by it or a Project tag with any other dimension needs daily buckets or none, an `ending_at`, and a date range of at most 3 days; a parent organization's API key can't group that way.
+     */
+    #[Required('claude_project_id')]
+    public ?string $claudeProjectID;
 
     /**
      * Claude Tag (Claude in Slack) spend category: `engaged` (a person addressed Claude in a channel or thread), `proactive` (Claude responded without being addressed), `scheduled` (a scheduled routine ran), `monitoring` (Claude watching a channel it was asked to monitor), or `dm` (direct messages with Claude). Populated only when `claude_tag_category` is in `group_by[]`; null for usage that is not Claude Tag. New categories may be added over time.
@@ -191,6 +198,14 @@ final class BetaAnalyticsCostGroup implements BaseModel
     public ?string $speed;
 
     /**
+     * The row's value for each tag in `group_by[]`, under its namespace, as in `{"claude_project": {"cost_code": "CC4410"}}`. A value is null for usage with no value for that key. Project tag keys match ignoring case, so a row's key can differ in case from the key you sent. Null unless a tag is in `group_by[]`.
+     *
+     * @var array<string,array<string,string|null>>|null $tags
+     */
+    #[Required(map: new MapOf('string', nullable: true))]
+    public ?array $tags;
+
+    /**
      * Token type when `cost_type` is `tokens`; null otherwise.
      *
      * @var value-of<AnalyticsTokenType>|null $tokenType
@@ -211,12 +226,6 @@ final class BetaAnalyticsCostGroup implements BaseModel
     public ?string $workspaceID;
 
     /**
-     * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...`), never the Project name. Claude Enterprise organizations only: where the organization can't use this dimension, rows leave the field out, and a request that groups or filters by it gets a 400. Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project, for products that do not record a Project, and for usage from before Project IDs were captured. Grouping by it cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped by it alone (on `/cost`, `cost_type` and `token_type` don't count as other dimensions), the date range may span at most 3 days with `time_bucket_width` "1h" and at most 6 hours with "1m"; a parent organization's API key can group by it only with daily buckets or none. Grouping by it with any other dimension needs daily buckets or none, an `ending_at`, and a date range of at most 3 days; a parent organization's API key can't group that way.
-     */
-    #[Optional('claude_project_id', nullable: true)]
-    public ?string $claudeProjectID;
-
-    /**
      * `new BetaAnalyticsCostGroup()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -226,6 +235,7 @@ final class BetaAnalyticsCostGroup implements BaseModel
      *   actorType: ...,
      *   agentID: ...,
      *   apiKeyID: ...,
+     *   claudeProjectID: ...,
      *   claudeTagCategory: ...,
      *   claudeTagUserID: ...,
      *   contextWindow: ...,
@@ -241,6 +251,7 @@ final class BetaAnalyticsCostGroup implements BaseModel
      *   sessionID: ...,
      *   slackChannelID: ...,
      *   speed: ...,
+     *   tags: ...,
      *   tokenType: ...,
      *   userProfileID: ...,
      *   workspaceID: ...,
@@ -255,6 +266,7 @@ final class BetaAnalyticsCostGroup implements BaseModel
      *   ->withActorType(...)
      *   ->withAgentID(...)
      *   ->withAPIKeyID(...)
+     *   ->withClaudeProjectID(...)
      *   ->withClaudeTagCategory(...)
      *   ->withClaudeTagUserID(...)
      *   ->withContextWindow(...)
@@ -270,6 +282,7 @@ final class BetaAnalyticsCostGroup implements BaseModel
      *   ->withSessionID(...)
      *   ->withSlackChannelID(...)
      *   ->withSpeed(...)
+     *   ->withTags(...)
      *   ->withTokenType(...)
      *   ->withUserProfileID(...)
      *   ->withWorkspaceID(...)
@@ -293,6 +306,7 @@ final class BetaAnalyticsCostGroup implements BaseModel
      * @param AnalyticsUsageCostInferenceGeo|value-of<AnalyticsUsageCostInferenceGeo>|null $inferenceGeo
      * @param AnalyticsServiceTier|value-of<AnalyticsServiceTier>|null $serviceTier
      * @param AnalyticsSpeed|value-of<AnalyticsSpeed>|null $speed
+     * @param array<string,array<string,string|null>>|null $tags
      * @param AnalyticsTokenType|value-of<AnalyticsTokenType>|null $tokenType
      */
     public static function with(
@@ -300,6 +314,7 @@ final class BetaAnalyticsCostGroup implements BaseModel
         AnalyticsActorType|string|null $actorType,
         ?string $agentID,
         ?string $apiKeyID,
+        ?string $claudeProjectID,
         AnalyticsClaudeTagCategory|string|null $claudeTagCategory,
         ?string $claudeTagUserID,
         AnalyticsContextWindow|string|null $contextWindow,
@@ -315,10 +330,10 @@ final class BetaAnalyticsCostGroup implements BaseModel
         ?string $sessionID,
         ?string $slackChannelID,
         AnalyticsSpeed|string|null $speed,
+        ?array $tags,
         AnalyticsTokenType|string|null $tokenType,
         ?string $userProfileID,
         ?string $workspaceID,
-        ?string $claudeProjectID = null,
     ): self {
         $self = new self;
 
@@ -326,6 +341,7 @@ final class BetaAnalyticsCostGroup implements BaseModel
         $self['actorType'] = $actorType;
         $self['agentID'] = $agentID;
         $self['apiKeyID'] = $apiKeyID;
+        $self['claudeProjectID'] = $claudeProjectID;
         $self['claudeTagCategory'] = $claudeTagCategory;
         $self['claudeTagUserID'] = $claudeTagUserID;
         $self['contextWindow'] = $contextWindow;
@@ -341,11 +357,10 @@ final class BetaAnalyticsCostGroup implements BaseModel
         $self['sessionID'] = $sessionID;
         $self['slackChannelID'] = $slackChannelID;
         $self['speed'] = $speed;
+        $self['tags'] = $tags;
         $self['tokenType'] = $tokenType;
         $self['userProfileID'] = $userProfileID;
         $self['workspaceID'] = $workspaceID;
-
-        null !== $claudeProjectID && $self['claudeProjectID'] = $claudeProjectID;
 
         return $self;
     }
@@ -396,6 +411,17 @@ final class BetaAnalyticsCostGroup implements BaseModel
     {
         $self = clone $this;
         $self['apiKeyID'] = $apiKeyID;
+
+        return $self;
+    }
+
+    /**
+     * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...` or `chan_...`), never the Project name. Claude Enterprise organizations only: where the organization can't use this dimension, a request that groups or filters by it gets a 400. Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project, for products that do not record a Project, for most usage from before Project IDs were captured, and for some usage that had no Project assigned when it ran. Grouping by it cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped only by it, by Project tags, or by both (on `/cost`, `cost_type` and `token_type` don't count as other dimensions), the date range may span at most 3 days with `time_bucket_width` "1h" and at most 6 hours with "1m"; a parent organization's API key can group by it only with daily buckets or none, and can't group by a Project tag. Grouping by it or a Project tag with any other dimension needs daily buckets or none, an `ending_at`, and a date range of at most 3 days; a parent organization's API key can't group that way.
+     */
+    public function withClaudeProjectID(?string $claudeProjectID): self
+    {
+        $self = clone $this;
+        $self['claudeProjectID'] = $claudeProjectID;
 
         return $self;
     }
@@ -583,6 +609,19 @@ final class BetaAnalyticsCostGroup implements BaseModel
     }
 
     /**
+     * The row's value for each tag in `group_by[]`, under its namespace, as in `{"claude_project": {"cost_code": "CC4410"}}`. A value is null for usage with no value for that key. Project tag keys match ignoring case, so a row's key can differ in case from the key you sent. Null unless a tag is in `group_by[]`.
+     *
+     * @param array<string,array<string,string|null>>|null $tags
+     */
+    public function withTags(?array $tags): self
+    {
+        $self = clone $this;
+        $self['tags'] = $tags;
+
+        return $self;
+    }
+
+    /**
      * Token type when `cost_type` is `tokens`; null otherwise.
      *
      * @param AnalyticsTokenType|value-of<AnalyticsTokenType>|null $tokenType
@@ -614,17 +653,6 @@ final class BetaAnalyticsCostGroup implements BaseModel
     {
         $self = clone $this;
         $self['workspaceID'] = $workspaceID;
-
-        return $self;
-    }
-
-    /**
-     * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...`), never the Project name. Claude Enterprise organizations only: where the organization can't use this dimension, rows leave the field out, and a request that groups or filters by it gets a 400. Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project, for products that do not record a Project, and for usage from before Project IDs were captured. Grouping by it cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped by it alone (on `/cost`, `cost_type` and `token_type` don't count as other dimensions), the date range may span at most 3 days with `time_bucket_width` "1h" and at most 6 hours with "1m"; a parent organization's API key can group by it only with daily buckets or none. Grouping by it with any other dimension needs daily buckets or none, an `ending_at`, and a date range of at most 3 days; a parent organization's API key can't group that way.
-     */
-    public function withClaudeProjectID(?string $claudeProjectID): self
-    {
-        $self = clone $this;
-        $self['claudeProjectID'] = $claudeProjectID;
 
         return $self;
     }

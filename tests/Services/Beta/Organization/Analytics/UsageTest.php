@@ -88,6 +88,7 @@ final class UsageTest extends TestCase
             sessionIDs: ['sesn_0187kPDyNCwibNNvfaPEApCJ'],
             slackChannelIDs: ['C0123ABCDEF'],
             speeds: [AnalyticsSpeed::FAST],
+            tags: ['claudeProject' => ['foo' => ['string']]],
             timeBucketWidth: AnalyticsTimeBucketWidth::DAY,
             userProfileIDs: ['uprof_01M33NeYUQK2WV9PpYcsPHLi'],
             workspaceIDs: ['wrkspc_01AbCdEfGhJkLmNpQrStUvWx'],

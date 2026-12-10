@@ -18,6 +18,7 @@ use Anthropic\Beta\Organization\Analytics\Cost\BetaAnalyticsCostGroupBy;
 use Anthropic\Beta\Organization\Analytics\Cost\BetaAnalyticsCostItem;
 use Anthropic\Beta\Organization\Analytics\Cost\BetaAnalyticsCostOrderBy;
 use Anthropic\Beta\Organization\Analytics\Cost\CostListParams;
+use Anthropic\Beta\Organization\Analytics\Cost\CostListParams\Tags;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
@@ -28,6 +29,7 @@ use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Organization\Analytics\CostRawContract;
 
 /**
+ * @phpstan-import-type TagsShape from \Anthropic\Beta\Organization\Analytics\Cost\CostListParams\Tags
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
  */
 final class CostRawService implements CostRawContract
@@ -71,7 +73,7 @@ final class CostRawService implements CostRawContract
      *   endingAt?: \DateTimeInterface|null,
      *   environmentIDs?: list<string>|null,
      *   excludeDeletedUsers?: bool,
-     *   groupBy?: list<BetaAnalyticsCostGroupBy|value-of<BetaAnalyticsCostGroupBy>>|null,
+     *   groupBy?: list<string|BetaAnalyticsCostGroupBy|value-of<BetaAnalyticsCostGroupBy>>|null,
      *   inferenceGeos?: list<AnalyticsInferenceGeoFilter|value-of<AnalyticsInferenceGeoFilter>>|null,
      *   limit?: int,
      *   models?: list<string>|null,
@@ -85,6 +87,7 @@ final class CostRawService implements CostRawContract
      *   sessionIDs?: list<string>|null,
      *   slackChannelIDs?: list<string>|null,
      *   speeds?: list<AnalyticsSpeed|value-of<AnalyticsSpeed>>|null,
+     *   tags?: Tags|TagsShape,
      *   timeBucketWidth?: AnalyticsTimeBucketWidth|value-of<AnalyticsTimeBucketWidth>|null,
      *   userProfileIDs?: list<string>|null,
      *   workspaceIDs?: list<string>|null,
@@ -133,6 +136,7 @@ final class CostRawService implements CostRawContract
                 'sessionIDs',
                 'slackChannelIDs',
                 'speeds',
+                'tags',
                 'timeBucketWidth',
                 'userProfileIDs',
                 'workspaceIDs',
@@ -218,6 +222,7 @@ final class CostRawService implements CostRawContract
                         'slack_channel_ids',
                         'speeds',
                         'starting_at',
+                        'tags',
                         'time_bucket_width',
                         'user_profile_ids',
                         'workspace_ids',
