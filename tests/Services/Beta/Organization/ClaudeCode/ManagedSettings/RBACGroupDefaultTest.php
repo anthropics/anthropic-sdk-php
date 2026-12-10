@@ -38,13 +38,15 @@ final class RBACGroupDefaultTest extends TestCase
             ->claudeCode
             ->managedSettings
             ->rbacGroupDefault
-            ->retrieve(requestOptions: ['extraQueryParams' => ['beta' => 'true']])
+            ->retrieve(
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaClaudeCodeRBACGroupDefaultManagedSettings::class,
-            $result
+            $result,
         );
     }
 
@@ -67,7 +69,7 @@ final class RBACGroupDefaultTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaClaudeCodeRBACGroupDefaultManagedSettings::class,
-            $result
+            $result,
         );
     }
 
@@ -91,7 +93,7 @@ final class RBACGroupDefaultTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaClaudeCodeRBACGroupDefaultManagedSettings::class,
-            $result
+            $result,
         );
     }
 }

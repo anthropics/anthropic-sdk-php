@@ -69,7 +69,7 @@ final class SessionCreateParams implements BaseModel
      */
     #[Optional(
         'async_tools',
-        union: BetaManagedAgentsSessionAsyncToolsParams::class
+        union: BetaManagedAgentsSessionAsyncToolsParams::class,
     )]
     public BetaManagedAgentsSessionAsyncToolsEnabledParams|BetaManagedAgentsSessionAsyncToolsDisabledParams|null $asyncTools;
 

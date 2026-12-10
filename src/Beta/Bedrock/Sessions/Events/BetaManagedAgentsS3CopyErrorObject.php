@@ -61,7 +61,9 @@ final class BetaManagedAgentsS3CopyErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsS3CopyErrorObject::with(
-     *   message: ..., path: ..., retryStatus: ...
+     *   message: ...,
+     *   path: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

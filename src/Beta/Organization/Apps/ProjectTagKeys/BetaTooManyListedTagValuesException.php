@@ -40,7 +40,9 @@ final class BetaTooManyListedTagValuesException extends BadRequestException
         );
 
         if (!$details instanceof BetaTooManyListedTagValuesErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

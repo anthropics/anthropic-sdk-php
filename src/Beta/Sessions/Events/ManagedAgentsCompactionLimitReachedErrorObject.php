@@ -51,7 +51,8 @@ class ManagedAgentsCompactionLimitReachedErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsCompactionLimitReachedErrorObject::with(
-     *   message: ..., retryStatus: ...
+     *   message: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

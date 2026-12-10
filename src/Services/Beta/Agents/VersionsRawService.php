@@ -52,7 +52,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -67,11 +67,16 @@ final class VersionsRawService implements VersionsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

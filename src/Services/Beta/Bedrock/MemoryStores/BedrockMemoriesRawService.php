@@ -62,7 +62,7 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['view']);
         $header_params = ['betas' => 'anthropic-beta'];
@@ -73,17 +73,26 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
             path: ['v1/memory_stores/%1$s/memories', $memoryStoreID],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys([...$query_params, ...$header_params]))
+                array_flip(array_keys([...$query_params, ...$header_params])),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.memory_stores.memories.create',
                     route: '/v1/memory_stores/{memory_store_id}/memories',
@@ -120,7 +129,7 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $memoryStoreID = $parsed['memoryStoreID'];
         unset($parsed['memoryStoreID']);
@@ -132,16 +141,26 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/memory_stores/%1$s/memories/%2$s', $memoryStoreID, $memoryID],
+            path: [
+                'v1/memory_stores/%1$s/memories/%2$s',
+                $memoryStoreID,
+                $memoryID,
+            ],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.memory_stores.memories.retrieve',
                     route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',
@@ -183,7 +202,7 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $memoryStoreID = $parsed['memoryStoreID'];
         unset($parsed['memoryStoreID']);
@@ -193,23 +212,38 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/memory_stores/%1$s/memories/%2$s', $memoryStoreID, $memoryID],
+            path: [
+                'v1/memory_stores/%1$s/memories/%2$s',
+                $memoryStoreID,
+                $memoryID,
+            ],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 array_diff_key(
                     $parsed,
-                    array_flip(array_keys([...$query_params, ...$header_params]))
+                    array_flip(
+                        array_keys([...$query_params, ...$header_params])
+                    ),
                 ),
                 array_flip(['memoryStoreID']),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.memory_stores.memories.update',
                     route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',
@@ -251,7 +285,7 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             ['depth', 'limit', 'page', 'pathPrefix', 'view']
@@ -270,12 +304,18 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.memory_stores.memories.list',
                     route: '/v1/memory_stores/{memory_store_id}/memories',
@@ -313,7 +353,7 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $memoryStoreID = $parsed['memoryStoreID'];
         unset($parsed['memoryStoreID']);
@@ -325,19 +365,29 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
-            path: ['v1/memory_stores/%1$s/memories/%2$s', $memoryStoreID, $memoryID],
+            path: [
+                'v1/memory_stores/%1$s/memories/%2$s',
+                $memoryStoreID,
+                $memoryID,
+            ],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 ['expectedContentSha256' => 'expected_content_sha256'],
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.memory_stores.memories.delete',
                     route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',

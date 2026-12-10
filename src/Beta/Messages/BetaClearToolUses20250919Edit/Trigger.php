@@ -49,13 +49,15 @@ final class Trigger implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        int $value
+        int $value,
     ): BetaInputTokensTrigger|BetaToolUsesTrigger {
         return match ($type) {
             Type::INPUT_TOKENS, 'input_tokens' => BetaInputTokensTrigger::with(
                 value: $value
             ),
-            Type::TOOL_USES, 'tool_uses' => BetaToolUsesTrigger::with(value: $value),
+            Type::TOOL_USES, 'tool_uses' => BetaToolUsesTrigger::with(
+                value: $value
+            ),
             default => throw new \UnhandledMatchError(
                 sprintf('Unhandled match case %s', var_export($type, true))
             ),

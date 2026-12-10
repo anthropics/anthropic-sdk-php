@@ -24,7 +24,7 @@ final class ClaudeTagWritesNotEnabledErrorDetails implements BaseModel
     /** @var 'claude_tag_writes_not_enabled' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('claude_tag_writes_not_enabled')
+        type: new ConstantOf('claude_tag_writes_not_enabled'),
     )]
     public string $errorCode = 'claude_tag_writes_not_enabled';
 

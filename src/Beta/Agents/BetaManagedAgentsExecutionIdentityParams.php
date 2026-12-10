@@ -47,7 +47,7 @@ final class BetaManagedAgentsExecutionIdentityParams implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?string $roleARN = null
+        ?string $roleARN = null,
     ): BetaManagedAgentsAWSRoleExecutionIdentityParams|BetaManagedAgentsServiceAccountExecutionIdentityParams {
         return match ($type) {
             Type::AWS_ROLE, 'aws_role' => BetaManagedAgentsAWSRoleExecutionIdentityParams::with(

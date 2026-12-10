@@ -64,7 +64,7 @@ final class ConnectorToolPolicy implements BaseModel
      */
     public static function with(
         MaxPermission|string $maxPermission,
-        string $toolName
+        string $toolName,
     ): self {
         $self = new self;
 

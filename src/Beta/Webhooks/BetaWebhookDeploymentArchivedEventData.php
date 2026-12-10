@@ -44,7 +44,9 @@ final class BetaWebhookDeploymentArchivedEventData implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaWebhookDeploymentArchivedEventData::with(
-     *   id: ..., organizationID: ..., workspaceID: ...
+     *   id: ...,
+     *   organizationID: ...,
+     *   workspaceID: ...,
      * )
      * ```
      *
@@ -70,7 +72,7 @@ final class BetaWebhookDeploymentArchivedEventData implements BaseModel
     public static function with(
         string $id,
         string $organizationID,
-        string $workspaceID
+        string $workspaceID,
     ): self {
         $self = new self;
 

@@ -44,7 +44,7 @@ final class OrganizationRawService implements OrganizationRawContract
             options: RequestOptions::parse($requestOptions)->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.retrieve',
-                    route: '/v1/organizations/me'
+                    route: '/v1/organizations/me',
                 ),
             ),
             convert: OrganizationInfo::class,

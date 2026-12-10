@@ -60,7 +60,9 @@ final class Source implements ConverterSource
     ): BetaBase64ImageSource|BetaURLImageSource|BetaFileImageSource {
         return match ($type) {
             Type::BASE64, 'base64' => BetaBase64ImageSource::with(
-                data: $data ?? throw new \ArgumentCountError('$data is required'),
+                data: $data ?? throw new \ArgumentCountError(
+                    '$data is required'
+                ),
                 mediaType: $mediaType ?? throw new \ArgumentCountError(
                     '$mediaType is required'
                 ),
@@ -69,7 +71,9 @@ final class Source implements ConverterSource
                 url: $url ?? throw new \ArgumentCountError('$url is required')
             ),
             Type::FILE, 'file' => BetaFileImageSource::with(
-                fileID: $fileID ?? throw new \ArgumentCountError('$fileID is required')
+                fileID: $fileID ?? throw new \ArgumentCountError(
+                    '$fileID is required'
+                ),
             ),
             default => throw new \UnhandledMatchError(
                 sprintf('Unhandled match case %s', var_export($type, true))

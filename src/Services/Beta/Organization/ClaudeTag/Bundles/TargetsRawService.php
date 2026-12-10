@@ -65,13 +65,15 @@ final class TargetsRawService implements TargetsRawContract
     ): BaseResponse {
         [$parsed, $options] = TargetCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/claude_tag/bundles/%1$s/targets', $bundleID],
+            path: [
+                'v1/organizations/claude_tag/bundles/%1$s/targets', $bundleID,
+            ],
             headers: Util::array_transform_keys(
                 array_diff_key($parsed, array_flip(['target'])),
                 ['betas' => 'anthropic-beta'],
@@ -124,7 +126,7 @@ final class TargetsRawService implements TargetsRawContract
     ): BaseResponse {
         [$parsed, $options] = TargetRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $bundleID = $parsed['bundleID'];
         unset($parsed['bundleID']);
@@ -139,7 +141,7 @@ final class TargetsRawService implements TargetsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -190,7 +192,7 @@ final class TargetsRawService implements TargetsRawContract
     ): BaseResponse {
         [$parsed, $options] = TargetListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -200,11 +202,13 @@ final class TargetsRawService implements TargetsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/claude_tag/bundles/%1$s/targets', $bundleID],
+            path: [
+                'v1/organizations/claude_tag/bundles/%1$s/targets', $bundleID,
+            ],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -254,7 +258,7 @@ final class TargetsRawService implements TargetsRawContract
     ): BaseResponse {
         [$parsed, $options] = TargetDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $bundleID = $parsed['bundleID'];
         unset($parsed['bundleID']);
@@ -269,7 +273,7 @@ final class TargetsRawService implements TargetsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [

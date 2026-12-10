@@ -40,7 +40,9 @@ final class BetaAuthorizationCheckUnavailableException extends ServiceUnavailabl
         );
 
         if (!$details instanceof BetaAuthorizationCheckUnavailableErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

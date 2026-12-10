@@ -70,7 +70,11 @@ final class BetaUserProfileEnforcementActionBan implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaUserProfileEnforcementActionBan::with(
-     *   id: ..., action: ..., expiresAt: ..., openedAt: ..., reason: ...
+     *   id: ...,
+     *   action: ...,
+     *   expiresAt: ...,
+     *   openedAt: ...,
+     *   reason: ...,
      * )
      * ```
      *

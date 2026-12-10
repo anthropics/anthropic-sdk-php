@@ -33,7 +33,7 @@ final class SharesTest extends TestCase
     {
         $page = $this->client->beta->organization->plugins->shares->list(
             'plugin_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

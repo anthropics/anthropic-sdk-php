@@ -45,7 +45,7 @@ final class StorageMemberParam implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?string $externalStorageID = null
+        ?string $externalStorageID = null,
     ): InternalStorageParam|ExternalStorageMemberParam {
         return match ($type) {
             Type::INTERNAL, 'internal' => InternalStorageParam::with(),

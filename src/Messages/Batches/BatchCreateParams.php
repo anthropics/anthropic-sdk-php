@@ -85,7 +85,7 @@ final class BatchCreateParams implements BaseModel
     public static function with(
         array $requests,
         ?string $userProfileID = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

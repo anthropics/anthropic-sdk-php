@@ -57,14 +57,15 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/federation_rules/%1$s/workspaces', $federationRuleID,
+                'v1/organizations/federation_rules/%1$s/workspaces',
+                $federationRuleID,
             ],
             query: $parsed,
             options: $options->withApiCall(
@@ -114,14 +115,15 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceAddParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/federation_rules/%1$s/workspaces', $federationRuleID,
+                'v1/organizations/federation_rules/%1$s/workspaces',
+                $federationRuleID,
             ],
             body: (object) $parsed,
             options: $options->withApiCall(
@@ -168,7 +170,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceRemoveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $federationRuleID = $parsed['federationRuleID'];
         unset($parsed['federationRuleID']);

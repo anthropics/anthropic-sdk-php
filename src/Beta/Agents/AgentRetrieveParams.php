@@ -64,7 +64,7 @@ final class AgentRetrieveParams implements BaseModel
     public static function with(
         ?int $version = null,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

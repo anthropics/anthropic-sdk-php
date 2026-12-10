@@ -72,7 +72,7 @@ final class CostReportRawService implements CostReportRawContract
     ): BaseResponse {
         [$parsed, $options] = CostReportListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

@@ -24,7 +24,7 @@ final class CompactionSignatureInvalidErrorDetails implements BaseModel
     /** @var 'compaction_signature_invalid' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('compaction_signature_invalid')
+        type: new ConstantOf('compaction_signature_invalid'),
     )]
     public string $errorCode = 'compaction_signature_invalid';
 

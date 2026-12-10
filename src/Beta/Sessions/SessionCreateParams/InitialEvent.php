@@ -71,7 +71,9 @@ final class InitialEvent implements ConverterSource
                 description: $description ?? throw new \ArgumentCountError(
                     '$description is required'
                 ),
-                rubric: $rubric ?? throw new \ArgumentCountError('$rubric is required'),
+                rubric: $rubric ?? throw new \ArgumentCountError(
+                    '$rubric is required'
+                ),
                 maxIterations: $maxIterations,
             ),
             default => throw new \UnhandledMatchError(

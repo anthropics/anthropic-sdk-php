@@ -101,7 +101,9 @@ final class Tool implements ConverterSource
                 inputSchema: $inputSchema ?? throw new \ArgumentCountError(
                     '$inputSchema is required'
                 ),
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 permissionPolicy: $permissionPolicy,
             ),
             default => throw new \UnhandledMatchError(

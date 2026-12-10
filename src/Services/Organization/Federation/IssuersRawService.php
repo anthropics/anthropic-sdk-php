@@ -68,7 +68,7 @@ final class IssuersRawService implements IssuersRawContract
     ): BaseResponse {
         [$parsed, $options] = IssuerCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -103,12 +103,14 @@ final class IssuersRawService implements IssuersRawContract
      */
     public function retrieve(
         string $federationIssuerID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/federation_issuers/%1$s', $federationIssuerID],
+            path: [
+                'v1/organizations/federation_issuers/%1$s', $federationIssuerID,
+            ],
             options: RequestOptions::parse($requestOptions)->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.federation.issuers.retrieve',
@@ -159,13 +161,15 @@ final class IssuersRawService implements IssuersRawContract
     ): BaseResponse {
         [$parsed, $options] = IssuerUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/federation_issuers/%1$s', $federationIssuerID],
+            path: [
+                'v1/organizations/federation_issuers/%1$s', $federationIssuerID,
+            ],
             body: (object) $parsed,
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -204,7 +208,7 @@ final class IssuersRawService implements IssuersRawContract
     ): BaseResponse {
         [$parsed, $options] = IssuerListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -213,7 +217,7 @@ final class IssuersRawService implements IssuersRawContract
             path: 'v1/organizations/federation_issuers',
             query: Util::array_transform_keys(
                 $parsed,
-                ['includeArchived' => 'include_archived']
+                ['includeArchived' => 'include_archived'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -249,13 +253,14 @@ final class IssuersRawService implements IssuersRawContract
      */
     public function archive(
         string $federationIssuerID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/federation_issuers/%1$s/archive', $federationIssuerID,
+                'v1/organizations/federation_issuers/%1$s/archive',
+                $federationIssuerID,
             ],
             options: RequestOptions::parse($requestOptions)->withApiCall(
                 new ApiCallInfo(

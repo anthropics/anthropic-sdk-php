@@ -93,5 +93,5 @@ class BetaInvalidRequestErrorObject implements BaseModel
 
 class_alias(
     BetaInvalidRequestErrorObject::class,
-    'Anthropic\Beta\BetaInvalidRequestError'
+    'Anthropic\Beta\BetaInvalidRequestError',
 );

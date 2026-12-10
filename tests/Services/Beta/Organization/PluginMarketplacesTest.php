@@ -34,10 +34,16 @@ final class PluginMarketplacesTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->beta->organization->pluginMarketplaces->retrieve(
-            'marketplace_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->pluginMarketplaces
+            ->retrieve(
+                'marketplace_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(PluginMarketplace::class, $result);
@@ -97,14 +103,17 @@ final class PluginMarketplacesTest extends TestCase
             ->validateArchive(
                 archive: FileParam::fromString(
                     'Example data',
-                    filename: uniqid('file-upload-', true)
+                    filename: uniqid('file-upload-', true),
                 ),
                 requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(PluginMarketplaceValidationReport::class, $result);
+        $this->assertInstanceOf(
+            PluginMarketplaceValidationReport::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -118,7 +127,7 @@ final class PluginMarketplacesTest extends TestCase
             ->validateArchive(
                 archive: FileParam::fromString(
                     'Example data',
-                    filename: uniqid('file-upload-', true)
+                    filename: uniqid('file-upload-', true),
                 ),
                 betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
                 requestOptions: ['extraQueryParams' => ['beta' => 'true']],
@@ -126,7 +135,10 @@ final class PluginMarketplacesTest extends TestCase
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(PluginMarketplaceValidationReport::class, $result);
+        $this->assertInstanceOf(
+            PluginMarketplaceValidationReport::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -144,7 +156,10 @@ final class PluginMarketplacesTest extends TestCase
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(PluginMarketplaceValidationReport::class, $result);
+        $this->assertInstanceOf(
+            PluginMarketplaceValidationReport::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -164,6 +179,9 @@ final class PluginMarketplacesTest extends TestCase
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(PluginMarketplaceValidationReport::class, $result);
+        $this->assertInstanceOf(
+            PluginMarketplaceValidationReport::class,
+            $result,
+        );
     }
 }

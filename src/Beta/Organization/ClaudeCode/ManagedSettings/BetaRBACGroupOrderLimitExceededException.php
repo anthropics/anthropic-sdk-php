@@ -40,7 +40,9 @@ final class BetaRBACGroupOrderLimitExceededException extends BadRequestException
         );
 
         if (!$details instanceof BetaRBACGroupOrderLimitExceededErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

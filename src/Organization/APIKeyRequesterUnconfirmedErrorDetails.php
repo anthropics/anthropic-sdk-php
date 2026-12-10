@@ -24,7 +24,7 @@ final class APIKeyRequesterUnconfirmedErrorDetails implements BaseModel
     /** @var 'api_key_requester_unconfirmed' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('api_key_requester_unconfirmed')
+        type: new ConstantOf('api_key_requester_unconfirmed'),
     )]
     public string $errorCode = 'api_key_requester_unconfirmed';
 

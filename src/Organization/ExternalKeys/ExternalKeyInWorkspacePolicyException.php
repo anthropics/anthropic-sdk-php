@@ -40,7 +40,9 @@ final class ExternalKeyInWorkspacePolicyException extends BadRequestException
         );
 
         if (!$details instanceof ExternalKeyInWorkspacePolicyErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

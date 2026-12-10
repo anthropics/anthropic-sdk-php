@@ -75,7 +75,7 @@ final class BatchesRawService implements BatchesRawContract
     ): BaseResponse {
         [$parsed, $options] = BatchCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = [
             'userProfileID' => 'anthropic-user-profile-id',
@@ -88,12 +88,15 @@ final class BatchesRawService implements BatchesRawContract
             method: 'post',
             path: 'v1/messages/batches',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withApiCall(new ApiCallInfo(
                 name: 'anthropic.messages.batches.create',
@@ -129,7 +132,7 @@ final class BatchesRawService implements BatchesRawContract
     ): BaseResponse {
         [$parsed, $options] = BatchRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -138,13 +141,15 @@ final class BatchesRawService implements BatchesRawContract
             path: ['v1/messages/batches/%1$s', $messageBatchID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.messages.batches.retrieve',
                     route: '/v1/messages/batches/{message_batch_id}',
-                    attributes: ['anthropic.message.batch.id' => $messageBatchID],
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
                 ),
             ),
             convert: MessageBatch::class,
@@ -175,7 +180,7 @@ final class BatchesRawService implements BatchesRawContract
     ): BaseResponse {
         [$parsed, $options] = BatchListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['afterID', 'beforeID', 'limit']);
 
@@ -192,7 +197,7 @@ final class BatchesRawService implements BatchesRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -232,7 +237,7 @@ final class BatchesRawService implements BatchesRawContract
     ): BaseResponse {
         [$parsed, $options] = BatchDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -241,13 +246,15 @@ final class BatchesRawService implements BatchesRawContract
             path: ['v1/messages/batches/%1$s', $messageBatchID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.messages.batches.delete',
                     route: '/v1/messages/batches/{message_batch_id}',
-                    attributes: ['anthropic.message.batch.id' => $messageBatchID],
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
                 ),
             ),
             convert: DeletedMessageBatch::class,
@@ -280,7 +287,7 @@ final class BatchesRawService implements BatchesRawContract
     ): BaseResponse {
         [$parsed, $options] = BatchCancelParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -289,13 +296,15 @@ final class BatchesRawService implements BatchesRawContract
             path: ['v1/messages/batches/%1$s/cancel', $messageBatchID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.messages.batches.cancel',
                     route: '/v1/messages/batches/{message_batch_id}/cancel',
-                    attributes: ['anthropic.message.batch.id' => $messageBatchID],
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
                 ),
             ),
             convert: MessageBatch::class,
@@ -323,7 +332,7 @@ final class BatchesRawService implements BatchesRawContract
     ): BaseResponse {
         [$parsed, $options] = BatchResultsParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -338,7 +347,9 @@ final class BatchesRawService implements BatchesRawContract
                 new ApiCallInfo(
                     name: 'anthropic.messages.batches.results',
                     route: '/v1/messages/batches/{message_batch_id}/results',
-                    attributes: ['anthropic.message.batch.id' => $messageBatchID],
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
                 ),
             ),
             convert: MessageBatchIndividualResponse::class,

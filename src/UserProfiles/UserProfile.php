@@ -71,7 +71,10 @@ final class UserProfile implements BaseModel
      *
      * @var list<UserProfileEnforcementActionVariants> $enforcementActions
      */
-    #[Required('enforcement_actions', list: UserProfileEnforcementAction::class)]
+    #[Required(
+        'enforcement_actions',
+        list: UserProfileEnforcementAction::class,
+    )]
     public array $enforcementActions;
 
     /**

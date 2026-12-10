@@ -73,7 +73,7 @@ final class SlackChannelUpdateParams implements BaseModel
      */
     public static function with(
         ClaudeTagSettingsUpdate|array $settings,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

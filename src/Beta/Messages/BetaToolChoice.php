@@ -62,7 +62,9 @@ final class BetaToolChoice implements ConverterSource
                 disableParallelToolUse: $disableParallelToolUse
             ),
             Type::TOOL, 'tool' => BetaToolChoiceTool::with(
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 disableParallelToolUse: $disableParallelToolUse,
             ),
             Type::NONE, 'none' => BetaToolChoiceNone::with(),

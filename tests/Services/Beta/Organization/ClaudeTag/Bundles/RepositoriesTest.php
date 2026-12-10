@@ -44,7 +44,10 @@ final class RepositoriesTest extends TestCase
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(BetaClaudeTagBundleRepositories::class, $result);
+        $this->assertInstanceOf(
+            BetaClaudeTagBundleRepositories::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -64,6 +67,9 @@ final class RepositoriesTest extends TestCase
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(BetaClaudeTagBundleRepositories::class, $result);
+        $this->assertInstanceOf(
+            BetaClaudeTagBundleRepositories::class,
+            $result,
+        );
     }
 }

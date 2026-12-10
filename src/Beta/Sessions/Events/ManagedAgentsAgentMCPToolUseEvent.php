@@ -76,7 +76,7 @@ final class ManagedAgentsAgentMCPToolUseEvent implements BaseModel
      */
     #[Optional(
         'evaluated_permission',
-        enum: ManagedAgentsAgentEvaluatedPermission::class
+        enum: ManagedAgentsAgentEvaluatedPermission::class,
     )]
     public ?string $evaluatedPermission;
 
@@ -100,7 +100,11 @@ final class ManagedAgentsAgentMCPToolUseEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsAgentMCPToolUseEvent::with(
-     *   id: ..., input: ..., mcpServerName: ..., name: ..., processedAt: ...
+     *   id: ...,
+     *   input: ...,
+     *   mcpServerName: ...,
+     *   name: ...,
+     *   processedAt: ...,
      * )
      * ```
      *

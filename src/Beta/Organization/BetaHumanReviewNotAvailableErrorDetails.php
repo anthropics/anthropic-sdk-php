@@ -22,7 +22,10 @@ final class BetaHumanReviewNotAvailableErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'human_review_not_available' $errorCode */
-    #[Required('error_code', type: new ConstantOf('human_review_not_available'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('human_review_not_available'),
+    )]
     public string $errorCode = 'human_review_not_available';
 
     public function __construct()

@@ -97,7 +97,7 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
     ): BaseResponse {
         [$parsed, $options] = ComplianceSettingUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

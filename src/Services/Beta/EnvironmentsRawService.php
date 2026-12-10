@@ -71,10 +71,11 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
     ): BaseResponse {
         [$parsed, $options] = EnvironmentCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -82,15 +83,22 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             method: 'post',
             path: 'v1/environments',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -127,7 +135,7 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
     ): BaseResponse {
         [$parsed, $options] = EnvironmentRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -137,11 +145,16 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -187,10 +200,11 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
     ): BaseResponse {
         [$parsed, $options] = EnvironmentUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -198,15 +212,22 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             method: 'post',
             path: ['v1/environments/%1$s', $environmentID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -245,7 +266,7 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
     ): BaseResponse {
         [$parsed, $options] = EnvironmentListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['includeArchived', 'limit', 'page']);
 
@@ -263,11 +284,16 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -305,7 +331,7 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
     ): BaseResponse {
         [$parsed, $options] = EnvironmentDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -315,11 +341,16 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -356,7 +387,7 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
     ): BaseResponse {
         [$parsed, $options] = EnvironmentArchiveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -366,11 +397,16 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

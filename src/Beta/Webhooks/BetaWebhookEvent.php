@@ -139,5 +139,5 @@ class BetaWebhookEvent implements BaseModel
 
 class_alias(
     BetaWebhookEvent::class,
-    'Anthropic\Beta\Webhooks\UnwrapWebhookEvent'
+    'Anthropic\Beta\Webhooks\UnwrapWebhookEvent',
 );

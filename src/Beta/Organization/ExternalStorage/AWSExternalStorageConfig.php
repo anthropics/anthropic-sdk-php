@@ -73,7 +73,7 @@ final class AWSExternalStorageConfig implements BaseModel
     public static function with(
         string $accountID,
         string $bucketName,
-        string $region
+        string $region,
     ): self {
         $self = new self;
 

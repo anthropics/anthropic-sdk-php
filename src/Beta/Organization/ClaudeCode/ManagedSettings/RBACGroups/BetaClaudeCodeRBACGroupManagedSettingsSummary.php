@@ -53,7 +53,10 @@ final class BetaClaudeCodeRBACGroupManagedSettingsSummary implements BaseModel
      *
      * @var BetaClaudeCodeRBACGroupStatusVariants $rbacGroupStatus
      */
-    #[Required('rbac_group_status', union: BetaClaudeCodeRBACGroupStatus::class)]
+    #[Required(
+        'rbac_group_status',
+        union: BetaClaudeCodeRBACGroupStatus::class,
+    )]
     public BetaClaudeCodeRBACGroupStatusActive|BetaClaudeCodeRBACGroupStatusDeleted|BetaClaudeCodeRBACGroupStatusUnknown $rbacGroupStatus;
 
     /**
@@ -68,7 +71,10 @@ final class BetaClaudeCodeRBACGroupManagedSettingsSummary implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaClaudeCodeRBACGroupManagedSettingsSummary::with(
-     *   createdAt: ..., rbacGroupID: ..., rbacGroupStatus: ..., updatedAt: ...
+     *   createdAt: ...,
+     *   rbacGroupID: ...,
+     *   rbacGroupStatus: ...,
+     *   updatedAt: ...,
      * )
      * ```
      *

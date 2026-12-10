@@ -141,7 +141,11 @@ final class ManagedAgentsMemoryVersion implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsMemoryVersion::with(
-     *   id: ..., createdAt: ..., memoryID: ..., memoryStoreID: ..., operation: ...
+     *   id: ...,
+     *   createdAt: ...,
+     *   memoryID: ...,
+     *   memoryStoreID: ...,
+     *   operation: ...,
      * )
      * ```
      *

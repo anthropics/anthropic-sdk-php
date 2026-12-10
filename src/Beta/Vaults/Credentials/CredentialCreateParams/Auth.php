@@ -85,7 +85,9 @@ final class Auth implements ConverterSource
                 refresh: $refresh,
             ),
             Type::STATIC_BEARER, 'static_bearer' => ManagedAgentsStaticBearerCreateParams::with(
-                token: $token ?? throw new \ArgumentCountError('$token is required'),
+                token: $token ?? throw new \ArgumentCountError(
+                    '$token is required'
+                ),
                 mcpServerURL: $mcpServerURL ?? throw new \ArgumentCountError(
                     '$mcpServerURL is required'
                 ),

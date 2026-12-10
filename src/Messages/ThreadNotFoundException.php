@@ -40,7 +40,9 @@ final class ThreadNotFoundException extends NotFoundException
         );
 
         if (!$details instanceof ThreadNotFoundErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

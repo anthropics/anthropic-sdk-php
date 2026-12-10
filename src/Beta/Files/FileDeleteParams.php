@@ -56,7 +56,7 @@ final class FileDeleteParams implements BaseModel
      */
     public static function with(
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

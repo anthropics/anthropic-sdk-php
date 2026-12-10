@@ -33,5 +33,5 @@ enum Type: string
 
 class_alias(
     Type::class,
-    'Anthropic\Beta\MemoryStores\Memories\ManagedAgentsError\Type'
+    'Anthropic\Beta\MemoryStores\Memories\ManagedAgentsError\Type',
 );

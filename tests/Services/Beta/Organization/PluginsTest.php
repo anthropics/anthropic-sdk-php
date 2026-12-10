@@ -38,7 +38,7 @@ final class PluginsTest extends TestCase
             files: [
                 FileParam::fromString(
                     'Example data',
-                    filename: uniqid('file-upload-', true)
+                    filename: uniqid('file-upload-', true),
                 ),
             ],
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
@@ -55,7 +55,7 @@ final class PluginsTest extends TestCase
             files: [
                 FileParam::fromString(
                     'Example data',
-                    filename: uniqid('file-upload-', true)
+                    filename: uniqid('file-upload-', true),
                 ),
             ],
             marketplaceID: 'marketplace_id',
@@ -73,7 +73,7 @@ final class PluginsTest extends TestCase
     {
         $result = $this->client->beta->organization->plugins->retrieve(
             'plugin_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -128,7 +128,7 @@ final class PluginsTest extends TestCase
     {
         $result = $this->client->beta->organization->plugins->delete(
             'plugin_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

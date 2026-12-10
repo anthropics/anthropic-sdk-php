@@ -33,7 +33,7 @@ final class APIKeysTest extends TestCase
     {
         $result = $this->client->beta->organization->apiKeys->retrieve(
             'api_key_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -45,7 +45,7 @@ final class APIKeysTest extends TestCase
     {
         $result = $this->client->beta->organization->apiKeys->update(
             'api_key_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

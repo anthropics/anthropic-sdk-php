@@ -73,10 +73,11 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
         $agent = $parsed['agent'] ?? null;
 
@@ -85,15 +86,22 @@ final class SessionsRawService implements SessionsRawContract
             method: 'post',
             path: 'v1/sessions',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
                 name: 'anthropic.sessions.create',
@@ -129,7 +137,7 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -139,11 +147,16 @@ final class SessionsRawService implements SessionsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -184,10 +197,11 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -195,15 +209,22 @@ final class SessionsRawService implements SessionsRawContract
             method: 'post',
             path: ['v1/sessions/%1$s', $sessionID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -250,7 +271,7 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -294,11 +315,16 @@ final class SessionsRawService implements SessionsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -348,7 +374,7 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -358,11 +384,16 @@ final class SessionsRawService implements SessionsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -397,7 +428,7 @@ final class SessionsRawService implements SessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = SessionArchiveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -407,11 +438,16 @@ final class SessionsRawService implements SessionsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

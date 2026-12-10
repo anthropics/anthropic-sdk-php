@@ -76,7 +76,9 @@ final class Resource implements ConverterSource
                 mountPath: $mountPath,
             ),
             Type::FILE, 'file' => BetaManagedAgentsFileResourceParams::with(
-                fileID: $fileID ?? throw new \ArgumentCountError('$fileID is required'),
+                fileID: $fileID ?? throw new \ArgumentCountError(
+                    '$fileID is required'
+                ),
                 mountPath: $mountPath,
             ),
             Type::MEMORY_STORE, 'memory_store' => BetaManagedAgentsMemoryStoreResourceParam::with(

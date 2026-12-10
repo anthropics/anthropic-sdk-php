@@ -47,7 +47,7 @@ final class BetaUserProfilePolicyAttestationParams implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?string $eligibilityListID = null
+        ?string $eligibilityListID = null,
     ): BetaUserProfilePolicyAttestationListMatch|BetaUserProfilePolicyAttestationDefinition {
         return match ($type) {
             Type::LIST, 'list' => BetaUserProfilePolicyAttestationListMatch::with(

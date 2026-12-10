@@ -24,7 +24,7 @@ final class ConcurrentMembershipChangeErrorDetails implements BaseModel
     /** @var 'concurrent_membership_change' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('concurrent_membership_change')
+        type: new ConstantOf('concurrent_membership_change'),
     )]
     public string $errorCode = 'concurrent_membership_change';
 

@@ -104,7 +104,7 @@ final class Page implements BaseModel, BasePage
             }
             $nextRequest['query'] = array_replace(
                 $nextRequest['query'],
-                ['before_id' => $prev]
+                ['before_id' => $prev],
             );
         } else {
             if (!($next = $this->lastID ?? null)) {
@@ -112,7 +112,7 @@ final class Page implements BaseModel, BasePage
             }
             $nextRequest['query'] = array_replace(
                 $nextRequest['query'],
-                ['after_id' => $next]
+                ['after_id' => $next],
             );
         }
 

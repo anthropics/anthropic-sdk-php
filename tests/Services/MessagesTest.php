@@ -53,7 +53,11 @@ final class MessagesTest extends TestCase
             container: [
                 'id' => 'id',
                 'skills' => [
-                    ['skillID' => 'pdf', 'type' => 'anthropic', 'version' => 'latest'],
+                    [
+                        'skillID' => 'pdf',
+                        'type' => 'anthropic',
+                        'version' => 'latest',
+                    ],
                 ],
             ],
             diagnostics: ['previousMessageID' => 'previous_message_id'],
@@ -61,7 +65,9 @@ final class MessagesTest extends TestCase
             metadata: ['userID' => '13803d75-b4b5-4c3e-b2a2-6f21399b021b'],
             outputConfig: [
                 'effort' => 'low',
-                'format' => ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
+                'format' => [
+                    'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+                ],
             ],
             serviceTier: 'auto',
             speed: 'standard',
@@ -141,7 +147,9 @@ final class MessagesTest extends TestCase
             cacheControl: ['type' => 'ephemeral', 'ttl' => '5m'],
             outputConfig: [
                 'effort' => 'low',
-                'format' => ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
+                'format' => [
+                    'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+                ],
             ],
             speed: 'standard',
             system: [

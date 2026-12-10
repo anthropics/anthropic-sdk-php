@@ -48,7 +48,10 @@ final class RequestersTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(BetaConnectorRequestRequester::class, $item);
+            $this->assertInstanceOf(
+                BetaConnectorRequestRequester::class,
+                $item,
+            );
         }
     }
 }

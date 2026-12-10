@@ -55,7 +55,11 @@ final class ManagedAgentsFileResource implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsFileResource::with(
-     *   id: ..., createdAt: ..., fileID: ..., mountPath: ..., updatedAt: ...
+     *   id: ...,
+     *   createdAt: ...,
+     *   fileID: ...,
+     *   mountPath: ...,
+     *   updatedAt: ...,
      * )
      * ```
      *

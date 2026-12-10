@@ -75,7 +75,11 @@ final class RBACRole implements BaseModel
      * To enforce required parameters use
      * ```
      * RBACRole::with(
-     *   id: ..., createdAt: ..., displayName: ..., source: ..., updatedAt: ...
+     *   id: ...,
+     *   createdAt: ...,
+     *   displayName: ...,
+     *   source: ...,
+     *   updatedAt: ...,
      * )
      * ```
      *

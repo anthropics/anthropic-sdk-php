@@ -54,16 +54,20 @@ final class BetaManagedAgentsWebFetchURLSourceToolFilter implements ConverterSou
      */
     public static function with(
         Type|string $type,
-        ?array $tools = null
+        ?array $tools = null,
     ): BetaManagedAgentsWebFetchURLSourceAll|BetaManagedAgentsWebFetchURLSourceNone|BetaManagedAgentsWebFetchURLSourceOnly|BetaManagedAgentsWebFetchURLSourceExcept {
         return match ($type) {
             Type::ALL, 'all' => BetaManagedAgentsWebFetchURLSourceAll::with(),
             Type::NONE, 'none' => BetaManagedAgentsWebFetchURLSourceNone::with(),
             Type::ONLY, 'only' => BetaManagedAgentsWebFetchURLSourceOnly::with(
-                tools: $tools ?? throw new \ArgumentCountError('$tools is required')
+                tools: $tools ?? throw new \ArgumentCountError(
+                    '$tools is required'
+                ),
             ),
             Type::EXCEPT, 'except' => BetaManagedAgentsWebFetchURLSourceExcept::with(
-                tools: $tools ?? throw new \ArgumentCountError('$tools is required')
+                tools: $tools ?? throw new \ArgumentCountError(
+                    '$tools is required'
+                ),
             ),
             default => throw new \UnhandledMatchError(
                 sprintf('Unhandled match case %s', var_export($type, true))

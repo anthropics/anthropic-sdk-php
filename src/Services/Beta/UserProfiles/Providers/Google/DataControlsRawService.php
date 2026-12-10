@@ -52,19 +52,21 @@ final class DataControlsRawService implements DataControlsRawContract
     ): BaseResponse {
         [$parsed, $options] = DataControlRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/user_profiles/%1$s/providers/google/data_controls', $userProfileID,
+                'v1/user_profiles/%1$s/providers/google/data_controls',
+                $userProfileID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
@@ -110,25 +112,30 @@ final class DataControlsRawService implements DataControlsRawContract
     ): BaseResponse {
         [$parsed, $options] = DataControlUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/user_profiles/%1$s/providers/google/data_controls', $userProfileID,
+                'v1/user_profiles/%1$s/providers/google/data_controls',
+                $userProfileID,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [

@@ -77,7 +77,7 @@ final class UserCostReportRawService implements UserCostReportRawContract
     ): BaseResponse {
         [$parsed, $options] = UserCostReportListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

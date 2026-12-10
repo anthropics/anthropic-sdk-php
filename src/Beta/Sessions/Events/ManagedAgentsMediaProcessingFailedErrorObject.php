@@ -65,7 +65,10 @@ final class ManagedAgentsMediaProcessingFailedErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsMediaProcessingFailedErrorObject::with(
-     *   contentIndex: ..., eventID: ..., message: ..., retryStatus: ...
+     *   contentIndex: ...,
+     *   eventID: ...,
+     *   message: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

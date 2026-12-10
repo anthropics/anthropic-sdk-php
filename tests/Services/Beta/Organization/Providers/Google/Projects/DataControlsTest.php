@@ -47,7 +47,7 @@ final class DataControlsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaGoogleManagedProjectDataControls::class,
-            $result
+            $result,
         );
     }
 
@@ -71,7 +71,7 @@ final class DataControlsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaGoogleManagedProjectDataControls::class,
-            $result
+            $result,
         );
     }
 }

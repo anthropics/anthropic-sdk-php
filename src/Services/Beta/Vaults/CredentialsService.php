@@ -106,7 +106,11 @@ final class CredentialsService implements CredentialsContract
         RequestOptions|array|null $requestOptions = null,
     ): ManagedAgentsCredential {
         $params = Util::removeNulls(
-            ['vaultID' => $vaultID, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'vaultID' => $vaultID,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type
@@ -227,7 +231,11 @@ final class CredentialsService implements CredentialsContract
         RequestOptions|array|null $requestOptions = null,
     ): ManagedAgentsDeletedCredential {
         $params = Util::removeNulls(
-            ['vaultID' => $vaultID, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'vaultID' => $vaultID,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type
@@ -259,7 +267,11 @@ final class CredentialsService implements CredentialsContract
         RequestOptions|array|null $requestOptions = null,
     ): ManagedAgentsCredential {
         $params = Util::removeNulls(
-            ['vaultID' => $vaultID, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'vaultID' => $vaultID,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type
@@ -291,7 +303,11 @@ final class CredentialsService implements CredentialsContract
         RequestOptions|array|null $requestOptions = null,
     ): ManagedAgentsCredentialValidation {
         $params = Util::removeNulls(
-            ['vaultID' => $vaultID, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'vaultID' => $vaultID,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type

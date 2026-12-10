@@ -279,7 +279,7 @@ final class AnalyticsPluginActivity implements BaseModel
      * @param AnalyticsPluginChatCoworkUnifiedMetrics|AnalyticsPluginChatCoworkUnifiedMetricsShape|null $chatCoworkUnifiedMetrics
      */
     public function withChatCoworkUnifiedMetrics(
-        AnalyticsPluginChatCoworkUnifiedMetrics|array|null $chatCoworkUnifiedMetrics
+        AnalyticsPluginChatCoworkUnifiedMetrics|array|null $chatCoworkUnifiedMetrics,
     ): self {
         $self = clone $this;
         $self['chatCoworkUnifiedMetrics'] = $chatCoworkUnifiedMetrics;

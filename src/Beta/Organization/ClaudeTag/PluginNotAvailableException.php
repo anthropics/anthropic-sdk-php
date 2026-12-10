@@ -40,7 +40,9 @@ final class PluginNotAvailableException extends BadRequestException
         );
 
         if (!$details instanceof PluginNotAvailableErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

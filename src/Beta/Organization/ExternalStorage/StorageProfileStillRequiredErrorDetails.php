@@ -24,7 +24,7 @@ final class StorageProfileStillRequiredErrorDetails implements BaseModel
     /** @var 'storage_profile_still_required' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('storage_profile_still_required')
+        type: new ConstantOf('storage_profile_still_required'),
     )]
     public string $errorCode = 'storage_profile_still_required';
 

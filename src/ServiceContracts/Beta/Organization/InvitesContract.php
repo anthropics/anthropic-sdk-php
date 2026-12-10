@@ -62,7 +62,7 @@ interface InvitesContract
      */
     public function retrieve(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): OrganizationInvite;
 
     /**
@@ -105,6 +105,6 @@ interface InvitesContract
      */
     public function delete(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): InviteDeleteResponse;
 }

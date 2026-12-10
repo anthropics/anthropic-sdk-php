@@ -52,7 +52,7 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
     ): BaseResponse {
         [$parsed, $options] = DeploymentRunRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -62,17 +62,24 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.deployment_runs.retrieve',
                     route: '/v1/deployment_runs/{deployment_run_id}',
-                    attributes: ['anthropic.deployment_run.id' => $deploymentRunID],
+                    attributes: [
+                        'anthropic.deployment_run.id' => $deploymentRunID,
+                    ],
                 ),
             ),
             convert: BetaManagedAgentsDeploymentRun::class,
@@ -109,7 +116,7 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
     ): BaseResponse {
         [$parsed, $options] = DeploymentRunListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -147,11 +154,16 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

@@ -24,7 +24,7 @@ final class HumanReviewOnWithExternalStorageErrorDetails implements BaseModel
     /** @var 'human_review_on_with_external_storage' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('human_review_on_with_external_storage')
+        type: new ConstantOf('human_review_on_with_external_storage'),
     )]
     public string $errorCode = 'human_review_on_with_external_storage';
 

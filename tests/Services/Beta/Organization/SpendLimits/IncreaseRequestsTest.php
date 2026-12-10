@@ -66,7 +66,10 @@ final class IncreaseRequestsTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(BetaSpendLimitIncreaseRequest::class, $item);
+            $this->assertInstanceOf(
+                BetaSpendLimitIncreaseRequest::class,
+                $item,
+            );
         }
     }
 

@@ -74,7 +74,7 @@ final class BetaComplianceReviewCase implements BaseModel
      */
     #[Required(
         'policy_categories',
-        list: BetaComplianceReviewPolicyCategory::class
+        list: BetaComplianceReviewPolicyCategory::class,
     )]
     public array $policyCategories;
 
@@ -246,7 +246,7 @@ final class BetaComplianceReviewCase implements BaseModel
      * @param BetaComplianceReviewCaseStatusShape $status
      */
     public function withStatus(
-        BetaComplianceReviewCaseOpen|array|BetaComplianceReviewCaseClosed $status
+        BetaComplianceReviewCaseOpen|array|BetaComplianceReviewCaseClosed $status,
     ): self {
         $self = clone $this;
         $self['status'] = $status;

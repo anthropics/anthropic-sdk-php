@@ -125,13 +125,17 @@ class Tracing
                 'gen_ai.request.reasoning.level' => [
                     ['output_config', 'effort'], 'string',
                 ],
-                'anthropic.request.service_tier' => [['service_tier'], 'string'],
+                'anthropic.request.service_tier' => [
+                    ['service_tier'], 'string',
+                ],
                 'anthropic.thinking.type' => [['thinking', 'type'], 'string'],
                 'anthropic.thinking.budget_tokens' => [
                     ['thinking', 'budget_tokens'], 'integer',
                 ],
             ],
-            'requestHeaders' => ['anthropic.beta' => ['anthropic-beta', 'string[]']],
+            'requestHeaders' => [
+                'anthropic.beta' => ['anthropic-beta', 'string[]'],
+            ],
             'stream' => 'gen_ai.request.stream',
             'response' => [
                 'gen_ai.response.id' => [['id'], 'string'],
@@ -143,17 +147,22 @@ class Tracing
                     ['usage', 'cache_read_input_tokens'], 'integer',
                 ],
                 'anthropic.usage.cache_creation.ephemeral_5m_input_tokens' => [
-                    ['usage', 'cache_creation', 'ephemeral_5m_input_tokens'], 'integer',
+                    ['usage', 'cache_creation', 'ephemeral_5m_input_tokens'],
+                    'integer',
                 ],
                 'anthropic.usage.cache_creation.ephemeral_1h_input_tokens' => [
-                    ['usage', 'cache_creation', 'ephemeral_1h_input_tokens'], 'integer',
+                    ['usage', 'cache_creation', 'ephemeral_1h_input_tokens'],
+                    'integer',
                 ],
                 'anthropic.response.service_tier' => [
                     ['usage', 'service_tier'], 'string',
                 ],
-                'gen_ai.usage.output_tokens' => [['usage', 'output_tokens'], 'integer'],
+                'gen_ai.usage.output_tokens' => [
+                    ['usage', 'output_tokens'], 'integer',
+                ],
                 'gen_ai.usage.reasoning.output_tokens' => [
-                    ['usage', 'output_tokens_details', 'thinking_tokens'], 'integer',
+                    ['usage', 'output_tokens_details', 'thinking_tokens'],
+                    'integer',
                 ],
                 'anthropic.message.stop_reason' => [['stop_reason'], 'string'],
             ],
@@ -172,7 +181,9 @@ class Tracing
         'anthropic.sessions.create' => [
             'constants' => [],
             'request' => [
-                'anthropic.session.environment.id' => [['environment_id'], 'string'],
+                'anthropic.session.environment.id' => [
+                    ['environment_id'], 'string',
+                ],
             ],
             'requestHeaders' => [],
             'stream' => null,

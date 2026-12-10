@@ -38,7 +38,8 @@ final class BetaGoogleManagedProjectBucketReference implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedProjectBucketReference::with(
-     *   bucketName: ..., projectNumber: ...
+     *   bucketName: ...,
+     *   projectNumber: ...,
      * )
      * ```
      *

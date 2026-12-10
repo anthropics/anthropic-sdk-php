@@ -24,7 +24,7 @@ final class BundleAttachmentNotSupportedErrorDetails implements BaseModel
     /** @var 'bundle_attachment_not_supported' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('bundle_attachment_not_supported')
+        type: new ConstantOf('bundle_attachment_not_supported'),
     )]
     public string $errorCode = 'bundle_attachment_not_supported';
 

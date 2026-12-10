@@ -66,10 +66,14 @@ final class Source implements ConverterSource
     ): Base64PDFSource|PlainTextSource|ContentBlockSource|URLPDFSource|FileDocumentSource {
         return match ($type) {
             Type::BASE64, 'base64' => Base64PDFSource::with(
-                data: $data ?? throw new \ArgumentCountError('$data is required')
+                data: $data ?? throw new \ArgumentCountError(
+                    '$data is required'
+                ),
             ),
             Type::TEXT, 'text' => PlainTextSource::with(
-                data: $data ?? throw new \ArgumentCountError('$data is required')
+                data: $data ?? throw new \ArgumentCountError(
+                    '$data is required'
+                ),
             ),
             Type::CONTENT, 'content' => ContentBlockSource::with(
                 content: $content ?? throw new \ArgumentCountError(
@@ -80,7 +84,9 @@ final class Source implements ConverterSource
                 url: $url ?? throw new \ArgumentCountError('$url is required')
             ),
             Type::FILE, 'file' => FileDocumentSource::with(
-                fileID: $fileID ?? throw new \ArgumentCountError('$fileID is required')
+                fileID: $fileID ?? throw new \ArgumentCountError(
+                    '$fileID is required'
+                ),
             ),
             default => throw new \UnhandledMatchError(
                 sprintf('Unhandled match case %s', var_export($type, true))

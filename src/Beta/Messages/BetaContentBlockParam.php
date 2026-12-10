@@ -162,20 +162,26 @@ final class BetaContentBlockParam implements ConverterSource
     ): BetaTextBlockParam|BetaImageBlockParam|BetaRequestDocumentBlock|BetaSearchResultBlockParam|BetaThinkingBlockParam|BetaRedactedThinkingBlockParam|BetaToolUseBlockParam|BetaToolResultBlockParam|BetaServerToolUseBlockParam|BetaWebSearchToolResultBlockParam|BetaWebFetchToolResultBlockParam|BetaAdvisorToolResultBlockParam|BetaCodeExecutionToolResultBlockParam|BetaBashCodeExecutionToolResultBlockParam|BetaTextEditorCodeExecutionToolResultBlockParam|BetaToolSearchToolResultBlockParam|BetaMCPToolUseBlockParam|BetaRequestMCPToolResultBlockParam|BetaContainerUploadBlockParam|BetaCompactionBlockParam|BetaRequestToolAdditionBlock|BetaRequestToolRemovalBlock|BetaMCPToolListingBlockParam|BetaFallbackBlockParam {
         return match ($type) {
             Type::TEXT, 'text' => BetaTextBlockParam::with(
-                text: $text ?? throw new \ArgumentCountError('$text is required'),
+                text: $text ?? throw new \ArgumentCountError(
+                    '$text is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::IMAGE, 'image' => BetaImageBlockParam::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 transformations: $transformations,
             ),
             Type::DOCUMENT, 'document' => BetaRequestDocumentBlock::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
@@ -188,8 +194,12 @@ final class BetaContentBlockParam implements ConverterSource
                     '$content is required'
                 ),
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
-                title: $title ?? throw new \ArgumentCountError('$title is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
+                title: $title ?? throw new \ArgumentCountError(
+                    '$title is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
@@ -203,13 +213,19 @@ final class BetaContentBlockParam implements ConverterSource
                 ),
             ),
             Type::REDACTED_THINKING, 'redacted_thinking' => BetaRedactedThinkingBlockParam::with(
-                data: $data ?? throw new \ArgumentCountError('$data is required')
+                data: $data ?? throw new \ArgumentCountError(
+                    '$data is required'
+                ),
             ),
             Type::TOOL_USE, 'tool_use' => BetaToolUseBlockParam::with(
                 id: $id ?? throw new \ArgumentCountError('$id is required'),
-                input: $input ?? throw new \ArgumentCountError('$input is required'),
+                input: $input ?? throw new \ArgumentCountError(
+                    '$input is required'
+                ),
                 // @phpstan-ignore argument.type
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
@@ -228,9 +244,13 @@ final class BetaContentBlockParam implements ConverterSource
             ),
             Type::SERVER_TOOL_USE, 'server_tool_use' => BetaServerToolUseBlockParam::with(
                 id: $id ?? throw new \ArgumentCountError('$id is required'),
-                input: $input ?? throw new \ArgumentCountError('$input is required'),
+                input: $input ?? throw new \ArgumentCountError(
+                    '$input is required'
+                ),
                 // @phpstan-ignore argument.type
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
@@ -311,9 +331,13 @@ final class BetaContentBlockParam implements ConverterSource
             ),
             Type::MCP_TOOL_USE, 'mcp_tool_use' => BetaMCPToolUseBlockParam::with(
                 id: $id ?? throw new \ArgumentCountError('$id is required'),
-                input: $input ?? throw new \ArgumentCountError('$input is required'),
+                input: $input ?? throw new \ArgumentCountError(
+                    '$input is required'
+                ),
                 // @phpstan-ignore argument.type
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 serverName: $serverName ?? throw new \ArgumentCountError(
                     '$serverName is required'
                 ),
@@ -329,7 +353,9 @@ final class BetaContentBlockParam implements ConverterSource
                 isError: $isError,
             ),
             Type::CONTAINER_UPLOAD, 'container_upload' => BetaContainerUploadBlockParam::with(
-                fileID: $fileID ?? throw new \ArgumentCountError('$fileID is required'),
+                fileID: $fileID ?? throw new \ArgumentCountError(
+                    '$fileID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::COMPACTION, 'compaction' => BetaCompactionBlockParam::with(
@@ -342,22 +368,30 @@ final class BetaContentBlockParam implements ConverterSource
             ),
             Type::TOOL_ADDITION, 'tool_addition' => BetaRequestToolAdditionBlock::with(
                 // @phpstan-ignore argument.type
-                tool: $tool ?? throw new \ArgumentCountError('$tool is required'),
+                tool: $tool ?? throw new \ArgumentCountError(
+                    '$tool is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::TOOL_REMOVAL, 'tool_removal' => BetaRequestToolRemovalBlock::with(
                 // @phpstan-ignore argument.type
-                tool: $tool ?? throw new \ArgumentCountError('$tool is required'),
+                tool: $tool ?? throw new \ArgumentCountError(
+                    '$tool is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::MCP_TOOL_LISTING, 'mcp_tool_listing' => BetaMCPToolListingBlockParam::with(
                 mcpServerName: $mcpServerName ?? throw new \ArgumentCountError(
                     '$mcpServerName is required'
                 ),
-                tools: $tools ?? throw new \ArgumentCountError('$tools is required'),
+                tools: $tools ?? throw new \ArgumentCountError(
+                    '$tools is required'
+                ),
             ),
             Type::FALLBACK, 'fallback' => BetaFallbackBlockParam::with(
-                from: $from ?? throw new \ArgumentCountError('$from is required'),
+                from: $from ?? throw new \ArgumentCountError(
+                    '$from is required'
+                ),
                 to: $to ?? throw new \ArgumentCountError('$to is required'),
                 trigger: $trigger,
             ),

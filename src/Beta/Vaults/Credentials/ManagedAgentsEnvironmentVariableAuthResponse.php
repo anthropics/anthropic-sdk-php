@@ -59,7 +59,9 @@ final class ManagedAgentsEnvironmentVariableAuthResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsEnvironmentVariableAuthResponse::with(
-     *   injectionLocation: ..., networking: ..., secretName: ...
+     *   injectionLocation: ...,
+     *   networking: ...,
+     *   secretName: ...,
      * )
      * ```
      *

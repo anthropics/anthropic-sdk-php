@@ -24,7 +24,7 @@ final class IPAllowlistChangesDisabledErrorDetails implements BaseModel
     /** @var 'ip_allowlist_changes_disabled' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('ip_allowlist_changes_disabled')
+        type: new ConstantOf('ip_allowlist_changes_disabled'),
     )]
     public string $errorCode = 'ip_allowlist_changes_disabled';
 

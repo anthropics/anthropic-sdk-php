@@ -39,7 +39,7 @@ final class BetaRequestMCPServerToolConfiguration implements BaseModel
      */
     public static function with(
         ?array $allowedTools = null,
-        ?bool $enabled = null
+        ?bool $enabled = null,
     ): self {
         $self = new self;
 

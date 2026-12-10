@@ -24,7 +24,7 @@ final class BetaSettingsDocumentLimitExceededErrorDetails implements BaseModel
     /** @var 'settings_document_limit_exceeded' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('settings_document_limit_exceeded')
+        type: new ConstantOf('settings_document_limit_exceeded'),
     )]
     public string $errorCode = 'settings_document_limit_exceeded';
 

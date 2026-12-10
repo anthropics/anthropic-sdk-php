@@ -76,7 +76,7 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockSessionCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -85,17 +85,26 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
             method: 'post',
             path: 'v1/sessions',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.sessions.create',
                     route: '/v1/sessions',
@@ -128,7 +137,7 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockSessionRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -137,12 +146,18 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
             path: ['v1/sessions/%1$s', $sessionID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.sessions.retrieve',
                     route: '/v1/sessions/{session_id}',
@@ -179,7 +194,7 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockSessionUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -188,17 +203,26 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
             method: 'post',
             path: ['v1/sessions/%1$s', $sessionID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.sessions.update',
                     route: '/v1/sessions/{session_id}',
@@ -242,7 +266,7 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockSessionListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -285,12 +309,18 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.sessions.list',
                     route: '/v1/sessions',
@@ -338,7 +368,7 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockSessionDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -347,12 +377,18 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
             path: ['v1/sessions/%1$s', $sessionID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.sessions.delete',
                     route: '/v1/sessions/{session_id}',
@@ -385,7 +421,7 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockSessionArchiveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -394,12 +430,18 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
             path: ['v1/sessions/%1$s/archive', $sessionID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.sessions.archive',
                     route: '/v1/sessions/{session_id}/archive',

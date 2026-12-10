@@ -22,7 +22,10 @@ final class ThreadFingerprintMismatchErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'thread_fingerprint_mismatch' $errorCode */
-    #[Required('error_code', type: new ConstantOf('thread_fingerprint_mismatch'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('thread_fingerprint_mismatch'),
+    )]
     public string $errorCode = 'thread_fingerprint_mismatch';
 
     public function __construct()

@@ -63,19 +63,25 @@ final class TagsRawService implements TagsRawContract
     ): BaseResponse {
         [$parsed, $options] = TagRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/apps/projects/%1$s/tags', $claudeProjectID],
+            path: [
+                'v1/organizations/apps/projects/%1$s/tags', $claudeProjectID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-project-tags-2026-10-09']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-project-tags-2026-10-09',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -132,24 +138,33 @@ final class TagsRawService implements TagsRawContract
     ): BaseResponse {
         [$parsed, $options] = TagUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/apps/projects/%1$s/tags', $claudeProjectID],
+            path: [
+                'v1/organizations/apps/projects/%1$s/tags', $claudeProjectID,
+            ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-project-tags-2026-10-09']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-project-tags-2026-10-09',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

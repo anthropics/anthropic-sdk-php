@@ -63,7 +63,7 @@ final class IPAllowlistService implements IPAllowlistContract
      */
     public function retrieve(
         ?array $betas = null,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): IPAllowlist {
         $params = Util::removeNulls(['betas' => $betas]);
 

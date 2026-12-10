@@ -31,10 +31,16 @@ final class ConnectorRequestsTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->beta->organization->connectorRequests->retrieve(
-            'directory_connector_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->connectorRequests
+            ->retrieve(
+                'directory_connector_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(ConnectorRequest::class, $result);

@@ -24,7 +24,7 @@ final class BetaAuthorizationCheckUnavailableErrorDetails implements BaseModel
     /** @var 'authorization_check_unavailable' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('authorization_check_unavailable')
+        type: new ConstantOf('authorization_check_unavailable'),
     )]
     public string $errorCode = 'authorization_check_unavailable';
 

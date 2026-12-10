@@ -61,7 +61,9 @@ final class BetaComplianceReviewMessageDetails implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaComplianceReviewMessageDetails::with(
-     *   content: ..., contentUnavailableReason: ..., model: ...
+     *   content: ...,
+     *   contentUnavailableReason: ...,
+     *   model: ...,
      * )
      * ```
      *

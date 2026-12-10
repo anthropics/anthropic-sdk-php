@@ -100,7 +100,9 @@ final class PluginsService implements PluginsContract
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,
     ): BetaClaudeTagBundlePlugins {
-        $params = Util::removeNulls(['pluginIDs' => $pluginIDs, 'betas' => $betas]);
+        $params = Util::removeNulls(
+            ['pluginIDs' => $pluginIDs, 'betas' => $betas]
+        );
 
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->update($bundleID, params: $params, requestOptions: $requestOptions);

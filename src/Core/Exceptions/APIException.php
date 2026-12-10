@@ -48,6 +48,8 @@ class APIException extends AnthropicException
 
     public function getWorkspaceID(): ?string
     {
-        return $this->response?->getHeaderLine('anthropic-workspace-id') ?: null;
+        return $this->response?->getHeaderLine(
+            'anthropic-workspace-id'
+        ) ?: null;
     }
 }

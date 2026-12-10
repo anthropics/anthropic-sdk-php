@@ -100,7 +100,7 @@ final class TokenPage implements BaseModel, BasePage
         $nextRequest = $this->requestInfo;
         $nextRequest['query'] = array_replace(
             $nextRequest['query'],
-            ['page_token' => $next]
+            ['page_token' => $next],
         );
 
         return [$nextRequest, $this->options->withExtraQueryParams([])];

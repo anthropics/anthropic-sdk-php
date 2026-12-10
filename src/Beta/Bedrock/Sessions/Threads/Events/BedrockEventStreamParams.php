@@ -81,7 +81,7 @@ final class BedrockEventStreamParams implements BaseModel
     public static function with(
         string $sessionID,
         ?array $eventDeltas = null,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

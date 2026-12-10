@@ -83,7 +83,7 @@ interface WorkspacesContract
      */
     public function retrieve(
         string $workspaceID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): Workspace;
 
     /**
@@ -172,6 +172,6 @@ interface WorkspacesContract
      */
     public function archive(
         string $workspaceID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): Workspace;
 }

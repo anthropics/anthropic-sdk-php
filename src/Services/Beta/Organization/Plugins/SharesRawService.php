@@ -63,7 +63,7 @@ final class SharesRawService implements SharesRawContract
     ): BaseResponse {
         [$parsed, $options] = ShareListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             ['limit', 'organizationID', 'page', 'targetType']
@@ -78,21 +78,30 @@ final class SharesRawService implements SharesRawContract
             path: ['v1/organizations/plugins/%1$s/shares', $pluginID],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
-                ['organizationID' => 'organization_id', 'targetType' => 'target_type'],
+                [
+                    'organizationID' => 'organization_id',
+                    'targetType' => 'target_type',
+                ],
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.plugins.shares.list',
                     route: '/v1/organizations/plugins/{plugin_id}/shares',
                     query: ['limit', 'organization_id', 'page', 'target_type'],
-                    attributes: ['anthropic.organization.plugin.id' => $pluginID],
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                    ],
                 ),
             ),
             convert: BetaPluginShare::class,

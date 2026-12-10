@@ -55,7 +55,9 @@ final class SessionsTest extends TestCase
             agent: 'agent_011CZkYpogX7uDKUyvBTophP',
             environmentID: 'arn:aws:bedrock-agentcore:us-east-1:111122223333:runtime/example-sandbox-a1b2c3d4e5',
             budget: [
-                'maxListCost' => ['amount' => '2500', 'currency' => BetaCurrency::USD],
+                'maxListCost' => [
+                    'amount' => '2500', 'currency' => BetaCurrency::USD,
+                ],
                 'type' => 'limit',
             ],
             executionIdentity: [
@@ -64,7 +66,9 @@ final class SessionsTest extends TestCase
             ],
             initialEvents: [
                 [
-                    'content' => [['text' => 'Summarize claim 2291.', 'type' => 'text']],
+                    'content' => [
+                        ['text' => 'Summarize claim 2291.', 'type' => 'text'],
+                    ],
                     'type' => 'user.message',
                 ],
             ],
@@ -138,7 +142,7 @@ final class SessionsTest extends TestCase
             // @phpstan-ignore-next-line method.alreadyNarrowedType
             $this->assertInstanceOf(
                 ManagedAgentsBedrockSessionListItem::class,
-                $item
+                $item,
             );
         }
     }
@@ -154,7 +158,10 @@ final class SessionsTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(BetaManagedAgentsDeletedSession::class, $result);
+        $this->assertInstanceOf(
+            BetaManagedAgentsDeletedSession::class,
+            $result,
+        );
     }
 
     #[Test]

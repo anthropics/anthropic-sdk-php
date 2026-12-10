@@ -36,7 +36,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->workspaces->members->retrieve(
             'user_id',
-            workspaceID: 'workspace_id'
+            workspaceID: 'workspace_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -48,7 +48,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->workspaces->members->retrieve(
             'user_id',
-            workspaceID: 'workspace_id'
+            workspaceID: 'workspace_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -128,7 +128,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->workspaces->members->remove(
             'user_id',
-            workspaceID: 'workspace_id'
+            workspaceID: 'workspace_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -140,7 +140,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->workspaces->members->remove(
             'user_id',
-            workspaceID: 'workspace_id'
+            workspaceID: 'workspace_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

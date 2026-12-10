@@ -83,7 +83,7 @@ final class PluginsRawService implements PluginsRawContract
     ): BaseResponse {
         [$parsed, $options] = PluginListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

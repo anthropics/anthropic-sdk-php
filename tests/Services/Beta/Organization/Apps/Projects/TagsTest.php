@@ -31,10 +31,18 @@ final class TagsTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->beta->organization->apps->projects->tags->retrieve(
-            'claude_project_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->apps
+            ->projects
+            ->tags
+            ->retrieve(
+                'claude_project_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaProjectTags::class, $result);
@@ -43,11 +51,19 @@ final class TagsTest extends TestCase
     #[Test]
     public function testUpdate(): void
     {
-        $result = $this->client->beta->organization->apps->projects->tags->update(
-            'claude_project_id',
-            tags: ['foo' => 'x'],
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->apps
+            ->projects
+            ->tags
+            ->update(
+                'claude_project_id',
+                tags: ['foo' => 'x'],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaProjectTags::class, $result);
@@ -56,12 +72,20 @@ final class TagsTest extends TestCase
     #[Test]
     public function testUpdateWithOptionalParams(): void
     {
-        $result = $this->client->beta->organization->apps->projects->tags->update(
-            'claude_project_id',
-            tags: ['foo' => 'x'],
-            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->apps
+            ->projects
+            ->tags
+            ->update(
+                'claude_project_id',
+                tags: ['foo' => 'x'],
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaProjectTags::class, $result);

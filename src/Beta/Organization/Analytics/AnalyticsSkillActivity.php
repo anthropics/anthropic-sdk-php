@@ -444,7 +444,7 @@ final class AnalyticsSkillActivity implements BaseModel
      * @param AnalyticsSkillChatCoworkUnifiedMetrics|AnalyticsSkillChatCoworkUnifiedMetricsShape|null $chatCoworkUnifiedMetrics
      */
     public function withChatCoworkUnifiedMetrics(
-        AnalyticsSkillChatCoworkUnifiedMetrics|array|null $chatCoworkUnifiedMetrics
+        AnalyticsSkillChatCoworkUnifiedMetrics|array|null $chatCoworkUnifiedMetrics,
     ): self {
         $self = clone $this;
         $self['chatCoworkUnifiedMetrics'] = $chatCoworkUnifiedMetrics;

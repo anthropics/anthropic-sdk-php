@@ -24,7 +24,7 @@ final class BetaTooManyUnlistedTagValuesErrorDetails implements BaseModel
     /** @var 'too_many_unlisted_tag_values' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('too_many_unlisted_tag_values')
+        type: new ConstantOf('too_many_unlisted_tag_values'),
     )]
     public string $errorCode = 'too_many_unlisted_tag_values';
 

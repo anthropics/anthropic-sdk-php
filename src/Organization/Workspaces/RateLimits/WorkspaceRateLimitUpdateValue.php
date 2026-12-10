@@ -60,7 +60,7 @@ final class WorkspaceRateLimitUpdateValue implements BaseModel
      */
     public static function with(
         WorkspaceRateLimitType|string $type,
-        ?int $value
+        ?int $value,
     ): self {
         $self = new self;
 

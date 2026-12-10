@@ -44,7 +44,10 @@ final class WebhooksService implements WebhooksContract
             // @phpstan-ignore return.type
             return Conversion::coerce(BetaWebhookEvent::class, value: $decoded);
         } catch (\Throwable $e) {
-            throw new WebhookException('Error parsing webhook body', previous: $e);
+            throw new WebhookException(
+                'Error parsing webhook body',
+                previous: $e,
+            );
         }
     }
 
@@ -63,7 +66,7 @@ final class WebhooksService implements WebhooksContract
         string $body,
         array $headers,
         #[\SensitiveParameter]
-        ?string $secret = null
+        ?string $secret = null,
     ): BetaWebhookEvent {
         $secret = $secret ?? ($this->client->webhookKey ?: null);
         if (null === $secret || '' === $secret) {
@@ -76,7 +79,7 @@ final class WebhooksService implements WebhooksContract
             $flatHeaders = array_change_key_case(
                 array_map(
                     fn (string|array $v): string => is_array($v) ? $v[0] : $v,
-                    $headers
+                    $headers,
                 ),
                 CASE_LOWER,
             );
@@ -85,7 +88,7 @@ final class WebhooksService implements WebhooksContract
         } catch (WebhookVerificationException $e) {
             throw new WebhookException(
                 'Could not verify webhook event signature',
-                previous: $e
+                previous: $e,
             );
         }
 
@@ -95,7 +98,10 @@ final class WebhooksService implements WebhooksContract
             // @phpstan-ignore return.type
             return Conversion::coerce(BetaWebhookEvent::class, value: $decoded);
         } catch (\Throwable $e) {
-            throw new WebhookException('Error parsing webhook body', previous: $e);
+            throw new WebhookException(
+                'Error parsing webhook body',
+                previous: $e,
+            );
         }
     }
 }

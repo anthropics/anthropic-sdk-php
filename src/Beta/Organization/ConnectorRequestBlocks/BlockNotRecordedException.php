@@ -40,7 +40,9 @@ final class BlockNotRecordedException extends ServiceUnavailableException
         );
 
         if (!$details instanceof BlockNotRecordedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

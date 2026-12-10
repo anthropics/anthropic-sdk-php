@@ -27,6 +27,8 @@ final class BetaFallbacksParam implements ConverterSource
      */
     public static function variants(): array
     {
-        return [new ListOf(BetaFallbackParam::class), new ConstantOf('default')];
+        return [
+            new ListOf(BetaFallbackParam::class), new ConstantOf('default'),
+        ];
     }
 }

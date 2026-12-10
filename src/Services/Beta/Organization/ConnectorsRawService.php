@@ -59,7 +59,7 @@ final class ConnectorsRawService implements ConnectorsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['organizationID']);
 
@@ -76,17 +76,23 @@ final class ConnectorsRawService implements ConnectorsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.connectors.retrieve',
                     route: '/v1/organizations/connectors/{connector_id}',
                     query: ['organization_id'],
-                    attributes: ['anthropic.organization.connector.id' => $connectorID],
+                    attributes: [
+                        'anthropic.organization.connector.id' => $connectorID,
+                    ],
                 ),
             ),
             convert: Connector::class,
@@ -135,7 +141,7 @@ final class ConnectorsRawService implements ConnectorsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -173,10 +179,14 @@ final class ConnectorsRawService implements ConnectorsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

@@ -50,7 +50,7 @@ final class ClaudeTagSettingsCreate implements BaseModel
     #[Optional(
         'guest_policy',
         union: ClaudeTagGuestPolicy::class,
-        nullable: true
+        nullable: true,
     )]
     public ClaudeTagGuestPolicyAllow|ClaudeTagGuestPolicyRestrict|ClaudeTagGuestPolicyChannelOnly|null $guestPolicy;
 

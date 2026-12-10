@@ -48,7 +48,13 @@ final class IncreaseRequestsTest extends TestCase
     #[Test]
     public function testList(): void
     {
-        $page = $this->client->organization->spendLimits->increaseRequests->list();
+        $page = $this
+            ->client
+            ->organization
+            ->spendLimits
+            ->increaseRequests
+            ->list()
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(PageCursor::class, $page);
@@ -97,9 +103,13 @@ final class IncreaseRequestsTest extends TestCase
     #[Test]
     public function testDeny(): void
     {
-        $result = $this->client->organization->spendLimits->increaseRequests->deny(
-            'spend_limit_increase_request_id'
-        );
+        $result = $this
+            ->client
+            ->organization
+            ->spendLimits
+            ->increaseRequests
+            ->deny('spend_limit_increase_request_id')
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(SpendLimitIncreaseRequest::class, $result);

@@ -22,7 +22,10 @@ final class CompactionBlockAmbiguousErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'compaction_block_ambiguous' $errorCode */
-    #[Required('error_code', type: new ConstantOf('compaction_block_ambiguous'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('compaction_block_ambiguous'),
+    )]
     public string $errorCode = 'compaction_block_ambiguous';
 
     public function __construct()

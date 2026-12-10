@@ -81,7 +81,7 @@ final class ManagedAgentsUserToolConfirmationEventParams implements BaseModel
     public static function with(
         Result|string $result,
         string $toolUseID,
-        ?string $denyMessage = null
+        ?string $denyMessage = null,
     ): self {
         $self = new self;
 

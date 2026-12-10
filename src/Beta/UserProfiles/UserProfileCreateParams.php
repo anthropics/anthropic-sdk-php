@@ -76,7 +76,7 @@ final class UserProfileCreateParams implements BaseModel
         'policy_attestations',
         type: new MapOf(
             BetaUserProfilePolicyAttestationParams::class,
-            nullable: true
+            nullable: true,
         ),
     )]
     public ?array $policyAttestations;

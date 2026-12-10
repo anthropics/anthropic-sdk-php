@@ -55,7 +55,7 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
     ): BaseResponse {
         [$parsed, $options] = ComplianceSettingRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -64,7 +64,7 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
             path: 'v1/organizations/compliance_settings',
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -114,7 +114,7 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
     ): BaseResponse {
         [$parsed, $options] = ComplianceSettingUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -123,12 +123,15 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
             method: 'post',
             path: 'v1/organizations/compliance_settings',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

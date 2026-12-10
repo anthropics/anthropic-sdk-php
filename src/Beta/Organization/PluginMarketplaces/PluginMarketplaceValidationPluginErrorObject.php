@@ -42,7 +42,9 @@ class PluginMarketplaceValidationPluginErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * PluginMarketplaceValidationPluginErrorObject::with(
-     *   error: ..., errorCode: ..., name: ...
+     *   error: ...,
+     *   errorCode: ...,
+     *   name: ...,
      * )
      * ```
      *
@@ -68,7 +70,7 @@ class PluginMarketplaceValidationPluginErrorObject implements BaseModel
     public static function with(
         string $error,
         string $errorCode,
-        string $name
+        string $name,
     ): self {
         $self = new self;
 

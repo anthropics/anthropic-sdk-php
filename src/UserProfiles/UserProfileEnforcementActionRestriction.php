@@ -70,7 +70,11 @@ final class UserProfileEnforcementActionRestriction implements BaseModel
      * To enforce required parameters use
      * ```
      * UserProfileEnforcementActionRestriction::with(
-     *   id: ..., action: ..., expiresAt: ..., openedAt: ..., reason: ...
+     *   id: ...,
+     *   action: ...,
+     *   expiresAt: ...,
+     *   openedAt: ...,
+     *   reason: ...,
      * )
      * ```
      *

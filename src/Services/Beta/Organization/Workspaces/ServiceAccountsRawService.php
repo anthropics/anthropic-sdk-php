@@ -66,7 +66,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $workspaceID = $parsed['workspaceID'];
         unset($parsed['workspaceID']);
@@ -81,7 +81,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -131,7 +131,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $workspaceID = $parsed['workspaceID'];
         unset($parsed['workspaceID']);
@@ -146,7 +146,10 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $serviceAccountID,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
@@ -200,7 +203,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -210,18 +213,23 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/workspaces/%1$s/service_accounts', $workspaceID],
+            path: [
+                'v1/organizations/workspaces/%1$s/service_accounts',
+                $workspaceID,
+            ],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.workspaces.service_accounts.list',
                     route: '/v1/organizations/workspaces/{workspace_id}/service_accounts',
                     query: ['limit', 'page'],
-                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
                 ),
             ),
             convert: ServiceAccountWorkspaceMember::class,
@@ -265,27 +273,35 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountAddParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/workspaces/%1$s/service_accounts', $workspaceID],
+            path: [
+                'v1/organizations/workspaces/%1$s/service_accounts',
+                $workspaceID,
+            ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.workspaces.service_accounts.add',
                     route: '/v1/organizations/workspaces/{workspace_id}/service_accounts',
-                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
                     createdId: [
                         'anthropic.organization.workspace.service_account.id' => 'service_account_id',
                     ],
@@ -327,7 +343,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountRemoveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $workspaceID = $parsed['workspaceID'];
         unset($parsed['workspaceID']);
@@ -342,7 +358,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

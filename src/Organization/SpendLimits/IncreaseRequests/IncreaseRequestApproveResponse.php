@@ -70,7 +70,10 @@ final class IncreaseRequestApproveResponse implements BaseModel
      *
      * @var SpendLimitIncreaseRequestResolvedByVariants|null $resolvedBy
      */
-    #[Required('resolved_by', union: SpendLimitIncreaseRequestResolvedBy::class)]
+    #[Required(
+        'resolved_by',
+        union: SpendLimitIncreaseRequestResolvedBy::class,
+    )]
     public SpendLimitUserActor|SpendLimitScopedAPIKeyActor|null $resolvedBy;
 
     /**

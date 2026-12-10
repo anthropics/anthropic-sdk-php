@@ -22,7 +22,10 @@ final class BetaLegalAttestationRequiredErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'legal_attestation_required' $errorCode */
-    #[Required('error_code', type: new ConstantOf('legal_attestation_required'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('legal_attestation_required'),
+    )]
     public string $errorCode = 'legal_attestation_required';
 
     public function __construct()

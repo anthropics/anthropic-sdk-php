@@ -56,7 +56,7 @@ final class RBACGroupsService implements RBACGroupsContract
      */
     public function create(
         string $name,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): RBACGroup {
         $params = Util::removeNulls(['name' => $name]);
 
@@ -80,7 +80,7 @@ final class RBACGroupsService implements RBACGroupsContract
      */
     public function retrieve(
         string $rbacGroupID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): RBACGroup {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($rbacGroupID, requestOptions: $requestOptions);
@@ -162,7 +162,7 @@ final class RBACGroupsService implements RBACGroupsContract
      */
     public function delete(
         string $rbacGroupID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): DeletedRBACGroup {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->delete($rbacGroupID, requestOptions: $requestOptions);

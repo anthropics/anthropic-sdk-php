@@ -69,10 +69,11 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -84,14 +85,14 @@ final class VersionsRawService implements VersionsRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -133,7 +134,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $skillID = $parsed['skillID'];
         unset($parsed['skillID']);
@@ -145,7 +146,8 @@ final class VersionsRawService implements VersionsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
@@ -191,7 +193,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -206,7 +208,8 @@ final class VersionsRawService implements VersionsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
@@ -250,7 +253,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $skillID = $parsed['skillID'];
         unset($parsed['skillID']);
@@ -262,7 +265,8 @@ final class VersionsRawService implements VersionsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
@@ -305,7 +309,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionDownloadParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $skillID = $parsed['skillID'];
         unset($parsed['skillID']);
@@ -317,7 +321,8 @@ final class VersionsRawService implements VersionsRawContract
             headers: Util::array_transform_keys(
                 ['Accept' => 'application/binary', ...$parsed],
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(

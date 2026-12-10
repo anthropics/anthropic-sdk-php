@@ -65,7 +65,7 @@ final class RateLimitsRawService implements RateLimitsRawContract
     ): BaseResponse {
         [$parsed, $options] = RateLimitUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $workspaceID = $parsed['workspaceID'];
         unset($parsed['workspaceID']);
@@ -128,17 +128,20 @@ final class RateLimitsRawService implements RateLimitsRawContract
     ): BaseResponse {
         [$parsed, $options] = RateLimitListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/workspaces/%1$s/rate_limits', $workspaceID],
+            path: [
+                'v1/organizations/workspaces/%1$s/rate_limits', $workspaceID,
+            ],
             query: Util::array_transform_keys(
                 $parsed,
                 [
-                    'groupType' => 'group_type', 'includeInherited' => 'include_inherited',
+                    'groupType' => 'group_type',
+                    'includeInherited' => 'include_inherited',
                 ],
             ),
             options: $options->withApiCall(
@@ -146,7 +149,9 @@ final class RateLimitsRawService implements RateLimitsRawContract
                     name: 'anthropic.organization.workspaces.rate_limits.list',
                     route: '/v1/organizations/workspaces/{workspace_id}/rate_limits',
                     query: ['group_type', 'include_inherited', 'limit', 'page'],
-                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
                 ),
             ),
             convert: WorkspaceRateLimit::class,

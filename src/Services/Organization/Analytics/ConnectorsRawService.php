@@ -65,7 +65,7 @@ final class ConnectorsRawService implements ConnectorsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

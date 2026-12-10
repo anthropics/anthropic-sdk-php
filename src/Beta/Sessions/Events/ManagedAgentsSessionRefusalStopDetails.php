@@ -72,7 +72,7 @@ final class ManagedAgentsSessionRefusalStopDetails implements BaseModel
      */
     public static function with(
         Category|string|null $category,
-        ?string $explanation
+        ?string $explanation,
     ): self {
         $self = new self;
 

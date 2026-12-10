@@ -62,7 +62,7 @@ final class UsersRawService implements UsersRawContract
     ): BaseResponse {
         [$parsed, $options] = UserListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

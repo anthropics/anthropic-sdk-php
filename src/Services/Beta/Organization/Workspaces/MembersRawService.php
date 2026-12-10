@@ -55,7 +55,7 @@ final class MembersRawService implements MembersRawContract
     ): BaseResponse {
         [$parsed, $options] = MemberRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $workspaceID = $parsed['workspaceID'];
         unset($parsed['workspaceID']);
@@ -64,7 +64,9 @@ final class MembersRawService implements MembersRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/workspaces/%1$s/members/%2$s', $workspaceID, $userID,
+                'v1/organizations/workspaces/%1$s/members/%2$s',
+                $workspaceID,
+                $userID,
             ],
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -104,7 +106,7 @@ final class MembersRawService implements MembersRawContract
     ): BaseResponse {
         [$parsed, $options] = MemberUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $workspaceID = $parsed['workspaceID'];
         unset($parsed['workspaceID']);
@@ -113,7 +115,9 @@ final class MembersRawService implements MembersRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/workspaces/%1$s/members/%2$s', $workspaceID, $userID,
+                'v1/organizations/workspaces/%1$s/members/%2$s',
+                $workspaceID,
+                $userID,
             ],
             body: (object) array_diff_key($parsed, array_flip(['workspaceID'])),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
@@ -152,7 +156,7 @@ final class MembersRawService implements MembersRawContract
     ): BaseResponse {
         [$parsed, $options] = MemberListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -161,14 +165,16 @@ final class MembersRawService implements MembersRawContract
             path: ['v1/organizations/workspaces/%1$s/members', $workspaceID],
             query: Util::array_transform_keys(
                 $parsed,
-                ['afterID' => 'after_id', 'beforeID' => 'before_id']
+                ['afterID' => 'after_id', 'beforeID' => 'before_id'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.workspaces.members.list',
                     route: '/v1/organizations/workspaces/{workspace_id}/members',
                     query: ['after_id', 'before_id', 'limit'],
-                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
                 ),
             ),
             convert: WorkspaceMember::class,
@@ -200,7 +206,7 @@ final class MembersRawService implements MembersRawContract
     ): BaseResponse {
         [$parsed, $options] = MemberAddParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -212,7 +218,9 @@ final class MembersRawService implements MembersRawContract
                 new ApiCallInfo(
                     name: 'anthropic.organization.workspaces.members.add',
                     route: '/v1/organizations/workspaces/{workspace_id}/members',
-                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
                     createdId: [
                         'anthropic.organization.workspace.member.id' => 'user_id',
                     ],
@@ -243,7 +251,7 @@ final class MembersRawService implements MembersRawContract
     ): BaseResponse {
         [$parsed, $options] = MemberRemoveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $workspaceID = $parsed['workspaceID'];
         unset($parsed['workspaceID']);
@@ -252,7 +260,9 @@ final class MembersRawService implements MembersRawContract
         return $this->client->request(
             method: 'delete',
             path: [
-                'v1/organizations/workspaces/%1$s/members/%2$s', $workspaceID, $userID,
+                'v1/organizations/workspaces/%1$s/members/%2$s',
+                $workspaceID,
+                $userID,
             ],
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

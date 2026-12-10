@@ -23,7 +23,9 @@ final class BetaWebhookUserProfileEnforcementActionResolvedEventData implements 
     use SdkModel;
 
     /** @var 'user_profile.enforcement_action_resolved' $type */
-    #[Required(type: new ConstantOf('user_profile.enforcement_action_resolved'))]
+    #[Required(
+        type: new ConstantOf('user_profile.enforcement_action_resolved')
+    )]
     public string $type = 'user_profile.enforcement_action_resolved';
 
     /**
@@ -47,7 +49,9 @@ final class BetaWebhookUserProfileEnforcementActionResolvedEventData implements 
      * To enforce required parameters use
      * ```
      * BetaWebhookUserProfileEnforcementActionResolvedEventData::with(
-     *   id: ..., enforcementActionID: ..., organizationID: ...
+     *   id: ...,
+     *   enforcementActionID: ...,
+     *   organizationID: ...,
      * )
      * ```
      *
@@ -73,7 +77,7 @@ final class BetaWebhookUserProfileEnforcementActionResolvedEventData implements 
     public static function with(
         string $id,
         string $enforcementActionID,
-        string $organizationID
+        string $organizationID,
     ): self {
         $self = new self;
 

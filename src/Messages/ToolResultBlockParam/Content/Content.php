@@ -101,14 +101,18 @@ final class Content implements ConverterSource
     ): TextBlockParam|ImageBlockParam|SearchResultBlockParam|DocumentBlockParam|ToolReferenceBlockParam|BrowserStateBlockParam {
         return match ($type) {
             Type::TEXT, 'text' => TextBlockParam::with(
-                text: $text ?? throw new \ArgumentCountError('$text is required'),
+                text: $text ?? throw new \ArgumentCountError(
+                    '$text is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::IMAGE, 'image' => ImageBlockParam::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 transformations: $transformations,
             ),
@@ -117,15 +121,21 @@ final class Content implements ConverterSource
                     '$content is required'
                 ),
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
-                title: $title ?? throw new \ArgumentCountError('$title is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
+                title: $title ?? throw new \ArgumentCountError(
+                    '$title is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::DOCUMENT, 'document' => DocumentBlockParam::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
@@ -139,7 +149,9 @@ final class Content implements ConverterSource
                 cacheControl: $cacheControl,
             ),
             Type::BROWSER_STATE, 'browser_state' => BrowserStateBlockParam::with(
-                tabs: $tabs ?? throw new \ArgumentCountError('$tabs is required'),
+                tabs: $tabs ?? throw new \ArgumentCountError(
+                    '$tabs is required'
+                ),
                 cacheControl: $cacheControl,
                 stateChanges: $stateChanges,
             ),

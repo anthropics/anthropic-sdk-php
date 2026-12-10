@@ -70,7 +70,11 @@ final class BetaProjectTagKey implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaProjectTagKey::with(
-     *   id: ..., allowAnyValue: ..., archivedAt: ..., createdAt: ..., key: ...
+     *   id: ...,
+     *   allowAnyValue: ...,
+     *   archivedAt: ...,
+     *   createdAt: ...,
+     *   key: ...,
      * )
      * ```
      *

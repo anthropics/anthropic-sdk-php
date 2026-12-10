@@ -24,7 +24,7 @@ final class RequestBodyTooLargeAfterDecodingErrorDetails implements BaseModel
     /** @var 'request_body_too_large_after_decoding' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('request_body_too_large_after_decoding')
+        type: new ConstantOf('request_body_too_large_after_decoding'),
     )]
     public string $errorCode = 'request_body_too_large_after_decoding';
 

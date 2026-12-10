@@ -66,7 +66,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
      */
     #[Required(
         'plugin_errors',
-        list: PluginMarketplaceValidationPluginErrorObject::class
+        list: PluginMarketplaceValidationPluginErrorObject::class,
     )]
     public array $pluginErrors;
 
@@ -77,7 +77,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
      */
     #[Required(
         'plugin_warnings',
-        list: PluginMarketplaceValidationPluginWarnings::class
+        list: PluginMarketplaceValidationPluginWarnings::class,
     )]
     public array $pluginWarnings;
 

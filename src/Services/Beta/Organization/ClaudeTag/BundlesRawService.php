@@ -62,7 +62,7 @@ final class BundlesRawService implements BundlesRawContract
     ): BaseResponse {
         [$parsed, $options] = BundleRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -71,7 +71,7 @@ final class BundlesRawService implements BundlesRawContract
             path: ['v1/organizations/claude_tag/bundles/%1$s', $bundleID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -123,7 +123,7 @@ final class BundlesRawService implements BundlesRawContract
     ): BaseResponse {
         [$parsed, $options] = BundleUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -132,12 +132,15 @@ final class BundlesRawService implements BundlesRawContract
             method: 'post',
             path: ['v1/organizations/claude_tag/bundles/%1$s', $bundleID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -185,7 +188,7 @@ final class BundlesRawService implements BundlesRawContract
     ): BaseResponse {
         [$parsed, $options] = BundleListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -199,7 +202,7 @@ final class BundlesRawService implements BundlesRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [

@@ -40,7 +40,8 @@ final class BetaWebhookUserProfileProgramStatusUpdatedEventData implements BaseM
      * To enforce required parameters use
      * ```
      * BetaWebhookUserProfileProgramStatusUpdatedEventData::with(
-     *   id: ..., organizationID: ...
+     *   id: ...,
+     *   organizationID: ...,
      * )
      * ```
      *

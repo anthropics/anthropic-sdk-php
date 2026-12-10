@@ -53,7 +53,9 @@ final class DrainingExternalStorageStatus implements BaseModel
      * To enforce required parameters use
      * ```
      * DrainingExternalStorageStatus::with(
-     *   healthy: ..., lastCheckedAt: ..., removalStarted: ...
+     *   healthy: ...,
+     *   lastCheckedAt: ...,
+     *   removalStarted: ...,
      * )
      * ```
      *

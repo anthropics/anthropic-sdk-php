@@ -53,11 +53,13 @@ final class Scope implements ConverterSource
     public static function with(
         Type|string $type,
         ?string $userID = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): SpendLimitUserScope|SpendLimitOrganizationScope|SpendLimitWorkspaceScope {
         return match ($type) {
             Type::USER, 'user' => SpendLimitUserScope::with(
-                userID: $userID ?? throw new \ArgumentCountError('$userID is required')
+                userID: $userID ?? throw new \ArgumentCountError(
+                    '$userID is required'
+                ),
             ),
             Type::ORGANIZATION, 'organization' => SpendLimitOrganizationScope::with(),
             Type::WORKSPACE, 'workspace' => SpendLimitWorkspaceScope::with(

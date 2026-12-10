@@ -68,7 +68,7 @@ final class WorkRawService implements WorkRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $environmentID = $parsed['environmentID'];
         unset($parsed['environmentID']);
@@ -80,11 +80,16 @@ final class WorkRawService implements WorkRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -130,12 +135,13 @@ final class WorkRawService implements WorkRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $environmentID = $parsed['environmentID'];
         unset($parsed['environmentID']);
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -143,7 +149,10 @@ final class WorkRawService implements WorkRawContract
             method: 'post',
             path: ['v1/environments/%1$s/work/%2$s', $environmentID, $workID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
@@ -151,7 +160,11 @@ final class WorkRawService implements WorkRawContract
                 array_flip(['environmentID']),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -193,7 +206,7 @@ final class WorkRawService implements WorkRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -207,10 +220,14 @@ final class WorkRawService implements WorkRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -248,20 +265,29 @@ final class WorkRawService implements WorkRawContract
         array|WorkAckParams $params,
         RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
-        [$parsed, $options] = WorkAckParams::parseRequest($params, $requestOptions);
+        [$parsed, $options] = WorkAckParams::parseRequest(
+            $params,
+            $requestOptions,
+        );
         $environmentID = $parsed['environmentID'];
         unset($parsed['environmentID']);
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/environments/%1$s/work/%2$s/ack', $environmentID, $workID],
+            path: [
+                'v1/environments/%1$s/work/%2$s/ack', $environmentID, $workID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -305,11 +331,13 @@ final class WorkRawService implements WorkRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkHeartbeatParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $environmentID = $parsed['environmentID'];
         unset($parsed['environmentID']);
-        $query_params = array_flip(['desiredTTLSeconds', 'expectedLastHeartbeat']);
+        $query_params = array_flip(
+            ['desiredTTLSeconds', 'expectedLastHeartbeat']
+        );
 
         /** @var array<string,string> */
         $header_params = array_diff_key($parsed, $query_params);
@@ -318,7 +346,9 @@ final class WorkRawService implements WorkRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/environments/%1$s/work/%2$s/heartbeat', $environmentID, $workID,
+                'v1/environments/%1$s/work/%2$s/heartbeat',
+                $environmentID,
+                $workID,
             ],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
@@ -329,10 +359,14 @@ final class WorkRawService implements WorkRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -376,7 +410,7 @@ final class WorkRawService implements WorkRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkPollParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['blockMs', 'reclaimOlderThanMs']);
 
@@ -402,7 +436,11 @@ final class WorkRawService implements WorkRawContract
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -440,7 +478,7 @@ final class WorkRawService implements WorkRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkStatsParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -450,11 +488,16 @@ final class WorkRawService implements WorkRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -494,20 +537,26 @@ final class WorkRawService implements WorkRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkStopParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $environmentID = $parsed['environmentID'];
         unset($parsed['environmentID']);
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/environments/%1$s/work/%2$s/stop', $environmentID, $workID],
+            path: [
+                'v1/environments/%1$s/work/%2$s/stop', $environmentID, $workID,
+            ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
@@ -515,7 +564,11 @@ final class WorkRawService implements WorkRawContract
                 array_flip(['environmentID']),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

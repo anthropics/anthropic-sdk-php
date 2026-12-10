@@ -56,7 +56,9 @@ final class DataResidency implements BaseModel
      * To enforce required parameters use
      * ```
      * DataResidency::with(
-     *   allowedInferenceGeos: ..., defaultInferenceGeo: ..., workspaceGeo: ...
+     *   allowedInferenceGeos: ...,
+     *   defaultInferenceGeo: ...,
+     *   workspaceGeo: ...,
      * )
      * ```
      *

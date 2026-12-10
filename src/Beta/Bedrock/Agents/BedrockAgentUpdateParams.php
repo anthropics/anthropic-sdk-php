@@ -110,7 +110,10 @@ final class BedrockAgentUpdateParams implements BaseModel
      *
      * @var list<ManagedAgentsBedrockAgentToolParamsVariants>|null $tools
      */
-    #[Optional(list: ManagedAgentsBedrockAgentToolParams::class, nullable: true)]
+    #[Optional(
+        list: ManagedAgentsBedrockAgentToolParams::class,
+        nullable: true,
+    )]
     public ?array $tools;
 
     /**

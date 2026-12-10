@@ -51,7 +51,11 @@ final class TextEditorCodeExecutionViewResultBlock implements BaseModel
      * To enforce required parameters use
      * ```
      * TextEditorCodeExecutionViewResultBlock::with(
-     *   content: ..., fileType: ..., numLines: ..., startLine: ..., totalLines: ...
+     *   content: ...,
+     *   fileType: ...,
+     *   numLines: ...,
+     *   startLine: ...,
+     *   totalLines: ...,
      * )
      * ```
      *

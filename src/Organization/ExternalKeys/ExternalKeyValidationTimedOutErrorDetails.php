@@ -24,7 +24,7 @@ final class ExternalKeyValidationTimedOutErrorDetails implements BaseModel
     /** @var 'external_key_validation_timed_out' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('external_key_validation_timed_out')
+        type: new ConstantOf('external_key_validation_timed_out'),
     )]
     public string $errorCode = 'external_key_validation_timed_out';
 

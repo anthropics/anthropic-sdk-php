@@ -24,7 +24,7 @@ final class OrganizationURLFetchDisabledErrorDetails implements BaseModel
     /** @var 'organization_url_fetch_disabled' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('organization_url_fetch_disabled')
+        type: new ConstantOf('organization_url_fetch_disabled'),
     )]
     public string $errorCode = 'organization_url_fetch_disabled';
 

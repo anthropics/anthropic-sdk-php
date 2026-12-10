@@ -44,7 +44,9 @@ final class BetaWebhookSessionDeletedEventData implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaWebhookSessionDeletedEventData::with(
-     *   id: ..., organizationID: ..., workspaceID: ...
+     *   id: ...,
+     *   organizationID: ...,
+     *   workspaceID: ...,
      * )
      * ```
      *
@@ -70,7 +72,7 @@ final class BetaWebhookSessionDeletedEventData implements BaseModel
     public static function with(
         string $id,
         string $organizationID,
-        string $workspaceID
+        string $workspaceID,
     ): self {
         $self = new self;
 

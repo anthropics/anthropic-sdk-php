@@ -59,7 +59,10 @@ final class TelemetryDestinationTraces implements BaseModel
      * To enforce required parameters use
      * ```
      * TelemetryDestinationTraces::with(
-     *   contentMode: ..., enabled: ..., endpointURL: ..., maxContentBytes: ...
+     *   contentMode: ...,
+     *   enabled: ...,
+     *   endpointURL: ...,
+     *   maxContentBytes: ...,
      * )
      * ```
      *

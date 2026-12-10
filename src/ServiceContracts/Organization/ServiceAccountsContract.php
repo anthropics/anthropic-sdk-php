@@ -45,7 +45,7 @@ interface ServiceAccountsContract
      */
     public function retrieve(
         string $serviceAccountID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): ServiceAccount;
 
     /**
@@ -97,6 +97,6 @@ interface ServiceAccountsContract
      */
     public function archive(
         string $serviceAccountID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): ServiceAccount;
 }

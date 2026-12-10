@@ -22,7 +22,10 @@ final class OrgAPIKeyLimitExceededErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'org_api_key_limit_exceeded' $errorCode */
-    #[Required('error_code', type: new ConstantOf('org_api_key_limit_exceeded'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('org_api_key_limit_exceeded'),
+    )]
     public string $errorCode = 'org_api_key_limit_exceeded';
 
     public function __construct()

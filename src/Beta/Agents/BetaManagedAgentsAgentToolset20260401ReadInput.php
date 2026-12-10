@@ -67,7 +67,7 @@ final class BetaManagedAgentsAgentToolset20260401ReadInput implements BaseModel
      */
     public static function with(
         string $filePath,
-        ?array $viewRange = null
+        ?array $viewRange = null,
     ): self {
         $self = new self;
 

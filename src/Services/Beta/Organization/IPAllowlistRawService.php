@@ -68,7 +68,7 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
     ): BaseResponse {
         [$parsed, $options] = IPAllowlistRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -77,7 +77,7 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
             path: 'v1/organizations/ip_allowlist',
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -144,7 +144,7 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
     ): BaseResponse {
         [$parsed, $options] = IPAllowlistUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -153,12 +153,15 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
             method: 'post',
             path: 'v1/organizations/ip_allowlist',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [

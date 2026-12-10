@@ -33,7 +33,7 @@ final class RBACRolesTest extends TestCase
     {
         $result = $this->client->beta->organization->rbacRoles->retrieve(
             'rbac_role_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

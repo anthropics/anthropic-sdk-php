@@ -40,7 +40,9 @@ final class GrantRequiredException extends BadRequestException
         );
 
         if (!$details instanceof GrantRequiredErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

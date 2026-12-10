@@ -81,15 +81,21 @@ final class Content implements ConverterSource
     ): ManagedAgentsTextBlock|ManagedAgentsImageBlock|ManagedAgentsDocumentBlock|ManagedAgentsSearchResultBlock {
         return match ($type) {
             Type::TEXT, 'text' => ManagedAgentsTextBlock::with(
-                text: $text ?? throw new \ArgumentCountError('$text is required')
+                text: $text ?? throw new \ArgumentCountError(
+                    '$text is required'
+                ),
             ),
             Type::IMAGE, 'image' => ManagedAgentsImageBlock::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
             ),
             Type::DOCUMENT, 'document' => ManagedAgentsDocumentBlock::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 context: $context,
                 title: $title,
             ),
@@ -101,8 +107,12 @@ final class Content implements ConverterSource
                     '$content is required'
                 ),
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
-                title: $title ?? throw new \ArgumentCountError('$title is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
+                title: $title ?? throw new \ArgumentCountError(
+                    '$title is required'
+                ),
             ),
             default => throw new \UnhandledMatchError(
                 sprintf('Unhandled match case %s', var_export($type, true))

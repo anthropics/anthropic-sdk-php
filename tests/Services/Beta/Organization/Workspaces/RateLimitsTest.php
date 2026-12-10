@@ -32,14 +32,24 @@ final class RateLimitsTest extends TestCase
     #[Test]
     public function testUpdate(): void
     {
-        $result = $this->client->beta->organization->workspaces->rateLimits->update(
-            'rate_limit_id',
-            workspaceID: 'workspace_id',
-            limits: [
-                ['type' => BetaWorkspaceRateLimitType::FAST_ITPMCA, 'value' => 0],
-            ],
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->workspaces
+            ->rateLimits
+            ->update(
+                'rate_limit_id',
+                workspaceID: 'workspace_id',
+                limits: [
+                    [
+                        'type' => BetaWorkspaceRateLimitType::FAST_ITPMCA,
+                        'value' => 0,
+                    ],
+                ],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaWorkspaceRateLimit::class, $result);
@@ -48,14 +58,24 @@ final class RateLimitsTest extends TestCase
     #[Test]
     public function testUpdateWithOptionalParams(): void
     {
-        $result = $this->client->beta->organization->workspaces->rateLimits->update(
-            'rate_limit_id',
-            workspaceID: 'workspace_id',
-            limits: [
-                ['type' => BetaWorkspaceRateLimitType::FAST_ITPMCA, 'value' => 0],
-            ],
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->workspaces
+            ->rateLimits
+            ->update(
+                'rate_limit_id',
+                workspaceID: 'workspace_id',
+                limits: [
+                    [
+                        'type' => BetaWorkspaceRateLimitType::FAST_ITPMCA,
+                        'value' => 0,
+                    ],
+                ],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaWorkspaceRateLimit::class, $result);
@@ -66,7 +86,7 @@ final class RateLimitsTest extends TestCase
     {
         $page = $this->client->beta->organization->workspaces->rateLimits->list(
             'workspace_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

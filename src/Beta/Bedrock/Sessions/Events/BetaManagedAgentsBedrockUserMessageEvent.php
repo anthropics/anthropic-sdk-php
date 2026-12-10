@@ -73,7 +73,9 @@ final class BetaManagedAgentsBedrockUserMessageEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsBedrockUserMessageEvent::with(
-     *   id: ..., content: ..., sentBy: ...
+     *   id: ...,
+     *   content: ...,
+     *   sentBy: ...,
      * )
      * ```
      *

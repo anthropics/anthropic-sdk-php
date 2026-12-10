@@ -77,7 +77,9 @@ final class BetaManagedAgentsDeploymentInitialEventParams implements ConverterSo
                 description: $description ?? throw new \ArgumentCountError(
                     '$description is required'
                 ),
-                rubric: $rubric ?? throw new \ArgumentCountError('$rubric is required'),
+                rubric: $rubric ?? throw new \ArgumentCountError(
+                    '$rubric is required'
+                ),
                 maxIterations: $maxIterations,
             ),
             Type::SYSTEM_MESSAGE, 'system.message' => ManagedAgentsSystemMessageEventParams::with(

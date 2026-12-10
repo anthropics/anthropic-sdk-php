@@ -102,7 +102,7 @@ final class PluginsRawService implements PluginsRawContract
     ): BaseResponse {
         [$parsed, $options] = PluginCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -115,17 +115,21 @@ final class PluginsRawService implements PluginsRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -165,7 +169,7 @@ final class PluginsRawService implements PluginsRawContract
     ): BaseResponse {
         [$parsed, $options] = PluginRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['organizationID']);
 
@@ -182,17 +186,23 @@ final class PluginsRawService implements PluginsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.plugins.retrieve',
                     route: '/v1/organizations/plugins/{plugin_id}',
                     query: ['organization_id'],
-                    attributes: ['anthropic.organization.plugin.id' => $pluginID],
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                    ],
                 ),
             ),
             convert: Plugin::class,
@@ -257,7 +267,7 @@ final class PluginsRawService implements PluginsRawContract
     ): BaseResponse {
         [$parsed, $options] = PluginUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -266,21 +276,30 @@ final class PluginsRawService implements PluginsRawContract
             method: 'post',
             path: ['v1/organizations/plugins/%1$s', $pluginID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.plugins.update',
                     route: '/v1/organizations/plugins/{plugin_id}',
-                    attributes: ['anthropic.organization.plugin.id' => $pluginID],
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                    ],
                 ),
             ),
             convert: Plugin::class,
@@ -328,7 +347,7 @@ final class PluginsRawService implements PluginsRawContract
     ): BaseResponse {
         [$parsed, $options] = PluginListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -367,10 +386,14 @@ final class PluginsRawService implements PluginsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -436,7 +459,7 @@ final class PluginsRawService implements PluginsRawContract
     ): BaseResponse {
         [$parsed, $options] = PluginDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -445,16 +468,22 @@ final class PluginsRawService implements PluginsRawContract
             path: ['v1/organizations/plugins/%1$s', $pluginID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.plugins.delete',
                     route: '/v1/organizations/plugins/{plugin_id}',
-                    attributes: ['anthropic.organization.plugin.id' => $pluginID],
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                    ],
                 ),
             ),
             convert: DeletedPlugin::class,

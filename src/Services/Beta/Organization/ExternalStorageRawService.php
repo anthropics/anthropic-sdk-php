@@ -78,7 +78,7 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalStorageCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -87,16 +87,19 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
             method: 'post',
             path: 'v1/organizations/external_storage',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
-                $options
+                $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.external_storage.create',
@@ -131,20 +134,22 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalStorageRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/external_storage/%1$s', $externalStorageID],
+            path: [
+                'v1/organizations/external_storage/%1$s', $externalStorageID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
-                $options
+                $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.external_storage.retrieve',
@@ -183,25 +188,30 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalStorageUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/external_storage/%1$s', $externalStorageID],
+            path: [
+                'v1/organizations/external_storage/%1$s', $externalStorageID,
+            ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
-                $options
+                $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.external_storage.update',
@@ -238,7 +248,7 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalStorageListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page', 'userProfileIDs']);
 
@@ -255,11 +265,11 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
-                $options
+                $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.external_storage.list',
@@ -302,20 +312,22 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalStorageDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
-            path: ['v1/organizations/external_storage/%1$s', $externalStorageID],
+            path: [
+                'v1/organizations/external_storage/%1$s', $externalStorageID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
-                $options
+                $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.external_storage.delete',
@@ -361,22 +373,23 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalStorageActivateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/external_storage/%1$s/activate', $externalStorageID,
+                'v1/organizations/external_storage/%1$s/activate',
+                $externalStorageID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
-                $options
+                $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.external_storage.activate',

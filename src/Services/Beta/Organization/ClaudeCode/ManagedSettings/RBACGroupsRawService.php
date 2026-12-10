@@ -70,7 +70,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -82,7 +82,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -132,7 +132,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -146,7 +146,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -201,7 +201,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -213,7 +213,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -276,7 +276,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupSetParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -288,12 +288,15 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                 $rbacGroupID,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [

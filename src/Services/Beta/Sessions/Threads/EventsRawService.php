@@ -102,7 +102,7 @@ final class EventsRawService implements EventsRawContract
     ): BaseResponse {
         [$parsed, $options] = EventListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $sessionID = $parsed['sessionID'];
         unset($parsed['sessionID']);
@@ -114,16 +114,23 @@ final class EventsRawService implements EventsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/sessions/%1$s/threads/%2$s/events', $sessionID, $threadID],
+            path: [
+                'v1/sessions/%1$s/threads/%2$s/events', $sessionID, $threadID,
+            ],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -164,7 +171,7 @@ final class EventsRawService implements EventsRawContract
     ): BaseResponse {
         [$parsed, $options] = EventStreamParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $sessionID = $parsed['sessionID'];
         unset($parsed['sessionID']);
@@ -176,7 +183,9 @@ final class EventsRawService implements EventsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/sessions/%1$s/threads/%2$s/stream', $sessionID, $threadID],
+            path: [
+                'v1/sessions/%1$s/threads/%2$s/stream', $sessionID, $threadID,
+            ],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 ['eventDeltas' => 'event_deltas'],
@@ -184,11 +193,16 @@ final class EventsRawService implements EventsRawContract
             headers: Util::array_transform_keys(
                 ['Accept' => 'text/event-stream', ...$header_params],
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

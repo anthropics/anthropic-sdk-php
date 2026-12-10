@@ -78,7 +78,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -113,7 +113,7 @@ final class RulesRawService implements RulesRawContract
      */
     public function retrieve(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
@@ -180,7 +180,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -229,7 +229,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -238,7 +238,10 @@ final class RulesRawService implements RulesRawContract
             path: 'v1/organizations/federation_rules',
             query: Util::array_transform_keys(
                 $parsed,
-                ['includeArchived' => 'include_archived', 'issuerID' => 'issuer_id'],
+                [
+                    'includeArchived' => 'include_archived',
+                    'issuerID' => 'issuer_id',
+                ],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -277,13 +280,14 @@ final class RulesRawService implements RulesRawContract
      */
     public function archive(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/federation_rules/%1$s/archive', $federationRuleID,
+                'v1/organizations/federation_rules/%1$s/archive',
+                $federationRuleID,
             ],
             options: RequestOptions::parse($requestOptions)->withApiCall(
                 new ApiCallInfo(

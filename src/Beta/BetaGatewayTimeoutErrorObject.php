@@ -93,5 +93,5 @@ class BetaGatewayTimeoutErrorObject implements BaseModel
 
 class_alias(
     BetaGatewayTimeoutErrorObject::class,
-    'Anthropic\Beta\BetaGatewayTimeoutError'
+    'Anthropic\Beta\BetaGatewayTimeoutError',
 );

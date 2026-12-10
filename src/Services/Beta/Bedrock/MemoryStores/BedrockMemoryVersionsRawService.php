@@ -55,7 +55,7 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryVersionRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $memoryStoreID = $parsed['memoryStoreID'];
         unset($parsed['memoryStoreID']);
@@ -75,12 +75,18 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.memory_stores.memory_versions.retrieve',
                     route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}',
@@ -128,7 +134,7 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryVersionListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -167,12 +173,18 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.memory_stores.memory_versions.list',
                     route: '/v1/memory_stores/{memory_store_id}/memory_versions',
@@ -220,7 +232,7 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
     ): BaseResponse {
         [$parsed, $options] = BedrockMemoryVersionRedactParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $memoryStoreID = $parsed['memoryStoreID'];
         unset($parsed['memoryStoreID']);
@@ -235,12 +247,18 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.memory_stores.memory_versions.redact',
                     route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact',

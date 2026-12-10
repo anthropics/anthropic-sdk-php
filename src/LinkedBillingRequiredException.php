@@ -40,7 +40,9 @@ final class LinkedBillingRequiredException extends PermissionDeniedException
         );
 
         if (!$details instanceof LinkedBillingRequiredErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

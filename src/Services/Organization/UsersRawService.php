@@ -47,7 +47,7 @@ final class UsersRawService implements UsersRawContract
      */
     public function retrieve(
         string $userID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
@@ -85,7 +85,7 @@ final class UsersRawService implements UsersRawContract
     ): BaseResponse {
         [$parsed, $options] = UserUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -128,7 +128,7 @@ final class UsersRawService implements UsersRawContract
     ): BaseResponse {
         [$parsed, $options] = UserListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -137,7 +137,7 @@ final class UsersRawService implements UsersRawContract
             path: 'v1/organizations/users',
             query: Util::array_transform_keys(
                 $parsed,
-                ['afterID' => 'after_id', 'beforeID' => 'before_id']
+                ['afterID' => 'after_id', 'beforeID' => 'before_id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -169,7 +169,7 @@ final class UsersRawService implements UsersRawContract
      */
     public function remove(
         string $userID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(

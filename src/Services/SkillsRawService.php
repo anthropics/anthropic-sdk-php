@@ -61,7 +61,7 @@ final class SkillsRawService implements SkillsRawContract
     ): BaseResponse {
         [$parsed, $options] = SkillCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['workspaceID' => 'anthropic-workspace-id'];
 
@@ -74,14 +74,14 @@ final class SkillsRawService implements SkillsRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -118,7 +118,7 @@ final class SkillsRawService implements SkillsRawContract
     ): BaseResponse {
         [$parsed, $options] = SkillRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -127,7 +127,7 @@ final class SkillsRawService implements SkillsRawContract
             path: ['v1/skills/%1$s', $skillID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -162,7 +162,7 @@ final class SkillsRawService implements SkillsRawContract
     ): BaseResponse {
         [$parsed, $options] = SkillListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page', 'source']);
 
@@ -176,7 +176,7 @@ final class SkillsRawService implements SkillsRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -214,7 +214,7 @@ final class SkillsRawService implements SkillsRawContract
     ): BaseResponse {
         [$parsed, $options] = SkillDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -223,7 +223,7 @@ final class SkillsRawService implements SkillsRawContract
             path: ['v1/skills/%1$s', $skillID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(

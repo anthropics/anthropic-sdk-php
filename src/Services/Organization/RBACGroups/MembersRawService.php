@@ -53,7 +53,7 @@ final class MembersRawService implements MembersRawContract
     ): BaseResponse {
         [$parsed, $options] = MemberListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -66,7 +66,9 @@ final class MembersRawService implements MembersRawContract
                     name: 'anthropic.organization.rbac_groups.members.list',
                     route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
                     query: ['limit', 'page'],
-                    attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
+                    attributes: [
+                        'anthropic.organization.rbac_group.id' => $rbacGroupID,
+                    ],
                 ),
             ),
             convert: RBACGroupMember::class,
@@ -99,7 +101,7 @@ final class MembersRawService implements MembersRawContract
     ): BaseResponse {
         [$parsed, $options] = MemberAddParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -111,7 +113,9 @@ final class MembersRawService implements MembersRawContract
                 new ApiCallInfo(
                     name: 'anthropic.organization.rbac_groups.members.add',
                     route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
-                    attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
+                    attributes: [
+                        'anthropic.organization.rbac_group.id' => $rbacGroupID,
+                    ],
                     createdId: [
                         'anthropic.organization.rbac_group.member.id' => 'user_id',
                     ],
@@ -146,7 +150,7 @@ final class MembersRawService implements MembersRawContract
     ): BaseResponse {
         [$parsed, $options] = MemberRemoveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $rbacGroupID = $parsed['rbacGroupID'];
         unset($parsed['rbacGroupID']);
@@ -155,7 +159,9 @@ final class MembersRawService implements MembersRawContract
         return $this->client->request(
             method: 'delete',
             path: [
-                'v1/organizations/rbac_groups/%1$s/members/%2$s', $rbacGroupID, $userID,
+                'v1/organizations/rbac_groups/%1$s/members/%2$s',
+                $rbacGroupID,
+                $userID,
             ],
             options: $options->withApiCall(
                 new ApiCallInfo(

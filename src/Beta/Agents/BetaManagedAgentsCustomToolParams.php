@@ -61,7 +61,7 @@ final class BetaManagedAgentsCustomToolParams implements BaseModel
     #[Optional(
         'permission_policy',
         union: PermissionPolicy::class,
-        nullable: true
+        nullable: true,
     )]
     public BetaManagedAgentsAlwaysAllowPolicy|BetaManagedAgentsAlwaysAskPolicy|BetaManagedAgentsAutoPolicy|null $permissionPolicy;
 
@@ -71,7 +71,9 @@ final class BetaManagedAgentsCustomToolParams implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsCustomToolParams::with(
-     *   description: ..., inputSchema: ..., name: ...
+     *   description: ...,
+     *   inputSchema: ...,
+     *   name: ...,
      * )
      * ```
      *

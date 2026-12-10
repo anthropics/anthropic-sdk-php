@@ -58,7 +58,9 @@ class ManagedAgentsMCPConnectionFailedErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsMCPConnectionFailedErrorObject::with(
-     *   mcpServerName: ..., message: ..., retryStatus: ...
+     *   mcpServerName: ...,
+     *   message: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

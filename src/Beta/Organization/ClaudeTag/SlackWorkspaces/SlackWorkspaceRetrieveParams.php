@@ -54,7 +54,7 @@ final class SlackWorkspaceRetrieveParams implements BaseModel
      */
     public static function with(
         ?bool $includeInherited = null,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

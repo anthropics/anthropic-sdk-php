@@ -69,7 +69,7 @@ final class BetaUserProfileEnrollmentURL implements BaseModel
      */
     public static function with(
         \DateTimeInterface $expiresAt,
-        string $url
+        string $url,
     ): self {
         $self = new self;
 

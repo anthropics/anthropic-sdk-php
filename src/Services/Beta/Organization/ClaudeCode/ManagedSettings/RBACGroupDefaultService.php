@@ -54,7 +54,7 @@ final class RBACGroupDefaultService implements RBACGroupDefaultContract
      */
     public function retrieve(
         ?array $betas = null,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BetaClaudeCodeRBACGroupDefaultManagedSettings {
         $params = Util::removeNulls(['betas' => $betas]);
 
@@ -94,7 +94,7 @@ final class RBACGroupDefaultService implements RBACGroupDefaultContract
     ): BetaClaudeCodeRBACGroupDefaultManagedSettings {
         $params = Util::removeNulls(
             ['settings' => $settings, 'betas' => $betas],
-            except: ['settings']
+            except: ['settings'],
         );
 
         // @phpstan-ignore-next-line argument.type

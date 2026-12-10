@@ -75,7 +75,7 @@ final class Auth implements ConverterSource
             Type::MCP_OAUTH, 'mcp_oauth' => ManagedAgentsMCPOAuthUpdateParams::with(
                 accessToken: $accessToken,
                 expiresAt: $expiresAt,
-                refresh: $refresh
+                refresh: $refresh,
             ),
             Type::STATIC_BEARER, 'static_bearer' => ManagedAgentsStaticBearerUpdateParams::with(
                 token: $token

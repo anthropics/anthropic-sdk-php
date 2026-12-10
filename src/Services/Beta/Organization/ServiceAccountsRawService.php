@@ -67,7 +67,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -76,12 +76,15 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
             method: 'post',
             path: 'v1/organizations/service_accounts',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -118,7 +121,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -127,7 +130,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
             path: ['v1/organizations/service_accounts/%1$s', $serviceAccountID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -174,7 +177,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -183,12 +186,15 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
             method: 'post',
             path: ['v1/organizations/service_accounts/%1$s', $serviceAccountID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -232,7 +238,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['includeArchived', 'limit', 'page']);
 
@@ -249,7 +255,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -294,18 +300,19 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
     ): BaseResponse {
         [$parsed, $options] = ServiceAccountArchiveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/service_accounts/%1$s/archive', $serviceAccountID,
+                'v1/organizations/service_accounts/%1$s/archive',
+                $serviceAccountID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

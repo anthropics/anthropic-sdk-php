@@ -24,7 +24,7 @@ final class DocumentTextLimitExceededErrorDetails implements BaseModel
     /** @var 'document_text_limit_exceeded' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('document_text_limit_exceeded')
+        type: new ConstantOf('document_text_limit_exceeded'),
     )]
     public string $errorCode = 'document_text_limit_exceeded';
 

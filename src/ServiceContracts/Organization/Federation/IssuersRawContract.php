@@ -47,7 +47,7 @@ interface IssuersRawContract
      */
     public function retrieve(
         string $federationIssuerID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
@@ -96,6 +96,6 @@ interface IssuersRawContract
      */
     public function archive(
         string $federationIssuerID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }

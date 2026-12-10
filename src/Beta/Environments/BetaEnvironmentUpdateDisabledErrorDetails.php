@@ -22,7 +22,10 @@ final class BetaEnvironmentUpdateDisabledErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'environment_update_disabled' $errorCode */
-    #[Required('error_code', type: new ConstantOf('environment_update_disabled'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('environment_update_disabled'),
+    )]
     public string $errorCode = 'environment_update_disabled';
 
     public function __construct()

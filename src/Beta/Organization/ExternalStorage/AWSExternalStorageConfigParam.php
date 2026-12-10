@@ -49,7 +49,9 @@ final class AWSExternalStorageConfigParam implements BaseModel
      * To enforce required parameters use
      * ```
      * AWSExternalStorageConfigParam::with(
-     *   accountID: ..., bucketName: ..., region: ...
+     *   accountID: ...,
+     *   bucketName: ...,
+     *   region: ...,
      * )
      * ```
      *
@@ -75,7 +77,7 @@ final class AWSExternalStorageConfigParam implements BaseModel
     public static function with(
         string $accountID,
         string $bucketName,
-        string $region
+        string $region,
     ): self {
         $self = new self;
 

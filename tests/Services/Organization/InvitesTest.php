@@ -34,7 +34,7 @@ final class InvitesTest extends TestCase
     {
         $result = $this->client->organization->invites->create(
             email: 'user@example.com',
-            role: 'user'
+            role: 'user',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -47,7 +47,7 @@ final class InvitesTest extends TestCase
         $result = $this->client->organization->invites->create(
             email: 'user@example.com',
             role: 'user',
-            rbacGroupIDs: ['string']
+            rbacGroupIDs: ['string'],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

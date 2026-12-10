@@ -40,7 +40,9 @@ final class RequestBodyEncodingUnsupportedException extends BadRequestException
         );
 
         if (!$details instanceof RequestBodyEncodingUnsupportedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

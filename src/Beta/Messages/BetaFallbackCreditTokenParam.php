@@ -70,7 +70,7 @@ final class BetaFallbackCreditTokenParam implements BaseModel
      */
     public static function with(
         string $token,
-        Mode|string|null $mode = null
+        Mode|string|null $mode = null,
     ): self {
         $self = new self;
 

@@ -64,7 +64,7 @@ final class WorkListParams implements BaseModel
     public static function with(
         ?int $limit = null,
         ?string $page = null,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

@@ -24,7 +24,7 @@ final class ParentOrganizationRequiredErrorDetails implements BaseModel
     /** @var 'parent_organization_required' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('parent_organization_required')
+        type: new ConstantOf('parent_organization_required'),
     )]
     public string $errorCode = 'parent_organization_required';
 

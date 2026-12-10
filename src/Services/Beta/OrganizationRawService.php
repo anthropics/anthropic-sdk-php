@@ -46,7 +46,7 @@ final class OrganizationRawService implements OrganizationRawContract
             )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.retrieve',
-                    route: '/v1/organizations/me'
+                    route: '/v1/organizations/me',
                 ),
             ),
             convert: BetaOrganization::class,

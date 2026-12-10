@@ -62,7 +62,7 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestBlockRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['organizationID']);
 
@@ -73,7 +73,8 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/connector_request_blocks/%1$s', $directoryConnectorID,
+                'v1/organizations/connector_request_blocks/%1$s',
+                $directoryConnectorID,
             ],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
@@ -81,10 +82,14 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -136,7 +141,7 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestBlockListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'organizationID', 'page']);
 
@@ -153,10 +158,14 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -202,21 +211,26 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestBlockDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
             path: [
-                'v1/organizations/connector_request_blocks/%1$s', $directoryConnectorID,
+                'v1/organizations/connector_request_blocks/%1$s',
+                $directoryConnectorID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -276,21 +290,26 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestBlockSetParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/connector_request_blocks/%1$s', $directoryConnectorID,
+                'v1/organizations/connector_request_blocks/%1$s',
+                $directoryConnectorID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

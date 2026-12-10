@@ -82,7 +82,7 @@ final class ManagedAgentsUserCustomToolResultEventParams implements BaseModel
     public static function with(
         string $customToolUseID,
         ?array $content = null,
-        ?bool $isError = null
+        ?bool $isError = null,
     ): self {
         $self = new self;
 

@@ -49,7 +49,10 @@ final class SSEStream implements BaseStream
                     if ($data = $row['data'] ?? '') {
                         $decoded = Util::decodeJson($data);
 
-                        yield Conversion::coerce($this->convert, value: $decoded);
+                        yield Conversion::coerce(
+                            $this->convert,
+                            value: $decoded,
+                        );
                     }
             }
         }

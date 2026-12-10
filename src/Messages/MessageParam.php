@@ -51,7 +51,7 @@ final class MessageParam implements ConverterSource
      */
     public static function with(
         Role|string $role,
-        string|array $content
+        string|array $content,
     ): UserMessageParam|AssistantMessageParam|SystemMessageParam {
         return match ($role) {
             Role::USER, 'user' => UserMessageParam::with(

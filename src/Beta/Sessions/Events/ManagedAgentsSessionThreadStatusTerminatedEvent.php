@@ -59,7 +59,10 @@ final class ManagedAgentsSessionThreadStatusTerminatedEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsSessionThreadStatusTerminatedEvent::with(
-     *   id: ..., agentName: ..., processedAt: ..., sessionThreadID: ...
+     *   id: ...,
+     *   agentName: ...,
+     *   processedAt: ...,
+     *   sessionThreadID: ...,
      * )
      * ```
      *

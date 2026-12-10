@@ -22,7 +22,10 @@ final class EligibilityListNotFoundErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'eligibility_list_not_found' $errorCode */
-    #[Required('error_code', type: new ConstantOf('eligibility_list_not_found'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('eligibility_list_not_found'),
+    )]
     public string $errorCode = 'eligibility_list_not_found';
 
     public function __construct()

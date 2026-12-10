@@ -46,7 +46,7 @@ final class APIKeysRawService implements APIKeysRawContract
      */
     public function retrieve(
         string $apiKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
@@ -58,7 +58,9 @@ final class APIKeysRawService implements APIKeysRawContract
                 new ApiCallInfo(
                     name: 'anthropic.organization.api_keys.retrieve',
                     route: '/v1/organizations/api_keys/{api_key_id}',
-                    attributes: ['anthropic.organization.api_key.id' => $apiKeyID],
+                    attributes: [
+                        'anthropic.organization.api_key.id' => $apiKeyID,
+                    ],
                 ),
             ),
             convert: APIKey::class,
@@ -91,7 +93,7 @@ final class APIKeysRawService implements APIKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = APIKeyUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -103,7 +105,9 @@ final class APIKeysRawService implements APIKeysRawContract
                 new ApiCallInfo(
                     name: 'anthropic.organization.api_keys.update',
                     route: '/v1/organizations/api_keys/{api_key_id}',
-                    attributes: ['anthropic.organization.api_key.id' => $apiKeyID],
+                    attributes: [
+                        'anthropic.organization.api_key.id' => $apiKeyID,
+                    ],
                 ),
             ),
             convert: APIKey::class,
@@ -135,7 +139,7 @@ final class APIKeysRawService implements APIKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = APIKeyListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

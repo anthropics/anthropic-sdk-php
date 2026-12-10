@@ -93,5 +93,5 @@ class BetaAuthenticationErrorObject implements BaseModel
 
 class_alias(
     BetaAuthenticationErrorObject::class,
-    'Anthropic\Beta\BetaAuthenticationError'
+    'Anthropic\Beta\BetaAuthenticationError',
 );

@@ -62,7 +62,9 @@ final class BetaGoogleManagedCMEKEnabled implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedCMEKEnabled::with(
-     *   externalKeyIDs: ..., retiredKeys: ..., status: ...
+     *   externalKeyIDs: ...,
+     *   retiredKeys: ...,
+     *   status: ...,
      * )
      * ```
      *
@@ -92,7 +94,7 @@ final class BetaGoogleManagedCMEKEnabled implements BaseModel
     public static function with(
         array $externalKeyIDs,
         array $retiredKeys,
-        array $status
+        array $status,
     ): self {
         $self = new self;
 

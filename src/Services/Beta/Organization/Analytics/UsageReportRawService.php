@@ -72,7 +72,7 @@ final class UsageReportRawService implements UsageReportRawContract
     ): BaseResponse {
         [$parsed, $options] = UsageReportListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

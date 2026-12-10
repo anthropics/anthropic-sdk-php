@@ -125,20 +125,26 @@ final class ContentBlockParam implements ConverterSource
     ): TextBlockParam|ImageBlockParam|DocumentBlockParam|SearchResultBlockParam|ThinkingBlockParam|RedactedThinkingBlockParam|ToolUseBlockParam|ToolResultBlockParam|ServerToolUseBlockParam|WebSearchToolResultBlockParam|WebFetchToolResultBlockParam|CodeExecutionToolResultBlockParam|BashCodeExecutionToolResultBlockParam|TextEditorCodeExecutionToolResultBlockParam|ToolSearchToolResultBlockParam|ContainerUploadBlockParam {
         return match ($type) {
             Type::TEXT, 'text' => TextBlockParam::with(
-                text: $text ?? throw new \ArgumentCountError('$text is required'),
+                text: $text ?? throw new \ArgumentCountError(
+                    '$text is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::IMAGE, 'image' => ImageBlockParam::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 transformations: $transformations,
             ),
             Type::DOCUMENT, 'document' => DocumentBlockParam::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
@@ -151,8 +157,12 @@ final class ContentBlockParam implements ConverterSource
                     '$content is required'
                 ),
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
-                title: $title ?? throw new \ArgumentCountError('$title is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
+                title: $title ?? throw new \ArgumentCountError(
+                    '$title is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
@@ -166,13 +176,19 @@ final class ContentBlockParam implements ConverterSource
                 ),
             ),
             Type::REDACTED_THINKING, 'redacted_thinking' => RedactedThinkingBlockParam::with(
-                data: $data ?? throw new \ArgumentCountError('$data is required')
+                data: $data ?? throw new \ArgumentCountError(
+                    '$data is required'
+                ),
             ),
             Type::TOOL_USE, 'tool_use' => ToolUseBlockParam::with(
                 id: $id ?? throw new \ArgumentCountError('$id is required'),
-                input: $input ?? throw new \ArgumentCountError('$input is required'),
+                input: $input ?? throw new \ArgumentCountError(
+                    '$input is required'
+                ),
                 // @phpstan-ignore argument.type
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
@@ -191,9 +207,13 @@ final class ContentBlockParam implements ConverterSource
             ),
             Type::SERVER_TOOL_USE, 'server_tool_use' => ServerToolUseBlockParam::with(
                 id: $id ?? throw new \ArgumentCountError('$id is required'),
-                input: $input ?? throw new \ArgumentCountError('$input is required'),
+                input: $input ?? throw new \ArgumentCountError(
+                    '$input is required'
+                ),
                 // @phpstan-ignore argument.type
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
@@ -263,7 +283,9 @@ final class ContentBlockParam implements ConverterSource
                 cacheControl: $cacheControl,
             ),
             Type::CONTAINER_UPLOAD, 'container_upload' => ContainerUploadBlockParam::with(
-                fileID: $fileID ?? throw new \ArgumentCountError('$fileID is required'),
+                fileID: $fileID ?? throw new \ArgumentCountError(
+                    '$fileID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             default => throw new \UnhandledMatchError(

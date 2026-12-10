@@ -149,7 +149,9 @@ class Client extends BaseClient
                     uriFactory: Psr17FactoryDiscovery::findUriFactory(),
                     streamFactory: Psr17FactoryDiscovery::findStreamFactory(),
                     requestFactory: Psr17FactoryDiscovery::findRequestFactory(),
-                    transporter: DiscoveredHttpClient::wrap(Psr18ClientDiscovery::find()),
+                    transporter: DiscoveredHttpClient::wrap(
+                        Psr18ClientDiscovery::find()
+                    ),
                 ),
                 $requestOptions,
             );
@@ -239,7 +241,9 @@ class Client extends BaseClient
     /** @return array<string,string> */
     protected function apiKeyAuth(): array
     {
-        return $this->apiKey ? ['Authorization' => "Bearer {$this->apiKey}"] : [];
+        return $this->apiKey ? [
+            'Authorization' => "Bearer {$this->apiKey}",
+        ] : [];
     }
 
     /** @return array<string,string> */

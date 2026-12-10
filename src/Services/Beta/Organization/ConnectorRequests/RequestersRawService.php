@@ -69,10 +69,17 @@ final class RequestersRawService implements RequestersRawContract
     ): BaseResponse {
         [$parsed, $options] = RequesterListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
-            ['actorIDs', 'limit', 'organizationID', 'page', 'resolutionIDs', 'status']
+            [
+                'actorIDs',
+                'limit',
+                'organizationID',
+                'page',
+                'resolutionIDs',
+                'status',
+            ],
         );
 
         /** @var array<string,string> */
@@ -95,10 +102,14 @@ final class RequestersRawService implements RequestersRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

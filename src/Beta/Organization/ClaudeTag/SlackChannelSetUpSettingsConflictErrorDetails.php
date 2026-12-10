@@ -28,7 +28,7 @@ final class SlackChannelSetUpSettingsConflictErrorDetails implements BaseModel
      */
     #[Required(
         'error_code',
-        type: new ConstantOf('slack_channel_set_up_settings_conflict')
+        type: new ConstantOf('slack_channel_set_up_settings_conflict'),
     )]
     public string $errorCode = 'slack_channel_set_up_settings_conflict';
 

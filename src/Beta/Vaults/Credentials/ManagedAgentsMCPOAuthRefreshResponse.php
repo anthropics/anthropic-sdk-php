@@ -65,7 +65,9 @@ final class ManagedAgentsMCPOAuthRefreshResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsMCPOAuthRefreshResponse::with(
-     *   clientID: ..., tokenEndpoint: ..., tokenEndpointAuth: ...
+     *   clientID: ...,
+     *   tokenEndpoint: ...,
+     *   tokenEndpointAuth: ...,
      * )
      * ```
      *

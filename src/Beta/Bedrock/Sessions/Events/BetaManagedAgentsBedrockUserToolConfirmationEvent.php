@@ -92,7 +92,10 @@ final class BetaManagedAgentsBedrockUserToolConfirmationEvent implements BaseMod
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsBedrockUserToolConfirmationEvent::with(
-     *   id: ..., result: ..., sentBy: ..., toolUseID: ...
+     *   id: ...,
+     *   result: ...,
+     *   sentBy: ...,
+     *   toolUseID: ...,
      * )
      * ```
      *

@@ -105,7 +105,7 @@ final class UsageRawService implements UsageRawContract
     ): BaseResponse {
         [$parsed, $options] = UsageListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -181,7 +181,7 @@ final class UsageRawService implements UsageRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [

@@ -99,9 +99,14 @@ final class SlackWorkspacesTest extends TestCase
     #[Test]
     public function testList(): void
     {
-        $page = $this->client->beta->organization->claudeTag->slackWorkspaces->list(
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
-        );
+        $page = $this
+            ->client
+            ->beta
+            ->organization
+            ->claudeTag
+            ->slackWorkspaces
+            ->list(requestOptions: ['extraQueryParams' => ['beta' => 'true']])
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(PageCursor::class, $page);

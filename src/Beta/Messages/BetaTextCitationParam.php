@@ -122,7 +122,9 @@ final class BetaTextCitationParam implements ConverterSource
                 searchResultIndex: $searchResultIndex ?? throw new \ArgumentCountError(
                     '$searchResultIndex is required'
                 ),
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 startBlockIndex: $startBlockIndex ?? throw new \ArgumentCountError(
                     '$startBlockIndex is required'
                 ),

@@ -62,7 +62,9 @@ final class ToolChoice implements ConverterSource
                 disableParallelToolUse: $disableParallelToolUse
             ),
             Type::TOOL, 'tool' => ToolChoiceTool::with(
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 disableParallelToolUse: $disableParallelToolUse,
             ),
             Type::NONE, 'none' => ToolChoiceNone::with(),

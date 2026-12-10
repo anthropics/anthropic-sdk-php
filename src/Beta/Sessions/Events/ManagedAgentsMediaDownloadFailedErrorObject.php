@@ -65,7 +65,10 @@ final class ManagedAgentsMediaDownloadFailedErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsMediaDownloadFailedErrorObject::with(
-     *   contentIndex: ..., eventID: ..., message: ..., retryStatus: ...
+     *   contentIndex: ...,
+     *   eventID: ...,
+     *   message: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

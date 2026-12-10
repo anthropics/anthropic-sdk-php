@@ -58,14 +58,17 @@ final class RateLimitsRawService implements RateLimitsRawContract
     ): BaseResponse {
         [$parsed, $options] = RateLimitListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: 'v1/organizations/rate_limits',
-            query: Util::array_transform_keys($parsed, ['groupType' => 'group_type']),
+            query: Util::array_transform_keys(
+                $parsed,
+                ['groupType' => 'group_type'],
+            ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.rate_limits.list',

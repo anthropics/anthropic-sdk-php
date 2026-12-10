@@ -54,7 +54,7 @@ final class ThreadsRawService implements ThreadsRawContract
     ): BaseResponse {
         [$parsed, $options] = ThreadRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $sessionID = $parsed['sessionID'];
         unset($parsed['sessionID']);
@@ -66,11 +66,16 @@ final class ThreadsRawService implements ThreadsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -112,7 +117,7 @@ final class ThreadsRawService implements ThreadsRawContract
     ): BaseResponse {
         [$parsed, $options] = ThreadListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page', 'statuses']);
 
@@ -127,11 +132,16 @@ final class ThreadsRawService implements ThreadsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -170,7 +180,7 @@ final class ThreadsRawService implements ThreadsRawContract
     ): BaseResponse {
         [$parsed, $options] = ThreadArchiveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $sessionID = $parsed['sessionID'];
         unset($parsed['sessionID']);
@@ -178,15 +188,22 @@ final class ThreadsRawService implements ThreadsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/sessions/%1$s/threads/%2$s/archive', $sessionID, $threadID],
+            path: [
+                'v1/sessions/%1$s/threads/%2$s/archive', $sessionID, $threadID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

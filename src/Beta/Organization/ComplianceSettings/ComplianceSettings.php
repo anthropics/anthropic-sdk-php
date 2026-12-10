@@ -90,7 +90,7 @@ final class ComplianceSettings implements BaseModel
      * @param ComplianceSettingsStateShape $state
      */
     public function withState(
-        ComplianceSettingsStateEnabled|array|ComplianceSettingsStateDisabled $state
+        ComplianceSettingsStateEnabled|array|ComplianceSettingsStateDisabled $state,
     ): self {
         $self = clone $this;
         $self['state'] = $state;

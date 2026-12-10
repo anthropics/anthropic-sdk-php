@@ -58,7 +58,9 @@ class ManagedAgentsRepositoryCloneErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsRepositoryCloneErrorObject::with(
-     *   message: ..., repositoryURL: ..., retryStatus: ...
+     *   message: ...,
+     *   repositoryURL: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

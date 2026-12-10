@@ -56,19 +56,25 @@ final class ProjectTagKeysRawService implements ProjectTagKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = ProjectTagKeyRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/apps/project_tag_keys/%1$s', $projectTagKeyID],
+            path: [
+                'v1/organizations/apps/project_tag_keys/%1$s', $projectTagKeyID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-project-tags-2026-10-09']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-project-tags-2026-10-09',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -111,7 +117,7 @@ final class ProjectTagKeysRawService implements ProjectTagKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = ProjectTagKeyListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['includeArchived', 'limit', 'page']);
 
@@ -128,10 +134,14 @@ final class ProjectTagKeysRawService implements ProjectTagKeysRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-project-tags-2026-10-09']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-project-tags-2026-10-09',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

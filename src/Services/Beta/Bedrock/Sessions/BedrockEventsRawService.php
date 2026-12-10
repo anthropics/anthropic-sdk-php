@@ -106,7 +106,7 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockEventListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -139,12 +139,18 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.sessions.events.list',
                     route: '/v1/sessions/{session_id}/events',
@@ -189,7 +195,7 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockEventSendParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -198,17 +204,26 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
             method: 'post',
             path: ['v1/sessions/%1$s/events', $sessionID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.sessions.events.send',
                     route: '/v1/sessions/{session_id}/events',
@@ -240,7 +255,7 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockEventStreamParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['eventDeltas']);
 
@@ -260,9 +275,15 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
                 ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.sessions.events.stream',
                     route: '/v1/sessions/{session_id}/events/stream',

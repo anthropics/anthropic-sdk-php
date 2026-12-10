@@ -39,7 +39,10 @@ final class ManagedAgentsMemoryToolset20261030Params implements BaseModel
      *
      * @var list<ManagedAgentsMemoryToolConfigParams>|null $configs
      */
-    #[Optional(list: ManagedAgentsMemoryToolConfigParams::class, nullable: true)]
+    #[Optional(
+        list: ManagedAgentsMemoryToolConfigParams::class,
+        nullable: true,
+    )]
     public ?array $configs;
 
     /**
@@ -103,7 +106,7 @@ final class ManagedAgentsMemoryToolset20261030Params implements BaseModel
      * @param BetaManagedAgentsAgentToolsetDefaultConfigParams|BetaManagedAgentsAgentToolsetDefaultConfigParamsShape|null $defaultConfig
      */
     public function withDefaultConfig(
-        BetaManagedAgentsAgentToolsetDefaultConfigParams|array|null $defaultConfig
+        BetaManagedAgentsAgentToolsetDefaultConfigParams|array|null $defaultConfig,
     ): self {
         $self = clone $this;
         $self['defaultConfig'] = $defaultConfig;

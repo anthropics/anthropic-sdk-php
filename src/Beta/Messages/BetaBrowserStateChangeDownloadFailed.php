@@ -71,7 +71,7 @@ final class BetaBrowserStateChangeDownloadFailed implements BaseModel
     public static function with(
         string $downloadID,
         string $url,
-        ?string $error = null
+        ?string $error = null,
     ): self {
         $self = new self;
 

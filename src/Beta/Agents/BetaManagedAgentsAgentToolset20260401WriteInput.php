@@ -39,7 +39,8 @@ final class BetaManagedAgentsAgentToolset20260401WriteInput implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsAgentToolset20260401WriteInput::with(
-     *   content: ..., filePath: ...
+     *   content: ...,
+     *   filePath: ...,
      * )
      * ```
      *

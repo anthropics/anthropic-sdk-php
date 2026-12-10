@@ -66,14 +66,15 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/service_accounts/%1$s/workspaces', $serviceAccountID,
+                'v1/organizations/service_accounts/%1$s/workspaces',
+                $serviceAccountID,
             ],
             query: $parsed,
             options: $options->withApiCall(
@@ -123,14 +124,15 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceAddParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/service_accounts/%1$s/workspaces', $serviceAccountID,
+                'v1/organizations/service_accounts/%1$s/workspaces',
+                $serviceAccountID,
             ],
             body: (object) $parsed,
             options: $options->withApiCall(
@@ -180,7 +182,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceRemoveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $serviceAccountID = $parsed['serviceAccountID'];
         unset($parsed['serviceAccountID']);

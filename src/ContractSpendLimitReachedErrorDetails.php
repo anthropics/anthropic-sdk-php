@@ -24,7 +24,7 @@ final class ContractSpendLimitReachedErrorDetails implements BaseModel
     /** @var 'contract_spend_limit_reached' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('contract_spend_limit_reached')
+        type: new ConstantOf('contract_spend_limit_reached'),
     )]
     public string $errorCode = 'contract_spend_limit_reached';
 

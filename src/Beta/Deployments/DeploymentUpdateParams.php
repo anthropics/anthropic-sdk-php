@@ -70,7 +70,7 @@ final class DeploymentUpdateParams implements BaseModel
      */
     #[Optional(
         'async_tools',
-        union: BetaManagedAgentsSessionAsyncToolsParams::class
+        union: BetaManagedAgentsSessionAsyncToolsParams::class,
     )]
     public BetaManagedAgentsSessionAsyncToolsEnabledParams|BetaManagedAgentsSessionAsyncToolsDisabledParams|null $asyncTools;
 
@@ -99,7 +99,7 @@ final class DeploymentUpdateParams implements BaseModel
      */
     #[Optional(
         'initial_events',
-        list: BetaManagedAgentsDeploymentInitialEventParams::class
+        list: BetaManagedAgentsDeploymentInitialEventParams::class,
     )]
     public ?array $initialEvents;
 

@@ -47,7 +47,7 @@ final class BetaMessageThreadParam implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?string $previousMessageID = null
+        ?string $previousMessageID = null,
     ): BetaThreadCreateParams|BetaThreadContinueParams {
         return match ($type) {
             Type::CREATE, 'create' => BetaThreadCreateParams::with(),

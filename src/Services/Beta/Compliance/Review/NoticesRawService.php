@@ -60,7 +60,7 @@ final class NoticesRawService implements NoticesRawContract
     ): BaseResponse {
         [$parsed, $options] = NoticeListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -94,7 +94,7 @@ final class NoticesRawService implements NoticesRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

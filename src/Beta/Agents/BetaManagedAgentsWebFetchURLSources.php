@@ -56,7 +56,7 @@ final class BetaManagedAgentsWebFetchURLSources implements BaseModel
      */
     #[Required(
         'user_input',
-        union: BetaManagedAgentsWebFetchURLSourceUserInput::class
+        union: BetaManagedAgentsWebFetchURLSourceUserInput::class,
     )]
     public BetaManagedAgentsWebFetchURLSourceAll|BetaManagedAgentsWebFetchURLSourceNone|null $userInput;
 
@@ -66,7 +66,9 @@ final class BetaManagedAgentsWebFetchURLSources implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsWebFetchURLSources::with(
-     *   clientToolResults: ..., serverToolResults: ..., userInput: ...
+     *   clientToolResults: ...,
+     *   serverToolResults: ...,
+     *   userInput: ...,
      * )
      * ```
      *

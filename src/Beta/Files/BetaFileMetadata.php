@@ -96,7 +96,11 @@ final class BetaFileMetadata implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaFileMetadata::with(
-     *   id: ..., createdAt: ..., filename: ..., mimeType: ..., sizeBytes: ...
+     *   id: ...,
+     *   createdAt: ...,
+     *   filename: ...,
+     *   mimeType: ...,
+     *   sizeBytes: ...,
      * )
      * ```
      *

@@ -47,7 +47,7 @@ final class ManagedAgentsCredentialNetworkingParams implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?array $allowedHosts = null
+        ?array $allowedHosts = null,
     ): ManagedAgentsUnrestrictedCredentialNetworkingParams|ManagedAgentsLimitedCredentialNetworkingParams {
         return match ($type) {
             Type::UNRESTRICTED, 'unrestricted' => ManagedAgentsUnrestrictedCredentialNetworkingParams::with(),

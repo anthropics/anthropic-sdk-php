@@ -52,7 +52,7 @@ final class ActionURLsRawService implements ActionURLsRawContract
     ): BaseResponse {
         [$parsed, $options] = ActionURLCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['workspaceID' => 'anthropic-workspace-id'];
 
@@ -61,12 +61,15 @@ final class ActionURLsRawService implements ActionURLsRawContract
             method: 'post',
             path: ['v1/user_profiles/%1$s/action_urls', $userProfileID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(

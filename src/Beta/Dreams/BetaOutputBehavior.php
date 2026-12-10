@@ -47,7 +47,7 @@ final class BetaOutputBehavior implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?string $memoryStoreID = null
+        ?string $memoryStoreID = null,
     ): BetaOutputBehaviorCreateNew|BetaOutputBehaviorUpdateExisting {
         return match ($type) {
             Type::CREATE_NEW, 'create_new' => BetaOutputBehaviorCreateNew::with(),

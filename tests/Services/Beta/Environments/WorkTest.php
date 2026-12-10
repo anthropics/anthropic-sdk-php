@@ -143,7 +143,10 @@ final class WorkTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(SelfHostedWorkHeartbeatResponse::class, $result);
+        $this->assertInstanceOf(
+            SelfHostedWorkHeartbeatResponse::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -159,7 +162,10 @@ final class WorkTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(SelfHostedWorkHeartbeatResponse::class, $result);
+        $this->assertInstanceOf(
+            SelfHostedWorkHeartbeatResponse::class,
+            $result,
+        );
     }
 
     #[Test]

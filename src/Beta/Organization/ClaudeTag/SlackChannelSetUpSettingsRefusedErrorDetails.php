@@ -28,7 +28,7 @@ final class SlackChannelSetUpSettingsRefusedErrorDetails implements BaseModel
      */
     #[Required(
         'error_code',
-        type: new ConstantOf('slack_channel_set_up_settings_refused')
+        type: new ConstantOf('slack_channel_set_up_settings_refused'),
     )]
     public string $errorCode = 'slack_channel_set_up_settings_refused';
 

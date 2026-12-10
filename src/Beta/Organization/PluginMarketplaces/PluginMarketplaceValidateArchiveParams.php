@@ -89,7 +89,7 @@ final class PluginMarketplaceValidateArchiveParams implements BaseModel
      */
     public static function with(
         string|FileParam $archive,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

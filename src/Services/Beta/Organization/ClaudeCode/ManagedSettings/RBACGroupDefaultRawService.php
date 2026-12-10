@@ -59,7 +59,7 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupDefaultRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -68,7 +68,7 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
             path: 'v1/organizations/claude_code/managed_settings/rbac_group_default',
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -120,7 +120,7 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACGroupDefaultUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -129,12 +129,15 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
             method: 'post',
             path: 'v1/organizations/claude_code/managed_settings/rbac_group_default',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [

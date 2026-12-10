@@ -71,7 +71,7 @@ final class AWSExternalKeyConfig implements BaseModel
     public static function with(
         string $kmsARN,
         ?string $region = null,
-        ?string $roleARN = null
+        ?string $roleARN = null,
     ): self {
         $self = new self;
 

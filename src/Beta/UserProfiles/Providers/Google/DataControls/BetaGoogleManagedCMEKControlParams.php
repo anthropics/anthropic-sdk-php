@@ -49,7 +49,7 @@ final class BetaGoogleManagedCMEKControlParams implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?array $externalKeyIDs = null
+        ?array $externalKeyIDs = null,
     ): BetaGoogleManagedCMEKDisabledParams|BetaGoogleManagedCMEKEnabledParams {
         return match ($type) {
             Type::DISABLED, 'disabled' => BetaGoogleManagedCMEKDisabledParams::with(),

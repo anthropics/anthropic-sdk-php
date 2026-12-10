@@ -47,7 +47,7 @@ final class RBACRolesRawService implements RBACRolesRawContract
      */
     public function retrieve(
         string $rbacRoleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
@@ -57,7 +57,9 @@ final class RBACRolesRawService implements RBACRolesRawContract
                 new ApiCallInfo(
                     name: 'anthropic.organization.rbac_roles.retrieve',
                     route: '/v1/organizations/rbac_roles/{rbac_role_id}',
-                    attributes: ['anthropic.organization.rbac_role.id' => $rbacRoleID],
+                    attributes: [
+                        'anthropic.organization.rbac_role.id' => $rbacRoleID,
+                    ],
                 ),
             ),
             convert: RBACRole::class,
@@ -86,7 +88,7 @@ final class RBACRolesRawService implements RBACRolesRawContract
     ): BaseResponse {
         [$parsed, $options] = RBACRoleListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

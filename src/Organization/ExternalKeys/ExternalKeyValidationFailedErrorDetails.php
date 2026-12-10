@@ -24,7 +24,7 @@ final class ExternalKeyValidationFailedErrorDetails implements BaseModel
     /** @var 'external_key_validation_failed' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('external_key_validation_failed')
+        type: new ConstantOf('external_key_validation_failed'),
     )]
     public string $errorCode = 'external_key_validation_failed';
 

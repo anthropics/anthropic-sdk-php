@@ -79,7 +79,7 @@ final class WorkspaceRemoveParams implements BaseModel
      */
     public static function with(
         string $serviceAccountID,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

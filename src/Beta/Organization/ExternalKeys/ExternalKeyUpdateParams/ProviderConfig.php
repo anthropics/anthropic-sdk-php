@@ -62,7 +62,9 @@ final class ProviderConfig implements ConverterSource
     ): AWSExternalKeyConfig|GCPExternalKeyConfig|AzureExternalKeyConfigParam {
         return match ($type) {
             Type::AWS, 'aws' => AWSExternalKeyConfig::with(
-                kmsARN: $kmsARN ?? throw new \ArgumentCountError('$kmsARN is required'),
+                kmsARN: $kmsARN ?? throw new \ArgumentCountError(
+                    '$kmsARN is required'
+                ),
                 region: $region,
                 roleARN: $roleARN,
             ),

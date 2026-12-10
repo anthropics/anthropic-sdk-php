@@ -48,7 +48,7 @@ final class UsersService implements UsersContract
      */
     public function retrieve(
         string $userID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): OrganizationUser {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($userID, requestOptions: $requestOptions);
@@ -143,7 +143,7 @@ final class UsersService implements UsersContract
      */
     public function remove(
         string $userID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): UserRemoveResponse {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->remove($userID, requestOptions: $requestOptions);

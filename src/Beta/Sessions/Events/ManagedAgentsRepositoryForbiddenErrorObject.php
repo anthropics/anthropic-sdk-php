@@ -58,7 +58,9 @@ class ManagedAgentsRepositoryForbiddenErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsRepositoryForbiddenErrorObject::with(
-     *   message: ..., repositoryURL: ..., retryStatus: ...
+     *   message: ...,
+     *   repositoryURL: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

@@ -75,11 +75,18 @@ final class MembersTest extends TestCase
     #[Test]
     public function testRemove(): void
     {
-        $result = $this->client->beta->organization->rbacGroups->members->remove(
-            'user_id',
-            rbacGroupID: 'rbac_group_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->rbacGroups
+            ->members
+            ->remove(
+                'user_id',
+                rbacGroupID: 'rbac_group_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaDeletedRBACGroupMember::class, $result);
@@ -88,11 +95,18 @@ final class MembersTest extends TestCase
     #[Test]
     public function testRemoveWithOptionalParams(): void
     {
-        $result = $this->client->beta->organization->rbacGroups->members->remove(
-            'user_id',
-            rbacGroupID: 'rbac_group_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->rbacGroups
+            ->members
+            ->remove(
+                'user_id',
+                rbacGroupID: 'rbac_group_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaDeletedRBACGroupMember::class, $result);

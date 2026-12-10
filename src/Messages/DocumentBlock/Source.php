@@ -32,7 +32,8 @@ final class Source implements ConverterSource
     public static function variants(): array
     {
         return [
-            'base64' => Base64PDFSource::class, 'text' => PlainTextSource::class,
+            'base64' => Base64PDFSource::class,
+            'text' => PlainTextSource::class,
         ];
     }
 }

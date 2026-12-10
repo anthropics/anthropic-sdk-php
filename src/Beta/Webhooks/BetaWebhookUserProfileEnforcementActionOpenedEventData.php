@@ -47,7 +47,9 @@ final class BetaWebhookUserProfileEnforcementActionOpenedEventData implements Ba
      * To enforce required parameters use
      * ```
      * BetaWebhookUserProfileEnforcementActionOpenedEventData::with(
-     *   id: ..., enforcementActionID: ..., organizationID: ...
+     *   id: ...,
+     *   enforcementActionID: ...,
+     *   organizationID: ...,
      * )
      * ```
      *
@@ -73,7 +75,7 @@ final class BetaWebhookUserProfileEnforcementActionOpenedEventData implements Ba
     public static function with(
         string $id,
         string $enforcementActionID,
-        string $organizationID
+        string $organizationID,
     ): self {
         $self = new self;
 

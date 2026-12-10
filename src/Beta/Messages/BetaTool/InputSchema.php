@@ -53,7 +53,7 @@ final class InputSchema implements BaseModel
      */
     public static function with(
         ?array $properties = null,
-        ?array $required = null
+        ?array $required = null,
     ): self {
         $self = new self;
 

@@ -65,7 +65,10 @@ final class ManagedAgentsMediaRejectedErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsMediaRejectedErrorObject::with(
-     *   contentIndex: ..., eventID: ..., message: ..., retryStatus: ...
+     *   contentIndex: ...,
+     *   eventID: ...,
+     *   message: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

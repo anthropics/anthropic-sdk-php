@@ -63,7 +63,7 @@ final class SkillsRawService implements SkillsRawContract
     ): BaseResponse {
         [$parsed, $options] = SkillListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

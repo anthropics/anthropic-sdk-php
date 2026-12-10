@@ -22,7 +22,10 @@ final class ClaudeCodeVersionTooOldErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'claude_code_version_too_old' $errorCode */
-    #[Required('error_code', type: new ConstantOf('claude_code_version_too_old'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('claude_code_version_too_old'),
+    )]
     public string $errorCode = 'claude_code_version_too_old';
 
     public function __construct()

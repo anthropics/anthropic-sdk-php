@@ -22,7 +22,10 @@ final class ConnectorRequestApprovedErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'connector_request_approved' $errorCode */
-    #[Required('error_code', type: new ConstantOf('connector_request_approved'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('connector_request_approved'),
+    )]
     public string $errorCode = 'connector_request_approved';
 
     public function __construct()

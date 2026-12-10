@@ -43,7 +43,9 @@ final class MemoriesTest extends TestCase
                 content: 'content',
                 path: '/P',
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -65,7 +67,9 @@ final class MemoriesTest extends TestCase
                 view: ManagedAgentsMemoryView::BASIC,
                 betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -84,7 +88,9 @@ final class MemoriesTest extends TestCase
                 'mem_011CZkZ9X2dpNyB6YbtxvB6e',
                 memoryStoreID: 'memstore_01Wf3kQ8tZxB2mVr7HcJ4aNd',
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -105,7 +111,9 @@ final class MemoriesTest extends TestCase
                 view: ManagedAgentsMemoryView::BASIC,
                 betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -124,7 +132,9 @@ final class MemoriesTest extends TestCase
                 'mem_011CZkZ9X2dpNyB6YbtxvB6e',
                 memoryStoreID: 'memstore_01Wf3kQ8tZxB2mVr7HcJ4aNd',
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -151,7 +161,9 @@ final class MemoriesTest extends TestCase
                 ],
                 betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -163,12 +175,18 @@ final class MemoriesTest extends TestCase
     #[Test]
     public function testList(): void
     {
-        $page = (new BedrockService($this->client))->memoryStores->memories->list(
-            'memstore_01Wf3kQ8tZxB2mVr7HcJ4aNd',
-            requestOptions: [
-                'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
-            ],
-        );
+        $page = (new BedrockService($this->client))
+            ->memoryStores
+            ->memories
+            ->list(
+                'memstore_01Wf3kQ8tZxB2mVr7HcJ4aNd',
+                requestOptions: [
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
+                ],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(PageCursor::class, $page);
@@ -189,7 +207,9 @@ final class MemoriesTest extends TestCase
                 'mem_011CZkZ9X2dpNyB6YbtxvB6e',
                 memoryStoreID: 'memstore_01Wf3kQ8tZxB2mVr7HcJ4aNd',
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -210,7 +230,9 @@ final class MemoriesTest extends TestCase
                 expectedContentSha256: 'expected_content_sha256',
                 betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;

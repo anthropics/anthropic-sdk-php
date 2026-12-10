@@ -58,7 +58,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -75,7 +75,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -128,7 +128,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceAddParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $destinationID = $parsed['destinationID'];
         unset($parsed['destinationID']);
@@ -143,7 +143,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -195,7 +195,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceRemoveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $destinationID = $parsed['destinationID'];
         unset($parsed['destinationID']);
@@ -210,7 +210,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [

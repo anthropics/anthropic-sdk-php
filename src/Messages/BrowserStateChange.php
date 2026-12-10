@@ -58,7 +58,9 @@ final class BrowserStateChange implements ConverterSource
     ): BrowserStateChangeTabOpened|BrowserStateChangeDownloadStarted|BrowserStateChangeDownloadCompleted|BrowserStateChangeDownloadFailed {
         return match ($type) {
             Type::TAB_OPENED, 'tab_opened' => BrowserStateChangeTabOpened::with(
-                tabID: $tabID ?? throw new \ArgumentCountError('$tabID is required')
+                tabID: $tabID ?? throw new \ArgumentCountError(
+                    '$tabID is required'
+                ),
             ),
             Type::DOWNLOAD_STARTED, 'download_started' => BrowserStateChangeDownloadStarted::with(
                 downloadID: $downloadID ?? throw new \ArgumentCountError(

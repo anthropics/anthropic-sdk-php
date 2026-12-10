@@ -49,7 +49,7 @@ final class BetaComputerLeftClickInput implements BaseModel
      */
     public static function with(
         ?array $coordinate = null,
-        ?string $text = null
+        ?string $text = null,
     ): self {
         $self = new self;
 

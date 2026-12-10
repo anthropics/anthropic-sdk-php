@@ -99,14 +99,17 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = IncreaseRequestListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: 'v1/organizations/spend_limit_increase_requests',
-            query: Util::array_transform_keys($parsed, ['actorIDs' => 'actor_ids']),
+            query: Util::array_transform_keys(
+                $parsed,
+                ['actorIDs' => 'actor_ids'],
+            ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.spend_limits.increase_requests.list',
@@ -149,7 +152,7 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = IncreaseRequestApproveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -197,7 +200,7 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = IncreaseRequestDenyParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

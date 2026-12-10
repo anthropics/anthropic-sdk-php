@@ -62,7 +62,7 @@ final class ProjectsRawService implements ProjectsRawContract
     ): BaseResponse {
         [$parsed, $options] = ProjectListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type

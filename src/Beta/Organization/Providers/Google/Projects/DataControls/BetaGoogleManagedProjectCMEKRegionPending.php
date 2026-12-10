@@ -43,7 +43,8 @@ final class BetaGoogleManagedProjectCMEKRegionPending implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedProjectCMEKRegionPending::with(
-     *   effectiveExternalKeyID: ..., error: ...
+     *   effectiveExternalKeyID: ...,
+     *   error: ...,
      * )
      * ```
      *
@@ -67,7 +68,7 @@ final class BetaGoogleManagedProjectCMEKRegionPending implements BaseModel
      */
     public static function with(
         ?string $effectiveExternalKeyID,
-        ?string $error
+        ?string $error,
     ): self {
         $self = new self;
 

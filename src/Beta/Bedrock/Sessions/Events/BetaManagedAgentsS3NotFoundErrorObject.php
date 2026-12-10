@@ -61,7 +61,9 @@ final class BetaManagedAgentsS3NotFoundErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsS3NotFoundErrorObject::with(
-     *   message: ..., path: ..., retryStatus: ...
+     *   message: ...,
+     *   path: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

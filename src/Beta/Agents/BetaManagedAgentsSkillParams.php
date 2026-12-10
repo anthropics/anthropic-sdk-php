@@ -48,16 +48,16 @@ final class BetaManagedAgentsSkillParams implements ConverterSource
     public static function with(
         Type|string $type,
         string $skillID,
-        ?string $version = null
+        ?string $version = null,
     ): BetaManagedAgentsAnthropicSkillParams|BetaManagedAgentsCustomSkillParams {
         return match ($type) {
             Type::ANTHROPIC, 'anthropic' => BetaManagedAgentsAnthropicSkillParams::with(
                 skillID: $skillID,
-                version: $version
+                version: $version,
             ),
             Type::CUSTOM, 'custom' => BetaManagedAgentsCustomSkillParams::with(
                 skillID: $skillID,
-                version: $version
+                version: $version,
             ),
             default => throw new \UnhandledMatchError(
                 sprintf('Unhandled match case %s', var_export($type, true))

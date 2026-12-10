@@ -90,7 +90,9 @@ final class BetaManagedAgentsBedrockEventParams implements ConverterSource
                 sessionThreadID: $sessionThreadID
             ),
             Type::USER_TOOL_CONFIRMATION, 'user.tool_confirmation' => ManagedAgentsUserToolConfirmationEventParams::with(
-                result: $result ?? throw new \ArgumentCountError('$result is required'),
+                result: $result ?? throw new \ArgumentCountError(
+                    '$result is required'
+                ),
                 toolUseID: $toolUseID ?? throw new \ArgumentCountError(
                     '$toolUseID is required'
                 ),

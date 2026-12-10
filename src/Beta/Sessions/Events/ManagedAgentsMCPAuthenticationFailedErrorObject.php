@@ -58,7 +58,9 @@ class ManagedAgentsMCPAuthenticationFailedErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsMCPAuthenticationFailedErrorObject::with(
-     *   mcpServerName: ..., message: ..., retryStatus: ...
+     *   mcpServerName: ...,
+     *   message: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

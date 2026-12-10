@@ -65,7 +65,7 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackWorkspaceRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['includeInherited']);
 
@@ -82,7 +82,7 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -135,7 +135,7 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackWorkspaceUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -144,12 +144,15 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
             method: 'post',
             path: ['v1/organizations/claude_tag/slack_workspaces/%1$s', $id],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -199,7 +202,7 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackWorkspaceListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             ['includeInherited', 'limit', 'page', 'slackWorkspaceID']
@@ -221,7 +224,7 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -234,7 +237,12 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
                 new ApiCallInfo(
                     name: 'anthropic.organization.claude_tag.slack_workspaces.list',
                     route: '/v1/organizations/claude_tag/slack_workspaces',
-                    query: ['include_inherited', 'limit', 'page', 'slack_workspace_id'],
+                    query: [
+                        'include_inherited',
+                        'limit',
+                        'page',
+                        'slack_workspace_id',
+                    ],
                 ),
             ),
             convert: BetaClaudeTagSlackWorkspace::class,

@@ -58,7 +58,8 @@ final class BetaManagedAgentsBedrockUserMCPElicitationResponseEventParams implem
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsBedrockUserMCPElicitationResponseEventParams::with(
-     *   mcpElicitationID: ..., response: ...
+     *   mcpElicitationID: ...,
+     *   response: ...,
      * )
      * ```
      *

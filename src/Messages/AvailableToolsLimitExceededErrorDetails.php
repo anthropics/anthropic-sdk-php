@@ -24,7 +24,7 @@ final class AvailableToolsLimitExceededErrorDetails implements BaseModel
     /** @var 'available_tools_limit_exceeded' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('available_tools_limit_exceeded')
+        type: new ConstantOf('available_tools_limit_exceeded'),
     )]
     public string $errorCode = 'available_tools_limit_exceeded';
 

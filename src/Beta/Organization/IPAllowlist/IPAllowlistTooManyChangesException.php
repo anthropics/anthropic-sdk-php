@@ -40,7 +40,9 @@ final class IPAllowlistTooManyChangesException extends BadRequestException
         );
 
         if (!$details instanceof IPAllowlistTooManyChangesErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

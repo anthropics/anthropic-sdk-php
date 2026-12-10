@@ -24,7 +24,7 @@ final class CannotSignOutPrimaryOwnerErrorDetails implements BaseModel
     /** @var 'cannot_sign_out_primary_owner' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('cannot_sign_out_primary_owner')
+        type: new ConstantOf('cannot_sign_out_primary_owner'),
     )]
     public string $errorCode = 'cannot_sign_out_primary_owner';
 

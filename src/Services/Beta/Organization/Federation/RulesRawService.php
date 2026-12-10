@@ -83,7 +83,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -92,12 +92,15 @@ final class RulesRawService implements RulesRawContract
             method: 'post',
             path: 'v1/organizations/federation_rules',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -134,7 +137,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -143,7 +146,7 @@ final class RulesRawService implements RulesRawContract
             path: ['v1/organizations/federation_rules/%1$s', $federationRuleID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -208,7 +211,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -217,12 +220,15 @@ final class RulesRawService implements RulesRawContract
             method: 'post',
             path: ['v1/organizations/federation_rules/%1$s', $federationRuleID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -266,7 +272,7 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             ['includeArchived', 'issuerID', 'limit', 'page']
@@ -281,11 +287,14 @@ final class RulesRawService implements RulesRawContract
             path: 'v1/organizations/federation_rules',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
-                ['includeArchived' => 'include_archived', 'issuerID' => 'issuer_id'],
+                [
+                    'includeArchived' => 'include_archived',
+                    'issuerID' => 'issuer_id',
+                ],
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -332,18 +341,19 @@ final class RulesRawService implements RulesRawContract
     ): BaseResponse {
         [$parsed, $options] = RuleArchiveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/federation_rules/%1$s/archive', $federationRuleID,
+                'v1/organizations/federation_rules/%1$s/archive',
+                $federationRuleID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

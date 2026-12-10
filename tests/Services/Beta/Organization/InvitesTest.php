@@ -61,7 +61,7 @@ final class InvitesTest extends TestCase
     {
         $result = $this->client->beta->organization->invites->retrieve(
             'invite_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -89,7 +89,7 @@ final class InvitesTest extends TestCase
     {
         $result = $this->client->beta->organization->invites->delete(
             'invite_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

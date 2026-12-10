@@ -36,7 +36,7 @@ final class CasesTest extends TestCase
     {
         $result = $this->client->beta->compliance->review->cases->retrieve(
             'case_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -78,7 +78,9 @@ final class CasesTest extends TestCase
         $result = $this->client->beta->compliance->review->cases->respond(
             'case_id',
             determination: BetaComplianceReviewDetermination::NO_VIOLATION,
-            policyCategories: [BetaComplianceReviewViolatedPolicyCategory::CYBER],
+            policyCategories: [
+                BetaComplianceReviewViolatedPolicyCategory::CYBER,
+            ],
             verdicts: [
                 [
                     'determination' => BetaComplianceReviewDetermination::VIOLATION,

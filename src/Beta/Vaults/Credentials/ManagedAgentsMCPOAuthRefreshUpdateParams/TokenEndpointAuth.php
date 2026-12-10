@@ -47,7 +47,7 @@ final class TokenEndpointAuth implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?string $clientSecret = null
+        ?string $clientSecret = null,
     ): ManagedAgentsTokenEndpointAuthBasicUpdateParam|ManagedAgentsTokenEndpointAuthPostUpdateParam {
         return match ($type) {
             Type::CLIENT_SECRET_BASIC, 'client_secret_basic' => ManagedAgentsTokenEndpointAuthBasicUpdateParam::with(

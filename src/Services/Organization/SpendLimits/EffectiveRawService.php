@@ -58,14 +58,17 @@ final class EffectiveRawService implements EffectiveRawContract
     ): BaseResponse {
         [$parsed, $options] = EffectiveListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: 'v1/organizations/spend_limits/effective',
-            query: Util::array_transform_keys($parsed, ['userIDs' => 'user_ids']),
+            query: Util::array_transform_keys(
+                $parsed,
+                ['userIDs' => 'user_ids'],
+            ),
             options: $options->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.spend_limits.effective.list',

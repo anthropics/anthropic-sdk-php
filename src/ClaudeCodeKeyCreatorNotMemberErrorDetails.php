@@ -24,7 +24,7 @@ final class ClaudeCodeKeyCreatorNotMemberErrorDetails implements BaseModel
     /** @var 'claude_code_key_creator_not_member' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('claude_code_key_creator_not_member')
+        type: new ConstantOf('claude_code_key_creator_not_member'),
     )]
     public string $errorCode = 'claude_code_key_creator_not_member';
 

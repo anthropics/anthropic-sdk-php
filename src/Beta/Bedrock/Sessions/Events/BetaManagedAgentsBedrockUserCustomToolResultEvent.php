@@ -94,7 +94,9 @@ final class BetaManagedAgentsBedrockUserCustomToolResultEvent implements BaseMod
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsBedrockUserCustomToolResultEvent::with(
-     *   id: ..., customToolUseID: ..., sentBy: ...
+     *   id: ...,
+     *   customToolUseID: ...,
+     *   sentBy: ...,
      * )
      * ```
      *

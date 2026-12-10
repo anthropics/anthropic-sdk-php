@@ -57,17 +57,20 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
     ): BaseResponse {
         [$parsed, $options] = EligibilityListRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/user_profiles/eligibility_lists/%1$s', $eligibilityListID],
+            path: [
+                'v1/user_profiles/eligibility_lists/%1$s', $eligibilityListID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
@@ -115,7 +118,7 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
     ): BaseResponse {
         [$parsed, $options] = EligibilityListListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['policy', 'limit', 'page']);
 
@@ -130,7 +133,8 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
@@ -178,19 +182,21 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
     ): BaseResponse {
         [$parsed, $options] = EligibilityListDownloadParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/user_profiles/eligibility_lists/%1$s/content', $eligibilityListID,
+                'v1/user_profiles/eligibility_lists/%1$s/content',
+                $eligibilityListID,
             ],
             headers: Util::array_transform_keys(
                 ['Accept' => 'application/binary', ...$parsed],
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(

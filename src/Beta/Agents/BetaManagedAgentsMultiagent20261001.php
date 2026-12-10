@@ -65,7 +65,9 @@ final class BetaManagedAgentsMultiagent20261001 implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsMultiagent20261001::with(
-     *   advisor: ..., subagents: ..., workflows: ...
+     *   advisor: ...,
+     *   subagents: ...,
+     *   workflows: ...,
      * )
      * ```
      *

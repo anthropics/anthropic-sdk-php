@@ -250,7 +250,11 @@ final class PluginMarketplacesService implements PluginMarketplacesContract
         RequestOptions|array|null $requestOptions = null,
     ): PluginMarketplaceValidationReport {
         $params = Util::removeNulls(
-            ['repositoryURL' => $repositoryURL, 'ref' => $ref, 'betas' => $betas]
+            [
+                'repositoryURL' => $repositoryURL,
+                'ref' => $ref,
+                'betas' => $betas,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type

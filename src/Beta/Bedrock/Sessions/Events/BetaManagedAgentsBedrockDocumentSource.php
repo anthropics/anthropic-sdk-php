@@ -50,7 +50,7 @@ final class BetaManagedAgentsBedrockDocumentSource implements ConverterSource
     public static function with(
         Type|string $type,
         string $data,
-        ?string $mediaType = null
+        ?string $mediaType = null,
     ): ManagedAgentsBase64DocumentSource|ManagedAgentsPlainTextDocumentSource {
         return match ($type) {
             Type::BASE64, 'base64' => ManagedAgentsBase64DocumentSource::with(

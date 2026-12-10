@@ -83,7 +83,7 @@ final class SkillCreateParams implements BaseModel
     public static function with(
         array $files,
         ?string $displayName = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

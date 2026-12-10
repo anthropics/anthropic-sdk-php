@@ -140,7 +140,7 @@ final class WorkspacesService implements WorkspacesContract
      */
     public function retrieve(
         string $workspaceID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): Workspace {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($workspaceID, requestOptions: $requestOptions);
@@ -273,7 +273,7 @@ final class WorkspacesService implements WorkspacesContract
      */
     public function archive(
         string $workspaceID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): Workspace {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->archive($workspaceID, requestOptions: $requestOptions);

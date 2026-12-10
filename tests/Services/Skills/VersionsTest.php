@@ -38,7 +38,7 @@ final class VersionsTest extends TestCase
             files: [
                 FileParam::fromString(
                     'Example data',
-                    filename: uniqid('file-upload-', true)
+                    filename: uniqid('file-upload-', true),
                 ),
             ],
         );
@@ -55,7 +55,7 @@ final class VersionsTest extends TestCase
             files: [
                 FileParam::fromString(
                     'Example data',
-                    filename: uniqid('file-upload-', true)
+                    filename: uniqid('file-upload-', true),
                 ),
             ],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
@@ -70,7 +70,7 @@ final class VersionsTest extends TestCase
     {
         $result = $this->client->skills->versions->retrieve(
             'version',
-            skillID: 'skill_id'
+            skillID: 'skill_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -109,7 +109,7 @@ final class VersionsTest extends TestCase
     {
         $result = $this->client->skills->versions->delete(
             'version',
-            skillID: 'skill_id'
+            skillID: 'skill_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

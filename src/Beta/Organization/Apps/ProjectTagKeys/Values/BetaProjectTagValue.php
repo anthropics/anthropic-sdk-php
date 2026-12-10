@@ -63,7 +63,10 @@ final class BetaProjectTagValue implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaProjectTagValue::with(
-     *   archivedAt: ..., createdAt: ..., projectTagKeyID: ..., value: ...
+     *   archivedAt: ...,
+     *   createdAt: ...,
+     *   projectTagKeyID: ...,
+     *   value: ...,
      * )
      * ```
      *

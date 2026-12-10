@@ -72,7 +72,10 @@ final class BetaConnectorRBACRole implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaConnectorRBACRole::with(
-     *   connectorID: ..., grantedVia: ..., permission: ..., rbacRoleID: ...
+     *   connectorID: ...,
+     *   grantedVia: ...,
+     *   permission: ...,
+     *   rbacRoleID: ...,
      * )
      * ```
      *

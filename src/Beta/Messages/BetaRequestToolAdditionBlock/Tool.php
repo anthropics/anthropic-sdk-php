@@ -91,10 +91,14 @@ final class Tool implements ConverterSource
     ): BetaToolChangeToolReference|BetaToolChangeMCPToolReference|BetaToolChangeMCPToolsetReference|BetaToolChangeToolDefinitionParam {
         return match ($type) {
             Type::TOOL_REFERENCE, 'tool_reference' => BetaToolChangeToolReference::with(
-                name: $name ?? throw new \ArgumentCountError('$name is required')
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
             ),
             Type::MCP_TOOL_REFERENCE, 'mcp_tool_reference' => BetaToolChangeMCPToolReference::with(
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 serverName: $serverName ?? throw new \ArgumentCountError(
                     '$serverName is required'
                 ),

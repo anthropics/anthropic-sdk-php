@@ -24,7 +24,7 @@ final class BetaOrganizationNotEnrolledInBetaErrorDetails implements BaseModel
     /** @var 'organization_not_enrolled_in_beta' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('organization_not_enrolled_in_beta')
+        type: new ConstantOf('organization_not_enrolled_in_beta'),
     )]
     public string $errorCode = 'organization_not_enrolled_in_beta';
 

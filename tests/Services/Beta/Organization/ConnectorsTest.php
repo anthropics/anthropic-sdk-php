@@ -33,7 +33,7 @@ final class ConnectorsTest extends TestCase
     {
         $result = $this->client->beta->organization->connectors->retrieve(
             'connector_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

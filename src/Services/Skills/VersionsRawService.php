@@ -65,7 +65,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['workspaceID' => 'anthropic-workspace-id'];
 
@@ -78,14 +78,14 @@ final class VersionsRawService implements VersionsRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -125,7 +125,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $skillID = $parsed['skillID'];
         unset($parsed['skillID']);
@@ -136,7 +136,7 @@ final class VersionsRawService implements VersionsRawContract
             path: ['v1/skills/%1$s/versions/%2$s', $skillID, $version],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -178,7 +178,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page']);
 
@@ -192,7 +192,7 @@ final class VersionsRawService implements VersionsRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -231,7 +231,7 @@ final class VersionsRawService implements VersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = VersionDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $skillID = $parsed['skillID'];
         unset($parsed['skillID']);
@@ -242,7 +242,7 @@ final class VersionsRawService implements VersionsRawContract
             path: ['v1/skills/%1$s/versions/%2$s', $skillID, $version],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(

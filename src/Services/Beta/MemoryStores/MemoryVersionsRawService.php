@@ -56,7 +56,7 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryVersionRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $memoryStoreID = $parsed['memoryStoreID'];
         unset($parsed['memoryStoreID']);
@@ -77,11 +77,16 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -131,7 +136,7 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryVersionListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -169,11 +174,16 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -223,7 +233,7 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
     ): BaseResponse {
         [$parsed, $options] = MemoryVersionRedactParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $memoryStoreID = $parsed['memoryStoreID'];
         unset($parsed['memoryStoreID']);
@@ -239,11 +249,16 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

@@ -58,7 +58,7 @@ final class PluginMarketplaceRetrieveParams implements BaseModel
      */
     public static function with(
         ?string $organizationID = null,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

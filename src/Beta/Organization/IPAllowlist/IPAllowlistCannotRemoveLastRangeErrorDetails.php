@@ -24,7 +24,7 @@ final class IPAllowlistCannotRemoveLastRangeErrorDetails implements BaseModel
     /** @var 'ip_allowlist_cannot_remove_last_range' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('ip_allowlist_cannot_remove_last_range')
+        type: new ConstantOf('ip_allowlist_cannot_remove_last_range'),
     )]
     public string $errorCode = 'ip_allowlist_cannot_remove_last_range';
 

@@ -24,7 +24,7 @@ final class CompactionToolChangesMismatchErrorDetails implements BaseModel
     /** @var 'compaction_tool_changes_mismatch' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('compaction_tool_changes_mismatch')
+        type: new ConstantOf('compaction_tool_changes_mismatch'),
     )]
     public string $errorCode = 'compaction_tool_changes_mismatch';
 

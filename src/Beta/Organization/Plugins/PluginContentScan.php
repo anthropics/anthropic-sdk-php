@@ -74,7 +74,7 @@ final class PluginContentScan implements BaseModel
     public static function with(
         Assessment|string|null $assessment,
         ?string $reason,
-        Status|string $status
+        Status|string $status,
     ): self {
         $self = new self;
 

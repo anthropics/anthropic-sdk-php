@@ -68,7 +68,7 @@ final class ValuesRawService implements ValuesRawContract
     ): BaseResponse {
         [$parsed, $options] = ValueCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -76,18 +76,26 @@ final class ValuesRawService implements ValuesRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/apps/project_tag_keys/%1$s/values', $projectTagKeyID,
+                'v1/organizations/apps/project_tag_keys/%1$s/values',
+                $projectTagKeyID,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-project-tags-2026-10-09']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-project-tags-2026-10-09',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -136,9 +144,11 @@ final class ValuesRawService implements ValuesRawContract
     ): BaseResponse {
         [$parsed, $options] = ValueListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
-        $query_params = array_flip(['includeArchived', 'limit', 'page', 'prefix']);
+        $query_params = array_flip(
+            ['includeArchived', 'limit', 'page', 'prefix']
+        );
 
         /** @var array<string,string> */
         $header_params = array_diff_key($parsed, $query_params);
@@ -147,7 +157,8 @@ final class ValuesRawService implements ValuesRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/apps/project_tag_keys/%1$s/values', $projectTagKeyID,
+                'v1/organizations/apps/project_tag_keys/%1$s/values',
+                $projectTagKeyID,
             ],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
@@ -155,10 +166,14 @@ final class ValuesRawService implements ValuesRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-project-tags-2026-10-09']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-project-tags-2026-10-09',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

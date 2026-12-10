@@ -57,14 +57,17 @@ final class ArtifactsRawService implements ArtifactsRawContract
     ): BaseResponse {
         [$parsed, $options] = ArtifactListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: 'v1/organizations/analytics/artifacts',
-            query: Util::array_transform_keys($parsed, ['groupBy' => 'group_by']),
+            query: Util::array_transform_keys(
+                $parsed,
+                ['groupBy' => 'group_by'],
+            ),
             options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.analytics.artifacts.list',

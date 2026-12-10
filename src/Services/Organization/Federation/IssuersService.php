@@ -101,7 +101,7 @@ final class IssuersService implements IssuersContract
      */
     public function retrieve(
         string $federationIssuerID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): FederationIssuer {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($federationIssuerID, requestOptions: $requestOptions);
@@ -220,7 +220,7 @@ final class IssuersService implements IssuersContract
      */
     public function archive(
         string $federationIssuerID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): FederationIssuer {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->archive($federationIssuerID, requestOptions: $requestOptions);

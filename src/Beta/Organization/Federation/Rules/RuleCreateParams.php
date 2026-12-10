@@ -131,7 +131,11 @@ final class RuleCreateParams implements BaseModel
      * To enforce required parameters use
      * ```
      * RuleCreateParams::with(
-     *   issuerID: ..., match: ..., name: ..., oauthScope: ..., target: ...
+     *   issuerID: ...,
+     *   match: ...,
+     *   name: ...,
+     *   oauthScope: ...,
+     *   target: ...,
      * )
      * ```
      *

@@ -51,7 +51,8 @@ class ManagedAgentsToolUseLimitReachedErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsToolUseLimitReachedErrorObject::with(
-     *   message: ..., retryStatus: ...
+     *   message: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

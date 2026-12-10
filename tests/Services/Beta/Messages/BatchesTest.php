@@ -42,7 +42,9 @@ final class BatchesTest extends TestCase
                     'customID' => 'my-custom-id-1',
                     'params' => [
                         'maxTokens' => 1024,
-                        'messages' => [['content' => 'Hello, world', 'role' => 'user']],
+                        'messages' => [
+                            ['content' => 'Hello, world', 'role' => 'user'],
+                        ],
                         'model' => Model::CLAUDE_OPUS_5_5,
                     ],
                 ],
@@ -63,14 +65,20 @@ final class BatchesTest extends TestCase
                     'customID' => 'my-custom-id-1',
                     'params' => [
                         'maxTokens' => 1024,
-                        'messages' => [['content' => 'Hello, world', 'role' => 'user']],
+                        'messages' => [
+                            ['content' => 'Hello, world', 'role' => 'user'],
+                        ],
                         'model' => Model::CLAUDE_OPUS_5_5,
                         'billingPolicy' => [
-                            'type' => 'billing_policy', 'billTo' => BetaBillTo::SELF,
+                            'type' => 'billing_policy',
+                            'billTo' => BetaBillTo::SELF,
                         ],
-                        'cacheControl' => ['type' => 'ephemeral', 'ttl' => '5m'],
+                        'cacheControl' => [
+                            'type' => 'ephemeral', 'ttl' => '5m',
+                        ],
                         'compaction' => [
-                            'type' => 'summarize', 'instructions' => 'instructions',
+                            'type' => 'summarize',
+                            'instructions' => 'instructions',
                         ],
                         'container' => [
                             'id' => 'id',
@@ -86,15 +94,23 @@ final class BatchesTest extends TestCase
                             'edits' => [
                                 [
                                     'type' => 'clear_tool_uses_20250919',
-                                    'clearAtLeast' => ['type' => 'input_tokens', 'value' => 0],
+                                    'clearAtLeast' => [
+                                        'type' => 'input_tokens', 'value' => 0,
+                                    ],
                                     'clearToolInputs' => true,
                                     'excludeTools' => ['string'],
-                                    'keep' => ['type' => 'tool_uses', 'value' => 0],
-                                    'trigger' => ['type' => 'input_tokens', 'value' => 1],
+                                    'keep' => [
+                                        'type' => 'tool_uses', 'value' => 0,
+                                    ],
+                                    'trigger' => [
+                                        'type' => 'input_tokens', 'value' => 1,
+                                    ],
                                 ],
                             ],
                         ],
-                        'diagnostics' => ['previousMessageID' => 'previous_message_id'],
+                        'diagnostics' => [
+                            'previousMessageID' => 'previous_message_id',
+                        ],
                         'fallbackCreditToken' => 'x',
                         'fallbacks' => 'default',
                         'inferenceGeo' => 'inference_geo',
@@ -105,22 +121,29 @@ final class BatchesTest extends TestCase
                                 'url' => 'url',
                                 'authorizationToken' => 'authorization_token',
                                 'toolConfiguration' => [
-                                    'allowedTools' => ['string'], 'enabled' => true,
+                                    'allowedTools' => ['string'],
+                                    'enabled' => true,
                                 ],
                             ],
                         ],
-                        'metadata' => ['userID' => '13803d75-b4b5-4c3e-b2a2-6f21399b021b'],
+                        'metadata' => [
+                            'userID' => '13803d75-b4b5-4c3e-b2a2-6f21399b021b',
+                        ],
                         'outputConfig' => [
                             'effort' => 'low',
                             'format' => [
-                                'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+                                'schema' => ['foo' => 'bar'],
+                                'type' => 'json_schema',
                             ],
                             'taskBudget' => [
-                                'total' => 1024, 'type' => 'tokens', 'remaining' => 0,
+                                'total' => 1024,
+                                'type' => 'tokens',
+                                'remaining' => 0,
                             ],
                         ],
                         'outputFormat' => [
-                            'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+                            'schema' => ['foo' => 'bar'],
+                            'type' => 'json_schema',
                         ],
                         'serviceTier' => 'auto',
                         'speed' => 'standard',
@@ -130,7 +153,9 @@ final class BatchesTest extends TestCase
                             [
                                 'text' => 'Today\'s date is 2024-06-01.',
                                 'type' => 'text',
-                                'cacheControl' => ['type' => 'ephemeral', 'ttl' => '5m'],
+                                'cacheControl' => [
+                                    'type' => 'ephemeral', 'ttl' => '5m',
+                                ],
                                 'citations' => [
                                     [
                                         'citedText' => 'The grass is green. The sky is blue.',
@@ -172,7 +197,9 @@ final class BatchesTest extends TestCase
                                 ],
                                 'name' => 'name',
                                 'allowedCallers' => ['direct'],
-                                'cacheControl' => ['type' => 'ephemeral', 'ttl' => '5m'],
+                                'cacheControl' => [
+                                    'type' => 'ephemeral', 'ttl' => '5m',
+                                ],
                                 'deferLoading' => true,
                                 'description' => 'Get the current weather in a given location',
                                 'eagerInputStreaming' => true,

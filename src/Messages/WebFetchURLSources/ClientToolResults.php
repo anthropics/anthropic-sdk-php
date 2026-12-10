@@ -59,16 +59,20 @@ final class ClientToolResults implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?array $tools = null
+        ?array $tools = null,
     ): WebFetchURLSourceAll|WebFetchURLSourceNone|WebFetchURLSourceOnly|WebFetchURLSourceExcept {
         return match ($type) {
             Type::ALL, 'all' => WebFetchURLSourceAll::with(),
             Type::NONE, 'none' => WebFetchURLSourceNone::with(),
             Type::ONLY, 'only' => WebFetchURLSourceOnly::with(
-                tools: $tools ?? throw new \ArgumentCountError('$tools is required')
+                tools: $tools ?? throw new \ArgumentCountError(
+                    '$tools is required'
+                ),
             ),
             Type::EXCEPT, 'except' => WebFetchURLSourceExcept::with(
-                tools: $tools ?? throw new \ArgumentCountError('$tools is required')
+                tools: $tools ?? throw new \ArgumentCountError(
+                    '$tools is required'
+                ),
             ),
             default => throw new \UnhandledMatchError(
                 sprintf('Unhandled match case %s', var_export($type, true))

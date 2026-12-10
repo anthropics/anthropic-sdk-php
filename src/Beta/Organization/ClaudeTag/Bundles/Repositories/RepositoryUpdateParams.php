@@ -57,7 +57,7 @@ final class RepositoryUpdateParams implements BaseModel
      */
     public static function with(
         ?array $repositories = null,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

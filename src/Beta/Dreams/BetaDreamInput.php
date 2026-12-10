@@ -50,7 +50,7 @@ final class BetaDreamInput implements ConverterSource
     public static function with(
         Type|string $type,
         ?string $memoryStoreID = null,
-        ?array $sessionIDs = null
+        ?array $sessionIDs = null,
     ): BetaDreamMemoryStoreInput|BetaDreamSessionsInput {
         return match ($type) {
             Type::MEMORY_STORE, 'memory_store' => BetaDreamMemoryStoreInput::with(

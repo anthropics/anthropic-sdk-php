@@ -56,10 +56,11 @@ final class CertificatesRawService implements CertificatesRawContract
     ): BaseResponse {
         [$parsed, $options] = CertificateCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -67,15 +68,22 @@ final class CertificatesRawService implements CertificatesRawContract
             method: 'post',
             path: ['v1/tunnels/%1$s/certificates', $tunnelID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -115,7 +123,7 @@ final class CertificatesRawService implements CertificatesRawContract
     ): BaseResponse {
         [$parsed, $options] = CertificateRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $tunnelID = $parsed['tunnelID'];
         unset($parsed['tunnelID']);
@@ -123,15 +131,22 @@ final class CertificatesRawService implements CertificatesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/tunnels/%1$s/certificates/%2$s', $tunnelID, $certificateID],
+            path: [
+                'v1/tunnels/%1$s/certificates/%2$s', $tunnelID, $certificateID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -175,7 +190,7 @@ final class CertificatesRawService implements CertificatesRawContract
     ): BaseResponse {
         [$parsed, $options] = CertificateListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['includeArchived', 'limit', 'page']);
 
@@ -193,11 +208,16 @@ final class CertificatesRawService implements CertificatesRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -238,7 +258,7 @@ final class CertificatesRawService implements CertificatesRawContract
     ): BaseResponse {
         [$parsed, $options] = CertificateArchiveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $tunnelID = $parsed['tunnelID'];
         unset($parsed['tunnelID']);
@@ -247,16 +267,23 @@ final class CertificatesRawService implements CertificatesRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/tunnels/%1$s/certificates/%2$s/archive', $tunnelID, $certificateID,
+                'v1/tunnels/%1$s/certificates/%2$s/archive',
+                $tunnelID,
+                $certificateID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

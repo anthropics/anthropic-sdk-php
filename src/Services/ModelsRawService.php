@@ -54,7 +54,7 @@ final class ModelsRawService implements ModelsRawContract
     ): BaseResponse {
         [$parsed, $options] = ModelRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -63,7 +63,7 @@ final class ModelsRawService implements ModelsRawContract
             path: ['v1/models/%1$s', $modelID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -104,9 +104,11 @@ final class ModelsRawService implements ModelsRawContract
     ): BaseResponse {
         [$parsed, $options] = ModelListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
-        $query_params = array_flip(['afterID', 'beforeID', 'lifecycle', 'limit']);
+        $query_params = array_flip(
+            ['afterID', 'beforeID', 'lifecycle', 'limit']
+        );
 
         /** @var array<string,string> */
         $header_params = array_diff_key($parsed, $query_params);
@@ -121,7 +123,7 @@ final class ModelsRawService implements ModelsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(

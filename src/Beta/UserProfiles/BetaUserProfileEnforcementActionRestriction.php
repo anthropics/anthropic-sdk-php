@@ -70,7 +70,11 @@ final class BetaUserProfileEnforcementActionRestriction implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaUserProfileEnforcementActionRestriction::with(
-     *   id: ..., action: ..., expiresAt: ..., openedAt: ..., reason: ...
+     *   id: ...,
+     *   action: ...,
+     *   expiresAt: ...,
+     *   openedAt: ...,
+     *   reason: ...,
      * )
      * ```
      *

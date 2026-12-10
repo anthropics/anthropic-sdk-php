@@ -24,7 +24,7 @@ final class ConnectorPreviouslyRemovedErrorDetails implements BaseModel
     /** @var 'connector_previously_removed' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('connector_previously_removed')
+        type: new ConstantOf('connector_previously_removed'),
     )]
     public string $errorCode = 'connector_previously_removed';
 

@@ -135,7 +135,10 @@ final class ServiceAccountsTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(ServiceAccountWorkspaceMember::class, $item);
+            $this->assertInstanceOf(
+                ServiceAccountWorkspaceMember::class,
+                $item,
+            );
         }
     }
 

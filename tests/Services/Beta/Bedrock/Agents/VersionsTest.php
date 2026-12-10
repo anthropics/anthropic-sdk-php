@@ -44,7 +44,10 @@ final class VersionsTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(ManagedAgentsBedrockAgentListItem::class, $item);
+            $this->assertInstanceOf(
+                ManagedAgentsBedrockAgentListItem::class,
+                $item,
+            );
         }
     }
 }

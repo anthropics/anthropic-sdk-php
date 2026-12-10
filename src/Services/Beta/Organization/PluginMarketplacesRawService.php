@@ -65,7 +65,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
     ): BaseResponse {
         [$parsed, $options] = PluginMarketplaceRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['organizationID']);
 
@@ -82,10 +82,14 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -134,7 +138,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
     ): BaseResponse {
         [$parsed, $options] = PluginMarketplaceUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -143,15 +147,22 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
             method: 'post',
             path: ['v1/organizations/plugin_marketplaces/%1$s', $marketplaceID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -201,7 +212,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
     ): BaseResponse {
         [$parsed, $options] = PluginMarketplaceListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             ['limit', 'organizationID', 'ownerType', 'page', 'source']
@@ -216,20 +227,33 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
             path: 'v1/organizations/plugin_marketplaces',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
-                ['organizationID' => 'organization_id', 'ownerType' => 'owner_type'],
+                [
+                    'organizationID' => 'organization_id',
+                    'ownerType' => 'owner_type',
+                ],
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.plugin_marketplaces.list',
                     route: '/v1/organizations/plugin_marketplaces',
-                    query: ['limit', 'organization_id', 'owner_type', 'page', 'source'],
+                    query: [
+                        'limit',
+                        'organization_id',
+                        'owner_type',
+                        'page',
+                        'source',
+                    ],
                 ),
             ),
             convert: PluginMarketplace::class,
@@ -279,7 +303,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
     ): BaseResponse {
         [$parsed, $options] = PluginMarketplaceValidateArchiveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -292,17 +316,21 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -356,7 +384,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
     ): BaseResponse {
         [$parsed, $options] = PluginMarketplaceValidateRepositoryParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -365,15 +393,22 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
             method: 'post',
             path: 'v1/organizations/plugin_marketplaces/validate_repository',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

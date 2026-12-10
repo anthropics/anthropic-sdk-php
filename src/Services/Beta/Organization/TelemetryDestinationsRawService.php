@@ -67,7 +67,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -76,12 +76,15 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
             method: 'post',
             path: 'v1/organizations/telemetry_destinations',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -125,16 +128,18 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/telemetry_destinations/%1$s', $destinationID],
+            path: [
+                'v1/organizations/telemetry_destinations/%1$s', $destinationID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -190,21 +195,26 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/telemetry_destinations/%1$s', $destinationID],
+            path: [
+                'v1/organizations/telemetry_destinations/%1$s', $destinationID,
+            ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -251,7 +261,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['limit', 'page', 'workspaceIDs']);
 
@@ -268,7 +278,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -315,16 +325,18 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
-            path: ['v1/organizations/telemetry_destinations/%1$s', $destinationID],
+            path: [
+                'v1/organizations/telemetry_destinations/%1$s', $destinationID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -368,18 +380,19 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
     ): BaseResponse {
         [$parsed, $options] = TelemetryDestinationTestParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/telemetry_destinations/%1$s/test', $destinationID,
+                'v1/organizations/telemetry_destinations/%1$s/test',
+                $destinationID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [

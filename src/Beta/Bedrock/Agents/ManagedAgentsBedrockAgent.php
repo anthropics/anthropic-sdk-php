@@ -95,7 +95,7 @@ final class ManagedAgentsBedrockAgent implements BaseModel
      */
     #[Required(
         'mcp_servers',
-        list: ManagedAgentsAWSAgentCoreGatewayMCPServer::class
+        list: ManagedAgentsAWSAgentCoreGatewayMCPServer::class,
     )]
     public array $mcpServers;
 

@@ -32,9 +32,14 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testList(): void
     {
-        $page = $this->client->organization->federation->rules->workspaces->list(
-            'federation_rule_id'
-        );
+        $page = $this
+            ->client
+            ->organization
+            ->federation
+            ->rules
+            ->workspaces
+            ->list('federation_rule_id')
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(PageCursor::class, $page);
@@ -48,10 +53,17 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testAdd(): void
     {
-        $result = $this->client->organization->federation->rules->workspaces->add(
-            'federation_rule_id',
-            workspaceID: 'wrkspc_01AbCdEfGhJkLmNpQrStUvWx'
-        );
+        $result = $this
+            ->client
+            ->organization
+            ->federation
+            ->rules
+            ->workspaces
+            ->add(
+                'federation_rule_id',
+                workspaceID: 'wrkspc_01AbCdEfGhJkLmNpQrStUvWx',
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(FederationRuleWorkspace::class, $result);
@@ -60,10 +72,17 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testAddWithOptionalParams(): void
     {
-        $result = $this->client->organization->federation->rules->workspaces->add(
-            'federation_rule_id',
-            workspaceID: 'wrkspc_01AbCdEfGhJkLmNpQrStUvWx'
-        );
+        $result = $this
+            ->client
+            ->organization
+            ->federation
+            ->rules
+            ->workspaces
+            ->add(
+                'federation_rule_id',
+                workspaceID: 'wrkspc_01AbCdEfGhJkLmNpQrStUvWx',
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(FederationRuleWorkspace::class, $result);

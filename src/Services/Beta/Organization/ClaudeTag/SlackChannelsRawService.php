@@ -76,7 +76,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackChannelCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -85,12 +85,15 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
             method: 'post',
             path: 'v1/organizations/claude_tag/slack_channels',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -137,7 +140,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackChannelRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['includeInherited']);
 
@@ -154,7 +157,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -207,7 +210,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackChannelUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -216,12 +219,15 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
             method: 'post',
             path: ['v1/organizations/claude_tag/slack_channels/%1$s', $id],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -272,7 +278,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackChannelListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -301,7 +307,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -355,7 +361,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
     ): BaseResponse {
         [$parsed, $options] = SlackChannelDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -364,7 +370,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
             path: ['v1/organizations/claude_tag/slack_channels/%1$s', $id],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [

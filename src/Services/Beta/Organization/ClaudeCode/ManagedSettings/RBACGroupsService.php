@@ -183,7 +183,9 @@ final class RBACGroupsService implements RBACGroupsContract
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,
     ): BetaClaudeCodeRBACGroupManagedSettings {
-        $params = Util::removeNulls(['settings' => $settings, 'betas' => $betas]);
+        $params = Util::removeNulls(
+            ['settings' => $settings, 'betas' => $betas]
+        );
 
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->set($rbacGroupID, params: $params, requestOptions: $requestOptions);

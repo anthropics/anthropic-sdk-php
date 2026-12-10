@@ -90,7 +90,9 @@ final class ManagedAgentsEventParams implements ConverterSource
                 sessionThreadID: $sessionThreadID
             ),
             Type::USER_TOOL_CONFIRMATION, 'user.tool_confirmation' => ManagedAgentsUserToolConfirmationEventParams::with(
-                result: $result ?? throw new \ArgumentCountError('$result is required'),
+                result: $result ?? throw new \ArgumentCountError(
+                    '$result is required'
+                ),
                 toolUseID: $toolUseID ?? throw new \ArgumentCountError(
                     '$toolUseID is required'
                 ),
@@ -108,7 +110,9 @@ final class ManagedAgentsEventParams implements ConverterSource
                 description: $description ?? throw new \ArgumentCountError(
                     '$description is required'
                 ),
-                rubric: $rubric ?? throw new \ArgumentCountError('$rubric is required'),
+                rubric: $rubric ?? throw new \ArgumentCountError(
+                    '$rubric is required'
+                ),
                 maxIterations: $maxIterations,
             ),
             Type::USER_TOOL_RESULT, 'user.tool_result' => ManagedAgentsUserToolResultEventParams::with(

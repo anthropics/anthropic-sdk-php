@@ -84,7 +84,7 @@ final class WorkspaceMember implements BaseModel
     public static function with(
         string $userID,
         string $workspaceID,
-        WorkspaceRole|string $workspaceRole
+        WorkspaceRole|string $workspaceRole,
     ): self {
         $self = new self;
 

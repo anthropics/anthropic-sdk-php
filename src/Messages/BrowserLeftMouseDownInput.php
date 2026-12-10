@@ -66,7 +66,7 @@ final class BrowserLeftMouseDownInput implements BaseModel
      */
     public static function with(
         BrowserCoordinateTarget|array $target,
-        ?string $tabID = null
+        ?string $tabID = null,
     ): self {
         $self = new self;
 

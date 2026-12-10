@@ -73,7 +73,7 @@ final class Container implements BaseModel
     public static function with(
         string $id,
         \DateTimeInterface $expiresAt,
-        ?array $skills
+        ?array $skills,
     ): self {
         $self = new self;
 

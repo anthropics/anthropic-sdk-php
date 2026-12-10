@@ -24,7 +24,7 @@ final class RBACGroupGrantsOwnerAccessErrorDetails implements BaseModel
     /** @var 'rbac_group_grants_owner_access' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('rbac_group_grants_owner_access')
+        type: new ConstantOf('rbac_group_grants_owner_access'),
     )]
     public string $errorCode = 'rbac_group_grants_owner_access';
 

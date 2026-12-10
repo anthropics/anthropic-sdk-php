@@ -84,7 +84,7 @@ final class BetaFallbackCreditNotApplied implements BaseModel
      */
     public static function with(
         Reason|string $reason,
-        ?array $removeToRedeem = null
+        ?array $removeToRedeem = null,
     ): self {
         $self = new self;
 

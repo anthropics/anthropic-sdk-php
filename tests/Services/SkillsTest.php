@@ -37,7 +37,7 @@ final class SkillsTest extends TestCase
             files: [
                 FileParam::fromString(
                     'Example data',
-                    filename: uniqid('file-upload-', true)
+                    filename: uniqid('file-upload-', true),
                 ),
             ],
         );
@@ -53,7 +53,7 @@ final class SkillsTest extends TestCase
             files: [
                 FileParam::fromString(
                     'Example data',
-                    filename: uniqid('file-upload-', true)
+                    filename: uniqid('file-upload-', true),
                 ),
             ],
             displayName: 'display_name',

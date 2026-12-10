@@ -70,7 +70,7 @@ final class BetaDreamModelConfigParam implements BaseModel
      */
     public static function with(
         string $id,
-        Speed|string|null $speed = null
+        Speed|string|null $speed = null,
     ): self {
         $self = new self;
 

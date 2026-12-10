@@ -105,7 +105,7 @@ final class CostRawService implements CostRawContract
     ): BaseResponse {
         [$parsed, $options] = CostListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -181,7 +181,7 @@ final class CostRawService implements CostRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [

@@ -31,10 +31,17 @@ final class ProjectTagKeysTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->beta->organization->apps->projectTagKeys->retrieve(
-            'project_tag_key_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->apps
+            ->projectTagKeys
+            ->retrieve(
+                'project_tag_key_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaProjectTagKey::class, $result);

@@ -75,7 +75,7 @@ final class WorkspaceAddParams implements BaseModel
      */
     public static function with(
         string $destinationID,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

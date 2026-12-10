@@ -64,15 +64,21 @@ final class BetaManagedAgentsBedrockUserContentBlock implements ConverterSource
     ): ManagedAgentsTextBlock|BetaManagedAgentsBedrockImageBlock|BetaManagedAgentsBedrockDocumentBlock {
         return match ($type) {
             Type::TEXT, 'text' => ManagedAgentsTextBlock::with(
-                text: $text ?? throw new \ArgumentCountError('$text is required')
+                text: $text ?? throw new \ArgumentCountError(
+                    '$text is required'
+                ),
             ),
             Type::IMAGE, 'image' => BetaManagedAgentsBedrockImageBlock::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
             ),
             Type::DOCUMENT, 'document' => BetaManagedAgentsBedrockDocumentBlock::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 context: $context,
                 title: $title,
             ),

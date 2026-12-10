@@ -83,8 +83,12 @@ final class ManagedAgentsBedrockSessionResourceParams implements ConverterSource
                 mountPath: $mountPath ?? throw new \ArgumentCountError(
                     '$mountPath is required'
                 ),
-                region: $region ?? throw new \ArgumentCountError('$region is required'),
-                s3URI: $s3URI ?? throw new \ArgumentCountError('$s3URI is required'),
+                region: $region ?? throw new \ArgumentCountError(
+                    '$region is required'
+                ),
+                s3URI: $s3URI ?? throw new \ArgumentCountError(
+                    '$s3URI is required'
+                ),
                 description: $description,
                 instructions: $instructions,
                 isOutput: $isOutput,
@@ -93,13 +97,19 @@ final class ManagedAgentsBedrockSessionResourceParams implements ConverterSource
                 mountPath: $mountPath ?? throw new \ArgumentCountError(
                     '$mountPath is required'
                 ),
-                region: $region ?? throw new \ArgumentCountError('$region is required'),
-                s3URI: $s3URI ?? throw new \ArgumentCountError('$s3URI is required'),
+                region: $region ?? throw new \ArgumentCountError(
+                    '$region is required'
+                ),
+                s3URI: $s3URI ?? throw new \ArgumentCountError(
+                    '$s3URI is required'
+                ),
                 description: $description,
                 instructions: $instructions,
             ),
             Type::SANDBOX_PATH, 'sandbox_path' => ManagedAgentsSandboxPathResourceParams::with(
-                path: $path ?? throw new \ArgumentCountError('$path is required'),
+                path: $path ?? throw new \ArgumentCountError(
+                    '$path is required'
+                ),
                 description: $description,
                 instructions: $instructions,
                 isOutput: $isOutput,

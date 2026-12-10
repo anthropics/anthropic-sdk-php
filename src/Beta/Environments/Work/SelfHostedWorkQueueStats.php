@@ -63,7 +63,10 @@ final class SelfHostedWorkQueueStats implements BaseModel
      * To enforce required parameters use
      * ```
      * SelfHostedWorkQueueStats::with(
-     *   depth: ..., oldestQueuedAt: ..., pending: ..., workersPolling: ...
+     *   depth: ...,
+     *   oldestQueuedAt: ...,
+     *   pending: ...,
+     *   workersPolling: ...,
      * )
      * ```
      *
@@ -91,7 +94,7 @@ final class SelfHostedWorkQueueStats implements BaseModel
         int $depth,
         ?string $oldestQueuedAt,
         ?int $workersPolling,
-        int $pending = 0
+        int $pending = 0,
     ): self {
         $self = new self;
 

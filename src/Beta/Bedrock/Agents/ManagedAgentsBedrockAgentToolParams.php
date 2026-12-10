@@ -106,7 +106,9 @@ final class ManagedAgentsBedrockAgentToolParams implements ConverterSource
                 inputSchema: $inputSchema ?? throw new \ArgumentCountError(
                     '$inputSchema is required'
                 ),
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 permissionPolicy: $permissionPolicy,
             ),
             Type::MEMORY_TOOLSET_20261030, 'memory_toolset_20261030' => ManagedAgentsMemoryToolset20261030Params::with(

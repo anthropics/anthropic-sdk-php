@@ -50,7 +50,7 @@ final class TokenEndpointAuth implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?string $clientSecret = null
+        ?string $clientSecret = null,
     ): ManagedAgentsTokenEndpointAuthNoneParam|ManagedAgentsTokenEndpointAuthBasicParam|ManagedAgentsTokenEndpointAuthPostParam {
         return match ($type) {
             Type::NONE, 'none' => ManagedAgentsTokenEndpointAuthNoneParam::with(),

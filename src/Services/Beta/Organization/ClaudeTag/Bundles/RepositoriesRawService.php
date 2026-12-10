@@ -67,18 +67,19 @@ final class RepositoriesRawService implements RepositoriesRawContract
     ): BaseResponse {
         [$parsed, $options] = RepositoryRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/claude_tag/bundles/%1$s/repositories', $bundleID,
+                'v1/organizations/claude_tag/bundles/%1$s/repositories',
+                $bundleID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -137,7 +138,7 @@ final class RepositoriesRawService implements RepositoriesRawContract
     ): BaseResponse {
         [$parsed, $options] = RepositoryUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -145,15 +146,19 @@ final class RepositoriesRawService implements RepositoriesRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/claude_tag/bundles/%1$s/repositories', $bundleID,
+                'v1/organizations/claude_tag/bundles/%1$s/repositories',
+                $bundleID,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [

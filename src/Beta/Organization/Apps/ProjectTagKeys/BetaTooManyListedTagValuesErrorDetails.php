@@ -22,7 +22,10 @@ final class BetaTooManyListedTagValuesErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'too_many_listed_tag_values' $errorCode */
-    #[Required('error_code', type: new ConstantOf('too_many_listed_tag_values'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('too_many_listed_tag_values'),
+    )]
     public string $errorCode = 'too_many_listed_tag_values';
 
     public function __construct()

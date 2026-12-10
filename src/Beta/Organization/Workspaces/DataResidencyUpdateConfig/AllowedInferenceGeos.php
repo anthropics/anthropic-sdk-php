@@ -27,7 +27,8 @@ final class AllowedInferenceGeos implements ConverterSource
     public static function variants(): array
     {
         return [
-            new ListOf(AllowedInferenceGeo::class), new ConstantOf('unrestricted'),
+            new ListOf(AllowedInferenceGeo::class),
+            new ConstantOf('unrestricted'),
         ];
     }
 }

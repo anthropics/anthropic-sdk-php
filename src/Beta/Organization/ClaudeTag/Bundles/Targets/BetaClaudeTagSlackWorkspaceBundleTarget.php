@@ -52,7 +52,9 @@ final class BetaClaudeTagSlackWorkspaceBundleTarget implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaClaudeTagSlackWorkspaceBundleTarget::with(
-     *   id: ..., createdAt: ..., slackWorkspaceID: ...
+     *   id: ...,
+     *   createdAt: ...,
+     *   slackWorkspaceID: ...,
      * )
      * ```
      *
@@ -78,7 +80,7 @@ final class BetaClaudeTagSlackWorkspaceBundleTarget implements BaseModel
     public static function with(
         string $id,
         \DateTimeInterface $createdAt,
-        string $slackWorkspaceID
+        string $slackWorkspaceID,
     ): self {
         $self = new self;
 

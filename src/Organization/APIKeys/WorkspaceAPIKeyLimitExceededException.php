@@ -40,7 +40,9 @@ final class WorkspaceAPIKeyLimitExceededException extends BadRequestException
         );
 
         if (!$details instanceof WorkspaceAPIKeyLimitExceededErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

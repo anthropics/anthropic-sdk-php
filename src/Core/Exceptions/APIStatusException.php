@@ -440,7 +440,7 @@ class APIStatusException extends APIException
             ),
             'request_id' => self::firstNonEmptyString(
                 $this->getRequestID(),
-                Util::dig($this->body, 'request_id')
+                Util::dig($this->body, 'request_id'),
             ),
             'path' => $request->getUri()->getPath(),
             'type' => self::firstNonEmptyString(
@@ -498,7 +498,7 @@ class APIStatusException extends APIException
             // @phpstan-ignore return.type
             return Conversion::coerce(
                 'string',
-                value: Util::dig(Util::dig($this->body, 'error'), 'message')
+                value: Util::dig(Util::dig($this->body, 'error'), 'message'),
             );
         } catch (\TypeError) {
             return null;

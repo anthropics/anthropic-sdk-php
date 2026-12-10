@@ -91,7 +91,7 @@ final class PageCursor implements BaseModel, BasePage
         $nextRequest = $this->requestInfo;
         $nextRequest['query'] = array_replace(
             $nextRequest['query'],
-            ['page' => $next]
+            ['page' => $next],
         );
 
         return [$nextRequest, $this->options->withExtraQueryParams([])];

@@ -24,7 +24,7 @@ final class CompactionTooManyToolReferencesErrorDetails implements BaseModel
     /** @var 'compaction_too_many_tool_references' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('compaction_too_many_tool_references')
+        type: new ConstantOf('compaction_too_many_tool_references'),
     )]
     public string $errorCode = 'compaction_too_many_tool_references';
 

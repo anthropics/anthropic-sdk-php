@@ -24,7 +24,7 @@ final class SkillReadBlockedUndecryptableErrorDetails implements BaseModel
     /** @var 'skill_read_blocked_undecryptable' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('skill_read_blocked_undecryptable')
+        type: new ConstantOf('skill_read_blocked_undecryptable'),
     )]
     public string $errorCode = 'skill_read_blocked_undecryptable';
 

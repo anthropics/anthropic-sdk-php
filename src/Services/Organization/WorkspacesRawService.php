@@ -78,7 +78,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -111,7 +111,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      */
     public function retrieve(
         string $workspaceID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
@@ -121,7 +121,9 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 new ApiCallInfo(
                     name: 'anthropic.organization.workspaces.retrieve',
                     route: '/v1/organizations/workspaces/{workspace_id}',
-                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
                 ),
             ),
             convert: Workspace::class,
@@ -165,7 +167,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -177,7 +179,9 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 new ApiCallInfo(
                     name: 'anthropic.organization.workspaces.update',
                     route: '/v1/organizations/workspaces/{workspace_id}',
-                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
                 ),
             ),
             convert: Workspace::class,
@@ -210,7 +214,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
     ): BaseResponse {
         [$parsed, $options] = WorkspaceListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -262,7 +266,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      */
     public function archive(
         string $workspaceID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
@@ -272,7 +276,9 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 new ApiCallInfo(
                     name: 'anthropic.organization.workspaces.archive',
                     route: '/v1/organizations/workspaces/{workspace_id}/archive',
-                    attributes: ['anthropic.organization.workspace.id' => $workspaceID],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
                 ),
             ),
             convert: Workspace::class,

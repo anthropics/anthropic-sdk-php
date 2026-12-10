@@ -63,7 +63,7 @@ final class FilesRawService implements FilesRawContract
     ): BaseResponse {
         [$parsed, $options] = FileListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['ids', 'limit', 'page']);
 
@@ -77,7 +77,7 @@ final class FilesRawService implements FilesRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -115,7 +115,7 @@ final class FilesRawService implements FilesRawContract
     ): BaseResponse {
         [$parsed, $options] = FileDeleteParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -124,7 +124,7 @@ final class FilesRawService implements FilesRawContract
             path: ['v1/files/%1$s', $fileID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -163,7 +163,7 @@ final class FilesRawService implements FilesRawContract
     ): BaseResponse {
         [$parsed, $options] = FileDownloadParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -209,7 +209,7 @@ final class FilesRawService implements FilesRawContract
     ): BaseResponse {
         [$parsed, $options] = FileRetrieveMetadataParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -218,7 +218,7 @@ final class FilesRawService implements FilesRawContract
             path: ['v1/files/%1$s', $fileID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(
@@ -256,7 +256,7 @@ final class FilesRawService implements FilesRawContract
     ): BaseResponse {
         [$parsed, $options] = FileUploadParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['workspaceID' => 'anthropic-workspace-id'];
 
@@ -269,14 +269,14 @@ final class FilesRawService implements FilesRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withApiCall(
                 new ApiCallInfo(

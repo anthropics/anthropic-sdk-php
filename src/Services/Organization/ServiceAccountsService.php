@@ -96,7 +96,7 @@ final class ServiceAccountsService implements ServiceAccountsContract
      */
     public function retrieve(
         string $serviceAccountID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): ServiceAccount {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($serviceAccountID, requestOptions: $requestOptions);
@@ -131,7 +131,10 @@ final class ServiceAccountsService implements ServiceAccountsContract
         RequestOptions|array|null $requestOptions = null,
     ): ServiceAccount {
         $params = Util::removeNulls(
-            ['description' => $description, 'organizationRole' => $organizationRole]
+            [
+                'description' => $description,
+                'organizationRole' => $organizationRole,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type
@@ -201,7 +204,7 @@ final class ServiceAccountsService implements ServiceAccountsContract
      */
     public function archive(
         string $serviceAccountID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): ServiceAccount {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->archive($serviceAccountID, requestOptions: $requestOptions);

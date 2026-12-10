@@ -24,7 +24,7 @@ final class ComplianceConfigurationRestrictedErrorDetails implements BaseModel
     /** @var 'compliance_configuration_restricted' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('compliance_configuration_restricted')
+        type: new ConstantOf('compliance_configuration_restricted'),
     )]
     public string $errorCode = 'compliance_configuration_restricted';
 

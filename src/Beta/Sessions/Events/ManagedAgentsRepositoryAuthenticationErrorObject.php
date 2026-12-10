@@ -58,7 +58,9 @@ class ManagedAgentsRepositoryAuthenticationErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsRepositoryAuthenticationErrorObject::with(
-     *   message: ..., repositoryURL: ..., retryStatus: ...
+     *   message: ...,
+     *   repositoryURL: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

@@ -55,7 +55,10 @@ final class AnalyticsToolActions implements BaseModel
      * To enforce required parameters use
      * ```
      * AnalyticsToolActions::with(
-     *   editTool: ..., multiEditTool: ..., notebookEditTool: ..., writeTool: ...
+     *   editTool: ...,
+     *   multiEditTool: ...,
+     *   notebookEditTool: ...,
+     *   writeTool: ...,
      * )
      * ```
      *

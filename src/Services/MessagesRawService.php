@@ -185,7 +185,7 @@ final class MessagesRawService implements MessagesRawContract
     ): BaseResponse {
         [$parsed, $options] = MessageCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = [
             'userProfileID' => 'anthropic-user-profile-id',
@@ -199,12 +199,15 @@ final class MessagesRawService implements MessagesRawContract
             method: 'post',
             path: 'v1/messages',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withApiCall(new ApiCallInfo(
                 name: $callSpan?->name,
@@ -296,7 +299,7 @@ final class MessagesRawService implements MessagesRawContract
     ): BaseResponse {
         [$parsed, $options] = MessageCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $parsed['stream'] = true;
         $header_params = [
@@ -316,14 +319,14 @@ final class MessagesRawService implements MessagesRawContract
                     'Accept' => 'text/event-stream',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withApiCall(new ApiCallInfo(
                 name: $callSpan?->name,
@@ -388,7 +391,7 @@ final class MessagesRawService implements MessagesRawContract
     ): BaseResponse {
         [$parsed, $options] = MessageCountTokensParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = [
             'userProfileID' => 'anthropic-user-profile-id',
@@ -402,12 +405,15 @@ final class MessagesRawService implements MessagesRawContract
             method: 'post',
             path: 'v1/messages/count_tokens',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: $options->withApiCall(new ApiCallInfo(
                 name: $callSpan?->name,

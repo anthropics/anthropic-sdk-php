@@ -96,7 +96,7 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockEventListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $sessionID = $parsed['sessionID'];
         unset($parsed['sessionID']);
@@ -108,16 +108,24 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/sessions/%1$s/threads/%2$s/events', $sessionID, $threadID],
+            path: [
+                'v1/sessions/%1$s/threads/%2$s/events', $sessionID, $threadID,
+            ],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.sessions.threads.events.list',
                     route: '/v1/sessions/{session_id}/threads/{thread_id}/events',
@@ -155,7 +163,7 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
     ): BaseResponse {
         [$parsed, $options] = BedrockEventStreamParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $sessionID = $parsed['sessionID'];
         unset($parsed['sessionID']);
@@ -167,7 +175,9 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/sessions/%1$s/threads/%2$s/stream', $sessionID, $threadID],
+            path: [
+                'v1/sessions/%1$s/threads/%2$s/stream', $sessionID, $threadID,
+            ],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 ['eventDeltas' => 'event_deltas'],
@@ -177,9 +187,15 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
                 ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true', 'bedrock' => 'true'])->withApiCall(
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.sessions.threads.events.stream',
                     route: '/v1/sessions/{session_id}/threads/{thread_id}/stream',

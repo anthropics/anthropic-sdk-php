@@ -60,7 +60,7 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalKeyCreateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -93,7 +93,7 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
      */
     public function retrieve(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
@@ -142,7 +142,7 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalKeyUpdateParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -184,7 +184,7 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
     ): BaseResponse {
         [$parsed, $options] = ExternalKeyListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -222,7 +222,7 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
      */
     public function delete(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
@@ -261,12 +261,14 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
      */
     public function validate(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/external_keys/%1$s/validate', $externalKeyID],
+            path: [
+                'v1/organizations/external_keys/%1$s/validate', $externalKeyID,
+            ],
             options: RequestOptions::parse($requestOptions)->withApiCall(
                 new ApiCallInfo(
                     name: 'anthropic.organization.external_keys.validate',

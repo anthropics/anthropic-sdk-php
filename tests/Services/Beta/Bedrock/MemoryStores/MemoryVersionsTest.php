@@ -41,7 +41,9 @@ final class MemoryVersionsTest extends TestCase
                 'memver_011CZkZBJq5dWxk9fVLNcPht',
                 memoryStoreID: 'memstore_01Wf3kQ8tZxB2mVr7HcJ4aNd',
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -49,7 +51,7 @@ final class MemoryVersionsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsBedrockMemoryVersion::class,
-            $result
+            $result,
         );
     }
 
@@ -65,7 +67,9 @@ final class MemoryVersionsTest extends TestCase
                 view: ManagedAgentsMemoryView::BASIC,
                 betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -73,7 +77,7 @@ final class MemoryVersionsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsBedrockMemoryVersion::class,
-            $result
+            $result,
         );
     }
 
@@ -86,7 +90,9 @@ final class MemoryVersionsTest extends TestCase
             ->list(
                 'memstore_01Wf3kQ8tZxB2mVr7HcJ4aNd',
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -98,7 +104,7 @@ final class MemoryVersionsTest extends TestCase
             // @phpstan-ignore-next-line method.alreadyNarrowedType
             $this->assertInstanceOf(
                 BetaManagedAgentsBedrockMemoryVersion::class,
-                $item
+                $item,
             );
         }
     }
@@ -113,7 +119,9 @@ final class MemoryVersionsTest extends TestCase
                 'memver_011CZkZBJq5dWxk9fVLNcPht',
                 memoryStoreID: 'memstore_01Wf3kQ8tZxB2mVr7HcJ4aNd',
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -121,7 +129,7 @@ final class MemoryVersionsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsBedrockMemoryVersion::class,
-            $result
+            $result,
         );
     }
 
@@ -136,7 +144,9 @@ final class MemoryVersionsTest extends TestCase
                 memoryStoreID: 'memstore_01Wf3kQ8tZxB2mVr7HcJ4aNd',
                 betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -144,7 +154,7 @@ final class MemoryVersionsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsBedrockMemoryVersion::class,
-            $result
+            $result,
         );
     }
 }

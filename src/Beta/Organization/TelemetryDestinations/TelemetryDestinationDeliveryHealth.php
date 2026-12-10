@@ -71,7 +71,10 @@ final class TelemetryDestinationDeliveryHealth implements BaseModel
      * To enforce required parameters use
      * ```
      * TelemetryDestinationDeliveryHealth::with(
-     *   lastError: ..., lastErrorAt: ..., lastSuccessAt: ..., traces: ...
+     *   lastError: ...,
+     *   lastErrorAt: ...,
+     *   lastSuccessAt: ...,
+     *   traces: ...,
      * )
      * ```
      *

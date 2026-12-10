@@ -58,7 +58,9 @@ final class BetaBrowserStateChange implements ConverterSource
     ): BetaBrowserStateChangeTabOpened|BetaBrowserStateChangeDownloadStarted|BetaBrowserStateChangeDownloadCompleted|BetaBrowserStateChangeDownloadFailed {
         return match ($type) {
             Type::TAB_OPENED, 'tab_opened' => BetaBrowserStateChangeTabOpened::with(
-                tabID: $tabID ?? throw new \ArgumentCountError('$tabID is required')
+                tabID: $tabID ?? throw new \ArgumentCountError(
+                    '$tabID is required'
+                ),
             ),
             Type::DOWNLOAD_STARTED, 'download_started' => BetaBrowserStateChangeDownloadStarted::with(
                 downloadID: $downloadID ?? throw new \ArgumentCountError(

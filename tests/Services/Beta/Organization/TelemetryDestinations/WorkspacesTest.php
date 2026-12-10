@@ -50,7 +50,10 @@ final class WorkspacesTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(BetaTelemetryDestinationWorkspace::class, $item);
+            $this->assertInstanceOf(
+                BetaTelemetryDestinationWorkspace::class,
+                $item,
+            );
         }
     }
 
@@ -71,7 +74,10 @@ final class WorkspacesTest extends TestCase
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(BetaTelemetryDestinationWorkspace::class, $result);
+        $this->assertInstanceOf(
+            BetaTelemetryDestinationWorkspace::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -92,7 +98,10 @@ final class WorkspacesTest extends TestCase
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(BetaTelemetryDestinationWorkspace::class, $result);
+        $this->assertInstanceOf(
+            BetaTelemetryDestinationWorkspace::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -114,7 +123,7 @@ final class WorkspacesTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaDeletedTelemetryDestinationWorkspace::class,
-            $result
+            $result,
         );
     }
 
@@ -138,7 +147,7 @@ final class WorkspacesTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaDeletedTelemetryDestinationWorkspace::class,
-            $result
+            $result,
         );
     }
 }

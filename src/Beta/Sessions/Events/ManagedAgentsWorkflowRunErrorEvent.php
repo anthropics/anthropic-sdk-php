@@ -64,7 +64,10 @@ final class ManagedAgentsWorkflowRunErrorEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsWorkflowRunErrorEvent::with(
-     *   id: ..., error: ..., processedAt: ..., workflowRunID: ...
+     *   id: ...,
+     *   error: ...,
+     *   processedAt: ...,
+     *   workflowRunID: ...,
      * )
      * ```
      *

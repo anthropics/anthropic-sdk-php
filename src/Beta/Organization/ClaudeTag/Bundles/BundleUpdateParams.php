@@ -54,7 +54,7 @@ final class BundleUpdateParams implements BaseModel
      */
     public static function with(
         ?string $instructions = null,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

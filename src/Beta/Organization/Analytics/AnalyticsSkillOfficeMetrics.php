@@ -55,7 +55,10 @@ final class AnalyticsSkillOfficeMetrics implements BaseModel
      * To enforce required parameters use
      * ```
      * AnalyticsSkillOfficeMetrics::with(
-     *   excel: ..., outlook: ..., powerpoint: ..., word: ...
+     *   excel: ...,
+     *   outlook: ...,
+     *   powerpoint: ...,
+     *   word: ...,
      * )
      * ```
      *

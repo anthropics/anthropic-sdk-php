@@ -202,8 +202,12 @@ final class OrganizationService implements OrganizationContract
         $this->pluginMarketplaces = new PluginMarketplacesService($client);
         $this->connectors = new ConnectorsService($client);
         $this->connectorRequests = new ConnectorRequestsService($client);
-        $this->connectorRequestBlocks = new ConnectorRequestBlocksService($client);
-        $this->telemetryDestinations = new TelemetryDestinationsService($client);
+        $this->connectorRequestBlocks = new ConnectorRequestBlocksService(
+            $client
+        );
+        $this->telemetryDestinations = new TelemetryDestinationsService(
+            $client
+        );
         $this->webhooks = new WebhooksService($client);
         $this->apps = new AppsService($client);
         $this->claudeCode = new ClaudeCodeService($client);

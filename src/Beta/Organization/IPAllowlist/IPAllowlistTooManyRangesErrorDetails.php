@@ -24,7 +24,7 @@ final class IPAllowlistTooManyRangesErrorDetails implements BaseModel
     /** @var 'ip_allowlist_too_many_ranges' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('ip_allowlist_too_many_ranges')
+        type: new ConstantOf('ip_allowlist_too_many_ranges'),
     )]
     public string $errorCode = 'ip_allowlist_too_many_ranges';
 

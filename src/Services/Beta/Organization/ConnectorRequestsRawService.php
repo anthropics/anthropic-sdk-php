@@ -72,7 +72,7 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestRetrieveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(['organizationID']);
 
@@ -82,17 +82,24 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/connector_requests/%1$s', $directoryConnectorID],
+            path: [
+                'v1/organizations/connector_requests/%1$s',
+                $directoryConnectorID,
+            ],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 ['organizationID' => 'organization_id'],
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -154,7 +161,7 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestListParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $query_params = array_flip(
             [
@@ -184,10 +191,14 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -277,7 +288,7 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestApproveParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
 
         // @phpstan-ignore-next-line return.type
@@ -289,10 +300,14 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(
@@ -351,7 +366,7 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
     ): BaseResponse {
         [$parsed, $options] = ConnectorRequestDenyParams::parseRequest(
             $params,
-            $requestOptions
+            $requestOptions,
         );
         $header_params = ['betas' => 'anthropic-beta'];
 
@@ -359,18 +374,26 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/connector_requests/%1$s/deny', $directoryConnectorID,
+                'v1/organizations/connector_requests/%1$s/deny',
+                $directoryConnectorID,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
             )->withQualifiers(['beta' => 'true'])->withApiCall(
                 new ApiCallInfo(

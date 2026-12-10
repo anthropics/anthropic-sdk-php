@@ -50,7 +50,7 @@ final class BetaGoogleManagedProjectStorageControlParams implements ConverterSou
      */
     public static function with(
         Type|string $type,
-        ?array $buckets = null
+        ?array $buckets = null,
     ): BetaGoogleManagedProjectStorageDisabledParams|BetaGoogleManagedProjectStorageEnabledParams {
         return match ($type) {
             Type::DISABLED, 'disabled' => BetaGoogleManagedProjectStorageDisabledParams::with(),

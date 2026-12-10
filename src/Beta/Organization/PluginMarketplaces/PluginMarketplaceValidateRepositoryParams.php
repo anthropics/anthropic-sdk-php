@@ -96,7 +96,7 @@ final class PluginMarketplaceValidateRepositoryParams implements BaseModel
     public static function with(
         string $repositoryURL,
         ?string $ref = null,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

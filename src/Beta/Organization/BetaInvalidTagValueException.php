@@ -40,7 +40,9 @@ final class BetaInvalidTagValueException extends BadRequestException
         );
 
         if (!$details instanceof BetaInvalidTagValueErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

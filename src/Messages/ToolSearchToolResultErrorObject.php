@@ -62,7 +62,7 @@ class ToolSearchToolResultErrorObject implements BaseModel
      */
     public static function with(
         ToolSearchToolResultErrorCode|string $errorCode,
-        ?string $errorMessage
+        ?string $errorMessage,
     ): self {
         $self = new self;
 
