@@ -25,7 +25,7 @@ use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsConflictExcep
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Organization\ClaudeTag\Bundles\RepositoriesRawContract;
@@ -88,8 +88,8 @@ final class RepositoriesRawService implements RepositoriesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.bundles.repositories.retrieve',
                     route: '/v1/organizations/claude_tag/bundles/{bundle_id}/repositories',
                     attributes: [
@@ -167,8 +167,8 @@ final class RepositoriesRawService implements RepositoriesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.bundles.repositories.update',
                     route: '/v1/organizations/claude_tag/bundles/{bundle_id}/repositories',
                     attributes: [

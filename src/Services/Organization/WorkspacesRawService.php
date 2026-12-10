@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\ChangeOutcomeUnknownException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyChangedException;
@@ -86,8 +86,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
             method: 'post',
             path: 'v1/organizations/workspaces',
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.create',
                     route: '/v1/organizations/workspaces',
                     createdId: 'anthropic.organization.workspace.id',
@@ -117,8 +117,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/workspaces/%1$s', $workspaceID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.retrieve',
                     route: '/v1/organizations/workspaces/{workspace_id}',
                     attributes: [
@@ -175,8 +175,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
             method: 'post',
             path: ['v1/organizations/workspaces/%1$s', $workspaceID],
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.update',
                     route: '/v1/organizations/workspaces/{workspace_id}',
                     attributes: [
@@ -231,8 +231,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     'userProfileIDs' => 'user_profile_ids',
                 ],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.list',
                     route: '/v1/organizations/workspaces',
                     query: [
@@ -272,8 +272,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
         return $this->client->request(
             method: 'post',
             path: ['v1/organizations/workspaces/%1$s/archive', $workspaceID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.archive',
                     route: '/v1/organizations/workspaces/{workspace_id}/archive',
                     attributes: [

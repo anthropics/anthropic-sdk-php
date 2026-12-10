@@ -19,7 +19,7 @@ use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Exceptions\NotFoundException;
 use Anthropic\Core\Exceptions\RateLimitException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Foundry;
 use Anthropic\GoogleCloud;
 use Anthropic\Lib\Tools\BetaMcp;
@@ -1196,7 +1196,7 @@ final class TracingTest extends TestCase
     {
         $lists = ['strings' => ['a', 'b'], 'integers' => [1, 2], 'floats' => [0.5], 'booleans' => [true, false]];
 
-        $span = Tracing::startApiCallSpan($this->tracerProvider->getTracer('test'), 'anthropic.test', [...$lists, 'nested' => [[1]], 'map' => ['a' => 1], 'null' => null]);
+        $span = Tracing::startAPICallSpan($this->tracerProvider->getTracer('test'), 'anthropic.test', [...$lists, 'nested' => [[1]], 'map' => ['a' => 1], 'null' => null]);
         $span?->end();
 
         $this->assertSame(['gen_ai.provider.name' => 'anthropic', ...$lists], $this->onlySpan()->getAttributes()->toArray());
@@ -4352,7 +4352,7 @@ final class TracingTest extends TestCase
         // What an SDK method says of its call is no request option: an array of request options has no key for it.
         try {
             // @phpstan-ignore-next-line argument.type
-            RequestOptions::parse(['apiCall' => new ApiCallInfo(name: 'anthropic.messages.create')]);
+            RequestOptions::parse(['apiCall' => new APICall(name: 'anthropic.messages.create')]);
             $this->fail('expected the key to be refused');
         } catch (\Error $e) {
             $this->assertStringContainsString('apiCall', $e->getMessage());

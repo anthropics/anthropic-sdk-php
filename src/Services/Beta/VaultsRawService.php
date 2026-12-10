@@ -16,7 +16,7 @@ use Anthropic\Beta\Vaults\VaultUpdateParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -85,8 +85,8 @@ final class VaultsRawService implements VaultsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.create',
                     route: '/v1/vaults',
                     createdId: 'anthropic.vault.id',
@@ -140,8 +140,8 @@ final class VaultsRawService implements VaultsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.retrieve',
                     route: '/v1/vaults/{vault_id}',
                     attributes: ['anthropic.vault.id' => $vaultID],
@@ -205,8 +205,8 @@ final class VaultsRawService implements VaultsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.update',
                     route: '/v1/vaults/{vault_id}',
                     attributes: ['anthropic.vault.id' => $vaultID],
@@ -269,8 +269,8 @@ final class VaultsRawService implements VaultsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.list',
                     route: '/v1/vaults',
                     query: ['include_archived', 'limit', 'page'],
@@ -325,8 +325,8 @@ final class VaultsRawService implements VaultsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.delete',
                     route: '/v1/vaults/{vault_id}',
                     attributes: ['anthropic.vault.id' => $vaultID],
@@ -380,8 +380,8 @@ final class VaultsRawService implements VaultsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.archive',
                     route: '/v1/vaults/{vault_id}/archive',
                     attributes: ['anthropic.vault.id' => $vaultID],

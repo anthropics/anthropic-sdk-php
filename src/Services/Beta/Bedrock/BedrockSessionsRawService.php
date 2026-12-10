@@ -24,7 +24,7 @@ use Anthropic\BidirectionalPageCursor;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Bedrock\BedrockSessionsRawContract;
@@ -104,8 +104,8 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.create',
                     route: '/v1/sessions',
                     createdId: 'anthropic.session.id',
@@ -157,8 +157,8 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.retrieve',
                     route: '/v1/sessions/{session_id}',
                     attributes: ['anthropic.session.id' => $sessionID],
@@ -222,8 +222,8 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.update',
                     route: '/v1/sessions/{session_id}',
                     attributes: ['anthropic.session.id' => $sessionID],
@@ -320,8 +320,8 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.list',
                     route: '/v1/sessions',
                     query: [
@@ -388,8 +388,8 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.delete',
                     route: '/v1/sessions/{session_id}',
                     attributes: ['anthropic.session.id' => $sessionID],
@@ -441,8 +441,8 @@ final class BedrockSessionsRawService implements BedrockSessionsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.archive',
                     route: '/v1/sessions/{session_id}/archive',
                     attributes: ['anthropic.session.id' => $sessionID],

@@ -13,7 +13,7 @@ use OpenTelemetry\API\Trace\SpanInterface;
  *
  * @internal
  */
-final class ApiCallSpan
+final class CallSpan
 {
     public function __construct(
         public readonly SpanInterface $span,

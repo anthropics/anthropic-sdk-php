@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\APIKey;
@@ -52,8 +52,8 @@ final class APIKeysRawService implements APIKeysRawContract
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/api_keys/%1$s', $apiKeyID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.api_keys.retrieve',
                     route: '/v1/organizations/api_keys/{api_key_id}',
                     attributes: [
@@ -99,8 +99,8 @@ final class APIKeysRawService implements APIKeysRawContract
             method: 'post',
             path: ['v1/organizations/api_keys/%1$s', $apiKeyID],
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.api_keys.update',
                     route: '/v1/organizations/api_keys/{api_key_id}',
                     attributes: [
@@ -153,8 +153,8 @@ final class APIKeysRawService implements APIKeysRawContract
                     'workspaceID' => 'workspace_id',
                 ],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.api_keys.list',
                     route: '/v1/organizations/api_keys',
                     query: [

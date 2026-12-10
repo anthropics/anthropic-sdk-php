@@ -15,7 +15,7 @@ use Anthropic\Beta\Organization\Plugins\InstallationSettings\InstallationSetting
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -102,8 +102,8 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.installation_settings.list',
                     route: '/v1/organizations/plugins/{plugin_id}/installation_settings',
                     query: ['limit', 'organization_id', 'page', 'target_type'],
@@ -184,8 +184,8 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.installation_settings.remove',
                     route: '/v1/organizations/plugins/{plugin_id}/installation_settings/{target}',
                     attributes: [
@@ -271,8 +271,8 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.installation_settings.set',
                     route: '/v1/organizations/plugins/{plugin_id}/installation_settings/{target}',
                     attributes: [

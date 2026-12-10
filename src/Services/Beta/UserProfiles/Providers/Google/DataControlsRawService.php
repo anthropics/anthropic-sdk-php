@@ -11,7 +11,7 @@ use Anthropic\Beta\UserProfiles\Providers\Google\DataControls\DataControlUpdateP
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\UserProfiles\Providers\Google\DataControlsRawContract;
@@ -76,8 +76,8 @@ final class DataControlsRawService implements DataControlsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.providers.google.data_controls.retrieve',
                     route: '/v1/user_profiles/{user_profile_id}/providers/google/data_controls',
                     attributes: ['anthropic.user_profile.id' => $userProfileID],
@@ -144,8 +144,8 @@ final class DataControlsRawService implements DataControlsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.providers.google.data_controls.update',
                     route: '/v1/user_profiles/{user_profile_id}/providers/google/data_controls',
                     attributes: ['anthropic.user_profile.id' => $userProfileID],

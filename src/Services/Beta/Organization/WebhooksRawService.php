@@ -21,7 +21,7 @@ use Anthropic\Beta\Organization\Webhooks\WebhookUpdateParams\State;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
@@ -93,8 +93,8 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.webhooks.create',
                     route: '/v1/organizations/webhooks',
                     createdId: 'anthropic.organization.webhook.id',
@@ -142,8 +142,8 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.webhooks.retrieve',
                     route: '/v1/organizations/webhooks/{webhook_endpoint_id}',
                     attributes: [
@@ -206,8 +206,8 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.webhooks.update',
                     route: '/v1/organizations/webhooks/{webhook_endpoint_id}',
                     attributes: [
@@ -270,8 +270,8 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.webhooks.list',
                     route: '/v1/organizations/webhooks',
                     query: ['after_id', 'before_id', 'limit', 'order'],
@@ -321,8 +321,8 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.webhooks.delete',
                     route: '/v1/organizations/webhooks/{webhook_endpoint_id}',
                     attributes: [
@@ -377,8 +377,8 @@ final class WebhooksRawService implements WebhooksRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'webhooks-2026-10-07']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.webhooks.regenerate_signing_secret',
                     route: '/v1/organizations/webhooks/{webhook_endpoint_id}/regenerate_signing_secret',
                     attributes: [

@@ -19,7 +19,7 @@ use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -118,8 +118,8 @@ final class VersionsRawService implements VersionsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.versions.create',
                     route: '/v1/organizations/plugins/{plugin_id}/versions',
                     attributes: [
@@ -192,8 +192,8 @@ final class VersionsRawService implements VersionsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.versions.retrieve',
                     route: '/v1/organizations/plugins/{plugin_id}/versions/{version}',
                     query: ['organization_id'],
@@ -265,8 +265,8 @@ final class VersionsRawService implements VersionsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.versions.list',
                     route: '/v1/organizations/plugins/{plugin_id}/versions',
                     query: ['limit', 'organization_id', 'page'],
@@ -361,8 +361,8 @@ final class VersionsRawService implements VersionsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.versions.download',
                     route: '/v1/organizations/plugins/{plugin_id}/versions/{version}/content',
                     query: ['organization_id'],

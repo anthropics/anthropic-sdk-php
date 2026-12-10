@@ -12,7 +12,7 @@ use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\PageCursor;
@@ -83,8 +83,8 @@ final class SkillsRawService implements SkillsRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.skills.create',
                     route: '/v1/skills',
                     createdId: 'anthropic.skill.id',
@@ -129,8 +129,8 @@ final class SkillsRawService implements SkillsRawContract
                 $parsed,
                 ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.skills.retrieve',
                     route: '/v1/skills/{skill_id}',
                     attributes: ['anthropic.skill.id' => $skillID],
@@ -178,8 +178,8 @@ final class SkillsRawService implements SkillsRawContract
                 $header_params,
                 ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.skills.list',
                     route: '/v1/skills',
                     query: ['limit', 'page', 'source'],
@@ -225,8 +225,8 @@ final class SkillsRawService implements SkillsRawContract
                 $parsed,
                 ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.skills.delete',
                     route: '/v1/skills/{skill_id}',
                     attributes: ['anthropic.skill.id' => $skillID],

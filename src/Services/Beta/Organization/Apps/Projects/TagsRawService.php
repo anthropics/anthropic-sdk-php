@@ -17,7 +17,7 @@ use Anthropic\Beta\Organization\BetaInvalidTagValueException;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use Anthropic\SandboxEgressRestrictedException;
@@ -83,8 +83,8 @@ final class TagsRawService implements TagsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.apps.projects.tags.retrieve',
                     route: '/v1/organizations/apps/projects/{claude_project_id}/tags',
                     attributes: [
@@ -166,8 +166,8 @@ final class TagsRawService implements TagsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.apps.projects.tags.update',
                     route: '/v1/organizations/apps/projects/{claude_project_id}/tags',
                     attributes: [

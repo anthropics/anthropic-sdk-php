@@ -11,7 +11,7 @@ use Anthropic\Beta\Organization\Analytics\Apps\Chat\Projects\ProjectListParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -78,8 +78,8 @@ final class ProjectsRawService implements ProjectsRawContract
                     'startingDate' => 'starting_date',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.analytics.apps.chat.projects.list',
                     route: '/v1/organizations/analytics/apps/chat/projects',
                     query: [

@@ -22,7 +22,7 @@ use Anthropic\Beta\UserProfiles\UserProfileUpdateParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -93,8 +93,8 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.create',
                     route: '/v1/user_profiles',
                     createdId: 'anthropic.user_profile.id',
@@ -143,8 +143,8 @@ final class UserProfilesRawService implements UserProfilesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.retrieve',
                     route: '/v1/user_profiles/{user_profile_id}',
                     attributes: ['anthropic.user_profile.id' => $userProfileID],
@@ -206,8 +206,8 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.update',
                     route: '/v1/user_profiles/{user_profile_id}',
                     attributes: ['anthropic.user_profile.id' => $userProfileID],
@@ -272,8 +272,8 @@ final class UserProfilesRawService implements UserProfilesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.list',
                     route: '/v1/user_profiles',
                     query: [
@@ -329,8 +329,8 @@ final class UserProfilesRawService implements UserProfilesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.delete',
                     route: '/v1/user_profiles/{user_profile_id}',
                     attributes: ['anthropic.user_profile.id' => $userProfileID],
@@ -379,8 +379,8 @@ final class UserProfilesRawService implements UserProfilesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.create_enrollment_url',
                     route: '/v1/user_profiles/{user_profile_id}/enrollment_url',
                     attributes: ['anthropic.user_profile.id' => $userProfileID],

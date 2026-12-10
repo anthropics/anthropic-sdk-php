@@ -25,7 +25,7 @@ use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -131,8 +131,8 @@ final class PluginsRawService implements PluginsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.create',
                     route: '/v1/organizations/plugins',
                     createdId: 'anthropic.organization.plugin.id',
@@ -195,8 +195,8 @@ final class PluginsRawService implements PluginsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.retrieve',
                     route: '/v1/organizations/plugins/{plugin_id}',
                     query: ['organization_id'],
@@ -293,8 +293,8 @@ final class PluginsRawService implements PluginsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.update',
                     route: '/v1/organizations/plugins/{plugin_id}',
                     attributes: [
@@ -395,8 +395,8 @@ final class PluginsRawService implements PluginsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.list',
                     route: '/v1/organizations/plugins',
                     query: [
@@ -477,8 +477,8 @@ final class PluginsRawService implements PluginsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.delete',
                     route: '/v1/organizations/plugins/{plugin_id}',
                     attributes: [

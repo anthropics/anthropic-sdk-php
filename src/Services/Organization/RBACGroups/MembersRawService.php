@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization\RBACGroups;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Organization\RBACGroups\Members\DeletedRBACGroupMember;
 use Anthropic\Organization\RBACGroups\Members\MemberAddParams;
 use Anthropic\Organization\RBACGroups\Members\MemberListParams;
@@ -61,8 +61,8 @@ final class MembersRawService implements MembersRawContract
             method: 'get',
             path: ['v1/organizations/rbac_groups/%1$s/members', $rbacGroupID],
             query: $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rbac_groups.members.list',
                     route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
                     query: ['limit', 'page'],
@@ -109,8 +109,8 @@ final class MembersRawService implements MembersRawContract
             method: 'post',
             path: ['v1/organizations/rbac_groups/%1$s/members', $rbacGroupID],
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rbac_groups.members.add',
                     route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
                     attributes: [
@@ -163,8 +163,8 @@ final class MembersRawService implements MembersRawContract
                 $rbacGroupID,
                 $userID,
             ],
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rbac_groups.members.remove',
                     route: '/v1/organizations/rbac_groups/{rbac_group_id}/members/{user_id}',
                     attributes: [

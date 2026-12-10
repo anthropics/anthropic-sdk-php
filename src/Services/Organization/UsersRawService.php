@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\ConcurrentMembershipChangeException;
@@ -53,8 +53,8 @@ final class UsersRawService implements UsersRawContract
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/users/%1$s', $userID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.users.retrieve',
                     route: '/v1/organizations/users/{user_id}',
                     attributes: ['anthropic.organization.user.id' => $userID],
@@ -93,8 +93,8 @@ final class UsersRawService implements UsersRawContract
             method: 'post',
             path: ['v1/organizations/users/%1$s', $userID],
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.users.update',
                     route: '/v1/organizations/users/{user_id}',
                     attributes: ['anthropic.organization.user.id' => $userID],
@@ -139,8 +139,8 @@ final class UsersRawService implements UsersRawContract
                 $parsed,
                 ['afterID' => 'after_id', 'beforeID' => 'before_id'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.users.list',
                     route: '/v1/organizations/users',
                     query: ['after_id', 'before_id', 'email', 'limit', 'roles'],
@@ -175,8 +175,8 @@ final class UsersRawService implements UsersRawContract
         return $this->client->request(
             method: 'delete',
             path: ['v1/organizations/users/%1$s', $userID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.users.remove',
                     route: '/v1/organizations/users/{user_id}',
                     attributes: ['anthropic.organization.user.id' => $userID],

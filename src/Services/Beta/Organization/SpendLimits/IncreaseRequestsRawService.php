@@ -14,7 +14,7 @@ use Anthropic\Beta\Organization\SpendLimits\SpendLimitPeriod;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -60,8 +60,8 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
             ],
             options: RequestOptions::parse($requestOptions)->withQualifiers(
                 ['beta' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.spend_limits.increase_requests.retrieve',
                     route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}',
                     attributes: [
@@ -110,8 +110,8 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
                 $parsed,
                 ['actorIDs' => 'actor_ids'],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.spend_limits.increase_requests.list',
                     route: '/v1/organizations/spend_limit_increase_requests',
                     query: ['actor_ids', 'limit', 'page', 'status'],
@@ -163,8 +163,8 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
                 $spendLimitIncreaseRequestID,
             ],
             body: (object) $parsed,
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.spend_limits.increase_requests.approve',
                     route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/approve',
                     attributes: [
@@ -211,8 +211,8 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
                 $spendLimitIncreaseRequestID,
             ],
             body: (object) $parsed,
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.spend_limits.increase_requests.deny',
                     route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/deny',
                     attributes: [

@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization\Workspaces;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Organization\ServiceAccounts\ServiceAccountWorkspaceMember;
 use Anthropic\Organization\Workspaces\NoBillingWorkspaceRole;
 use Anthropic\Organization\Workspaces\ServiceAccounts\ServiceAccountAddParams;
@@ -74,8 +74,8 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $workspaceID,
                 $serviceAccountID,
             ],
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.service_accounts.retrieve',
                     route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
                     attributes: [
@@ -134,8 +134,8 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $serviceAccountID,
             ],
             body: (object) array_diff_key($parsed, array_flip(['workspaceID'])),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.service_accounts.update',
                     route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
                     attributes: [
@@ -188,8 +188,8 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $workspaceID,
             ],
             query: $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.service_accounts.list',
                     route: '/v1/organizations/workspaces/{workspace_id}/service_accounts',
                     query: ['limit', 'page'],
@@ -248,8 +248,8 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $workspaceID,
             ],
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.service_accounts.add',
                     route: '/v1/organizations/workspaces/{workspace_id}/service_accounts',
                     attributes: [
@@ -306,8 +306,8 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $workspaceID,
                 $serviceAccountID,
             ],
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.service_accounts.remove',
                     route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
                     attributes: [

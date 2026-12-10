@@ -12,7 +12,7 @@ use Anthropic\Beta\DeploymentRuns\DeploymentRunRetrieveParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -73,8 +73,8 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.deployment_runs.retrieve',
                     route: '/v1/deployment_runs/{deployment_run_id}',
                     attributes: [
@@ -165,8 +165,8 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.deployment_runs.list',
                     route: '/v1/deployment_runs',
                     query: [

@@ -8,7 +8,7 @@ use Anthropic\Bedrock\MantleClient;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Implementation\RawResponse;
 use Anthropic\Core\Util;
 use Anthropic\Lib\Tracing\Tracing;
@@ -71,7 +71,7 @@ final class MantleMessagesRawService implements MessagesRawContract
                 self::HEADER_PARAMS,
             ),
             body: (object) Util::array_transform_keys(array_diff_key($parsed, self::HEADER_PARAMS), self::BODY_PARAMS),
-            options: $options->withApiCall(new ApiCallInfo(
+            options: $options->withAPICall(new APICall(
                 name: $callSpan?->name,
                 span: $callSpan?->span,
             )),
@@ -118,7 +118,7 @@ final class MantleMessagesRawService implements MessagesRawContract
                 self::HEADER_PARAMS,
             ),
             body: (object) Util::array_transform_keys(array_diff_key($parsed, self::HEADER_PARAMS), self::BODY_PARAMS),
-            options: $options->withApiCall(new ApiCallInfo(
+            options: $options->withAPICall(new APICall(
                 name: $callSpan?->name,
                 span: $callSpan?->span,
             )),
@@ -157,7 +157,7 @@ final class MantleMessagesRawService implements MessagesRawContract
                 self::HEADER_PARAMS,
             ),
             body: (object) Util::array_transform_keys(array_diff_key($parsed, self::HEADER_PARAMS), self::BODY_PARAMS),
-            options: $options->withApiCall(new ApiCallInfo(
+            options: $options->withAPICall(new APICall(
                 name: $callSpan?->name,
                 span: $callSpan?->span,
             )),

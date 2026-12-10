@@ -15,7 +15,7 @@ use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListRetrieveParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -80,8 +80,8 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.eligibility_lists.retrieve',
                     route: '/v1/user_profiles/eligibility_lists/{eligibility_list_id}',
                     attributes: [
@@ -144,8 +144,8 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.eligibility_lists.list',
                     route: '/v1/user_profiles/eligibility_lists',
                     query: ['limit', 'page', 'policy'],
@@ -206,8 +206,8 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.eligibility_lists.download',
                     route: '/v1/user_profiles/eligibility_lists/{eligibility_list_id}/content',
                     attributes: [

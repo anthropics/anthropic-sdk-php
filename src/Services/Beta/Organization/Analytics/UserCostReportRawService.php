@@ -18,7 +18,7 @@ use Anthropic\Beta\Organization\Analytics\UserCostReport\UserCostReportListParam
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\ReportPageCursor;
 use Anthropic\RequestOptions;
@@ -102,8 +102,8 @@ final class UserCostReportRawService implements UserCostReportRawContract
                     'userIDs' => 'user_ids',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.analytics.user_cost_report.list',
                     route: '/v1/organizations/analytics/user_cost_report',
                     query: [

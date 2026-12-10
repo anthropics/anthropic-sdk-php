@@ -18,7 +18,7 @@ use Anthropic\Beta\Bedrock\Agents\ManagedAgentsBedrockMultiagentCoordinatorParam
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -100,8 +100,8 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.agents.create',
                     route: '/v1/agents',
                     createdId: 'gen_ai.agent.id',
@@ -158,8 +158,8 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.agents.retrieve',
                     route: '/v1/agents/{agent_id}',
                     query: ['version'],
@@ -230,8 +230,8 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.agents.update',
                     route: '/v1/agents/{agent_id}',
                     attributes: ['gen_ai.agent.id' => $agentID],
@@ -300,8 +300,8 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.agents.list',
                     route: '/v1/agents',
                     query: [
@@ -360,8 +360,8 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.agents.archive',
                     route: '/v1/agents/{agent_id}/archive',
                     attributes: ['gen_ai.agent.id' => $agentID],

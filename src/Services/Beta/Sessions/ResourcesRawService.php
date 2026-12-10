@@ -20,7 +20,7 @@ use Anthropic\Beta\Sessions\Resources\ResourceUpdateResponse;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -84,8 +84,8 @@ final class ResourcesRawService implements ResourcesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.resources.retrieve',
                     route: '/v1/sessions/{session_id}/resources/{resource_id}',
                     attributes: [
@@ -154,8 +154,8 @@ final class ResourcesRawService implements ResourcesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.resources.update',
                     route: '/v1/sessions/{session_id}/resources/{resource_id}',
                     attributes: [
@@ -219,8 +219,8 @@ final class ResourcesRawService implements ResourcesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.resources.list',
                     route: '/v1/sessions/{session_id}/resources',
                     query: ['limit', 'page'],
@@ -279,8 +279,8 @@ final class ResourcesRawService implements ResourcesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.resources.delete',
                     route: '/v1/sessions/{session_id}/resources/{resource_id}',
                     attributes: [
@@ -348,8 +348,8 @@ final class ResourcesRawService implements ResourcesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.resources.add',
                     route: '/v1/sessions/{session_id}/resources',
                     attributes: ['anthropic.session.id' => $sessionID],

@@ -20,7 +20,7 @@ use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\PageCursor;
@@ -94,8 +94,8 @@ final class VersionsRawService implements VersionsRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.skills.versions.create',
                     route: '/v1/skills/{skill_id}/versions',
                     attributes: ['anthropic.skill.id' => $skillID],
@@ -150,8 +150,8 @@ final class VersionsRawService implements VersionsRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.skills.versions.retrieve',
                     route: '/v1/skills/{skill_id}/versions/{version}',
                     attributes: [
@@ -212,8 +212,8 @@ final class VersionsRawService implements VersionsRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.skills.versions.list',
                     route: '/v1/skills/{skill_id}/versions',
                     query: ['limit', 'page'],
@@ -269,8 +269,8 @@ final class VersionsRawService implements VersionsRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.skills.versions.delete',
                     route: '/v1/skills/{skill_id}/versions/{version}',
                     attributes: [
@@ -325,8 +325,8 @@ final class VersionsRawService implements VersionsRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.skills.versions.download',
                     route: '/v1/skills/{skill_id}/versions/{version}/content',
                     attributes: [

@@ -21,7 +21,7 @@ use Anthropic\Beta\Organization\Providers\Google\Projects\DataControls\DataContr
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
 use Anthropic\RequestOptions;
@@ -86,8 +86,8 @@ final class DataControlsRawService implements DataControlsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.providers.google.projects.data_controls.retrieve',
                     route: '/v1/organizations/providers/google/projects/{project_number}/data_controls',
                     attributes: [
@@ -168,8 +168,8 @@ final class DataControlsRawService implements DataControlsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.providers.google.projects.data_controls.update',
                     route: '/v1/organizations/providers/google/projects/{project_number}/data_controls',
                     attributes: [

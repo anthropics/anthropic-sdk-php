@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization\Analytics;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Analytics\AnalyticsArtifactActivity;
 use Anthropic\Organization\Analytics\AnalyticsArtifactGroupBy;
@@ -68,8 +68,8 @@ final class ArtifactsRawService implements ArtifactsRawContract
                 $parsed,
                 ['groupBy' => 'group_by'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.analytics.artifacts.list',
                     route: '/v1/organizations/analytics/artifacts',
                     query: ['date', 'filter', 'group_by', 'limit', 'page'],

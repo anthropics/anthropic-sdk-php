@@ -11,7 +11,7 @@ use Anthropic\Beta\UserProfiles\ActionURLs\UserProfileEnrollEndUserAction;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\UserProfiles\ActionURLsRawContract;
@@ -76,8 +76,8 @@ final class ActionURLsRawService implements ActionURLsRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.action_urls.create',
                     route: '/v1/user_profiles/{user_profile_id}/action_urls',
                     attributes: ['anthropic.user_profile.id' => $userProfileID],

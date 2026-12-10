@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization\Workspaces;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Workspaces\Members\MemberAddParams;
 use Anthropic\Organization\Workspaces\Members\MemberListParams;
@@ -68,8 +68,8 @@ final class MembersRawService implements MembersRawContract
                 $workspaceID,
                 $userID,
             ],
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.members.retrieve',
                     route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
                     attributes: [
@@ -120,8 +120,8 @@ final class MembersRawService implements MembersRawContract
                 $userID,
             ],
             body: (object) array_diff_key($parsed, array_flip(['workspaceID'])),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.members.update',
                     route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
                     attributes: [
@@ -167,8 +167,8 @@ final class MembersRawService implements MembersRawContract
                 $parsed,
                 ['afterID' => 'after_id', 'beforeID' => 'before_id'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.members.list',
                     route: '/v1/organizations/workspaces/{workspace_id}/members',
                     query: ['after_id', 'before_id', 'limit'],
@@ -214,8 +214,8 @@ final class MembersRawService implements MembersRawContract
             method: 'post',
             path: ['v1/organizations/workspaces/%1$s/members', $workspaceID],
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.members.add',
                     route: '/v1/organizations/workspaces/{workspace_id}/members',
                     attributes: [
@@ -264,8 +264,8 @@ final class MembersRawService implements MembersRawContract
                 $workspaceID,
                 $userID,
             ],
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.members.remove',
                     route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
                     attributes: [

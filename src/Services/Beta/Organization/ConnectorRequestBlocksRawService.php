@@ -15,7 +15,7 @@ use Anthropic\Beta\Organization\ConnectorRequestBlocks\DeletedConnectorRequestBl
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -91,8 +91,8 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.connector_request_blocks.retrieve',
                     route: '/v1/organizations/connector_request_blocks/{directory_connector_id}',
                     query: ['organization_id'],
@@ -167,8 +167,8 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.connector_request_blocks.list',
                     route: '/v1/organizations/connector_request_blocks',
                     query: ['limit', 'organization_id', 'page'],
@@ -232,8 +232,8 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.connector_request_blocks.delete',
                     route: '/v1/organizations/connector_request_blocks/{directory_connector_id}',
                     attributes: [
@@ -311,8 +311,8 @@ final class ConnectorRequestBlocksRawService implements ConnectorRequestBlocksRa
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.connector_request_blocks.set',
                     route: '/v1/organizations/connector_request_blocks/{directory_connector_id}',
                     attributes: [

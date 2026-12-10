@@ -15,7 +15,7 @@ use Anthropic\Beta\Organization\SpendLimits\SpendLimitSetParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\OrganizationTypeNotSupportedException;
 use Anthropic\PageCursor;
@@ -58,8 +58,8 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
             path: ['v1/organizations/spend_limits/%1$s', $spendLimitID],
             options: RequestOptions::parse($requestOptions)->withQualifiers(
                 ['beta' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.spend_limits.retrieve',
                     route: '/v1/organizations/spend_limits/{spend_limit_id}',
                     attributes: [
@@ -131,8 +131,8 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.spend_limits.list',
                     route: '/v1/organizations/spend_limits',
                     query: ['limit', 'page', 'scope_type', 'workspace_id'],
@@ -174,8 +174,8 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
             path: ['v1/organizations/spend_limits/%1$s', $spendLimitID],
             options: RequestOptions::parse($requestOptions)->withQualifiers(
                 ['beta' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.spend_limits.delete',
                     route: '/v1/organizations/spend_limits/{spend_limit_id}',
                     attributes: [
@@ -239,8 +239,8 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.spend_limits.set',
                     route: '/v1/organizations/spend_limits',
                     createdId: 'anthropic.organization.spend_limit.id',

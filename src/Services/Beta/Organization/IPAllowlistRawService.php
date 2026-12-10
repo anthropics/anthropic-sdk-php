@@ -21,7 +21,7 @@ use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistWouldLockOutException;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\OrganizationTypeNotSupportedException;
 use Anthropic\RequestOptions;
@@ -86,8 +86,8 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.ip_allowlist.retrieve',
                     route: '/v1/organizations/ip_allowlist',
                 ),
@@ -170,8 +170,8 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.ip_allowlist.update',
                     route: '/v1/organizations/ip_allowlist',
                 ),

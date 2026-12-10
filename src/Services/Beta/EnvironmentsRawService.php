@@ -22,7 +22,7 @@ use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\PageCursor;
@@ -100,8 +100,8 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.create',
                     route: '/v1/environments',
                     createdId: 'anthropic.environment.id',
@@ -156,8 +156,8 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.retrieve',
                     route: '/v1/environments/{environment_id}',
                     attributes: ['anthropic.environment.id' => $environmentID],
@@ -229,8 +229,8 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.update',
                     route: '/v1/environments/{environment_id}',
                     attributes: ['anthropic.environment.id' => $environmentID],
@@ -295,8 +295,8 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.list',
                     route: '/v1/environments',
                     query: ['include_archived', 'limit', 'page'],
@@ -352,8 +352,8 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.delete',
                     route: '/v1/environments/{environment_id}',
                     attributes: ['anthropic.environment.id' => $environmentID],
@@ -408,8 +408,8 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.archive',
                     route: '/v1/environments/{environment_id}/archive',
                     attributes: ['anthropic.environment.id' => $environmentID],

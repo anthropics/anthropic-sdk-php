@@ -14,7 +14,7 @@ use Anthropic\Beta\MemoryStores\MemoryVersions\ManagedAgentsMemoryVersionOperati
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -86,8 +86,8 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.memory_stores.memory_versions.retrieve',
                     route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}',
                     query: ['view'],
@@ -184,8 +184,8 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.memory_stores.memory_versions.list',
                     route: '/v1/memory_stores/{memory_store_id}/memory_versions',
                     query: [
@@ -258,8 +258,8 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.memory_stores.memory_versions.redact',
                     route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact',
                     attributes: [

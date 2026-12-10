@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Organization\RBACRoleNotFoundException;
 use Anthropic\Organization\RBACRoles\RBACRole;
 use Anthropic\Organization\RBACRoles\RBACRoleListParams;
@@ -53,8 +53,8 @@ final class RBACRolesRawService implements RBACRolesRawContract
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/rbac_roles/%1$s', $rbacRoleID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rbac_roles.retrieve',
                     route: '/v1/organizations/rbac_roles/{rbac_role_id}',
                     attributes: [
@@ -96,8 +96,8 @@ final class RBACRolesRawService implements RBACRolesRawContract
             method: 'get',
             path: 'v1/organizations/rbac_roles',
             query: $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rbac_roles.list',
                     route: '/v1/organizations/rbac_roles',
                     query: ['limit', 'page'],

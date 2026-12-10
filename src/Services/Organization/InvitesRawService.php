@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Invites\AlreadyMemberException;
 use Anthropic\Organization\Invites\CannotInviteEmailsWithUnverifiedDomainsException;
@@ -76,8 +76,8 @@ final class InvitesRawService implements InvitesRawContract
             method: 'post',
             path: 'v1/organizations/invites',
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.invites.create',
                     route: '/v1/organizations/invites',
                     createdId: 'anthropic.organization.invite.id',
@@ -107,8 +107,8 @@ final class InvitesRawService implements InvitesRawContract
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/invites/%1$s', $inviteID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.invites.retrieve',
                     route: '/v1/organizations/invites/{invite_id}',
                     attributes: [
@@ -156,8 +156,8 @@ final class InvitesRawService implements InvitesRawContract
                 $parsed,
                 ['afterID' => 'after_id', 'beforeID' => 'before_id'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.invites.list',
                     route: '/v1/organizations/invites',
                     query: [
@@ -196,8 +196,8 @@ final class InvitesRawService implements InvitesRawContract
         return $this->client->request(
             method: 'delete',
             path: ['v1/organizations/invites/%1$s', $inviteID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.invites.delete',
                     route: '/v1/organizations/invites/{invite_id}',
                     attributes: [

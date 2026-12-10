@@ -7,11 +7,11 @@ namespace Anthropic\Core\Implementation;
 use OpenTelemetry\API\Trace\SpanInterface;
 
 /**
- * What the SDK method that makes an API call knows of it, for the call's span. The method sets it on the call's request options ({@see \Anthropic\RequestOptions::withApiCall()}), which the client reads it from, and which a list keeps for the requests of its later pages.
+ * What the SDK method that makes an API call knows of it, for the call's span. The method sets it on the call's request options ({@see \Anthropic\RequestOptions::withAPICall()}), which the client reads it from, and which a list keeps for the requests of its later pages.
  *
  * @internal
  */
-final class ApiCallInfo
+final class APICall
 {
     /**
      * @param string|null $name the name of the call span, such as `anthropic.files.list`. A call without one has no span.

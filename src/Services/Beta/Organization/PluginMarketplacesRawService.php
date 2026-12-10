@@ -20,7 +20,7 @@ use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -91,8 +91,8 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugin_marketplaces.retrieve',
                     route: '/v1/organizations/plugin_marketplaces/{marketplace_id}',
                     query: ['organization_id'],
@@ -164,8 +164,8 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugin_marketplaces.update',
                     route: '/v1/organizations/plugin_marketplaces/{marketplace_id}',
                     attributes: [
@@ -243,8 +243,8 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugin_marketplaces.list',
                     route: '/v1/organizations/plugin_marketplaces',
                     query: [
@@ -332,8 +332,8 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugin_marketplaces.validate_archive',
                     route: '/v1/organizations/plugin_marketplaces/validate_archive',
                 ),
@@ -410,8 +410,8 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugin_marketplaces.validate_repository',
                     route: '/v1/organizations/plugin_marketplaces/validate_repository',
                 ),

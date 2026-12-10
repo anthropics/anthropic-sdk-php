@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization\Analytics;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Analytics\AnalyticsOrder;
 use Anthropic\Organization\Analytics\AnalyticsPluginActivity;
@@ -99,8 +99,8 @@ final class PluginsRawService implements PluginsRawContract
                     'startingDate' => 'starting_date',
                 ],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.analytics.plugins.list',
                     route: '/v1/organizations/analytics/plugins',
                     query: [

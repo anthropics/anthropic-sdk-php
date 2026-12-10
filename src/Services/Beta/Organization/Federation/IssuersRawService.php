@@ -14,7 +14,7 @@ use Anthropic\Beta\Organization\Federation\Issuers\IssuerUpdateParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -91,8 +91,8 @@ final class IssuersRawService implements IssuersRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.issuers.create',
                     route: '/v1/organizations/federation_issuers',
                     createdId: 'anthropic.organization.federation_issuer.id',
@@ -139,8 +139,8 @@ final class IssuersRawService implements IssuersRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.issuers.retrieve',
                     route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
                     attributes: [
@@ -211,8 +211,8 @@ final class IssuersRawService implements IssuersRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.issuers.update',
                     route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
                     attributes: [
@@ -270,8 +270,8 @@ final class IssuersRawService implements IssuersRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.issuers.list',
                     route: '/v1/organizations/federation_issuers',
                     query: ['include_archived', 'limit', 'page'],
@@ -326,8 +326,8 @@ final class IssuersRawService implements IssuersRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.issuers.archive',
                     route: '/v1/organizations/federation_issuers/{federation_issuer_id}/archive',
                     attributes: [

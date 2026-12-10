@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\ServiceAccounts\ServiceAccount;
@@ -71,8 +71,8 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
             method: 'post',
             path: 'v1/organizations/service_accounts',
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.service_accounts.create',
                     route: '/v1/organizations/service_accounts',
                     createdId: 'anthropic.organization.service_account.id',
@@ -104,8 +104,8 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/service_accounts/%1$s', $serviceAccountID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.service_accounts.retrieve',
                     route: '/v1/organizations/service_accounts/{service_account_id}',
                     attributes: [
@@ -156,8 +156,8 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
             method: 'post',
             path: ['v1/organizations/service_accounts/%1$s', $serviceAccountID],
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.service_accounts.update',
                     route: '/v1/organizations/service_accounts/{service_account_id}',
                     attributes: [
@@ -206,8 +206,8 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $parsed,
                 ['includeArchived' => 'include_archived'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.service_accounts.list',
                     route: '/v1/organizations/service_accounts',
                     query: ['include_archived', 'limit', 'page'],
@@ -250,8 +250,8 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 'v1/organizations/service_accounts/%1$s/archive',
                 $serviceAccountID,
             ],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.service_accounts.archive',
                     route: '/v1/organizations/service_accounts/{service_account_id}/archive',
                     attributes: [

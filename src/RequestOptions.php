@@ -7,7 +7,7 @@ namespace Anthropic;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Tracing;
 use Anthropic\Lib\Middleware\BetaFallbackState;
@@ -141,9 +141,9 @@ final class RequestOptions implements BaseModel
 
     /**
      * What the SDK method that makes the request knows of its API call, for the call's span. Only the SDK sets it, with
-     * {@see self::withApiCall()}: it is no request option, so an array of request options has no key for it.
+     * {@see self::withAPICall()}: it is no request option, so an array of request options has no key for it.
      */
-    private ?ApiCallInfo $apiCall = null;
+    private ?APICall $apiCall = null;
 
     public function __construct()
     {
@@ -401,7 +401,7 @@ final class RequestOptions implements BaseModel
      * These options for a request of the API call `$apiCall`, which the SDK method that makes the request describes
      * for the call's span
      */
-    public function withApiCall(?ApiCallInfo $apiCall): self
+    public function withAPICall(?APICall $apiCall): self
     {
         $self = clone $this;
         $self->apiCall = $apiCall;
@@ -412,9 +412,9 @@ final class RequestOptions implements BaseModel
     /**
      * @internal
      *
-     * What the SDK method that makes the request set with {@see self::withApiCall()}
+     * What the SDK method that makes the request set with {@see self::withAPICall()}
      */
-    public function apiCall(): ?ApiCallInfo
+    public function apiCall(): ?APICall
     {
         return $this->apiCall;
     }

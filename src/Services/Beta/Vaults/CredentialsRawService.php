@@ -18,7 +18,7 @@ use Anthropic\Beta\Vaults\Credentials\ManagedAgentsDeletedCredential;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -92,8 +92,8 @@ final class CredentialsRawService implements CredentialsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.credentials.create',
                     route: '/v1/vaults/{vault_id}/credentials',
                     attributes: ['anthropic.vault.id' => $vaultID],
@@ -151,8 +151,8 @@ final class CredentialsRawService implements CredentialsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.credentials.retrieve',
                     route: '/v1/vaults/{vault_id}/credentials/{credential_id}',
                     attributes: [
@@ -223,8 +223,8 @@ final class CredentialsRawService implements CredentialsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.credentials.update',
                     route: '/v1/vaults/{vault_id}/credentials/{credential_id}',
                     attributes: [
@@ -292,8 +292,8 @@ final class CredentialsRawService implements CredentialsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.credentials.list',
                     route: '/v1/vaults/{vault_id}/credentials',
                     query: ['include_archived', 'limit', 'page'],
@@ -352,8 +352,8 @@ final class CredentialsRawService implements CredentialsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.credentials.delete',
                     route: '/v1/vaults/{vault_id}/credentials/{credential_id}',
                     attributes: [
@@ -417,8 +417,8 @@ final class CredentialsRawService implements CredentialsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.credentials.archive',
                     route: '/v1/vaults/{vault_id}/credentials/{credential_id}/archive',
                     attributes: [
@@ -482,8 +482,8 @@ final class CredentialsRawService implements CredentialsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.vaults.credentials.mcp_oauth_validate',
                     route: '/v1/vaults/{vault_id}/credentials/{credential_id}/mcp_oauth_validate',
                     attributes: [
