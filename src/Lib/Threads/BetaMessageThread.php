@@ -798,7 +798,7 @@ final class BetaMessageThread
      */
     private static function sameJson(mixed $value, mixed $other): bool
     {
-        return json_decode(self::json($value), associative: true) === json_decode(self::json($other), associative: true);
+        return json_decode(self::json($value), associative: true, flags: JSON_THROW_ON_ERROR) === json_decode(self::json($other), associative: true, flags: JSON_THROW_ON_ERROR);
     }
 
     private static function json(mixed $value): string

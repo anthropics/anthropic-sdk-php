@@ -179,6 +179,18 @@ final class BetaMessageThreadTest extends TestCase
     }
 
     #[Test]
+    public function testAHistoryNestedTooDeeplyToCompareIsRefused(): void
+    {
+        $block = static fn (string $city): array => ['type' => 'tool_use', 'id' => 'toolu_1', 'input' => ['options' => array_reduce(range(1, 507), static fn (mixed $nested) => [$nested], $city)], 'name' => 'get_weather'];
+        $this->respond(self::json(200, self::message('msg_1', [$block('Paris')], 'tool_use')));
+        $thread = $this->newThread();
+        $thread->send(self::HI);
+
+        $this->expectException(\JsonException::class);
+        $thread->setMessages([self::HI, ['role' => 'assistant', 'content' => [$block('London')]]]);
+    }
+
+    #[Test]
     public function testTheReplyAppendedAfterAnotherMessageIsStaged(): void
     {
         $this->respond($this->reply('msg_1', 'One'), $this->reply('msg_2', 'Two'));
