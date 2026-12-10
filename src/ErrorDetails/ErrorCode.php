@@ -166,6 +166,8 @@ enum ErrorCode: string
 
     case RBAC_ROLE_NOT_FOUND = 'rbac_role_not_found';
 
+    case MCP_SERVER_NAME_INVALID = 'mcp_server_name_invalid';
+
     case ENVIRONMENT_CREATE_DISABLED = 'environment_create_disabled';
 
     case ENVIRONMENT_ARCHIVED = 'environment_archived';

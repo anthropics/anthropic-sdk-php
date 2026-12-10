@@ -10,6 +10,7 @@ use Anthropic\Beta\BetaExternalKeyProviderMismatchException;
 use Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationException;
 use Anthropic\Beta\BetaGCPProjectNotVerifiedException;
 use Anthropic\Beta\BetaIPNotInAllowedRangeException;
+use Anthropic\Beta\BetaMCPServerNameInvalidException;
 use Anthropic\Beta\BetaOrganizationNotEnrolledInBetaException;
 use Anthropic\Beta\BetaRegionNotSupportedException;
 use Anthropic\Beta\BetaRemoteSessionsNotEnabledException;
@@ -285,6 +286,7 @@ class APIStatusException extends APIException
         '400 ip_allowlist_would_lock_out' => IPAllowlistWouldLockOutException::class,
         '400 key_profile_mismatch' => KeyProfileMismatchException::class,
         '400 legal_attestation_required' => BetaLegalAttestationRequiredException::class,
+        '400 mcp_server_name_invalid' => BetaMCPServerNameInvalidException::class,
         '400 media_download_failed' => MediaDownloadFailedException::class,
         '400 media_processing_failed' => MediaProcessingFailedException::class,
         '400 org_api_key_limit_exceeded' => OrgAPIKeyLimitExceededException::class,

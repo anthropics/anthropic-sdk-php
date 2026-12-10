@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Services\Beta;
 
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Beta\BetaMCPServerNameInvalidException;
 use Anthropic\Beta\Messages\BetaBillingPolicy;
 use Anthropic\Beta\Messages\BetaCacheControlEphemeral;
 use Anthropic\Beta\Messages\BetaCompactionConfig;
@@ -349,6 +350,7 @@ final class MessagesService implements MessagesContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws InferenceGeoRequiredException
+     * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
@@ -682,6 +684,7 @@ final class MessagesService implements MessagesContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws InferenceGeoRequiredException
+     * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
@@ -946,6 +949,7 @@ final class MessagesService implements MessagesContract
      * @throws CompactionSignatureInvalidException
      * @throws CompactionToolChangesMismatchException
      * @throws DocumentTextLimitExceededException
+     * @throws BetaMCPServerNameInvalidException
      * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
