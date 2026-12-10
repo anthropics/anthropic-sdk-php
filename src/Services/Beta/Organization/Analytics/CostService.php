@@ -61,7 +61,7 @@ final class CostService implements CostContract
      * organizations and all of them have HIPAA readiness enabled, the request
      * returns a 400 error.
      *
-     * @param \DateTimeInterface $startingAt Query param: Start of range, inclusive. RFC 3339 tz-aware. Must be within the last 365 days and no earlier than 2026-01-01T00:00:00Z.
+     * @param \DateTimeInterface $startingAt Query param: Start of range, inclusive. RFC 3339 tz-aware. Must be no earlier than 2026-01-01T00:00:00Z and, on the first page, on a UTC day no more than 456 days before the current UTC day.
      * @param list<string>|null $actorIDs Query param: Filter to usage attributed to specific identities, by tagged ID: a `user_...`, `svac_...` (service account), or `apikey_...` ID. An `apikey_` entry matches only usage attributed to the key itself, not usage on that key attributed to a user or service account (use `api_key_ids[]` for every request a key authenticated). Federated identities have no tagged ID; select them with `actor_types[]`. Use `group_by[]=actor` to break out per-identity values.
      * @param list<AnalyticsActorType|value-of<AnalyticsActorType>>|null $actorTypes Query param: Filter to usage attributed to specific kinds of identity. Use `group_by[]=actor_type` to break out per-kind values.
      * @param list<string>|null $agentIDs Query param: Filter to usage incurred by sessions of specific Claude Managed Agents agents. Use `group_by[]=agent_id` to break out per-agent values.
