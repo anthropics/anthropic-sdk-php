@@ -327,17 +327,18 @@ class ClientTest extends TestCase
             requestOptions: ['transporter' => $transporter],
         );
 
-        $refused = new NetworkException('connection refused', Psr17FactoryDiscovery::findRequestFactory()->createRequest('GET', '/'));
+        $sent = null;
 
-        foreach ([APIStatusException::class => null, APIConnectionException::class => $refused] as $class => $exception) {
+        foreach ([APIStatusException::class, APIConnectionException::class] as $class) {
             $transporter->setDefaultResponse($mockRsp);
-            $transporter->setDefaultException($exception);
+            $transporter->setDefaultException($sent ? new NetworkException('connection refused', $sent) : null);
 
             try {
                 $client->request('get', 'v1/thing', headers: ['X-Custom' => 'kept'], options: ['maxRetries' => 0]);
                 $this->fail("Expected {$class}");
             } catch (APIException $e) {
                 $this->assertInstanceOf($class, $e);
+                $this->assertInstanceOf(RequestInterface::class, $sent = $transporter->getLastRequest());
                 // The trace reaches the mock transporter, which keeps what it sent.
                 $transporter->reset();
                 ob_start();
