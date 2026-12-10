@@ -12,6 +12,7 @@ use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
 use Anthropic\Core\Util;
+use Anthropic\Files\StorageQuotaExceededException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -64,6 +65,7 @@ final class SkillsService implements SkillsContract
      * @throws CMEKKeyDisabledException
      * @throws CMEKKeyNetworkBlockedException
      * @throws OrganizationOnHoldException
+     * @throws StorageQuotaExceededException
      * @throws CMEKContextUnavailableException
      * @throws APIException
      */

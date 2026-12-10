@@ -10,6 +10,7 @@ use Anthropic\CMEKKeyDisabledException;
 use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Files\StorageQuotaExceededException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -40,6 +41,7 @@ interface VersionsRawContract
      * @throws CMEKKeyDisabledException
      * @throws CMEKKeyNetworkBlockedException
      * @throws OrganizationOnHoldException
+     * @throws StorageQuotaExceededException
      * @throws CMEKContextUnavailableException
      * @throws APIException
      */
