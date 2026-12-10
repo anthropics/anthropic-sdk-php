@@ -1,5 +1,53 @@
 # Changelog
 
+## [1.20.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.19.0...v1.20.0) (2026-12-10)
+
+### Features
+
+* **api:** add claude.ai Project filtering and grouping to the usage and cost reports
+* **api:** add delivery_health.traces to beta telemetry destinations
+* **api:** add Project tag filtering and grouping to the usage and cost reports
+* **api:** add support for Project tags in the Admin API
+* **client:** add `withMiddleware()` to `RequestOptions`
+
+
+### Bug Fixes
+
+* **client:** apply the timeout option and end stalled streams
+
+  `timeout` now limits each attempt, and defaults to 10 minutes. The new `streamIdleTimeout` limits how long a stream may stay silent, and defaults to 5 minutes. When either limit is reached, the SDK throws `APITimeoutException`. Both work with the Guzzle or Symfony client that the SDK finds. Passing either one together with your own `transporter` or `streamingTransporter`, which was ignored before, now throws. With Guzzle, a non-streaming call that takes over 10 minutes now fails unless you set a longer `timeout`.
+
+* **client:** omit the request from the stack trace of a read error
+* **client:** record the created resource's ID on spans for union responses
+* **client:** send nested JSON objects back as objects
+
+  An empty object, or one with keys 0, 1, 2 and so on, inside a response was sent back as a list.
+
+* **threads:** throw when messages cannot be compared
+* **types:** accept enum cases in array parameters that are unions
+
+
+### Chores
+
+* **docs:** clarify plugin usage and unified chat counts in analytics
+* **docs:** correct the descriptions of plugin warnings and `reach`
+
+  A warning in a marketplace validation report can be a note that leaves nothing out of the plugin. The descriptions no longer say that every warning is something left out.
+
+  A shell command marked with `!` in the text of a plugin's skills or commands can make the plugin's `reach` `privileged`. The description of `reach` now says so.
+
+* **docs:** simplify descriptions of analytics counts
+* **docs:** state the 456-day limit on how far back usage reports can start
+* **internal:** change the layout of generated code
+* **internal:** reformat generated code
+* **internal:** support per-branch baselines in breaking change detection
+* **internal:** tell reviewers how public names are cased
+
+
+### Documentation
+
+* **api:** clarify when linked_billing_required is returned
+
 ## [1.19.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.18.0...v1.19.0) (2026-12-09)
 
 ### Features
