@@ -71,7 +71,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
     public array $pluginErrors;
 
     /**
-     * One entry per plugin that would synchronize with some of its contents left out, keyed by the plugin's name in marketplace.json.
+     * One entry per plugin that has warnings, keyed by the plugin's name in marketplace.json.
      *
      * @var list<PluginMarketplaceValidationPluginWarnings> $pluginWarnings
      */
@@ -214,7 +214,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
     }
 
     /**
-     * One entry per plugin that would synchronize with some of its contents left out, keyed by the plugin's name in marketplace.json.
+     * One entry per plugin that has warnings, keyed by the plugin's name in marketplace.json.
      *
      * @param list<PluginMarketplaceValidationPluginWarnings|PluginMarketplaceValidationPluginWarningsShape> $pluginWarnings
      */
