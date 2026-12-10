@@ -52,8 +52,12 @@ final class DiscoveredHttpClient implements ClientInterface
     /**
      * The exception for a response's body that could not be read.
      */
-    public static function readError(StreamInterface $body, RequestInterface $request, \Throwable $e): APIConnectionException
-    {
+    public static function readError(
+        StreamInterface $body,
+        #[\SensitiveParameter]
+        RequestInterface $request,
+        \Throwable $e,
+    ): APIConnectionException {
         $timedOut = true === $body->getMetadata('timed_out');
         $wrapper = $body->getMetadata('wrapper_data');
         if ($wrapper instanceof StreamWrapper) {

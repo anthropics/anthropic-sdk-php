@@ -255,10 +255,13 @@ class ClientTest extends TestCase
                 }
             }
 
-            // A response that can't be read fails in a call that holds the request: JSON that can't be decoded, and a body that ends before its Content-Length.
+            // A response that can't be read fails in a call that holds the request: JSON that can't be decoded, a body that ends before its Content-Length, and a body that fails to read.
+            $closed = Psr17FactoryDiscovery::findStreamFactory()->createStream();
+            $closed->close();
             $responses = [
                 $mockRsp->withStatus(200)->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream('{')),
                 $mockRsp->withStatus(200)->withHeader('Content-Type', 'text/plain')->withHeader('Content-Length', '10'),
+                $mockRsp->withStatus(200)->withBody($closed),
             ];
             foreach ($responses as $response) {
                 $transporter->setDefaultResponse($response);
