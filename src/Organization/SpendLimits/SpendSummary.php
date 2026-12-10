@@ -15,6 +15,7 @@ use Anthropic\Organization\SpendLimits\SpendSummary\Source;
  * Per-member effective-limit report row (`GET /spend_limits/effective`).
  *
  * @phpstan-import-type ActorShape from \Anthropic\Organization\SpendLimits\SpendSummary\Actor
+ * @phpstan-import-type SpendLimitAutoRaiseShape from \Anthropic\Organization\SpendLimits\SpendLimitAutoRaise
  * @phpstan-import-type ScopeShape from \Anthropic\Organization\SpendLimits\SpendSummary\Scope
  * @phpstan-import-type SourceShape from \Anthropic\Organization\SpendLimits\SpendSummary\Source
  * @phpstan-import-type ActorVariants from \Anthropic\Organization\SpendLimits\SpendSummary\Actor
@@ -24,6 +25,7 @@ use Anthropic\Organization\SpendLimits\SpendSummary\Source;
  * @phpstan-type SpendSummaryShape = array{
  *   actor: ActorShape,
  *   amount: string|null,
+ *   autoRaise: null|SpendLimitAutoRaise|SpendLimitAutoRaiseShape,
  *   currency: string,
  *   period: SpendLimitPeriod|value-of<SpendLimitPeriod>,
  *   periodToDateSpend: string,
@@ -46,6 +48,12 @@ final class SpendSummary implements BaseModel
      */
     #[Required]
     public ?string $amount;
+
+    /**
+     * The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+     */
+    #[Required('auto_raise')]
+    public ?SpendLimitAutoRaise $autoRaise;
 
     /**
      * ISO 4217 code of the organization's billing currency; the unit for `amount` and `period_to_date_spend`.
@@ -86,6 +94,7 @@ final class SpendSummary implements BaseModel
      * SpendSummary::with(
      *   actor: ...,
      *   amount: ...,
+     *   autoRaise: ...,
      *   currency: ...,
      *   period: ...,
      *   periodToDateSpend: ...,
@@ -101,6 +110,7 @@ final class SpendSummary implements BaseModel
      * (new SpendSummary())
      *   ->withActor(...)
      *   ->withAmount(...)
+     *   ->withAutoRaise(...)
      *   ->withCurrency(...)
      *   ->withPeriod(...)
      *   ->withPeriodToDateSpend(...)
@@ -120,6 +130,7 @@ final class SpendSummary implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param ActorShape $actor
+     * @param SpendLimitAutoRaise|SpendLimitAutoRaiseShape|null $autoRaise
      * @param SpendLimitPeriod|value-of<SpendLimitPeriod> $period
      * @param ScopeShape $scope
      * @param SourceShape $source
@@ -127,6 +138,7 @@ final class SpendSummary implements BaseModel
     public static function with(
         SpendLimitUserActor|array|SpendLimitScopedAPIKeyActor $actor,
         ?string $amount,
+        SpendLimitAutoRaise|array|null $autoRaise,
         string $currency,
         SpendLimitPeriod|string $period,
         string $periodToDateSpend,
@@ -138,6 +150,7 @@ final class SpendSummary implements BaseModel
 
         $self['actor'] = $actor;
         $self['amount'] = $amount;
+        $self['autoRaise'] = $autoRaise;
         $self['currency'] = $currency;
         $self['period'] = $period;
         $self['periodToDateSpend'] = $periodToDateSpend;
@@ -167,6 +180,20 @@ final class SpendSummary implements BaseModel
     {
         $self = clone $this;
         $self['amount'] = $amount;
+
+        return $self;
+    }
+
+    /**
+     * The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+     *
+     * @param SpendLimitAutoRaise|SpendLimitAutoRaiseShape|null $autoRaise
+     */
+    public function withAutoRaise(
+        SpendLimitAutoRaise|array|null $autoRaise
+    ): self {
+        $self = clone $this;
+        $self['autoRaise'] = $autoRaise;
 
         return $self;
     }

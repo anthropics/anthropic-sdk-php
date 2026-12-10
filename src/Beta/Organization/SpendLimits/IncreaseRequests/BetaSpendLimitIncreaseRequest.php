@@ -15,9 +15,11 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * @phpstan-import-type BetaSpendLimitIncreaseRequestActorShape from \Anthropic\Beta\Organization\SpendLimits\IncreaseRequests\BetaSpendLimitIncreaseRequestActor
+ * @phpstan-import-type BetaSpendLimitIncreaseRequestResolutionShape from \Anthropic\Beta\Organization\SpendLimits\IncreaseRequests\BetaSpendLimitIncreaseRequestResolution
  * @phpstan-import-type BetaSpendLimitIncreaseRequestResolvedByShape from \Anthropic\Beta\Organization\SpendLimits\IncreaseRequests\BetaSpendLimitIncreaseRequestResolvedBy
  * @phpstan-import-type SpendSummaryShape from \Anthropic\Beta\Organization\SpendLimits\SpendSummary
  * @phpstan-import-type BetaSpendLimitIncreaseRequestActorVariants from \Anthropic\Beta\Organization\SpendLimits\IncreaseRequests\BetaSpendLimitIncreaseRequestActor
+ * @phpstan-import-type BetaSpendLimitIncreaseRequestResolutionVariants from \Anthropic\Beta\Organization\SpendLimits\IncreaseRequests\BetaSpendLimitIncreaseRequestResolution
  * @phpstan-import-type BetaSpendLimitIncreaseRequestResolvedByVariants from \Anthropic\Beta\Organization\SpendLimits\IncreaseRequests\BetaSpendLimitIncreaseRequestResolvedBy
  *
  * @phpstan-type BetaSpendLimitIncreaseRequestShape = array{
@@ -25,6 +27,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  *   actor: BetaSpendLimitIncreaseRequestActorShape,
  *   createdAt: \DateTimeInterface,
  *   period: SpendLimitPeriod|value-of<SpendLimitPeriod>,
+ *   resolution: BetaSpendLimitIncreaseRequestResolutionShape|null,
  *   resolvedAt: \DateTimeInterface|null,
  *   resolvedBy: BetaSpendLimitIncreaseRequestResolvedByShape|null,
  *   spendSummary: null|SpendSummary|SpendSummaryShape,
@@ -58,6 +61,14 @@ final class BetaSpendLimitIncreaseRequest implements BaseModel
     /** @var value-of<SpendLimitPeriod> $period */
     #[Required(enum: SpendLimitPeriod::class)]
     public string $period;
+
+    /**
+     * How the request was resolved, or `null` while it is pending.
+     *
+     * @var BetaSpendLimitIncreaseRequestResolutionVariants|null $resolution
+     */
+    #[Required(union: BetaSpendLimitIncreaseRequestResolution::class)]
+    public BetaSpendLimitIncreaseRequestDecisionResolution|BetaSpendLimitIncreaseRequestAutoApprovalResolution|null $resolution;
 
     #[Required('resolved_at')]
     public ?\DateTimeInterface $resolvedAt;
@@ -93,6 +104,7 @@ final class BetaSpendLimitIncreaseRequest implements BaseModel
      *   actor: ...,
      *   createdAt: ...,
      *   period: ...,
+     *   resolution: ...,
      *   resolvedAt: ...,
      *   resolvedBy: ...,
      *   spendSummary: ...,
@@ -108,6 +120,7 @@ final class BetaSpendLimitIncreaseRequest implements BaseModel
      *   ->withActor(...)
      *   ->withCreatedAt(...)
      *   ->withPeriod(...)
+     *   ->withResolution(...)
      *   ->withResolvedAt(...)
      *   ->withResolvedBy(...)
      *   ->withSpendSummary(...)
@@ -126,6 +139,7 @@ final class BetaSpendLimitIncreaseRequest implements BaseModel
      *
      * @param BetaSpendLimitIncreaseRequestActorShape $actor
      * @param SpendLimitPeriod|value-of<SpendLimitPeriod> $period
+     * @param BetaSpendLimitIncreaseRequestResolutionShape|null $resolution
      * @param BetaSpendLimitIncreaseRequestResolvedByShape|null $resolvedBy
      * @param SpendSummary|SpendSummaryShape|null $spendSummary
      * @param BetaSpendLimitIncreaseRequestStatus|value-of<BetaSpendLimitIncreaseRequestStatus> $status
@@ -135,6 +149,7 @@ final class BetaSpendLimitIncreaseRequest implements BaseModel
         SpendLimitUserActor|array|SpendLimitScopedAPIKeyActor $actor,
         \DateTimeInterface $createdAt,
         SpendLimitPeriod|string $period,
+        BetaSpendLimitIncreaseRequestDecisionResolution|array|BetaSpendLimitIncreaseRequestAutoApprovalResolution|null $resolution,
         ?\DateTimeInterface $resolvedAt,
         SpendLimitUserActor|array|SpendLimitScopedAPIKeyActor|null $resolvedBy,
         SpendSummary|array|null $spendSummary,
@@ -146,6 +161,7 @@ final class BetaSpendLimitIncreaseRequest implements BaseModel
         $self['actor'] = $actor;
         $self['createdAt'] = $createdAt;
         $self['period'] = $period;
+        $self['resolution'] = $resolution;
         $self['resolvedAt'] = $resolvedAt;
         $self['resolvedBy'] = $resolvedBy;
         $self['spendSummary'] = $spendSummary;
@@ -191,6 +207,20 @@ final class BetaSpendLimitIncreaseRequest implements BaseModel
     {
         $self = clone $this;
         $self['period'] = $period;
+
+        return $self;
+    }
+
+    /**
+     * How the request was resolved, or `null` while it is pending.
+     *
+     * @param BetaSpendLimitIncreaseRequestResolutionShape|null $resolution
+     */
+    public function withResolution(
+        BetaSpendLimitIncreaseRequestDecisionResolution|array|BetaSpendLimitIncreaseRequestAutoApprovalResolution|null $resolution,
+    ): self {
+        $self = clone $this;
+        $self['resolution'] = $resolution;
 
         return $self;
     }
