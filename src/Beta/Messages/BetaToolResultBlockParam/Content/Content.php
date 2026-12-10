@@ -101,29 +101,41 @@ final class Content implements ConverterSource
     ): BetaTextBlockParam|BetaImageBlockParam|BetaSearchResultBlockParam|BetaRequestDocumentBlock|BetaToolReferenceBlockParam|BetaBrowserStateBlockParam {
         return match ($type) {
             Type::TEXT, 'text' => BetaTextBlockParam::with(
-                text: $text ?? throw new \ArgumentCountError('$text is required'),
+                text: $text ?? throw new \ArgumentCountError(
+                    '$text is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::IMAGE, 'image' => BetaImageBlockParam::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 transformations: $transformations,
             ),
             Type::SEARCH_RESULT, 'search_result' => BetaSearchResultBlockParam::with(
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
-                title: $title ?? throw new \ArgumentCountError('$title is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
+                title: $title ?? throw new \ArgumentCountError(
+                    '$title is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::DOCUMENT, 'document' => BetaRequestDocumentBlock::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
@@ -131,15 +143,21 @@ final class Content implements ConverterSource
                 title: $title,
             ),
             Type::TOOL_REFERENCE, 'tool_reference' => BetaToolReferenceBlockParam::with(
-                toolName: $toolName ?? throw new \ArgumentCountError('$toolName is required'),
+                toolName: $toolName ?? throw new \ArgumentCountError(
+                    '$toolName is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::BROWSER_STATE, 'browser_state' => BetaBrowserStateBlockParam::with(
-                tabs: $tabs ?? throw new \ArgumentCountError('$tabs is required'),
+                tabs: $tabs ?? throw new \ArgumentCountError(
+                    '$tabs is required'
+                ),
                 cacheControl: $cacheControl,
                 stateChanges: $stateChanges,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

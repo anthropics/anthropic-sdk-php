@@ -62,11 +62,15 @@ final class BetaToolChoice implements ConverterSource
                 disableParallelToolUse: $disableParallelToolUse
             ),
             Type::TOOL, 'tool' => BetaToolChoiceTool::with(
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 disableParallelToolUse: $disableParallelToolUse,
             ),
             Type::NONE, 'none' => BetaToolChoiceNone::with(),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

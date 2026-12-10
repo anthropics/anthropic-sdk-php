@@ -73,7 +73,7 @@ final class WorkspacesTest extends TestCase
     {
         $result = $this->client->beta->organization->workspaces->retrieve(
             'workspace_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -85,7 +85,7 @@ final class WorkspacesTest extends TestCase
     {
         $result = $this->client->beta->organization->workspaces->update(
             'workspace_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -113,7 +113,7 @@ final class WorkspacesTest extends TestCase
     {
         $result = $this->client->beta->organization->workspaces->archive(
             'workspace_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

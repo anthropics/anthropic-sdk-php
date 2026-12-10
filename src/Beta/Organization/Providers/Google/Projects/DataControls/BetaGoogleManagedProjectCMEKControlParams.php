@@ -49,15 +49,16 @@ final class BetaGoogleManagedProjectCMEKControlParams implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?array $externalKeyIDs = null
+        ?array $externalKeyIDs = null,
     ): BetaGoogleManagedProjectCMEKDisabledParams|BetaGoogleManagedProjectCMEKEnabledParams {
         return match ($type) {
-            Type::DISABLED, 'disabled' => BetaGoogleManagedProjectCMEKDisabledParams::with(
-            ),
+            Type::DISABLED, 'disabled' => BetaGoogleManagedProjectCMEKDisabledParams::with(),
             Type::ENABLED, 'enabled' => BetaGoogleManagedProjectCMEKEnabledParams::with(
                 externalKeyIDs: $externalKeyIDs
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

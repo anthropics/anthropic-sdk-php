@@ -40,7 +40,9 @@ final class SkillNameTakenException extends ConflictException
         );
 
         if (!$details instanceof SkillNameTakenErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

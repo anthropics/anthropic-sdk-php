@@ -44,7 +44,7 @@ final class BetaManagedAgentsSessionStats implements BaseModel
      */
     public static function with(
         ?float $activeSeconds = null,
-        ?float $durationSeconds = null
+        ?float $durationSeconds = null,
     ): self {
         $self = new self;
 

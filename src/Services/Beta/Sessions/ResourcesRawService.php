@@ -73,20 +73,27 @@ final class ResourcesRawService implements ResourcesRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.resources.retrieve',
-                route: '/v1/sessions/{session_id}/resources/{resource_id}',
-                attributes: [
-                    'anthropic.session.id' => $sessionID,
-                    'anthropic.session.resource.id' => $resourceID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.resources.retrieve',
+                    route: '/v1/sessions/{session_id}/resources/{resource_id}',
+                    attributes: [
+                        'anthropic.session.id' => $sessionID,
+                        'anthropic.session.resource.id' => $resourceID,
+                    ],
+                ),
+            ),
             convert: ResourceGetResponse::class,
         );
     }
@@ -121,7 +128,8 @@ final class ResourcesRawService implements ResourcesRawContract
         $sessionID = $parsed['sessionID'];
         unset($parsed['sessionID']);
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -129,7 +137,10 @@ final class ResourcesRawService implements ResourcesRawContract
             method: 'post',
             path: ['v1/sessions/%1$s/resources/%2$s', $sessionID, $resourceID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
@@ -137,16 +148,22 @@ final class ResourcesRawService implements ResourcesRawContract
                 array_flip(['sessionID']),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.resources.update',
-                route: '/v1/sessions/{session_id}/resources/{resource_id}',
-                attributes: [
-                    'anthropic.session.id' => $sessionID,
-                    'anthropic.session.resource.id' => $resourceID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.resources.update',
+                    route: '/v1/sessions/{session_id}/resources/{resource_id}',
+                    attributes: [
+                        'anthropic.session.id' => $sessionID,
+                        'anthropic.session.resource.id' => $resourceID,
+                    ],
+                ),
+            ),
             convert: ResourceUpdateResponse::class,
         );
     }
@@ -191,18 +208,25 @@ final class ResourcesRawService implements ResourcesRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.resources.list',
-                route: '/v1/sessions/{session_id}/resources',
-                query: ['limit', 'page'],
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.resources.list',
+                    route: '/v1/sessions/{session_id}/resources',
+                    query: ['limit', 'page'],
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: ManagedAgentsSessionResource::class,
             page: PageCursor::class,
         );
@@ -244,20 +268,27 @@ final class ResourcesRawService implements ResourcesRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.resources.delete',
-                route: '/v1/sessions/{session_id}/resources/{resource_id}',
-                attributes: [
-                    'anthropic.session.id' => $sessionID,
-                    'anthropic.session.resource.id' => $resourceID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.resources.delete',
+                    route: '/v1/sessions/{session_id}/resources/{resource_id}',
+                    attributes: [
+                        'anthropic.session.id' => $sessionID,
+                        'anthropic.session.resource.id' => $resourceID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsDeleteSessionResource::class,
         );
     }
@@ -291,7 +322,8 @@ final class ResourcesRawService implements ResourcesRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -299,22 +331,31 @@ final class ResourcesRawService implements ResourcesRawContract
             method: 'post',
             path: ['v1/sessions/%1$s/resources', $sessionID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.resources.add',
-                route: '/v1/sessions/{session_id}/resources',
-                attributes: ['anthropic.session.id' => $sessionID],
-                createdId: 'anthropic.session.resource.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.resources.add',
+                    route: '/v1/sessions/{session_id}/resources',
+                    attributes: ['anthropic.session.id' => $sessionID],
+                    createdId: 'anthropic.session.resource.id',
+                ),
+            ),
             convert: ManagedAgentsFileResource::class,
         );
     }

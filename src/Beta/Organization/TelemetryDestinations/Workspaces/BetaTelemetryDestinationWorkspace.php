@@ -54,7 +54,9 @@ final class BetaTelemetryDestinationWorkspace implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaTelemetryDestinationWorkspace::with(
-     *   createdAt: ..., telemetryDestinationID: ..., workspaceID: ...
+     *   createdAt: ...,
+     *   telemetryDestinationID: ...,
+     *   workspaceID: ...,
      * )
      * ```
      *

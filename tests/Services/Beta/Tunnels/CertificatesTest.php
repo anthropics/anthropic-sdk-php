@@ -90,7 +90,7 @@ final class CertificatesTest extends TestCase
     {
         $page = $this->client->beta->tunnels->certificates->list(
             'tunnel_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

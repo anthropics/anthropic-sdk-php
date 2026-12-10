@@ -55,7 +55,10 @@ final class BetaThinkingTypes implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaThinkingTypes::with(
-     *   adaptive: ..., betweenTools: ..., disabled: ..., enabled: ...
+     *   adaptive: ...,
+     *   betweenTools: ...,
+     *   disabled: ...,
+     *   enabled: ...,
      * )
      * ```
      *

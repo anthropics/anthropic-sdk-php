@@ -85,7 +85,11 @@ final class WorkspaceRateLimit implements BaseModel
      * To enforce required parameters use
      * ```
      * WorkspaceRateLimit::with(
-     *   group: ..., limits: ..., models: ..., rateLimitID: ..., workspaceID: ...
+     *   group: ...,
+     *   limits: ...,
+     *   models: ...,
+     *   rateLimitID: ...,
+     *   workspaceID: ...,
      * )
      * ```
      *

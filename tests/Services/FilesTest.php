@@ -75,7 +75,10 @@ final class FilesTest extends TestCase
     public function testUpload(): void
     {
         $result = $this->client->files->upload(
-            file: FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+            file: FileParam::fromString(
+                'Example data',
+                filename: uniqid('file-upload-', true),
+            ),
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -86,7 +89,10 @@ final class FilesTest extends TestCase
     public function testUploadWithOptionalParams(): void
     {
         $result = $this->client->files->upload(
-            file: FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+            file: FileParam::fromString(
+                'Example data',
+                filename: uniqid('file-upload-', true),
+            ),
             expiresInSeconds: 3600,
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
         );

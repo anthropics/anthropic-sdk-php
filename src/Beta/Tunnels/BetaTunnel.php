@@ -66,7 +66,11 @@ final class BetaTunnel implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaTunnel::with(
-     *   id: ..., archivedAt: ..., createdAt: ..., displayName: ..., domain: ...
+     *   id: ...,
+     *   archivedAt: ...,
+     *   createdAt: ...,
+     *   displayName: ...,
+     *   domain: ...,
      * )
      * ```
      *

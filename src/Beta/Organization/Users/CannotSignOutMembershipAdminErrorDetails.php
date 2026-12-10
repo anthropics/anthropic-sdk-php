@@ -24,7 +24,7 @@ final class CannotSignOutMembershipAdminErrorDetails implements BaseModel
     /** @var 'cannot_sign_out_membership_admin' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('cannot_sign_out_membership_admin')
+        type: new ConstantOf('cannot_sign_out_membership_admin'),
     )]
     public string $errorCode = 'cannot_sign_out_membership_admin';
 

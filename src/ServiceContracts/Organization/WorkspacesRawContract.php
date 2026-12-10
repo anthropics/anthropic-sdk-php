@@ -66,7 +66,7 @@ interface WorkspacesRawContract
      */
     public function retrieve(
         string $workspaceID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
@@ -124,6 +124,6 @@ interface WorkspacesRawContract
      */
     public function archive(
         string $workspaceID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }

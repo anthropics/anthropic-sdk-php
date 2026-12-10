@@ -24,7 +24,7 @@ final class StorageAttachLimitReachedErrorDetails implements BaseModel
     /** @var 'storage_attach_limit_reached' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('storage_attach_limit_reached')
+        type: new ConstantOf('storage_attach_limit_reached'),
     )]
     public string $errorCode = 'storage_attach_limit_reached';
 

@@ -24,7 +24,7 @@ final class RequestJSONValuesLimitExceededErrorDetails implements BaseModel
     /** @var 'request_json_values_limit_exceeded' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('request_json_values_limit_exceeded')
+        type: new ConstantOf('request_json_values_limit_exceeded'),
     )]
     public string $errorCode = 'request_json_values_limit_exceeded';
 

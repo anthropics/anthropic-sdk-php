@@ -40,7 +40,9 @@ final class IPAllowlistWouldLockOutException extends BadRequestException
         );
 
         if (!$details instanceof IPAllowlistWouldLockOutErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

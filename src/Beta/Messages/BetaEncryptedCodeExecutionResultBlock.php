@@ -54,7 +54,10 @@ final class BetaEncryptedCodeExecutionResultBlock implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaEncryptedCodeExecutionResultBlock::with(
-     *   content: ..., encryptedStdout: ..., returnCode: ..., stderr: ...
+     *   content: ...,
+     *   encryptedStdout: ...,
+     *   returnCode: ...,
+     *   stderr: ...,
      * )
      * ```
      *
@@ -84,7 +87,7 @@ final class BetaEncryptedCodeExecutionResultBlock implements BaseModel
         array $content,
         string $encryptedStdout,
         int $returnCode,
-        string $stderr
+        string $stderr,
     ): self {
         $self = new self;
 

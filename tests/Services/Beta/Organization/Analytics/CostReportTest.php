@@ -45,7 +45,10 @@ final class CostReportTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(AnalyticsCostReportTimeBucket::class, $item);
+            $this->assertInstanceOf(
+                AnalyticsCostReportTimeBucket::class,
+                $item,
+            );
         }
     }
 
@@ -77,7 +80,10 @@ final class CostReportTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(AnalyticsCostReportTimeBucket::class, $item);
+            $this->assertInstanceOf(
+                AnalyticsCostReportTimeBucket::class,
+                $item,
+            );
         }
     }
 }

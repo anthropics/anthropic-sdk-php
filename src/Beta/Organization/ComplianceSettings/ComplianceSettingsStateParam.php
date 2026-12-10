@@ -48,9 +48,10 @@ final class ComplianceSettingsStateParam implements ConverterSource
     ): ComplianceSettingsStateEnabledParam|ComplianceSettingsStateDisabledParam {
         return match ($type) {
             Type::ENABLED, 'enabled' => ComplianceSettingsStateEnabledParam::with(),
-            Type::DISABLED, 'disabled' => ComplianceSettingsStateDisabledParam::with(
+            Type::DISABLED, 'disabled' => ComplianceSettingsStateDisabledParam::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

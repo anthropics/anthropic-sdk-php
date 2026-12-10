@@ -90,7 +90,7 @@ final class ExternalKeysService implements ExternalKeysContract
      */
     public function retrieve(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): ExternalKey {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($externalKeyID, requestOptions: $requestOptions);
@@ -183,7 +183,7 @@ final class ExternalKeysService implements ExternalKeysContract
      */
     public function delete(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): ExternalKeyDeleteResponse {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->delete($externalKeyID, requestOptions: $requestOptions);
@@ -209,7 +209,7 @@ final class ExternalKeysService implements ExternalKeysContract
      */
     public function validate(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): ExternalKeyValidateResponse {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->validate($externalKeyID, requestOptions: $requestOptions);

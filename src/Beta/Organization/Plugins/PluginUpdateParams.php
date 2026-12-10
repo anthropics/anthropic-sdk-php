@@ -98,7 +98,7 @@ final class PluginUpdateParams implements BaseModel
      */
     public static function with(
         string $servedVersionID,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

@@ -59,7 +59,10 @@ final class BetaGoogleManagedProjectCMEKRegionActive implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedProjectCMEKRegionActive::with(
-     *   effectiveExternalKeyID: ..., error: ..., lastCheckedAt: ..., validatedAt: ...
+     *   effectiveExternalKeyID: ...,
+     *   error: ...,
+     *   lastCheckedAt: ...,
+     *   validatedAt: ...,
      * )
      * ```
      *

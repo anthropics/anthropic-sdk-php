@@ -70,21 +70,29 @@ final class Block implements ConverterSource
     ): BetaTextBlockParam|BetaRequestToolAdditionBlock|BetaRequestToolRemovalBlock {
         return match ($type) {
             Type::TEXT, 'text' => BetaTextBlockParam::with(
-                text: $text ?? throw new \ArgumentCountError('$text is required'),
+                text: $text ?? throw new \ArgumentCountError(
+                    '$text is required'
+                ),
                 cacheControl: $cacheControl,
                 citations: $citations,
             ),
             Type::TOOL_ADDITION, 'tool_addition' => BetaRequestToolAdditionBlock::with(
                 // @phpstan-ignore argument.type
-                tool: $tool ?? throw new \ArgumentCountError('$tool is required'),
+                tool: $tool ?? throw new \ArgumentCountError(
+                    '$tool is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::TOOL_REMOVAL, 'tool_removal' => BetaRequestToolRemovalBlock::with(
                 // @phpstan-ignore argument.type
-                tool: $tool ?? throw new \ArgumentCountError('$tool is required'),
+                tool: $tool ?? throw new \ArgumentCountError(
+                    '$tool is required'
+                ),
                 cacheControl: $cacheControl,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

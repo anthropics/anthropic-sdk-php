@@ -60,7 +60,7 @@ final class ItemRetrieveParams implements BaseModel
      */
     public static function with(
         ?array $betas = null,
-        ?string $userProfileID = null
+        ?string $userProfileID = null,
     ): self {
         $self = new self;
 

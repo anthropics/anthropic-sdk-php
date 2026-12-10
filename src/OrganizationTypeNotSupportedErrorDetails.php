@@ -24,7 +24,7 @@ final class OrganizationTypeNotSupportedErrorDetails implements BaseModel
     /** @var 'organization_type_not_supported' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('organization_type_not_supported')
+        type: new ConstantOf('organization_type_not_supported'),
     )]
     public string $errorCode = 'organization_type_not_supported';
 

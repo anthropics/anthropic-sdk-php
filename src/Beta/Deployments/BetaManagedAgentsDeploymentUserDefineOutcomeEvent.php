@@ -61,7 +61,8 @@ final class BetaManagedAgentsDeploymentUserDefineOutcomeEvent implements BaseMod
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsDeploymentUserDefineOutcomeEvent::with(
-     *   description: ..., rubric: ...
+     *   description: ...,
+     *   rubric: ...,
      * )
      * ```
      *

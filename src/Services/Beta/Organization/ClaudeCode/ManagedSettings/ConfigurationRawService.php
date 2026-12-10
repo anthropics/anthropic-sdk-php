@@ -66,7 +66,7 @@ final class ConfigurationRawService implements ConfigurationRawContract
             path: 'v1/organizations/claude_code/managed_settings/configuration',
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -75,10 +75,12 @@ final class ConfigurationRawService implements ConfigurationRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.configuration.retrieve',
-                route: '/v1/organizations/claude_code/managed_settings/configuration',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.configuration.retrieve',
+                    route: '/v1/organizations/claude_code/managed_settings/configuration',
+                ),
+            ),
             convert: BetaClaudeCodeManagedSettingsConfiguration::class,
         );
     }
@@ -132,12 +134,15 @@ final class ConfigurationRawService implements ConfigurationRawContract
             method: 'post',
             path: 'v1/organizations/claude_code/managed_settings/configuration',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -146,10 +151,12 @@ final class ConfigurationRawService implements ConfigurationRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.configuration.update',
-                route: '/v1/organizations/claude_code/managed_settings/configuration',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.configuration.update',
+                    route: '/v1/organizations/claude_code/managed_settings/configuration',
+                ),
+            ),
             convert: BetaClaudeCodeManagedSettingsConfiguration::class,
         );
     }

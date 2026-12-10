@@ -38,7 +38,7 @@ interface UsersContract
      */
     public function retrieve(
         string $userID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): OrganizationUser;
 
     /**
@@ -100,7 +100,7 @@ interface UsersContract
      */
     public function remove(
         string $userID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): UserRemoveResponse;
 
     /**

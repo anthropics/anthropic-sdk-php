@@ -24,7 +24,7 @@ final class BetaRBACGroupOrderLimitExceededErrorDetails implements BaseModel
     /** @var 'rbac_group_order_limit_exceeded' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('rbac_group_order_limit_exceeded')
+        type: new ConstantOf('rbac_group_order_limit_exceeded'),
     )]
     public string $errorCode = 'rbac_group_order_limit_exceeded';
 

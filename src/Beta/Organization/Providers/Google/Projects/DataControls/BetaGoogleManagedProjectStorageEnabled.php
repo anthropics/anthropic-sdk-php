@@ -48,7 +48,7 @@ final class BetaGoogleManagedProjectStorageEnabled implements BaseModel
      */
     #[Required(
         'retired_buckets',
-        list: BetaGoogleManagedProjectRetiredBucket::class
+        list: BetaGoogleManagedProjectRetiredBucket::class,
     )]
     public array $retiredBuckets;
 
@@ -66,7 +66,9 @@ final class BetaGoogleManagedProjectStorageEnabled implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedProjectStorageEnabled::with(
-     *   buckets: ..., retiredBuckets: ..., status: ...
+     *   buckets: ...,
+     *   retiredBuckets: ...,
+     *   status: ...,
      * )
      * ```
      *
@@ -96,7 +98,7 @@ final class BetaGoogleManagedProjectStorageEnabled implements BaseModel
     public static function with(
         array $buckets,
         array $retiredBuckets,
-        array $status
+        array $status,
     ): self {
         $self = new self;
 

@@ -63,5 +63,5 @@ class BetaDreamingErrorObject implements ConverterSource
 
 class_alias(
     BetaDreamingErrorObject::class,
-    'Anthropic\Beta\Dreams\BetaDreamingError'
+    'Anthropic\Beta\Dreams\BetaDreamingError',
 );

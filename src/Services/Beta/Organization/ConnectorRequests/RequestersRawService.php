@@ -72,7 +72,14 @@ final class RequestersRawService implements RequestersRawContract
             $requestOptions,
         );
         $query_params = array_flip(
-            ['actorIDs', 'limit', 'organizationID', 'page', 'resolutionIDs', 'status']
+            [
+                'actorIDs',
+                'limit',
+                'organizationID',
+                'page',
+                'resolutionIDs',
+                'status',
+            ],
         );
 
         /** @var array<string,string> */
@@ -95,26 +102,32 @@ final class RequestersRawService implements RequestersRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connector_requests.requesters.list',
-                route: '/v1/organizations/connector_requests/{directory_connector_id}/requesters',
-                query: [
-                    'actor_ids',
-                    'limit',
-                    'organization_id',
-                    'page',
-                    'resolution_ids',
-                    'status',
-                ],
-                attributes: [
-                    'anthropic.organization.connector_request.id' => $directoryConnectorID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connector_requests.requesters.list',
+                    route: '/v1/organizations/connector_requests/{directory_connector_id}/requesters',
+                    query: [
+                        'actor_ids',
+                        'limit',
+                        'organization_id',
+                        'page',
+                        'resolution_ids',
+                        'status',
+                    ],
+                    attributes: [
+                        'anthropic.organization.connector_request.id' => $directoryConnectorID,
+                    ],
+                ),
+            ),
             convert: BetaConnectorRequestRequester::class,
             page: PageCursor::class,
         );

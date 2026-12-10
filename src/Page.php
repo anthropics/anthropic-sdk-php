@@ -11,6 +11,7 @@ use Anthropic\Core\Conversion;
 use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 use Anthropic\Core\Conversion\ListOf;
+use Anthropic\Core\Util;
 use Psr\Http\Message\ResponseInterface;
 
 /**
@@ -72,7 +73,7 @@ final class Page implements BaseModel, BasePage
 
         // The page class is shared across list methods, so the item type arrives
         // at runtime and the items are converted separately.
-        if (is_array($items = $this->data ?? null)) {
+        if (is_array($items = Util::dig($this->parsedBody, 'data'))) {
             /** @var list<TItem> $parsed */
             $parsed = Conversion::coerce(new ListOf($convert), value: $items);
             $this->data = $parsed;
@@ -103,7 +104,7 @@ final class Page implements BaseModel, BasePage
             }
             $nextRequest['query'] = array_replace(
                 $nextRequest['query'],
-                ['before_id' => $prev]
+                ['before_id' => $prev],
             );
         } else {
             if (!($next = $this->lastID ?? null)) {
@@ -111,7 +112,7 @@ final class Page implements BaseModel, BasePage
             }
             $nextRequest['query'] = array_replace(
                 $nextRequest['query'],
-                ['after_id' => $next]
+                ['after_id' => $next],
             );
         }
 

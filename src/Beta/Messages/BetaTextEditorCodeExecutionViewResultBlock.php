@@ -51,7 +51,11 @@ final class BetaTextEditorCodeExecutionViewResultBlock implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaTextEditorCodeExecutionViewResultBlock::with(
-     *   content: ..., fileType: ..., numLines: ..., startLine: ..., totalLines: ...
+     *   content: ...,
+     *   fileType: ...,
+     *   numLines: ...,
+     *   startLine: ...,
+     *   totalLines: ...,
      * )
      * ```
      *

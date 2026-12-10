@@ -40,7 +40,9 @@ final class ComplianceConfigurationRestrictedException extends PermissionDeniedE
         );
 
         if (!$details instanceof ComplianceConfigurationRestrictedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

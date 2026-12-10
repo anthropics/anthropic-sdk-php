@@ -24,7 +24,7 @@ final class StorageAttachedDuringArchiveErrorDetails implements BaseModel
     /** @var 'storage_attached_during_archive' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('storage_attached_during_archive')
+        type: new ConstantOf('storage_attached_during_archive'),
     )]
     public string $errorCode = 'storage_attached_during_archive';
 

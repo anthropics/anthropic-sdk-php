@@ -63,7 +63,7 @@ class BetaToolSearchToolResultErrorObject implements BaseModel
      */
     public static function with(
         ErrorCode|string $errorCode,
-        ?string $errorMessage
+        ?string $errorMessage,
     ): self {
         $self = new self;
 

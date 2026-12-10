@@ -41,7 +41,10 @@ final class SummariesTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(AnalyticsSingleDayActivitySummary::class, $item);
+            $this->assertInstanceOf(
+                AnalyticsSingleDayActivitySummary::class,
+                $item,
+            );
         }
     }
 
@@ -62,7 +65,10 @@ final class SummariesTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(AnalyticsSingleDayActivitySummary::class, $item);
+            $this->assertInstanceOf(
+                AnalyticsSingleDayActivitySummary::class,
+                $item,
+            );
         }
     }
 }

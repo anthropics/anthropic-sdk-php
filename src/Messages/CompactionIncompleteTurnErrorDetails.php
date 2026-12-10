@@ -22,7 +22,10 @@ final class CompactionIncompleteTurnErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'compaction_incomplete_turn' $errorCode */
-    #[Required('error_code', type: new ConstantOf('compaction_incomplete_turn'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('compaction_incomplete_turn'),
+    )]
     public string $errorCode = 'compaction_incomplete_turn';
 
     public function __construct()

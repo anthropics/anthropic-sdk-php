@@ -76,7 +76,9 @@ final class SpendLimitsTest extends TestCase
     {
         $result = $this->client->beta->organization->spendLimits->set(
             amount: '50000',
-            scope: ['type' => 'user', 'userID' => 'user_01WxYzAbCdEfGhJkMnPqRsTu'],
+            scope: [
+                'type' => 'user', 'userID' => 'user_01WxYzAbCdEfGhJkMnPqRsTu',
+            ],
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
@@ -89,7 +91,9 @@ final class SpendLimitsTest extends TestCase
     {
         $result = $this->client->beta->organization->spendLimits->set(
             amount: '50000',
-            scope: ['type' => 'user', 'userID' => 'user_01WxYzAbCdEfGhJkMnPqRsTu'],
+            scope: [
+                'type' => 'user', 'userID' => 'user_01WxYzAbCdEfGhJkMnPqRsTu',
+            ],
             period: SpendLimitPeriod::MONTHLY,
             betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],

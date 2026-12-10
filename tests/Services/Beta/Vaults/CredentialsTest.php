@@ -119,7 +119,9 @@ final class CredentialsTest extends TestCase
             auth: [
                 'type' => 'mcp_oauth',
                 'accessToken' => 'access_token',
-                'expiresAt' => new \DateTimeImmutable('2019-12-27T18:11:19.117Z'),
+                'expiresAt' => new \DateTimeImmutable(
+                    '2019-12-27T18:11:19.117Z'
+                ),
                 'refresh' => [
                     'refreshToken' => 'x',
                     'scope' => 'scope',
@@ -222,7 +224,10 @@ final class CredentialsTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsCredentialValidation::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsCredentialValidation::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -237,6 +242,9 @@ final class CredentialsTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsCredentialValidation::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsCredentialValidation::class,
+            $result,
+        );
     }
 }

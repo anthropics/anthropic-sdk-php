@@ -33,7 +33,7 @@ final class TelemetryDestinationTracesParams implements BaseModel
     #[Optional(
         'content_mode',
         enum: TelemetryDestinationContentMode::class,
-        nullable: true
+        nullable: true,
     )]
     public ?string $contentMode;
 

@@ -240,7 +240,11 @@ final class TunnelsService implements TunnelsContract
         RequestOptions|array|null $requestOptions = null,
     ): BetaTunnelToken {
         $params = Util::removeNulls(
-            ['reason' => $reason, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'reason' => $reason,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type

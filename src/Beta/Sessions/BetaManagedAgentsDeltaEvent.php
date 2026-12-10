@@ -69,7 +69,7 @@ final class BetaManagedAgentsDeltaEvent implements BaseModel
      */
     public static function with(
         BetaManagedAgentsDeltaContent|array $delta,
-        string $eventID
+        string $eventID,
     ): self {
         $self = new self;
 

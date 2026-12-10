@@ -40,7 +40,9 @@ final class EventsTest extends TestCase
                 'sthr_011CZkZVWa6oJjw1rgXZpnBt',
                 sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;
@@ -68,7 +70,9 @@ final class EventsTest extends TestCase
                 page: 'page',
                 betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
                 requestOptions: [
-                    'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
                 ],
             )
         ;

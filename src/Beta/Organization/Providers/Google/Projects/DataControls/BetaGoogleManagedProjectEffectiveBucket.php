@@ -38,7 +38,8 @@ final class BetaGoogleManagedProjectEffectiveBucket implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedProjectEffectiveBucket::with(
-     *   bucketName: ..., projectNumber: ...
+     *   bucketName: ...,
+     *   projectNumber: ...,
      * )
      * ```
      *

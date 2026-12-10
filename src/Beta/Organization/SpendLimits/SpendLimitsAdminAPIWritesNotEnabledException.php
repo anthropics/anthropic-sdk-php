@@ -40,7 +40,9 @@ final class SpendLimitsAdminAPIWritesNotEnabledException extends PermissionDenie
         );
 
         if (!$details instanceof SpendLimitsAdminAPIWritesNotEnabledErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

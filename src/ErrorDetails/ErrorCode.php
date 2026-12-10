@@ -312,6 +312,22 @@ enum ErrorCode: string
 
     case BLOCK_NOT_RECORDED = 'block_not_recorded';
 
+    case TAG_KEY_NOT_LIST = 'tag_key_not_list';
+
+    case INVALID_TAG_VALUE = 'invalid_tag_value';
+
+    case TAG_KEY_ARCHIVED = 'tag_key_archived';
+
+    case TOO_MANY_LISTED_TAG_VALUES = 'too_many_listed_tag_values';
+
+    case TAG_VALUE_ARCHIVED = 'tag_value_archived';
+
+    case TAG_VALUE_NOT_ON_LIST = 'tag_value_not_on_list';
+
+    case TOO_MANY_UNLISTED_TAG_VALUES = 'too_many_unlisted_tag_values';
+
+    case UNKNOWN_TAG_KEY = 'unknown_tag_key';
+
     case REQUEST_BODY_TIMEOUT = 'request_body_timeout';
 
     case SETTINGS_DOCUMENT_LIMIT_EXCEEDED = 'settings_document_limit_exceeded';

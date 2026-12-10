@@ -74,7 +74,8 @@ final class AgentsRawService implements AgentsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -82,21 +83,30 @@ final class AgentsRawService implements AgentsRawContract
             method: 'post',
             path: 'v1/agents',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.create',
-                route: '/v1/agents',
-                createdId: 'gen_ai.agent.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.create',
+                    route: '/v1/agents',
+                    createdId: 'gen_ai.agent.id',
+                ),
+            ),
             convert: BetaManagedAgentsAgent::class,
         );
     }
@@ -140,18 +150,25 @@ final class AgentsRawService implements AgentsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.retrieve',
-                route: '/v1/agents/{agent_id}',
-                query: ['version'],
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.retrieve',
+                    route: '/v1/agents/{agent_id}',
+                    query: ['version'],
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: BetaManagedAgentsAgent::class,
         );
     }
@@ -193,7 +210,8 @@ final class AgentsRawService implements AgentsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -201,21 +219,30 @@ final class AgentsRawService implements AgentsRawContract
             method: 'post',
             path: ['v1/agents/%1$s', $agentID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.update',
-                route: '/v1/agents/{agent_id}',
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.update',
+                    route: '/v1/agents/{agent_id}',
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: BetaManagedAgentsAgent::class,
         );
     }
@@ -270,23 +297,30 @@ final class AgentsRawService implements AgentsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.list',
-                route: '/v1/agents',
-                query: [
-                    'created_at[gte]',
-                    'created_at[lte]',
-                    'include_archived',
-                    'limit',
-                    'page',
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.list',
+                    route: '/v1/agents',
+                    query: [
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'include_archived',
+                        'limit',
+                        'page',
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsAgent::class,
             page: PageCursor::class,
         );
@@ -325,17 +359,24 @@ final class AgentsRawService implements AgentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.archive',
-                route: '/v1/agents/{agent_id}/archive',
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.archive',
+                    route: '/v1/agents/{agent_id}/archive',
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: BetaManagedAgentsAgent::class,
         );
     }

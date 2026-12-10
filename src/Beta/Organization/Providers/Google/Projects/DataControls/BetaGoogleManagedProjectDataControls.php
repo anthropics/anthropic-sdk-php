@@ -72,7 +72,10 @@ final class BetaGoogleManagedProjectDataControls implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedProjectDataControls::with(
-     *   cmek: ..., projectNumber: ..., storage: ..., updatedAt: ...
+     *   cmek: ...,
+     *   projectNumber: ...,
+     *   storage: ...,
+     *   updatedAt: ...,
      * )
      * ```
      *

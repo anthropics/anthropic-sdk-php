@@ -40,7 +40,9 @@ final class ParentOrganizationRequiredException extends BadRequestException
         );
 
         if (!$details instanceof ParentOrganizationRequiredErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

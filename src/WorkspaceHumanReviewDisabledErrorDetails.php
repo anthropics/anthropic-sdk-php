@@ -24,7 +24,7 @@ final class WorkspaceHumanReviewDisabledErrorDetails implements BaseModel
     /** @var 'workspace_human_review_disabled' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('workspace_human_review_disabled')
+        type: new ConstantOf('workspace_human_review_disabled'),
     )]
     public string $errorCode = 'workspace_human_review_disabled';
 

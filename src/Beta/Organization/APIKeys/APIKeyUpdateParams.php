@@ -53,7 +53,7 @@ final class APIKeyUpdateParams implements BaseModel
      */
     public static function with(
         ?string $name = null,
-        Status|string|null $status = null
+        Status|string|null $status = null,
     ): self {
         $self = new self;
 

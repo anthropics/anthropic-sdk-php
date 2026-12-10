@@ -74,7 +74,8 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -82,21 +83,30 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             method: 'post',
             path: 'v1/environments',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.create',
-                route: '/v1/environments',
-                createdId: 'anthropic.environment.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.create',
+                    route: '/v1/environments',
+                    createdId: 'anthropic.environment.id',
+                ),
+            ),
             convert: BetaEnvironment::class,
         );
     }
@@ -135,17 +145,24 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.retrieve',
-                route: '/v1/environments/{environment_id}',
-                attributes: ['anthropic.environment.id' => $environmentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.retrieve',
+                    route: '/v1/environments/{environment_id}',
+                    attributes: ['anthropic.environment.id' => $environmentID],
+                ),
+            ),
             convert: BetaEnvironment::class,
         );
     }
@@ -186,7 +203,8 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -194,21 +212,30 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             method: 'post',
             path: ['v1/environments/%1$s', $environmentID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.update',
-                route: '/v1/environments/{environment_id}',
-                attributes: ['anthropic.environment.id' => $environmentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.update',
+                    route: '/v1/environments/{environment_id}',
+                    attributes: ['anthropic.environment.id' => $environmentID],
+                ),
+            ),
             convert: BetaEnvironment::class,
         );
     }
@@ -257,17 +284,24 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.list',
-                route: '/v1/environments',
-                query: ['include_archived', 'limit', 'page'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.list',
+                    route: '/v1/environments',
+                    query: ['include_archived', 'limit', 'page'],
+                ),
+            ),
             convert: BetaEnvironment::class,
             page: PageCursor::class,
         );
@@ -307,17 +341,24 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.delete',
-                route: '/v1/environments/{environment_id}',
-                attributes: ['anthropic.environment.id' => $environmentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.delete',
+                    route: '/v1/environments/{environment_id}',
+                    attributes: ['anthropic.environment.id' => $environmentID],
+                ),
+            ),
             convert: BetaEnvironmentDeleteResponse::class,
         );
     }
@@ -356,17 +397,24 @@ final class EnvironmentsRawService implements EnvironmentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.archive',
-                route: '/v1/environments/{environment_id}/archive',
-                attributes: ['anthropic.environment.id' => $environmentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.archive',
+                    route: '/v1/environments/{environment_id}/archive',
+                    attributes: ['anthropic.environment.id' => $environmentID],
+                ),
+            ),
             convert: BetaEnvironment::class,
         );
     }

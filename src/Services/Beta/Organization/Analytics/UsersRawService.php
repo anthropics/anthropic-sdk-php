@@ -78,24 +78,24 @@ final class UsersRawService implements UsersRawContract
                     'startingDate' => 'starting_date',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.analytics.users.list',
-                route: '/v1/organizations/analytics/users',
-                query: [
-                    'date',
-                    'ending_date',
-                    'filter',
-                    'group_by',
-                    'limit',
-                    'order',
-                    'order_by',
-                    'page',
-                    'starting_date',
-                ],
-                contentQuery: ['page'],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.analytics.users.list',
+                    route: '/v1/organizations/analytics/users',
+                    query: [
+                        'date',
+                        'ending_date',
+                        'filter',
+                        'group_by',
+                        'limit',
+                        'order',
+                        'order_by',
+                        'page',
+                        'starting_date',
+                    ],
+                    contentQuery: ['page'],
+                ),
+            ),
             convert: AnalyticsUserActivity::class,
             page: PageCursor::class,
         );

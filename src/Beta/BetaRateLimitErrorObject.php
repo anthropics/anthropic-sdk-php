@@ -93,5 +93,5 @@ class BetaRateLimitErrorObject implements BaseModel
 
 class_alias(
     BetaRateLimitErrorObject::class,
-    'Anthropic\Beta\BetaRateLimitError'
+    'Anthropic\Beta\BetaRateLimitError',
 );

@@ -58,7 +58,9 @@ class ManagedAgentsRepositoryNotFoundErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsRepositoryNotFoundErrorObject::with(
-     *   message: ..., repositoryURL: ..., retryStatus: ...
+     *   message: ...,
+     *   repositoryURL: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

@@ -52,7 +52,7 @@ final class ComplianceSettingsService implements ComplianceSettingsContract
      */
     public function retrieve(
         ?array $betas = null,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): ComplianceSettings {
         $params = Util::removeNulls(['betas' => $betas]);
 

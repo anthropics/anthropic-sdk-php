@@ -71,7 +71,9 @@ final class TargetsRawService implements TargetsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/claude_tag/bundles/%1$s/targets', $bundleID],
+            path: [
+                'v1/organizations/claude_tag/bundles/%1$s/targets', $bundleID,
+            ],
             headers: Util::array_transform_keys(
                 array_diff_key($parsed, array_flip(['target'])),
                 ['betas' => 'anthropic-beta'],
@@ -84,13 +86,16 @@ final class TargetsRawService implements TargetsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.bundles.targets.create',
-                route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets',
-                attributes: [
-                    'anthropic.organization.claude_tag.bundle.id' => $bundleID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.bundles.targets.create',
+                    route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets',
+                    attributes: [
+                        'anthropic.organization.claude_tag.bundle.id' => $bundleID,
+                    ],
+                    createdId: 'anthropic.organization.claude_tag.bundle.target.id',
+                ),
+            ),
             convert: BetaClaudeTagBundleTarget::class,
         );
     }
@@ -136,7 +141,7 @@ final class TargetsRawService implements TargetsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -145,14 +150,16 @@ final class TargetsRawService implements TargetsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.bundles.targets.retrieve',
-                route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets/{target_id}',
-                attributes: [
-                    'anthropic.organization.claude_tag.bundle.id' => $bundleID,
-                    'anthropic.organization.claude_tag.bundle.target.id' => $targetID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.bundles.targets.retrieve',
+                    route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets/{target_id}',
+                    attributes: [
+                        'anthropic.organization.claude_tag.bundle.id' => $bundleID,
+                        'anthropic.organization.claude_tag.bundle.target.id' => $targetID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagBundleTarget::class,
         );
     }
@@ -195,11 +202,13 @@ final class TargetsRawService implements TargetsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/claude_tag/bundles/%1$s/targets', $bundleID],
+            path: [
+                'v1/organizations/claude_tag/bundles/%1$s/targets', $bundleID,
+            ],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -208,14 +217,16 @@ final class TargetsRawService implements TargetsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.bundles.targets.list',
-                route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets',
-                query: ['limit', 'page'],
-                attributes: [
-                    'anthropic.organization.claude_tag.bundle.id' => $bundleID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.bundles.targets.list',
+                    route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets',
+                    query: ['limit', 'page'],
+                    attributes: [
+                        'anthropic.organization.claude_tag.bundle.id' => $bundleID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagBundleTarget::class,
             page: PageCursor::class,
         );
@@ -262,7 +273,7 @@ final class TargetsRawService implements TargetsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -271,14 +282,16 @@ final class TargetsRawService implements TargetsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.bundles.targets.delete',
-                route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets/{target_id}',
-                attributes: [
-                    'anthropic.organization.claude_tag.bundle.id' => $bundleID,
-                    'anthropic.organization.claude_tag.bundle.target.id' => $targetID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.bundles.targets.delete',
+                    route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets/{target_id}',
+                    attributes: [
+                        'anthropic.organization.claude_tag.bundle.id' => $bundleID,
+                        'anthropic.organization.claude_tag.bundle.target.id' => $targetID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagDeletedBundleTarget::class,
         );
     }

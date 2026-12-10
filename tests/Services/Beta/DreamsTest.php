@@ -64,7 +64,7 @@ final class DreamsTest extends TestCase
     {
         $result = $this->client->beta->dreams->retrieve(
             'dream_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -92,7 +92,7 @@ final class DreamsTest extends TestCase
     {
         $result = $this->client->beta->dreams->archive(
             'dream_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -104,7 +104,7 @@ final class DreamsTest extends TestCase
     {
         $result = $this->client->beta->dreams->cancel(
             'dream_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

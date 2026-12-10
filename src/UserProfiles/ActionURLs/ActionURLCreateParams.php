@@ -72,7 +72,7 @@ final class ActionURLCreateParams implements BaseModel
      */
     public static function with(
         UserProfileEnrollEndUserAction|array $action,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

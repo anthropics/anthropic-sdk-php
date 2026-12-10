@@ -61,7 +61,7 @@ interface InvitesRawContract
      */
     public function retrieve(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
@@ -92,6 +92,6 @@ interface InvitesRawContract
      */
     public function delete(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }

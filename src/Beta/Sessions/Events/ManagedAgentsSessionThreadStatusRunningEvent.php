@@ -59,7 +59,10 @@ final class ManagedAgentsSessionThreadStatusRunningEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsSessionThreadStatusRunningEvent::with(
-     *   id: ..., agentName: ..., processedAt: ..., sessionThreadID: ...
+     *   id: ...,
+     *   agentName: ...,
+     *   processedAt: ...,
+     *   sessionThreadID: ...,
      * )
      * ```
      *

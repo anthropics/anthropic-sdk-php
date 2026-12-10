@@ -56,7 +56,8 @@ final class AgentsTest extends TestCase
             name: 'My First Agent',
             description: 'A general-purpose starter agent.',
             executionIdentity: [
-                'roleARN' => 'arn:aws:iam::228601553692:role/T', 'type' => 'aws_role',
+                'roleARN' => 'arn:aws:iam::228601553692:role/T',
+                'type' => 'aws_role',
             ],
             mcpServers: [
                 [
@@ -86,7 +87,9 @@ final class AgentsTest extends TestCase
                     ],
                 ],
             ],
-            skills: [['skillID' => 'xlsx', 'type' => 'anthropic', 'version' => '1']],
+            skills: [
+                ['skillID' => 'xlsx', 'type' => 'anthropic', 'version' => '1'],
+            ],
             system: 'You are a general-purpose agent that can research, write code, run commands, and use connected tools to complete the user\'s task end to end.',
             tools: [
                 [
@@ -100,7 +103,8 @@ final class AgentsTest extends TestCase
                         ],
                     ],
                     'defaultConfig' => [
-                        'enabled' => true, 'permissionPolicy' => ['type' => 'always_allow'],
+                        'enabled' => true,
+                        'permissionPolicy' => ['type' => 'always_allow'],
                     ],
                 ],
             ],

@@ -72,7 +72,11 @@ final class InvitesService implements InvitesContract
         RequestOptions|array|null $requestOptions = null,
     ): OrganizationInvite {
         $params = Util::removeNulls(
-            ['email' => $email, 'role' => $role, 'rbacGroupIDs' => $rbacGroupIDs]
+            [
+                'email' => $email,
+                'role' => $role,
+                'rbacGroupIDs' => $rbacGroupIDs,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type
@@ -93,7 +97,7 @@ final class InvitesService implements InvitesContract
      */
     public function retrieve(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): OrganizationInvite {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($inviteID, requestOptions: $requestOptions);
@@ -161,7 +165,7 @@ final class InvitesService implements InvitesContract
      */
     public function delete(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): InviteDeleteResponse {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->delete($inviteID, requestOptions: $requestOptions);

@@ -63,7 +63,9 @@ final class BetaGoogleManagedStorageEnabled implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedStorageEnabled::with(
-     *   buckets: ..., retiredBuckets: ..., status: ...
+     *   buckets: ...,
+     *   retiredBuckets: ...,
+     *   status: ...,
      * )
      * ```
      *
@@ -93,7 +95,7 @@ final class BetaGoogleManagedStorageEnabled implements BaseModel
     public static function with(
         array $buckets,
         array $retiredBuckets,
-        array $status
+        array $status,
     ): self {
         $self = new self;
 

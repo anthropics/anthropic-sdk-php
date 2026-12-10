@@ -52,7 +52,10 @@ final class IncreaseRequestListParams implements BaseModel
      *
      * @var list<value-of<BetaSpendLimitIncreaseRequestStatus>>|null $status
      */
-    #[Optional(list: BetaSpendLimitIncreaseRequestStatus::class, nullable: true)]
+    #[Optional(
+        list: BetaSpendLimitIncreaseRequestStatus::class,
+        nullable: true,
+    )]
     public ?array $status;
 
     public function __construct()

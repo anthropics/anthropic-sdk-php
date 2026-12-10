@@ -68,7 +68,7 @@ final class UserProfileEfsProgram implements BaseModel
      */
     public static function with(
         array $features,
-        UserProfileProgramStatus|string $status
+        UserProfileProgramStatus|string $status,
     ): self {
         $self = new self;
 

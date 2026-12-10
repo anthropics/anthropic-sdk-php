@@ -88,17 +88,25 @@ final class RBACRolesRawService implements RBACRolesRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connectors.rbac_roles.list',
-                route: '/v1/organizations/connectors/{connector_id}/rbac_roles',
-                query: ['limit', 'organization_id', 'page'],
-                attributes: ['anthropic.organization.connector.id' => $connectorID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connectors.rbac_roles.list',
+                    route: '/v1/organizations/connectors/{connector_id}/rbac_roles',
+                    query: ['limit', 'organization_id', 'page'],
+                    attributes: [
+                        'anthropic.organization.connector.id' => $connectorID,
+                    ],
+                ),
+            ),
             convert: BetaConnectorRBACRole::class,
             page: PageCursor::class,
         );

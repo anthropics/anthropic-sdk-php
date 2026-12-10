@@ -60,7 +60,7 @@ final class AnalyticsClaudeTagMetrics implements BaseModel
      */
     public static function with(
         ?int $activeDayCount,
-        ?int $activeMessageCount
+        ?int $activeMessageCount,
     ): self {
         $self = new self;
 

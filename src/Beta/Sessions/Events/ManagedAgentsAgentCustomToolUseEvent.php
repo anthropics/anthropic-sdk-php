@@ -69,7 +69,7 @@ final class ManagedAgentsAgentCustomToolUseEvent implements BaseModel
      */
     #[Optional(
         'evaluated_permission',
-        enum: ManagedAgentsAgentEvaluatedPermission::class
+        enum: ManagedAgentsAgentEvaluatedPermission::class,
     )]
     public ?string $evaluatedPermission;
 
@@ -93,7 +93,10 @@ final class ManagedAgentsAgentCustomToolUseEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsAgentCustomToolUseEvent::with(
-     *   id: ..., input: ..., name: ..., processedAt: ...
+     *   id: ...,
+     *   input: ...,
+     *   name: ...,
+     *   processedAt: ...,
      * )
      * ```
      *

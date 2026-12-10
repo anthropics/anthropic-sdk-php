@@ -39,7 +39,7 @@ interface IPAllowlistContract
      */
     public function retrieve(
         ?array $betas = null,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): IPAllowlist;
 
     /**

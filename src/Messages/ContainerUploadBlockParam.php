@@ -68,7 +68,7 @@ final class ContainerUploadBlockParam implements BaseModel
      */
     public static function with(
         string $fileID,
-        CacheControlEphemeral|array|null $cacheControl = null
+        CacheControlEphemeral|array|null $cacheControl = null,
     ): self {
         $self = new self;
 

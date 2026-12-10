@@ -30,7 +30,7 @@ class TextEditorCodeExecutionToolResultErrorObject implements BaseModel
     /** @var value-of<TextEditorCodeExecutionToolResultErrorCode> $errorCode */
     #[Required(
         'error_code',
-        enum: TextEditorCodeExecutionToolResultErrorCode::class
+        enum: TextEditorCodeExecutionToolResultErrorCode::class,
     )]
     public string $errorCode;
 
@@ -43,7 +43,8 @@ class TextEditorCodeExecutionToolResultErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * TextEditorCodeExecutionToolResultErrorObject::with(
-     *   errorCode: ..., errorMessage: ...
+     *   errorCode: ...,
+     *   errorMessage: ...,
      * )
      * ```
      *

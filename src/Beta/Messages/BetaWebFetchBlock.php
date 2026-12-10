@@ -72,7 +72,7 @@ final class BetaWebFetchBlock implements BaseModel
     public static function with(
         BetaDocumentBlock|array $content,
         ?string $retrievedAt,
-        string $url
+        string $url,
     ): self {
         $self = new self;
 

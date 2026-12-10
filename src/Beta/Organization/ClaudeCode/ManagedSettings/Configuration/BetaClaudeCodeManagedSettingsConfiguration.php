@@ -70,7 +70,10 @@ final class BetaClaudeCodeManagedSettingsConfiguration implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaClaudeCodeManagedSettingsConfiguration::with(
-     *   mode: ..., modeUpdatedAt: ..., rbacGroupOrder: ..., rbacGroupOrderVersion: ...
+     *   mode: ...,
+     *   modeUpdatedAt: ...,
+     *   rbacGroupOrder: ...,
+     *   rbacGroupOrderVersion: ...,
      * )
      * ```
      *

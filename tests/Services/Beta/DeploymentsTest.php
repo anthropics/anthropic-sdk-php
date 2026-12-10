@@ -35,7 +35,9 @@ final class DeploymentsTest extends TestCase
     public function testCreate(): void
     {
         $result = $this->client->beta->deployments->create(
-            agent: ['id' => 'agent_011CZkYpogX7uDKUyvBTophP', 'type' => 'agent'],
+            agent: [
+                'id' => 'agent_011CZkYpogX7uDKUyvBTophP', 'type' => 'agent',
+            ],
             environmentID: 'env_011CZkZ9X2dpNyB7HsEFoRfW',
             initialEvents: [
                 [
@@ -80,7 +82,9 @@ final class DeploymentsTest extends TestCase
             name: 'Daily order report',
             asyncTools: ['type' => 'enabled'],
             budget: [
-                'maxListCost' => ['amount' => '2500', 'currency' => BetaCurrency::USD],
+                'maxListCost' => [
+                    'amount' => '2500', 'currency' => BetaCurrency::USD,
+                ],
                 'type' => 'limit',
             ],
             description: 'description',

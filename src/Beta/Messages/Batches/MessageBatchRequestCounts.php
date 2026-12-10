@@ -62,7 +62,11 @@ final class MessageBatchRequestCounts implements BaseModel
      * To enforce required parameters use
      * ```
      * MessageBatchRequestCounts::with(
-     *   canceled: ..., errored: ..., expired: ..., processing: ..., succeeded: ...
+     *   canceled: ...,
+     *   errored: ...,
+     *   expired: ...,
+     *   processing: ...,
+     *   succeeded: ...,
      * )
      * ```
      *

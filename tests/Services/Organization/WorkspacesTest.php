@@ -62,7 +62,9 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->organization->workspaces->retrieve('workspace_id');
+        $result = $this->client->organization->workspaces->retrieve(
+            'workspace_id'
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(Workspace::class, $result);
@@ -71,7 +73,9 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testUpdate(): void
     {
-        $result = $this->client->organization->workspaces->update('workspace_id');
+        $result = $this->client->organization->workspaces->update(
+            'workspace_id'
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(Workspace::class, $result);
@@ -94,7 +98,9 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testArchive(): void
     {
-        $result = $this->client->organization->workspaces->archive('workspace_id');
+        $result = $this->client->organization->workspaces->archive(
+            'workspace_id'
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(Workspace::class, $result);

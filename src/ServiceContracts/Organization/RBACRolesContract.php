@@ -30,7 +30,7 @@ interface RBACRolesContract
      */
     public function retrieve(
         string $rbacRoleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): RBACRole;
 
     /**

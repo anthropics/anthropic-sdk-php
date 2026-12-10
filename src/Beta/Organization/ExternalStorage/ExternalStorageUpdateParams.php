@@ -67,8 +67,10 @@ final class ExternalStorageUpdateParams implements BaseModel
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
      */
-    public static function with(?string $displayName, ?array $betas = null): self
-    {
+    public static function with(
+        ?string $displayName,
+        ?array $betas = null,
+    ): self {
         $self = new self;
 
         $self['displayName'] = $displayName;

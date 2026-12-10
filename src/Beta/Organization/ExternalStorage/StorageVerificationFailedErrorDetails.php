@@ -27,7 +27,10 @@ final class StorageVerificationFailedErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'storage_verification_failed' $errorCode */
-    #[Required('error_code', type: new ConstantOf('storage_verification_failed'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('storage_verification_failed'),
+    )]
     public string $errorCode = 'storage_verification_failed';
 
     /**
@@ -72,7 +75,7 @@ final class StorageVerificationFailedErrorDetails implements BaseModel
      */
     public static function with(
         array $failedChecks,
-        ?string $field = null
+        ?string $field = null,
     ): self {
         $self = new self;
 

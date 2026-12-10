@@ -33,7 +33,7 @@ interface APIKeysRawContract
      */
     public function retrieve(
         string $apiKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**

@@ -93,5 +93,5 @@ class BetaDreamErrorObject implements BaseModel
 
 class_alias(
     BetaDreamErrorObject::class,
-    'Anthropic\Beta\Dreams\BetaDreamError'
+    'Anthropic\Beta\Dreams\BetaDreamError',
 );

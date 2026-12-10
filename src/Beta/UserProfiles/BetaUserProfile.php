@@ -77,7 +77,7 @@ final class BetaUserProfile implements BaseModel
      */
     #[Required(
         'enforcement_actions',
-        list: BetaUserProfileEnforcementAction::class
+        list: BetaUserProfileEnforcementAction::class,
     )]
     public array $enforcementActions;
 
@@ -88,7 +88,7 @@ final class BetaUserProfile implements BaseModel
      */
     #[Required(
         'enforcement_status',
-        enum: BetaUserProfileEnforcementStatus::class
+        enum: BetaUserProfileEnforcementStatus::class,
     )]
     public string $enforcementStatus;
 
@@ -119,7 +119,7 @@ final class BetaUserProfile implements BaseModel
      */
     #[Required(
         'policy_attestations',
-        map: BetaUserProfilePolicyAttestation::class
+        map: BetaUserProfilePolicyAttestation::class,
     )]
     public array $policyAttestations;
 

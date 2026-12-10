@@ -74,11 +74,12 @@ final class RepositoriesRawService implements RepositoriesRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/claude_tag/bundles/%1$s/repositories', $bundleID,
+                'v1/organizations/claude_tag/bundles/%1$s/repositories',
+                $bundleID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -87,13 +88,15 @@ final class RepositoriesRawService implements RepositoriesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.bundles.repositories.retrieve',
-                route: '/v1/organizations/claude_tag/bundles/{bundle_id}/repositories',
-                attributes: [
-                    'anthropic.organization.claude_tag.bundle.id' => $bundleID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.bundles.repositories.retrieve',
+                    route: '/v1/organizations/claude_tag/bundles/{bundle_id}/repositories',
+                    attributes: [
+                        'anthropic.organization.claude_tag.bundle.id' => $bundleID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagBundleRepositories::class,
         );
     }
@@ -143,15 +146,19 @@ final class RepositoriesRawService implements RepositoriesRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/claude_tag/bundles/%1$s/repositories', $bundleID,
+                'v1/organizations/claude_tag/bundles/%1$s/repositories',
+                $bundleID,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -160,13 +167,15 @@ final class RepositoriesRawService implements RepositoriesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.bundles.repositories.update',
-                route: '/v1/organizations/claude_tag/bundles/{bundle_id}/repositories',
-                attributes: [
-                    'anthropic.organization.claude_tag.bundle.id' => $bundleID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.bundles.repositories.update',
+                    route: '/v1/organizations/claude_tag/bundles/{bundle_id}/repositories',
+                    attributes: [
+                        'anthropic.organization.claude_tag.bundle.id' => $bundleID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagBundleRepositories::class,
         );
     }

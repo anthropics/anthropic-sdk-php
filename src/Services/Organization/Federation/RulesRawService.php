@@ -86,11 +86,13 @@ final class RulesRawService implements RulesRawContract
             method: 'post',
             path: 'v1/organizations/federation_rules',
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.create',
-                route: '/v1/organizations/federation_rules',
-                createdId: 'anthropic.organization.federation_rule.id',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.create',
+                    route: '/v1/organizations/federation_rules',
+                    createdId: 'anthropic.organization.federation_rule.id',
+                ),
+            ),
             convert: FederationRule::class,
         );
     }
@@ -111,19 +113,21 @@ final class RulesRawService implements RulesRawContract
      */
     public function retrieve(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/federation_rules/%1$s', $federationRuleID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.retrieve',
-                route: '/v1/organizations/federation_rules/{federation_rule_id}',
-                attributes: [
-                    'anthropic.organization.federation_rule.id' => $federationRuleID,
-                ],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.retrieve',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: FederationRule::class,
         );
     }
@@ -184,13 +188,15 @@ final class RulesRawService implements RulesRawContract
             method: 'post',
             path: ['v1/organizations/federation_rules/%1$s', $federationRuleID],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.update',
-                route: '/v1/organizations/federation_rules/{federation_rule_id}',
-                attributes: [
-                    'anthropic.organization.federation_rule.id' => $federationRuleID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.update',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: FederationRule::class,
         );
     }
@@ -232,13 +238,18 @@ final class RulesRawService implements RulesRawContract
             path: 'v1/organizations/federation_rules',
             query: Util::array_transform_keys(
                 $parsed,
-                ['includeArchived' => 'include_archived', 'issuerID' => 'issuer_id'],
+                [
+                    'includeArchived' => 'include_archived',
+                    'issuerID' => 'issuer_id',
+                ],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.list',
-                route: '/v1/organizations/federation_rules',
-                query: ['include_archived', 'issuer_id', 'limit', 'page'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.list',
+                    route: '/v1/organizations/federation_rules',
+                    query: ['include_archived', 'issuer_id', 'limit', 'page'],
+                ),
+            ),
             convert: FederationRule::class,
             page: PageCursor::class,
         );
@@ -269,21 +280,24 @@ final class RulesRawService implements RulesRawContract
      */
     public function archive(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/federation_rules/%1$s/archive', $federationRuleID,
+                'v1/organizations/federation_rules/%1$s/archive',
+                $federationRuleID,
             ],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.archive',
-                route: '/v1/organizations/federation_rules/{federation_rule_id}/archive',
-                attributes: [
-                    'anthropic.organization.federation_rule.id' => $federationRuleID,
-                ],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.archive',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}/archive',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: FederationRule::class,
         );
     }

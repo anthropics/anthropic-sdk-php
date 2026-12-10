@@ -68,7 +68,7 @@ final class BetaUserProfileEfsProgram implements BaseModel
      */
     public static function with(
         array $features,
-        BetaUserProfileProgramStatus|string $status
+        BetaUserProfileProgramStatus|string $status,
     ): self {
         $self = new self;
 

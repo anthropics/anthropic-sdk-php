@@ -42,7 +42,7 @@ final class BetaManagedAgentsSessionMultiagentSubagentsEnabled implements BaseMo
      */
     #[Required(
         'inline_agents',
-        union: BetaManagedAgentsMultiagentInlineAgents::class
+        union: BetaManagedAgentsMultiagentInlineAgents::class,
     )]
     public BetaManagedAgentsMultiagentInlineAgentsEnabled|BetaManagedAgentsMultiagentInlineAgentsDisabled $inlineAgents;
 
@@ -53,7 +53,7 @@ final class BetaManagedAgentsSessionMultiagentSubagentsEnabled implements BaseMo
      */
     #[Required(
         'predefined_agents',
-        list: BetaManagedAgentsSessionThreadAgent::class
+        list: BetaManagedAgentsSessionThreadAgent::class,
     )]
     public array $predefinedAgents;
 
@@ -63,7 +63,8 @@ final class BetaManagedAgentsSessionMultiagentSubagentsEnabled implements BaseMo
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsSessionMultiagentSubagentsEnabled::with(
-     *   inlineAgents: ..., predefinedAgents: ...
+     *   inlineAgents: ...,
+     *   predefinedAgents: ...,
      * )
      * ```
      *

@@ -54,7 +54,10 @@ final class BetaWorkspaceRateLimitValue implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaWorkspaceRateLimitValue::with(
-     *   orgLimit: ..., source: ..., type: ..., value: ...
+     *   orgLimit: ...,
+     *   source: ...,
+     *   type: ...,
+     *   value: ...,
      * )
      * ```
      *

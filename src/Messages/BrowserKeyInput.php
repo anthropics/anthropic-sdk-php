@@ -68,7 +68,7 @@ final class BrowserKeyInput implements BaseModel
     public static function with(
         string $text,
         ?int $repeat = null,
-        ?string $tabID = null
+        ?string $tabID = null,
     ): self {
         $self = new self;
 

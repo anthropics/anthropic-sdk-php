@@ -80,20 +80,27 @@ final class WorkRawService implements WorkRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.work.retrieve',
-                route: '/v1/environments/{environment_id}/work/{work_id}',
-                attributes: [
-                    'anthropic.environment.id' => $environmentID,
-                    'anthropic.environment.work.id' => $workID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.work.retrieve',
+                    route: '/v1/environments/{environment_id}/work/{work_id}',
+                    attributes: [
+                        'anthropic.environment.id' => $environmentID,
+                        'anthropic.environment.work.id' => $workID,
+                    ],
+                ),
+            ),
             convert: SelfHostedWork::class,
         );
     }
@@ -133,7 +140,8 @@ final class WorkRawService implements WorkRawContract
         $environmentID = $parsed['environmentID'];
         unset($parsed['environmentID']);
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -141,7 +149,10 @@ final class WorkRawService implements WorkRawContract
             method: 'post',
             path: ['v1/environments/%1$s/work/%2$s', $environmentID, $workID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
@@ -149,16 +160,22 @@ final class WorkRawService implements WorkRawContract
                 array_flip(['environmentID']),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.work.update',
-                route: '/v1/environments/{environment_id}/work/{work_id}',
-                attributes: [
-                    'anthropic.environment.id' => $environmentID,
-                    'anthropic.environment.work.id' => $workID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.work.update',
+                    route: '/v1/environments/{environment_id}/work/{work_id}',
+                    attributes: [
+                        'anthropic.environment.id' => $environmentID,
+                        'anthropic.environment.work.id' => $workID,
+                    ],
+                ),
+            ),
             convert: SelfHostedWork::class,
         );
     }
@@ -203,17 +220,23 @@ final class WorkRawService implements WorkRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.work.list',
-                route: '/v1/environments/{environment_id}/work',
-                query: ['limit', 'page'],
-                attributes: ['anthropic.environment.id' => $environmentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.work.list',
+                    route: '/v1/environments/{environment_id}/work',
+                    query: ['limit', 'page'],
+                    attributes: ['anthropic.environment.id' => $environmentID],
+                ),
+            ),
             convert: SelfHostedWork::class,
             page: PageCursor::class,
         );
@@ -252,22 +275,30 @@ final class WorkRawService implements WorkRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/environments/%1$s/work/%2$s/ack', $environmentID, $workID],
+            path: [
+                'v1/environments/%1$s/work/%2$s/ack', $environmentID, $workID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.work.ack',
-                route: '/v1/environments/{environment_id}/work/{work_id}/ack',
-                attributes: [
-                    'anthropic.environment.id' => $environmentID,
-                    'anthropic.environment.work.id' => $workID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.work.ack',
+                    route: '/v1/environments/{environment_id}/work/{work_id}/ack',
+                    attributes: [
+                        'anthropic.environment.id' => $environmentID,
+                        'anthropic.environment.work.id' => $workID,
+                    ],
+                ),
+            ),
             convert: SelfHostedWork::class,
         );
     }
@@ -304,7 +335,9 @@ final class WorkRawService implements WorkRawContract
         );
         $environmentID = $parsed['environmentID'];
         unset($parsed['environmentID']);
-        $query_params = array_flip(['desiredTTLSeconds', 'expectedLastHeartbeat']);
+        $query_params = array_flip(
+            ['desiredTTLSeconds', 'expectedLastHeartbeat']
+        );
 
         /** @var array<string,string> */
         $header_params = array_diff_key($parsed, $query_params);
@@ -313,7 +346,9 @@ final class WorkRawService implements WorkRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/environments/%1$s/work/%2$s/heartbeat', $environmentID, $workID,
+                'v1/environments/%1$s/work/%2$s/heartbeat',
+                $environmentID,
+                $workID,
             ],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
@@ -324,20 +359,26 @@ final class WorkRawService implements WorkRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.work.heartbeat',
-                route: '/v1/environments/{environment_id}/work/{work_id}/heartbeat',
-                query: ['desired_ttl_seconds', 'expected_last_heartbeat'],
-                attributes: [
-                    'anthropic.environment.id' => $environmentID,
-                    'anthropic.environment.work.id' => $workID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.work.heartbeat',
+                    route: '/v1/environments/{environment_id}/work/{work_id}/heartbeat',
+                    query: ['desired_ttl_seconds', 'expected_last_heartbeat'],
+                    attributes: [
+                        'anthropic.environment.id' => $environmentID,
+                        'anthropic.environment.work.id' => $workID,
+                    ],
+                ),
+            ),
             convert: SelfHostedWorkHeartbeatResponse::class,
         );
     }
@@ -395,14 +436,20 @@ final class WorkRawService implements WorkRawContract
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.work.poll',
-                route: '/v1/environments/{environment_id}/work/poll',
-                query: ['block_ms', 'reclaim_older_than_ms'],
-                attributes: ['anthropic.environment.id' => $environmentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.work.poll',
+                    route: '/v1/environments/{environment_id}/work/poll',
+                    query: ['block_ms', 'reclaim_older_than_ms'],
+                    attributes: ['anthropic.environment.id' => $environmentID],
+                ),
+            ),
             convert: SelfHostedWork::class,
         );
     }
@@ -441,17 +488,24 @@ final class WorkRawService implements WorkRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.work.stats',
-                route: '/v1/environments/{environment_id}/work/stats',
-                attributes: ['anthropic.environment.id' => $environmentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.work.stats',
+                    route: '/v1/environments/{environment_id}/work/stats',
+                    attributes: ['anthropic.environment.id' => $environmentID],
+                ),
+            ),
             convert: SelfHostedWorkQueueStats::class,
         );
     }
@@ -488,15 +542,21 @@ final class WorkRawService implements WorkRawContract
         $environmentID = $parsed['environmentID'];
         unset($parsed['environmentID']);
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/environments/%1$s/work/%2$s/stop', $environmentID, $workID],
+            path: [
+                'v1/environments/%1$s/work/%2$s/stop', $environmentID, $workID,
+            ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
@@ -504,16 +564,22 @@ final class WorkRawService implements WorkRawContract
                 array_flip(['environmentID']),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.environments.work.stop',
-                route: '/v1/environments/{environment_id}/work/{work_id}/stop',
-                attributes: [
-                    'anthropic.environment.id' => $environmentID,
-                    'anthropic.environment.work.id' => $workID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.environments.work.stop',
+                    route: '/v1/environments/{environment_id}/work/{work_id}/stop',
+                    attributes: [
+                        'anthropic.environment.id' => $environmentID,
+                        'anthropic.environment.work.id' => $workID,
+                    ],
+                ),
+            ),
             convert: SelfHostedWork::class,
         );
     }

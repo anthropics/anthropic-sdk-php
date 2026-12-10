@@ -81,23 +81,32 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
             method: 'post',
             path: 'v1/agents',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.create',
-                route: '/v1/agents',
-                createdId: 'gen_ai.agent.id',
-            )),
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.create',
+                    route: '/v1/agents',
+                    createdId: 'gen_ai.agent.id',
+                ),
+            ),
             convert: ManagedAgentsBedrockAgent::class,
         );
     }
@@ -138,19 +147,25 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.retrieve',
-                route: '/v1/agents/{agent_id}',
-                query: ['version'],
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.retrieve',
+                    route: '/v1/agents/{agent_id}',
+                    query: ['version'],
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: ManagedAgentsBedrockAgent::class,
         );
     }
@@ -196,23 +211,32 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
             method: 'post',
             path: ['v1/agents/%1$s', $agentID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.update',
-                route: '/v1/agents/{agent_id}',
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.update',
+                    route: '/v1/agents/{agent_id}',
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: ManagedAgentsBedrockAgent::class,
         );
     }
@@ -265,24 +289,30 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.list',
-                route: '/v1/agents',
-                query: [
-                    'created_at[gte]',
-                    'created_at[lte]',
-                    'include_archived',
-                    'limit',
-                    'page',
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.list',
+                    route: '/v1/agents',
+                    query: [
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'include_archived',
+                        'limit',
+                        'page',
+                    ],
+                ),
+            ),
             convert: ManagedAgentsBedrockAgentListItem::class,
             page: PageCursor::class,
         );
@@ -319,18 +349,24 @@ final class BedrockAgentsRawService implements BedrockAgentsRawContract
             path: ['v1/agents/%1$s/archive', $agentID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.agents.archive',
-                route: '/v1/agents/{agent_id}/archive',
-                attributes: ['gen_ai.agent.id' => $agentID],
-            )),
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.agents.archive',
+                    route: '/v1/agents/{agent_id}/archive',
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
+            ),
             convert: ManagedAgentsBedrockAgent::class,
         );
     }

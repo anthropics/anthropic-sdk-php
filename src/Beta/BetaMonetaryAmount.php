@@ -62,7 +62,7 @@ final class BetaMonetaryAmount implements BaseModel
      */
     public static function with(
         string $amount,
-        BetaCurrency|string $currency
+        BetaCurrency|string $currency,
     ): self {
         $self = new self;
 

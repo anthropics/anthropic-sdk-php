@@ -56,7 +56,9 @@ final class EventsTest extends TestCase
             'sesn_011CZkZAtmR3yMPDzynEDxu7',
             events: [
                 [
-                    'content' => [['text' => 'Summarize claim 2291.', 'type' => 'text']],
+                    'content' => [
+                        ['text' => 'Summarize claim 2291.', 'type' => 'text'],
+                    ],
                     'type' => 'user.message',
                 ],
             ],
@@ -68,7 +70,7 @@ final class EventsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsSendBedrockSessionEvents::class,
-            $result
+            $result,
         );
     }
 
@@ -79,7 +81,9 @@ final class EventsTest extends TestCase
             'sesn_011CZkZAtmR3yMPDzynEDxu7',
             events: [
                 [
-                    'content' => [['text' => 'Summarize claim 2291.', 'type' => 'text']],
+                    'content' => [
+                        ['text' => 'Summarize claim 2291.', 'type' => 'text'],
+                    ],
                     'type' => 'user.message',
                 ],
             ],
@@ -92,7 +96,7 @@ final class EventsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsSendBedrockSessionEvents::class,
-            $result
+            $result,
         );
     }
 }

@@ -50,12 +50,18 @@ final class BetaClaudeTagBundleTargetCreate implements ConverterSource
     ): BetaClaudeTagSlackChannelBundleTargetCreate|BetaClaudeTagSlackWorkspaceBundleTargetCreate {
         return match ($type) {
             Type::SLACK_CHANNEL, 'slack_channel' => BetaClaudeTagSlackChannelBundleTargetCreate::with(
-                slackChannelID: $slackChannelID ?? throw new \ArgumentCountError('$slackChannelID is required'),
+                slackChannelID: $slackChannelID ?? throw new \ArgumentCountError(
+                    '$slackChannelID is required'
+                ),
             ),
             Type::SLACK_WORKSPACE, 'slack_workspace' => BetaClaudeTagSlackWorkspaceBundleTargetCreate::with(
-                slackWorkspaceID: $slackWorkspaceID ?? throw new \ArgumentCountError('$slackWorkspaceID is required'),
+                slackWorkspaceID: $slackWorkspaceID ?? throw new \ArgumentCountError(
+                    '$slackWorkspaceID is required'
+                ),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

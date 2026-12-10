@@ -40,7 +40,9 @@ final class FileNotDownloadableException extends BadRequestException
         );
 
         if (!$details instanceof FileNotDownloadableErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

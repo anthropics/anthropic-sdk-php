@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Core;
 
 use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -426,8 +427,8 @@ final class Util
                     $chunk .= $stream->read($buffered);
                 }
             } catch (\RuntimeException $e) {
-                // A stream that cannot be read is a connection that dropped. The error needs the request.
-                throw is_null($req) ? $e : new APIConnectionException($req, previous: $e, message: 'Connection dropped while reading the response');
+                // A stream that cannot be read is a connection that dropped or timed out. The error needs the request.
+                throw is_null($req) ? $e : DiscoveredHttpClient::readError($stream, $req, $e);
             }
             $read += strlen($chunk);
 
@@ -615,7 +616,23 @@ final class Util
 
     public static function decodeJson(string $json): mixed
     {
-        return json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
+        // The fallback reports invalid JSON, and reads keys that start with a NUL byte, which PHP objects can't hold.
+        return self::keepObjects(json_decode($json)) ?? json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public static function keepObjects(mixed $value): mixed
+    {
+        if (!is_array($value) && !$value instanceof \stdClass) {
+            return $value;
+        }
+        $array = array_map(self::keepObjects(...), array: (array) $value);
+
+        return is_object($value) && array_is_list($array) ? new JsonObject($array) : $array;
+    }
+
+    public static function plainArrays(mixed $value): mixed
+    {
+        return is_array($value) || $value instanceof JsonObject ? array_map(self::plainArrays(...), array: (array) $value) : $value;
     }
 
     public static function decodeContent(
@@ -740,7 +757,7 @@ final class Util
         try {
             return $stream->getContents();
         } catch (\RuntimeException $e) {
-            throw is_null($req) ? $e : new APIConnectionException($req, previous: $e, message: 'Connection dropped while reading the response');
+            throw is_null($req) ? $e : DiscoveredHttpClient::readError($stream, $req, $e);
         }
     }
 

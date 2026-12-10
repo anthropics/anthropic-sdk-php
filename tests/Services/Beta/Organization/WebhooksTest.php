@@ -116,7 +116,10 @@ final class WebhooksTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(DeletedOrganizationWebhookEndpoint::class, $result);
+        $this->assertInstanceOf(
+            DeletedOrganizationWebhookEndpoint::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -136,7 +139,7 @@ final class WebhooksTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             OrganizationWebhookEndpointSigningSecret::class,
-            $result
+            $result,
         );
     }
 }

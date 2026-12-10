@@ -76,17 +76,25 @@ final class ConnectorsRawService implements ConnectorsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connectors.retrieve',
-                route: '/v1/organizations/connectors/{connector_id}',
-                query: ['organization_id'],
-                attributes: ['anthropic.organization.connector.id' => $connectorID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connectors.retrieve',
+                    route: '/v1/organizations/connectors/{connector_id}',
+                    query: ['organization_id'],
+                    attributes: [
+                        'anthropic.organization.connector.id' => $connectorID,
+                    ],
+                ),
+            ),
             convert: Connector::class,
         );
     }
@@ -171,27 +179,33 @@ final class ConnectorsRawService implements ConnectorsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-connectors-2026-09-16']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.connectors.list',
-                route: '/v1/organizations/connectors',
-                query: [
-                    'created_at[gt]',
-                    'created_at[gte]',
-                    'created_at[lt]',
-                    'created_at[lte]',
-                    'directory_connector_ids',
-                    'enabled',
-                    'installation_source',
-                    'limit',
-                    'organization_id',
-                    'page',
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-connectors-2026-09-16',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.connectors.list',
+                    route: '/v1/organizations/connectors',
+                    query: [
+                        'created_at[gt]',
+                        'created_at[gte]',
+                        'created_at[lt]',
+                        'created_at[lte]',
+                        'directory_connector_ids',
+                        'enabled',
+                        'installation_source',
+                        'limit',
+                        'organization_id',
+                        'page',
+                    ],
+                ),
+            ),
             convert: Connector::class,
             page: PageCursor::class,
         );

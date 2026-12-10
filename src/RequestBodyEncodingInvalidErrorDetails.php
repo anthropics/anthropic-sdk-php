@@ -24,7 +24,7 @@ final class RequestBodyEncodingInvalidErrorDetails implements BaseModel
     /** @var 'request_body_encoding_invalid' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('request_body_encoding_invalid')
+        type: new ConstantOf('request_body_encoding_invalid'),
     )]
     public string $errorCode = 'request_body_encoding_invalid';
 

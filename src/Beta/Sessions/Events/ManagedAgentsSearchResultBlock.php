@@ -64,7 +64,10 @@ final class ManagedAgentsSearchResultBlock implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsSearchResultBlock::with(
-     *   citations: ..., content: ..., source: ..., title: ...
+     *   citations: ...,
+     *   content: ...,
+     *   source: ...,
+     *   title: ...,
      * )
      * ```
      *

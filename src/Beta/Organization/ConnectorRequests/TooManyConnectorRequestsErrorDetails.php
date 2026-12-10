@@ -22,7 +22,10 @@ final class TooManyConnectorRequestsErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'too_many_connector_requests' $errorCode */
-    #[Required('error_code', type: new ConstantOf('too_many_connector_requests'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('too_many_connector_requests'),
+    )]
     public string $errorCode = 'too_many_connector_requests';
 
     public function __construct()

@@ -61,7 +61,9 @@ final class BetaManagedAgentsS3AccessDeniedErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsS3AccessDeniedErrorObject::with(
-     *   message: ..., path: ..., retryStatus: ...
+     *   message: ...,
+     *   path: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

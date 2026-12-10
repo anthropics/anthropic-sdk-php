@@ -52,8 +52,10 @@ final class BedrockAgentRetrieveParams implements BaseModel
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
      */
-    public static function with(?int $version = null, ?array $betas = null): self
-    {
+    public static function with(
+        ?int $version = null,
+        ?array $betas = null,
+    ): self {
         $self = new self;
 
         null !== $version && $self['version'] = $version;

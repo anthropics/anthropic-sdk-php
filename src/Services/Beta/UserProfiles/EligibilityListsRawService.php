@@ -63,11 +63,14 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/user_profiles/eligibility_lists/%1$s', $eligibilityListID],
+            path: [
+                'v1/user_profiles/eligibility_lists/%1$s', $eligibilityListID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
@@ -77,13 +80,15 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.eligibility_lists.retrieve',
-                route: '/v1/user_profiles/eligibility_lists/{eligibility_list_id}',
-                attributes: [
-                    'anthropic.user_profile.eligibility_list.id' => $eligibilityListID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.eligibility_lists.retrieve',
+                    route: '/v1/user_profiles/eligibility_lists/{eligibility_list_id}',
+                    attributes: [
+                        'anthropic.user_profile.eligibility_list.id' => $eligibilityListID,
+                    ],
+                ),
+            ),
             convert: EligibilityList::class,
         );
     }
@@ -128,7 +133,8 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
@@ -138,11 +144,13 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.eligibility_lists.list',
-                route: '/v1/user_profiles/eligibility_lists',
-                query: ['limit', 'page', 'policy'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.eligibility_lists.list',
+                    route: '/v1/user_profiles/eligibility_lists',
+                    query: ['limit', 'page', 'policy'],
+                ),
+            ),
             convert: EligibilityList::class,
             page: PageCursor::class,
         );
@@ -181,12 +189,14 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/user_profiles/eligibility_lists/%1$s/content', $eligibilityListID,
+                'v1/user_profiles/eligibility_lists/%1$s/content',
+                $eligibilityListID,
             ],
             headers: Util::array_transform_keys(
                 ['Accept' => 'application/binary', ...$parsed],
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
@@ -196,13 +206,15 @@ final class EligibilityListsRawService implements EligibilityListsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.eligibility_lists.download',
-                route: '/v1/user_profiles/eligibility_lists/{eligibility_list_id}/content',
-                attributes: [
-                    'anthropic.user_profile.eligibility_list.id' => $eligibilityListID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.eligibility_lists.download',
+                    route: '/v1/user_profiles/eligibility_lists/{eligibility_list_id}/content',
+                    attributes: [
+                        'anthropic.user_profile.eligibility_list.id' => $eligibilityListID,
+                    ],
+                ),
+            ),
             convert: 'binary',
         );
     }

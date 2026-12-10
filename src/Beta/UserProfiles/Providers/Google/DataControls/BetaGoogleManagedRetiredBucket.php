@@ -53,7 +53,10 @@ final class BetaGoogleManagedRetiredBucket implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedRetiredBucket::with(
-     *   bucketName: ..., expiresAt: ..., projectNumber: ..., region: ...
+     *   bucketName: ...,
+     *   expiresAt: ...,
+     *   projectNumber: ...,
+     *   region: ...,
      * )
      * ```
      *

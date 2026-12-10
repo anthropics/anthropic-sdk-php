@@ -44,7 +44,9 @@ final class BetaGoogleManagedRetiredKey implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedRetiredKey::with(
-     *   expiresAt: ..., externalKeyID: ..., region: ...
+     *   expiresAt: ...,
+     *   externalKeyID: ...,
+     *   region: ...,
      * )
      * ```
      *
@@ -70,7 +72,7 @@ final class BetaGoogleManagedRetiredKey implements BaseModel
     public static function with(
         \DateTimeInterface $expiresAt,
         string $externalKeyID,
-        string $region
+        string $region,
     ): self {
         $self = new self;
 

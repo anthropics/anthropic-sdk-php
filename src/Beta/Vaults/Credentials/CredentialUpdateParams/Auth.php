@@ -75,7 +75,7 @@ final class Auth implements ConverterSource
             Type::MCP_OAUTH, 'mcp_oauth' => ManagedAgentsMCPOAuthUpdateParams::with(
                 accessToken: $accessToken,
                 expiresAt: $expiresAt,
-                refresh: $refresh
+                refresh: $refresh,
             ),
             Type::STATIC_BEARER, 'static_bearer' => ManagedAgentsStaticBearerUpdateParams::with(
                 token: $token
@@ -85,7 +85,9 @@ final class Auth implements ConverterSource
                 networking: $networking,
                 secretValue: $secretValue,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

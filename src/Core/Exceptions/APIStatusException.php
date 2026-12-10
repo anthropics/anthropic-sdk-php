@@ -24,9 +24,17 @@ use Anthropic\Beta\Environments\BetaEnvironmentUpdateDisabledException;
 use Anthropic\Beta\Environments\BetaInvalidConfigTypeChangeException;
 use Anthropic\Beta\Environments\BetaInvalidMetadataException;
 use Anthropic\Beta\Environments\Work\HeartbeatPreconditionFailedException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyArchivedException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyNotListException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagValueArchivedException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagValueNotOnListException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTooManyListedTagValuesException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTooManyUnlistedTagValuesException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaUnknownTagKeyException;
 use Anthropic\Beta\Organization\BetaApprovalRequiredException;
 use Anthropic\Beta\Organization\BetaAuthorizationCheckUnavailableException;
 use Anthropic\Beta\Organization\BetaHumanReviewNotAvailableException;
+use Anthropic\Beta\Organization\BetaInvalidTagValueException;
 use Anthropic\Beta\Organization\BetaLegalAttestationRequiredException;
 use Anthropic\Beta\Organization\BetaOrganizationNotEligibleException;
 use Anthropic\Beta\Organization\BetaReportPageTooLargeException;
@@ -267,6 +275,7 @@ class APIStatusException extends APIException
         '400 invalid_config_type_change' => BetaInvalidConfigTypeChangeException::class,
         '400 invalid_metadata' => BetaInvalidMetadataException::class,
         '400 invalid_storage_arn' => InvalidStorageARNException::class,
+        '400 invalid_tag_value' => BetaInvalidTagValueException::class,
         '400 invite_already_exists' => InviteAlreadyExistsException::class,
         '400 ip_allowlist_cannot_remove_last_range' => IPAllowlistCannotRemoveLastRangeException::class,
         '400 ip_allowlist_duplicate_range' => IPAllowlistDuplicateRangeException::class,
@@ -314,16 +323,23 @@ class APIStatusException extends APIException
         '400 storage_profile_still_required' => StorageProfileStillRequiredException::class,
         '400 storage_quota_exceeded' => StorageQuotaExceededException::class,
         '400 storage_verification_failed' => StorageVerificationFailedException::class,
+        '400 tag_key_archived' => BetaTagKeyArchivedException::class,
+        '400 tag_key_not_list' => BetaTagKeyNotListException::class,
+        '400 tag_value_archived' => BetaTagValueArchivedException::class,
+        '400 tag_value_not_on_list' => BetaTagValueNotOnListException::class,
         '400 thread_already_continued' => ThreadAlreadyContinuedException::class,
         '400 thread_continue_in_flight' => ThreadContinueInFlightException::class,
         '400 thread_fingerprint_mismatch' => ThreadFingerprintMismatchException::class,
         '400 thread_unsupported_request' => ThreadUnsupportedRequestException::class,
         '400 too_many_connector_requests' => TooManyConnectorRequestsException::class,
         '400 too_many_connectors' => TooManyConnectorsException::class,
+        '400 too_many_listed_tag_values' => BetaTooManyListedTagValuesException::class,
         '400 too_many_report_groups' => BetaTooManyReportGroupsException::class,
+        '400 too_many_unlisted_tag_values' => BetaTooManyUnlistedTagValuesException::class,
         '400 tool_name_conflict' => ToolNameConflictException::class,
         '400 tool_reference_unresolved' => ToolReferenceUnresolvedException::class,
         '400 transcripts_storage_required' => TranscriptsStorageRequiredException::class,
+        '400 unknown_tag_key' => BetaUnknownTagKeyException::class,
         '400 unsupported_charset' => BetaUnsupportedCharsetException::class,
         '400 unsupported_region' => UnsupportedRegionException::class,
         '400 user_profile_cleared' => UserProfileClearedException::class,
@@ -424,7 +440,7 @@ class APIStatusException extends APIException
             ),
             'request_id' => self::firstNonEmptyString(
                 $this->getRequestID(),
-                Util::dig($this->body, 'request_id')
+                Util::dig($this->body, 'request_id'),
             ),
             'path' => $request->getUri()->getPath(),
             'type' => self::firstNonEmptyString(
@@ -482,7 +498,7 @@ class APIStatusException extends APIException
             // @phpstan-ignore return.type
             return Conversion::coerce(
                 'string',
-                value: Util::dig(Util::dig($this->body, 'error'), 'message')
+                value: Util::dig(Util::dig($this->body, 'error'), 'message'),
             );
         } catch (\TypeError) {
             return null;
@@ -547,7 +563,7 @@ class APIStatusException extends APIException
         }
 
         try {
-            return Util::decodeJson($body);
+            return json_decode($body, associative: true, flags: JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
             return '' == $body ? null : $body;
         }

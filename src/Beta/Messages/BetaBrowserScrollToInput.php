@@ -65,7 +65,7 @@ final class BetaBrowserScrollToInput implements BaseModel
      */
     public static function with(
         BetaBrowserRefTarget|array $target,
-        ?string $tabID = null
+        ?string $tabID = null,
     ): self {
         $self = new self;
 

@@ -49,11 +49,11 @@ final class BetaManagedAgentsSessionAsyncToolsParams implements ConverterSource
         Type|string $type
     ): BetaManagedAgentsSessionAsyncToolsEnabledParams|BetaManagedAgentsSessionAsyncToolsDisabledParams {
         return match ($type) {
-            Type::ENABLED, 'enabled' => BetaManagedAgentsSessionAsyncToolsEnabledParams::with(
+            Type::ENABLED, 'enabled' => BetaManagedAgentsSessionAsyncToolsEnabledParams::with(),
+            Type::DISABLED, 'disabled' => BetaManagedAgentsSessionAsyncToolsDisabledParams::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            Type::DISABLED, 'disabled' => BetaManagedAgentsSessionAsyncToolsDisabledParams::with(
-            ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

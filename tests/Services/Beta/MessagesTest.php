@@ -53,20 +53,30 @@ final class MessagesTest extends TestCase
             maxTokens: 1024,
             messages: [['content' => 'Hello, world', 'role' => 'user']],
             model: Model::CLAUDE_OPUS_5_5,
-            billingPolicy: ['type' => 'billing_policy', 'billTo' => BetaBillTo::SELF],
+            billingPolicy: [
+                'type' => 'billing_policy', 'billTo' => BetaBillTo::SELF,
+            ],
             cacheControl: ['type' => 'ephemeral', 'ttl' => '5m'],
-            compaction: ['type' => 'summarize', 'instructions' => 'instructions'],
+            compaction: [
+                'type' => 'summarize', 'instructions' => 'instructions',
+            ],
             container: [
                 'id' => 'id',
                 'skills' => [
-                    ['skillID' => 'pdf', 'type' => 'anthropic', 'version' => 'latest'],
+                    [
+                        'skillID' => 'pdf',
+                        'type' => 'anthropic',
+                        'version' => 'latest',
+                    ],
                 ],
             ],
             contextManagement: [
                 'edits' => [
                     [
                         'type' => 'clear_tool_uses_20250919',
-                        'clearAtLeast' => ['type' => 'input_tokens', 'value' => 0],
+                        'clearAtLeast' => [
+                            'type' => 'input_tokens', 'value' => 0,
+                        ],
                         'clearToolInputs' => true,
                         'excludeTools' => ['string'],
                         'keep' => ['type' => 'tool_uses', 'value' => 0],
@@ -92,10 +102,16 @@ final class MessagesTest extends TestCase
             metadata: ['userID' => '13803d75-b4b5-4c3e-b2a2-6f21399b021b'],
             outputConfig: [
                 'effort' => 'low',
-                'format' => ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
-                'taskBudget' => ['total' => 1024, 'type' => 'tokens', 'remaining' => 0],
+                'format' => [
+                    'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+                ],
+                'taskBudget' => [
+                    'total' => 1024, 'type' => 'tokens', 'remaining' => 0,
+                ],
             ],
-            outputFormat: ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
+            outputFormat: [
+                'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+            ],
             serviceTier: 'auto',
             speed: 'standard',
             stopSequences: ['string'],
@@ -181,14 +197,20 @@ final class MessagesTest extends TestCase
         $result = $this->client->beta->messages->countTokens(
             messages: [['content' => 'Hello, world', 'role' => 'user']],
             model: Model::CLAUDE_OPUS_5_5,
-            billingPolicy: ['type' => 'billing_policy', 'billTo' => BetaBillTo::SELF],
+            billingPolicy: [
+                'type' => 'billing_policy', 'billTo' => BetaBillTo::SELF,
+            ],
             cacheControl: ['type' => 'ephemeral', 'ttl' => '5m'],
-            compaction: ['type' => 'summarize', 'instructions' => 'instructions'],
+            compaction: [
+                'type' => 'summarize', 'instructions' => 'instructions',
+            ],
             contextManagement: [
                 'edits' => [
                     [
                         'type' => 'clear_tool_uses_20250919',
-                        'clearAtLeast' => ['type' => 'input_tokens', 'value' => 0],
+                        'clearAtLeast' => [
+                            'type' => 'input_tokens', 'value' => 0,
+                        ],
                         'clearToolInputs' => true,
                         'excludeTools' => ['string'],
                         'keep' => ['type' => 'tool_uses', 'value' => 0],
@@ -209,10 +231,16 @@ final class MessagesTest extends TestCase
             ],
             outputConfig: [
                 'effort' => 'low',
-                'format' => ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
-                'taskBudget' => ['total' => 1024, 'type' => 'tokens', 'remaining' => 0],
+                'format' => [
+                    'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+                ],
+                'taskBudget' => [
+                    'total' => 1024, 'type' => 'tokens', 'remaining' => 0,
+                ],
             ],
-            outputFormat: ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
+            outputFormat: [
+                'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+            ],
             speed: 'standard',
             system: [
                 [

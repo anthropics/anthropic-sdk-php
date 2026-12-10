@@ -82,31 +82,47 @@ final class BetaManagedAgentsBedrockEventParams implements ConverterSource
         return match ($type) {
             Type::USER_MESSAGE, 'user.message' => BetaManagedAgentsBedrockUserMessageEventParams::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
             ),
             Type::USER_INTERRUPT, 'user.interrupt' => ManagedAgentsUserInterruptEventParams::with(
                 sessionThreadID: $sessionThreadID
             ),
             Type::USER_TOOL_CONFIRMATION, 'user.tool_confirmation' => ManagedAgentsUserToolConfirmationEventParams::with(
-                result: $result ?? throw new \ArgumentCountError('$result is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                result: $result ?? throw new \ArgumentCountError(
+                    '$result is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 denyMessage: $denyMessage,
             ),
             Type::USER_CUSTOM_TOOL_RESULT, 'user.custom_tool_result' => ManagedAgentsUserCustomToolResultEventParams::with(
-                customToolUseID: $customToolUseID ?? throw new \ArgumentCountError('$customToolUseID is required'),
+                customToolUseID: $customToolUseID ?? throw new \ArgumentCountError(
+                    '$customToolUseID is required'
+                ),
                 // @phpstan-ignore argument.type
                 content: $content,
                 isError: $isError,
             ),
             Type::SYSTEM_MESSAGE, 'system.message' => ManagedAgentsSystemMessageEventParams::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
             ),
             Type::USER_MCP_ELICITATION_RESPONSE, 'user.mcp_elicitation_response' => BetaManagedAgentsBedrockUserMCPElicitationResponseEventParams::with(
-                mcpElicitationID: $mcpElicitationID ?? throw new \ArgumentCountError('$mcpElicitationID is required'),
-                response: $response ?? throw new \ArgumentCountError('$response is required'),
+                mcpElicitationID: $mcpElicitationID ?? throw new \ArgumentCountError(
+                    '$mcpElicitationID is required'
+                ),
+                response: $response ?? throw new \ArgumentCountError(
+                    '$response is required'
+                ),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

@@ -40,7 +40,9 @@ final class BetaEnvironmentUpdateDisabledException extends PermissionDeniedExcep
         );
 
         if (!$details instanceof BetaEnvironmentUpdateDisabledErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

@@ -70,7 +70,7 @@ final class ContainerSkill implements BaseModel
     public static function with(
         string $skillID,
         Type|string $type,
-        string $version
+        string $version,
     ): self {
         $self = new self;
 

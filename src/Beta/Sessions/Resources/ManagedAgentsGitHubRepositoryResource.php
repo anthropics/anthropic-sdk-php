@@ -67,7 +67,11 @@ final class ManagedAgentsGitHubRepositoryResource implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsGitHubRepositoryResource::with(
-     *   id: ..., createdAt: ..., mountPath: ..., updatedAt: ..., url: ...
+     *   id: ...,
+     *   createdAt: ...,
+     *   mountPath: ...,
+     *   updatedAt: ...,
+     *   url: ...,
      * )
      * ```
      *

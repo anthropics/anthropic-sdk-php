@@ -66,10 +66,16 @@ final class ConnectorRequestBlocksTest extends TestCase
     #[Test]
     public function testDelete(): void
     {
-        $result = $this->client->beta->organization->connectorRequestBlocks->delete(
-            'directory_connector_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->connectorRequestBlocks
+            ->delete(
+                'directory_connector_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(DeletedConnectorRequestBlock::class, $result);
@@ -78,10 +84,16 @@ final class ConnectorRequestBlocksTest extends TestCase
     #[Test]
     public function testSet(): void
     {
-        $result = $this->client->beta->organization->connectorRequestBlocks->set(
-            'directory_connector_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->connectorRequestBlocks
+            ->set(
+                'directory_connector_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(ConnectorRequestBlock::class, $result);

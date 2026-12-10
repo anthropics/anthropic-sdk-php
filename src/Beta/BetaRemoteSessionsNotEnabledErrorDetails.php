@@ -22,7 +22,10 @@ final class BetaRemoteSessionsNotEnabledErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'remote_sessions_not_enabled' $errorCode */
-    #[Required('error_code', type: new ConstantOf('remote_sessions_not_enabled'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('remote_sessions_not_enabled'),
+    )]
     public string $errorCode = 'remote_sessions_not_enabled';
 
     public function __construct()

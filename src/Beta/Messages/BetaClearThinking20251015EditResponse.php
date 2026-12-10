@@ -47,7 +47,8 @@ final class BetaClearThinking20251015EditResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaClearThinking20251015EditResponse::with(
-     *   clearedInputTokens: ..., clearedThinkingTurns: ...
+     *   clearedInputTokens: ...,
+     *   clearedThinkingTurns: ...,
      * )
      * ```
      *
@@ -71,7 +72,7 @@ final class BetaClearThinking20251015EditResponse implements BaseModel
      */
     public static function with(
         int $clearedInputTokens,
-        int $clearedThinkingTurns
+        int $clearedThinkingTurns,
     ): self {
         $self = new self;
 

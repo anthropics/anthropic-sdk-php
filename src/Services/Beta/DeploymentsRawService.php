@@ -81,7 +81,8 @@ final class DeploymentsRawService implements DeploymentsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -89,21 +90,30 @@ final class DeploymentsRawService implements DeploymentsRawContract
             method: 'post',
             path: 'v1/deployments',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.deployments.create',
-                route: '/v1/deployments',
-                createdId: 'anthropic.deployment.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.deployments.create',
+                    route: '/v1/deployments',
+                    createdId: 'anthropic.deployment.id',
+                ),
+            ),
             convert: BetaManagedAgentsDeployment::class,
         );
     }
@@ -141,17 +151,24 @@ final class DeploymentsRawService implements DeploymentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.deployments.retrieve',
-                route: '/v1/deployments/{deployment_id}',
-                attributes: ['anthropic.deployment.id' => $deploymentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.deployments.retrieve',
+                    route: '/v1/deployments/{deployment_id}',
+                    attributes: ['anthropic.deployment.id' => $deploymentID],
+                ),
+            ),
             convert: BetaManagedAgentsDeployment::class,
         );
     }
@@ -193,7 +210,8 @@ final class DeploymentsRawService implements DeploymentsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -201,21 +219,30 @@ final class DeploymentsRawService implements DeploymentsRawContract
             method: 'post',
             path: ['v1/deployments/%1$s', $deploymentID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.deployments.update',
-                route: '/v1/deployments/{deployment_id}',
-                attributes: ['anthropic.deployment.id' => $deploymentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.deployments.update',
+                    route: '/v1/deployments/{deployment_id}',
+                    attributes: ['anthropic.deployment.id' => $deploymentID],
+                ),
+            ),
             convert: BetaManagedAgentsDeployment::class,
         );
     }
@@ -281,25 +308,32 @@ final class DeploymentsRawService implements DeploymentsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.deployments.list',
-                route: '/v1/deployments',
-                query: [
-                    'agent_id',
-                    'created_at[gte]',
-                    'created_at[lte]',
-                    'include_archived',
-                    'limit',
-                    'page',
-                    'status',
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.deployments.list',
+                    route: '/v1/deployments',
+                    query: [
+                        'agent_id',
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'include_archived',
+                        'limit',
+                        'page',
+                        'status',
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsDeployment::class,
             page: PageCursor::class,
         );
@@ -338,17 +372,24 @@ final class DeploymentsRawService implements DeploymentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.deployments.archive',
-                route: '/v1/deployments/{deployment_id}/archive',
-                attributes: ['anthropic.deployment.id' => $deploymentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.deployments.archive',
+                    route: '/v1/deployments/{deployment_id}/archive',
+                    attributes: ['anthropic.deployment.id' => $deploymentID],
+                ),
+            ),
             convert: BetaManagedAgentsDeployment::class,
         );
     }
@@ -386,17 +427,24 @@ final class DeploymentsRawService implements DeploymentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.deployments.pause',
-                route: '/v1/deployments/{deployment_id}/pause',
-                attributes: ['anthropic.deployment.id' => $deploymentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.deployments.pause',
+                    route: '/v1/deployments/{deployment_id}/pause',
+                    attributes: ['anthropic.deployment.id' => $deploymentID],
+                ),
+            ),
             convert: BetaManagedAgentsDeployment::class,
         );
     }
@@ -434,17 +482,24 @@ final class DeploymentsRawService implements DeploymentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.deployments.run',
-                route: '/v1/deployments/{deployment_id}/run',
-                attributes: ['anthropic.deployment.id' => $deploymentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.deployments.run',
+                    route: '/v1/deployments/{deployment_id}/run',
+                    attributes: ['anthropic.deployment.id' => $deploymentID],
+                ),
+            ),
             convert: BetaManagedAgentsDeploymentRun::class,
         );
     }
@@ -482,17 +537,24 @@ final class DeploymentsRawService implements DeploymentsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.deployments.unpause',
-                route: '/v1/deployments/{deployment_id}/unpause',
-                attributes: ['anthropic.deployment.id' => $deploymentID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.deployments.unpause',
+                    route: '/v1/deployments/{deployment_id}/unpause',
+                    attributes: ['anthropic.deployment.id' => $deploymentID],
+                ),
+            ),
             convert: BetaManagedAgentsDeployment::class,
         );
     }

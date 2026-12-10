@@ -77,7 +77,7 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
             path: 'v1/organizations/ip_allowlist',
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -86,10 +86,12 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.ip_allowlist.retrieve',
-                route: '/v1/organizations/ip_allowlist',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.ip_allowlist.retrieve',
+                    route: '/v1/organizations/ip_allowlist',
+                ),
+            ),
             convert: IPAllowlist::class,
         );
     }
@@ -151,12 +153,15 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
             method: 'post',
             path: 'v1/organizations/ip_allowlist',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -165,10 +170,12 @@ final class IPAllowlistRawService implements IPAllowlistRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.ip_allowlist.update',
-                route: '/v1/organizations/ip_allowlist',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.ip_allowlist.update',
+                    route: '/v1/organizations/ip_allowlist',
+                ),
+            ),
             convert: IPAllowlist::class,
         );
     }

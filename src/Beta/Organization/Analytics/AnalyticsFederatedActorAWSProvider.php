@@ -63,7 +63,7 @@ final class AnalyticsFederatedActorAWSProvider implements BaseModel
      */
     public static function with(
         string $accountID,
-        string $signedPrincipal
+        string $signedPrincipal,
     ): self {
         $self = new self;
 

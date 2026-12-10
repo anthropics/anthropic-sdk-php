@@ -82,38 +82,56 @@ final class ManagedAgentsEventParams implements ConverterSource
         return match ($type) {
             Type::USER_MESSAGE, 'user.message' => ManagedAgentsUserMessageEventParams::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
             ),
             Type::USER_INTERRUPT, 'user.interrupt' => ManagedAgentsUserInterruptEventParams::with(
                 sessionThreadID: $sessionThreadID
             ),
             Type::USER_TOOL_CONFIRMATION, 'user.tool_confirmation' => ManagedAgentsUserToolConfirmationEventParams::with(
-                result: $result ?? throw new \ArgumentCountError('$result is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                result: $result ?? throw new \ArgumentCountError(
+                    '$result is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 denyMessage: $denyMessage,
             ),
             Type::USER_CUSTOM_TOOL_RESULT, 'user.custom_tool_result' => ManagedAgentsUserCustomToolResultEventParams::with(
-                customToolUseID: $customToolUseID ?? throw new \ArgumentCountError('$customToolUseID is required'),
+                customToolUseID: $customToolUseID ?? throw new \ArgumentCountError(
+                    '$customToolUseID is required'
+                ),
                 // @phpstan-ignore argument.type
                 content: $content,
                 isError: $isError,
             ),
             Type::USER_DEFINE_OUTCOME, 'user.define_outcome' => ManagedAgentsUserDefineOutcomeEventParams::with(
-                description: $description ?? throw new \ArgumentCountError('$description is required'),
-                rubric: $rubric ?? throw new \ArgumentCountError('$rubric is required'),
+                description: $description ?? throw new \ArgumentCountError(
+                    '$description is required'
+                ),
+                rubric: $rubric ?? throw new \ArgumentCountError(
+                    '$rubric is required'
+                ),
                 maxIterations: $maxIterations,
             ),
             Type::USER_TOOL_RESULT, 'user.tool_result' => ManagedAgentsUserToolResultEventParams::with(
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 // @phpstan-ignore argument.type
                 content: $content,
                 isError: $isError,
             ),
             Type::SYSTEM_MESSAGE, 'system.message' => ManagedAgentsSystemMessageEventParams::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

@@ -52,7 +52,7 @@ final class CaseRespondParams implements BaseModel
      */
     #[Optional(
         'policy_categories',
-        list: BetaComplianceReviewViolatedPolicyCategory::class
+        list: BetaComplianceReviewViolatedPolicyCategory::class,
     )]
     public ?array $policyCategories;
 

@@ -24,7 +24,7 @@ final class ExternalStorageInWorkspacePolicyErrorDetails implements BaseModel
     /** @var 'external_storage_in_workspace_policy' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('external_storage_in_workspace_policy')
+        type: new ConstantOf('external_storage_in_workspace_policy'),
     )]
     public string $errorCode = 'external_storage_in_workspace_policy';
 

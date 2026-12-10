@@ -31,7 +31,7 @@ final class AnalyticsScienceMetrics implements BaseModel
     public int $delegationCount;
 
     /**
-     * Number of distinct Claude Science sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Claude Science sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_session_count')]
     public ?int $distinctSessionCount;
@@ -119,7 +119,7 @@ final class AnalyticsScienceMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct Claude Science sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Claude Science sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctSessionCount(?int $distinctSessionCount): self
     {

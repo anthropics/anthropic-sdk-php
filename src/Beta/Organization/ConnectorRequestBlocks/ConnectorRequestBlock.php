@@ -75,7 +75,7 @@ final class ConnectorRequestBlock implements BaseModel
      */
     public static function with(
         \DateTimeInterface $createdAt,
-        DirectoryConnector|array $directoryConnector
+        DirectoryConnector|array $directoryConnector,
     ): self {
         $self = new self;
 

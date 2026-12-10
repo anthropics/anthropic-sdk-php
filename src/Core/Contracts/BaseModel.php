@@ -18,4 +18,7 @@ interface BaseModel extends \ArrayAccess, \JsonSerializable, \Stringable, Conver
 
     /** @return array<string, mixed> */
     public function toProperties(): array;
+
+    /** @return array<string, mixed> */
+    public function toSend(): array;
 }

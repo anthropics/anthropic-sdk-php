@@ -24,7 +24,10 @@ final class ImageDimensionsTooLargeErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'image_dimensions_too_large' $errorCode */
-    #[Required('error_code', type: new ConstantOf('image_dimensions_too_large'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('image_dimensions_too_large'),
+    )]
     public string $errorCode = 'image_dimensions_too_large';
 
     /**

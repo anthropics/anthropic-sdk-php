@@ -24,7 +24,7 @@ final class TranscriptsStorageRequiredErrorDetails implements BaseModel
     /** @var 'transcripts_storage_required' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('transcripts_storage_required')
+        type: new ConstantOf('transcripts_storage_required'),
     )]
     public string $errorCode = 'transcripts_storage_required';
 

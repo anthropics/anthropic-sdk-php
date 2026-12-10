@@ -68,7 +68,7 @@ final class SpendLimitsService implements SpendLimitsContract
      */
     public function retrieve(
         string $spendLimitID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): SpendLimit {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($spendLimitID, requestOptions: $requestOptions);
@@ -145,7 +145,7 @@ final class SpendLimitsService implements SpendLimitsContract
      */
     public function delete(
         string $spendLimitID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): SpendLimitDeleteResponse {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->delete($spendLimitID, requestOptions: $requestOptions);

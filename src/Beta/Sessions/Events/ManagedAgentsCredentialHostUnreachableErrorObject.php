@@ -65,7 +65,10 @@ class ManagedAgentsCredentialHostUnreachableErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsCredentialHostUnreachableErrorObject::with(
-     *   credentialID: ..., message: ..., retryStatus: ..., vaultID: ...
+     *   credentialID: ...,
+     *   message: ...,
+     *   retryStatus: ...,
+     *   vaultID: ...,
      * )
      * ```
      *

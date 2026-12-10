@@ -24,7 +24,7 @@ final class StorageChangedConcurrentlyErrorDetails implements BaseModel
     /** @var 'storage_changed_concurrently' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('storage_changed_concurrently')
+        type: new ConstantOf('storage_changed_concurrently'),
     )]
     public string $errorCode = 'storage_changed_concurrently';
 

@@ -41,7 +41,7 @@ final class InstallationSettingsTest extends TestCase
             ->installationSettings
             ->list(
                 'plugin_id',
-                requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
@@ -50,7 +50,10 @@ final class InstallationSettingsTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(BetaPluginInstallationSetting::class, $item);
+            $this->assertInstanceOf(
+                BetaPluginInstallationSetting::class,
+                $item,
+            );
         }
     }
 
@@ -73,7 +76,7 @@ final class InstallationSettingsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaDeletedPluginInstallationSetting::class,
-            $result
+            $result,
         );
     }
 
@@ -97,7 +100,7 @@ final class InstallationSettingsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaDeletedPluginInstallationSetting::class,
-            $result
+            $result,
         );
     }
 

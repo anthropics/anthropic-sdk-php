@@ -81,7 +81,7 @@ final class ConnectorUserActor implements BaseModel
     public static function with(
         ?string $emailAddress,
         ?string $name,
-        string $userID
+        string $userID,
     ): self {
         $self = new self;
 

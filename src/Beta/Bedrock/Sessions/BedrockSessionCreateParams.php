@@ -105,7 +105,7 @@ final class BedrockSessionCreateParams implements BaseModel
      */
     #[Optional(
         list: ManagedAgentsBedrockSessionResourceParams::class,
-        nullable: true
+        nullable: true,
     )]
     public ?array $resources;
 

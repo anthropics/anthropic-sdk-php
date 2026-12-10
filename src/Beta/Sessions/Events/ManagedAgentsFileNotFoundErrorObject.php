@@ -65,7 +65,10 @@ final class ManagedAgentsFileNotFoundErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsFileNotFoundErrorObject::with(
-     *   contentIndex: ..., eventID: ..., message: ..., retryStatus: ...
+     *   contentIndex: ...,
+     *   eventID: ...,
+     *   message: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

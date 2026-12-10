@@ -57,7 +57,11 @@ final class ActionURLsService implements ActionURLsContract
         RequestOptions|array|null $requestOptions = null,
     ): UserProfileActionURL {
         $params = Util::removeNulls(
-            ['action' => $action, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'action' => $action,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type

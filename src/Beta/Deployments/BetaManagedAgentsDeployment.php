@@ -111,7 +111,7 @@ final class BetaManagedAgentsDeployment implements BaseModel
      */
     #[Required(
         'initial_events',
-        list: BetaManagedAgentsDeploymentInitialEvent::class
+        list: BetaManagedAgentsDeploymentInitialEvent::class,
     )]
     public array $initialEvents;
 
@@ -136,7 +136,7 @@ final class BetaManagedAgentsDeployment implements BaseModel
      */
     #[Required(
         'paused_reason',
-        union: BetaManagedAgentsDeploymentPausedReason::class
+        union: BetaManagedAgentsDeploymentPausedReason::class,
     )]
     public BetaManagedAgentsManualDeploymentPausedReason|BetaManagedAgentsErrorDeploymentPausedReason|null $pausedReason;
 

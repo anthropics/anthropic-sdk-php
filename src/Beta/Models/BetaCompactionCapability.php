@@ -64,7 +64,7 @@ final class BetaCompactionCapability implements BaseModel
      */
     public static function with(
         BetaCapabilitySupport|array $summarize,
-        bool $supported
+        bool $supported,
     ): self {
         $self = new self;
 

@@ -64,16 +64,20 @@ final class MembersRawService implements MembersRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/workspaces/%1$s/members/%2$s', $workspaceID, $userID,
+                'v1/organizations/workspaces/%1$s/members/%2$s',
+                $workspaceID,
+                $userID,
             ],
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.members.retrieve',
-                route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
-                attributes: [
-                    'anthropic.organization.workspace.id' => $workspaceID,
-                    'anthropic.organization.workspace.member.id' => $userID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.members.retrieve',
+                    route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.member.id' => $userID,
+                    ],
+                ),
+            ),
             convert: WorkspaceMember::class,
         );
     }
@@ -111,17 +115,21 @@ final class MembersRawService implements MembersRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/workspaces/%1$s/members/%2$s', $workspaceID, $userID,
+                'v1/organizations/workspaces/%1$s/members/%2$s',
+                $workspaceID,
+                $userID,
             ],
             body: (object) array_diff_key($parsed, array_flip(['workspaceID'])),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.members.update',
-                route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
-                attributes: [
-                    'anthropic.organization.workspace.id' => $workspaceID,
-                    'anthropic.organization.workspace.member.id' => $userID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.members.update',
+                    route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.member.id' => $userID,
+                    ],
+                ),
+            ),
             convert: WorkspaceMember::class,
         );
     }
@@ -157,14 +165,18 @@ final class MembersRawService implements MembersRawContract
             path: ['v1/organizations/workspaces/%1$s/members', $workspaceID],
             query: Util::array_transform_keys(
                 $parsed,
-                ['afterID' => 'after_id', 'beforeID' => 'before_id']
+                ['afterID' => 'after_id', 'beforeID' => 'before_id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.members.list',
-                route: '/v1/organizations/workspaces/{workspace_id}/members',
-                query: ['after_id', 'before_id', 'limit'],
-                attributes: ['anthropic.organization.workspace.id' => $workspaceID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.members.list',
+                    route: '/v1/organizations/workspaces/{workspace_id}/members',
+                    query: ['after_id', 'before_id', 'limit'],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: WorkspaceMember::class,
             page: Page::class,
         );
@@ -202,12 +214,18 @@ final class MembersRawService implements MembersRawContract
             method: 'post',
             path: ['v1/organizations/workspaces/%1$s/members', $workspaceID],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.members.add',
-                route: '/v1/organizations/workspaces/{workspace_id}/members',
-                attributes: ['anthropic.organization.workspace.id' => $workspaceID],
-                createdId: ['anthropic.organization.workspace.member.id' => 'user_id'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.members.add',
+                    route: '/v1/organizations/workspaces/{workspace_id}/members',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
+                    createdId: [
+                        'anthropic.organization.workspace.member.id' => 'user_id',
+                    ],
+                ),
+            ),
             convert: WorkspaceMember::class,
         );
     }
@@ -242,16 +260,20 @@ final class MembersRawService implements MembersRawContract
         return $this->client->request(
             method: 'delete',
             path: [
-                'v1/organizations/workspaces/%1$s/members/%2$s', $workspaceID, $userID,
+                'v1/organizations/workspaces/%1$s/members/%2$s',
+                $workspaceID,
+                $userID,
             ],
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.members.remove',
-                route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
-                attributes: [
-                    'anthropic.organization.workspace.id' => $workspaceID,
-                    'anthropic.organization.workspace.member.id' => $userID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.members.remove',
+                    route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.member.id' => $userID,
+                    ],
+                ),
+            ),
             convert: MemberRemoveResponse::class,
         );
     }

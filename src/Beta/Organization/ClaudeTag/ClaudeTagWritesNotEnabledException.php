@@ -40,7 +40,9 @@ final class ClaudeTagWritesNotEnabledException extends PermissionDeniedException
         );
 
         if (!$details instanceof ClaudeTagWritesNotEnabledErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

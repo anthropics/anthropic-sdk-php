@@ -58,7 +58,7 @@ final class CacheCreation implements BaseModel
      */
     public static function with(
         int $ephemeral1hInputTokens = 0,
-        int $ephemeral5mInputTokens = 0
+        int $ephemeral5mInputTokens = 0,
     ): self {
         $self = new self;
 

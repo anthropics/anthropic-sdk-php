@@ -22,7 +22,10 @@ final class BetaInvalidConfigTypeChangeErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'invalid_config_type_change' $errorCode */
-    #[Required('error_code', type: new ConstantOf('invalid_config_type_change'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('invalid_config_type_change'),
+    )]
     public string $errorCode = 'invalid_config_type_change';
 
     public function __construct()

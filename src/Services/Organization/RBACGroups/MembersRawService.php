@@ -61,12 +61,16 @@ final class MembersRawService implements MembersRawContract
             method: 'get',
             path: ['v1/organizations/rbac_groups/%1$s/members', $rbacGroupID],
             query: $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_groups.members.list',
-                route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
-                query: ['limit', 'page'],
-                attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_groups.members.list',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
+                    query: ['limit', 'page'],
+                    attributes: [
+                        'anthropic.organization.rbac_group.id' => $rbacGroupID,
+                    ],
+                ),
+            ),
             convert: RBACGroupMember::class,
             page: PageCursor::class,
         );
@@ -105,12 +109,18 @@ final class MembersRawService implements MembersRawContract
             method: 'post',
             path: ['v1/organizations/rbac_groups/%1$s/members', $rbacGroupID],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_groups.members.add',
-                route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
-                attributes: ['anthropic.organization.rbac_group.id' => $rbacGroupID],
-                createdId: ['anthropic.organization.rbac_group.member.id' => 'user_id'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_groups.members.add',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}/members',
+                    attributes: [
+                        'anthropic.organization.rbac_group.id' => $rbacGroupID,
+                    ],
+                    createdId: [
+                        'anthropic.organization.rbac_group.member.id' => 'user_id',
+                    ],
+                ),
+            ),
             convert: RBACGroupMember::class,
         );
     }
@@ -149,16 +159,20 @@ final class MembersRawService implements MembersRawContract
         return $this->client->request(
             method: 'delete',
             path: [
-                'v1/organizations/rbac_groups/%1$s/members/%2$s', $rbacGroupID, $userID,
+                'v1/organizations/rbac_groups/%1$s/members/%2$s',
+                $rbacGroupID,
+                $userID,
             ],
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_groups.members.remove',
-                route: '/v1/organizations/rbac_groups/{rbac_group_id}/members/{user_id}',
-                attributes: [
-                    'anthropic.organization.rbac_group.id' => $rbacGroupID,
-                    'anthropic.organization.rbac_group.member.id' => $userID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_groups.members.remove',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}/members/{user_id}',
+                    attributes: [
+                        'anthropic.organization.rbac_group.id' => $rbacGroupID,
+                        'anthropic.organization.rbac_group.member.id' => $userID,
+                    ],
+                ),
+            ),
             convert: DeletedRBACGroupMember::class,
         );
     }

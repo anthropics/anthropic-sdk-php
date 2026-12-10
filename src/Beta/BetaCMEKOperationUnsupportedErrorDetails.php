@@ -22,7 +22,10 @@ final class BetaCMEKOperationUnsupportedErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'cmek_operation_unsupported' $errorCode */
-    #[Required('error_code', type: new ConstantOf('cmek_operation_unsupported'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('cmek_operation_unsupported'),
+    )]
     public string $errorCode = 'cmek_operation_unsupported';
 
     public function __construct()

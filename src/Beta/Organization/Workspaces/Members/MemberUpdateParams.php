@@ -67,7 +67,7 @@ final class MemberUpdateParams implements BaseModel
      */
     public static function with(
         string $workspaceID,
-        WorkspaceRole|string $workspaceRole
+        WorkspaceRole|string $workspaceRole,
     ): self {
         $self = new self;
 

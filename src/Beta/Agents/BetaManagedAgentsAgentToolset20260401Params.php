@@ -101,7 +101,7 @@ final class BetaManagedAgentsAgentToolset20260401Params implements BaseModel
      * @param BetaManagedAgentsAgentToolsetDefaultConfigParams|BetaManagedAgentsAgentToolsetDefaultConfigParamsShape|null $defaultConfig
      */
     public function withDefaultConfig(
-        BetaManagedAgentsAgentToolsetDefaultConfigParams|array|null $defaultConfig
+        BetaManagedAgentsAgentToolsetDefaultConfigParams|array|null $defaultConfig,
     ): self {
         $self = clone $this;
         $self['defaultConfig'] = $defaultConfig;

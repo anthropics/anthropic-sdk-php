@@ -115,7 +115,10 @@ final class ResourcesTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsDeleteSessionResource::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsDeleteSessionResource::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -130,7 +133,10 @@ final class ResourcesTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsDeleteSessionResource::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsDeleteSessionResource::class,
+            $result,
+        );
     }
 
     #[Test]

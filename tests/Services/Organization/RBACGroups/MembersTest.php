@@ -50,7 +50,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->rbacGroups->members->add(
             'rbac_group_id',
-            userID: 'user_01WxYzAbCdEfGhJkMnPqRsTu'
+            userID: 'user_01WxYzAbCdEfGhJkMnPqRsTu',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -62,7 +62,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->rbacGroups->members->add(
             'rbac_group_id',
-            userID: 'user_01WxYzAbCdEfGhJkMnPqRsTu'
+            userID: 'user_01WxYzAbCdEfGhJkMnPqRsTu',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -74,7 +74,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->rbacGroups->members->remove(
             'user_id',
-            rbacGroupID: 'rbac_group_id'
+            rbacGroupID: 'rbac_group_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -86,7 +86,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->rbacGroups->members->remove(
             'user_id',
-            rbacGroupID: 'rbac_group_id'
+            rbacGroupID: 'rbac_group_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

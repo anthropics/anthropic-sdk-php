@@ -35,7 +35,7 @@ final class BetaGoogleManagedProjectStorageDisabled implements BaseModel
      */
     #[Required(
         'retired_buckets',
-        list: BetaGoogleManagedProjectRetiredBucket::class
+        list: BetaGoogleManagedProjectRetiredBucket::class,
     )]
     public array $retiredBuckets;
 

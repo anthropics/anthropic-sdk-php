@@ -93,5 +93,5 @@ class BetaOverloadedErrorObject implements BaseModel
 
 class_alias(
     BetaOverloadedErrorObject::class,
-    'Anthropic\Beta\BetaOverloadedError'
+    'Anthropic\Beta\BetaOverloadedError',
 );

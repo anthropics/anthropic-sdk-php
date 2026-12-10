@@ -52,7 +52,7 @@ interface ExternalKeysRawContract
      */
     public function retrieve(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
@@ -103,7 +103,7 @@ interface ExternalKeysRawContract
      */
     public function delete(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
@@ -119,6 +119,6 @@ interface ExternalKeysRawContract
      */
     public function validate(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }

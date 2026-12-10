@@ -28,7 +28,7 @@ final class PluginMarketplaceValidationPluginWarnings implements BaseModel
     public string $name;
 
     /**
-     * The parts of the plugin a synchronization would leave out.
+     * The plugin's warnings.
      *
      * @var list<PluginMarketplaceValidationPluginWarning> $warnings
      */
@@ -85,7 +85,7 @@ final class PluginMarketplaceValidationPluginWarnings implements BaseModel
     }
 
     /**
-     * The parts of the plugin a synchronization would leave out.
+     * The plugin's warnings.
      *
      * @param list<PluginMarketplaceValidationPluginWarning|PluginMarketplaceValidationPluginWarningShape> $warnings
      */

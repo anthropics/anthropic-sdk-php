@@ -152,6 +152,45 @@ final class BetaMessageThreadTest extends TestCase
     }
 
     #[Test]
+    public function testStagingACopyOfAReplyWithAnEmptyObjectIsANoOp(): void
+    {
+        $block = static fn (mixed $options): array => ['type' => 'tool_use', 'id' => 'toolu_1', 'input' => ['options' => $options], 'name' => 'get_weather'];
+        $this->respond(self::json(200, self::message('msg_1', [$block(new \stdClass)], 'tool_use')), $this->reply('msg_2', 'Two'));
+        $thread = $this->newThread();
+        $thread->send(self::HI);
+
+        $thread->send([['role' => 'assistant', 'content' => [$block([])]], self::MORE]);
+
+        $this->assertSame([self::MORE], $this->body(1)['messages']);
+    }
+
+    #[Test]
+    public function testAHistoryWithACopyOfAReplyWithAnEmptyObjectKeepsTheThread(): void
+    {
+        $block = static fn (mixed $options): array => ['type' => 'tool_use', 'id' => 'toolu_1', 'input' => ['options' => $options], 'name' => 'get_weather'];
+        $this->respond(self::json(200, self::message('msg_1', [$block(new \stdClass)], 'tool_use')), $this->reply('msg_2', 'Two'));
+        $thread = $this->newThread();
+        $thread->send(self::HI);
+
+        $thread->setMessages([self::HI, ['role' => 'assistant', 'content' => [$block([])]], self::MORE]);
+        $thread->send();
+
+        $this->assertSame([self::MORE], $this->body(1)['messages']);
+    }
+
+    #[Test]
+    public function testAHistoryNestedTooDeeplyToCompareIsRefused(): void
+    {
+        $block = static fn (string $city): array => ['type' => 'tool_use', 'id' => 'toolu_1', 'input' => ['options' => array_reduce(range(1, 507), static fn (mixed $nested) => [$nested], $city)], 'name' => 'get_weather'];
+        $this->respond(self::json(200, self::message('msg_1', [$block('Paris')], 'tool_use')));
+        $thread = $this->newThread();
+        $thread->send(self::HI);
+
+        $this->expectException(\JsonException::class);
+        $thread->setMessages([self::HI, ['role' => 'assistant', 'content' => [$block('London')]]]);
+    }
+
+    #[Test]
     public function testTheReplyAppendedAfterAnotherMessageIsStaged(): void
     {
         $this->respond($this->reply('msg_1', 'One'), $this->reply('msg_2', 'Two'));
@@ -1203,7 +1242,7 @@ final class BetaMessageThreadTest extends TestCase
         $turn = ['two' => 'turn'];
         $thread->send(self::HI, requestOptions: ['extraHeaders' => $turn, 'extraQueryParams' => $turn, 'extraBodyParams' => $turn]);
         iterator_to_array($thread->sendStream(self::MORE, requestOptions: RequestOptions::with(extraHeaders: $turn)), false);
-        $thread->send(self::MORE, requestOptions: ['timeout' => 5.0]);
+        $thread->send(self::MORE, requestOptions: ['maxRetries' => 1]);
         $thread->update([], ['extraHeaders' => ['three' => 'update']]);
         $thread->send(self::MORE);
         $thread->send(self::MORE, requestOptions: ['extraHeaders' => []]);

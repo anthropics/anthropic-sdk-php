@@ -79,14 +79,16 @@ final class RateLimitsRawService implements RateLimitsRawContract
                 $rateLimitID,
             ],
             body: (object) array_diff_key($parsed, array_flip(['workspaceID'])),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.rate_limits.update',
-                route: '/v1/organizations/workspaces/{workspace_id}/rate_limits/{rate_limit_id}',
-                attributes: [
-                    'anthropic.organization.workspace.id' => $workspaceID,
-                    'anthropic.organization.workspace.rate_limit.id' => $rateLimitID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.rate_limits.update',
+                    route: '/v1/organizations/workspaces/{workspace_id}/rate_limits/{rate_limit_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.rate_limit.id' => $rateLimitID,
+                    ],
+                ),
+            ),
             convert: WorkspaceRateLimit::class,
         );
     }
@@ -132,19 +134,26 @@ final class RateLimitsRawService implements RateLimitsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/workspaces/%1$s/rate_limits', $workspaceID],
+            path: [
+                'v1/organizations/workspaces/%1$s/rate_limits', $workspaceID,
+            ],
             query: Util::array_transform_keys(
                 $parsed,
                 [
-                    'groupType' => 'group_type', 'includeInherited' => 'include_inherited',
+                    'groupType' => 'group_type',
+                    'includeInherited' => 'include_inherited',
                 ],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.rate_limits.list',
-                route: '/v1/organizations/workspaces/{workspace_id}/rate_limits',
-                query: ['group_type', 'include_inherited', 'limit', 'page'],
-                attributes: ['anthropic.organization.workspace.id' => $workspaceID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.rate_limits.list',
+                    route: '/v1/organizations/workspaces/{workspace_id}/rate_limits',
+                    query: ['group_type', 'include_inherited', 'limit', 'page'],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: WorkspaceRateLimit::class,
             page: PageCursor::class,
         );

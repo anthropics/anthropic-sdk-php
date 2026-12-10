@@ -80,23 +80,23 @@ final class ProjectsRawService implements ProjectsRawContract
                     'startingDate' => 'starting_date',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.analytics.projects.list',
-                route: '/v1/organizations/analytics/projects',
-                query: [
-                    'date',
-                    'ending_date',
-                    'filter',
-                    'group_by',
-                    'limit',
-                    'order',
-                    'order_by',
-                    'page',
-                    'starting_date',
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.analytics.projects.list',
+                    route: '/v1/organizations/analytics/projects',
+                    query: [
+                        'date',
+                        'ending_date',
+                        'filter',
+                        'group_by',
+                        'limit',
+                        'order',
+                        'order_by',
+                        'page',
+                        'starting_date',
+                    ],
+                ),
+            ),
             convert: AnalyticsSessionProjectActivity::class,
             page: PageCursor::class,
         );

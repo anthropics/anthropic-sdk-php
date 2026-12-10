@@ -43,7 +43,8 @@ final class BetaGoogleManagedProjectCMEKRegionFailed implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedProjectCMEKRegionFailed::with(
-     *   effectiveExternalKeyID: ..., error: ...
+     *   effectiveExternalKeyID: ...,
+     *   error: ...,
      * )
      * ```
      *
@@ -67,7 +68,7 @@ final class BetaGoogleManagedProjectCMEKRegionFailed implements BaseModel
      */
     public static function with(
         ?string $effectiveExternalKeyID,
-        string $error
+        string $error,
     ): self {
         $self = new self;
 

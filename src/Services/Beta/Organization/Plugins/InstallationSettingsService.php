@@ -127,7 +127,9 @@ final class InstallationSettingsService implements InstallationSettingsContract
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,
     ): BetaDeletedPluginInstallationSetting {
-        $params = Util::removeNulls(['pluginID' => $pluginID, 'betas' => $betas]);
+        $params = Util::removeNulls(
+            ['pluginID' => $pluginID, 'betas' => $betas]
+        );
 
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->remove($target, params: $params, requestOptions: $requestOptions);

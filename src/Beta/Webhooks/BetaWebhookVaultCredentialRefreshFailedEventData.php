@@ -51,7 +51,10 @@ final class BetaWebhookVaultCredentialRefreshFailedEventData implements BaseMode
      * To enforce required parameters use
      * ```
      * BetaWebhookVaultCredentialRefreshFailedEventData::with(
-     *   id: ..., organizationID: ..., vaultID: ..., workspaceID: ...
+     *   id: ...,
+     *   organizationID: ...,
+     *   vaultID: ...,
+     *   workspaceID: ...,
      * )
      * ```
      *
@@ -79,7 +82,7 @@ final class BetaWebhookVaultCredentialRefreshFailedEventData implements BaseMode
         string $id,
         string $organizationID,
         string $vaultID,
-        string $workspaceID
+        string $workspaceID,
     ): self {
         $self = new self;
 

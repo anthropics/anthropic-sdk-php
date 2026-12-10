@@ -75,22 +75,38 @@ final class Auth implements ConverterSource
     ): ManagedAgentsMCPOAuthCreateParams|ManagedAgentsStaticBearerCreateParams|ManagedAgentsEnvironmentVariableCreateParams {
         return match ($type) {
             Type::MCP_OAUTH, 'mcp_oauth' => ManagedAgentsMCPOAuthCreateParams::with(
-                accessToken: $accessToken ?? throw new \ArgumentCountError('$accessToken is required'),
-                mcpServerURL: $mcpServerURL ?? throw new \ArgumentCountError('$mcpServerURL is required'),
+                accessToken: $accessToken ?? throw new \ArgumentCountError(
+                    '$accessToken is required'
+                ),
+                mcpServerURL: $mcpServerURL ?? throw new \ArgumentCountError(
+                    '$mcpServerURL is required'
+                ),
                 expiresAt: $expiresAt,
                 refresh: $refresh,
             ),
             Type::STATIC_BEARER, 'static_bearer' => ManagedAgentsStaticBearerCreateParams::with(
-                token: $token ?? throw new \ArgumentCountError('$token is required'),
-                mcpServerURL: $mcpServerURL ?? throw new \ArgumentCountError('$mcpServerURL is required'),
+                token: $token ?? throw new \ArgumentCountError(
+                    '$token is required'
+                ),
+                mcpServerURL: $mcpServerURL ?? throw new \ArgumentCountError(
+                    '$mcpServerURL is required'
+                ),
             ),
             Type::ENVIRONMENT_VARIABLE, 'environment_variable' => ManagedAgentsEnvironmentVariableCreateParams::with(
-                networking: $networking ?? throw new \ArgumentCountError('$networking is required'),
-                secretName: $secretName ?? throw new \ArgumentCountError('$secretName is required'),
-                secretValue: $secretValue ?? throw new \ArgumentCountError('$secretValue is required'),
+                networking: $networking ?? throw new \ArgumentCountError(
+                    '$networking is required'
+                ),
+                secretName: $secretName ?? throw new \ArgumentCountError(
+                    '$secretName is required'
+                ),
+                secretValue: $secretValue ?? throw new \ArgumentCountError(
+                    '$secretValue is required'
+                ),
                 injectionLocation: $injectionLocation,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

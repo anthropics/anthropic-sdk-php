@@ -51,7 +51,9 @@ final class BetaMemoryTool20250818StrReplaceCommand implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaMemoryTool20250818StrReplaceCommand::with(
-     *   newStr: ..., oldStr: ..., path: ...
+     *   newStr: ...,
+     *   oldStr: ...,
+     *   path: ...,
      * )
      * ```
      *
@@ -77,7 +79,7 @@ final class BetaMemoryTool20250818StrReplaceCommand implements BaseModel
     public static function with(
         string $newStr,
         string $oldStr,
-        string $path
+        string $path,
     ): self {
         $self = new self;
 

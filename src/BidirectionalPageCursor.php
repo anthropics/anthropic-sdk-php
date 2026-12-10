@@ -11,6 +11,7 @@ use Anthropic\Core\Conversion;
 use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 use Anthropic\Core\Conversion\ListOf;
+use Anthropic\Core\Util;
 use Psr\Http\Message\ResponseInterface;
 
 /**
@@ -68,7 +69,7 @@ final class BidirectionalPageCursor implements BaseModel, BasePage
 
         // The page class is shared across list methods, so the item type arrives
         // at runtime and the items are converted separately.
-        if (is_array($items = $this->data ?? null)) {
+        if (is_array($items = Util::dig($this->parsedBody, 'data'))) {
             /** @var list<TItem> $parsed */
             $parsed = Conversion::coerce(new ListOf($convert), value: $items);
             $this->data = $parsed;
@@ -95,7 +96,7 @@ final class BidirectionalPageCursor implements BaseModel, BasePage
         $nextRequest = $this->requestInfo;
         $nextRequest['query'] = array_replace(
             $nextRequest['query'],
-            ['page' => $next]
+            ['page' => $next],
         );
 
         return [$nextRequest, $this->options->withExtraQueryParams([])];

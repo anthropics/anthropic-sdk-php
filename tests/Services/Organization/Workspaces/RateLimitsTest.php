@@ -35,7 +35,9 @@ final class RateLimitsTest extends TestCase
         $result = $this->client->organization->workspaces->rateLimits->update(
             'rate_limit_id',
             workspaceID: 'workspace_id',
-            limits: [['type' => WorkspaceRateLimitType::FAST_ITPMCA, 'value' => 0]],
+            limits: [
+                ['type' => WorkspaceRateLimitType::FAST_ITPMCA, 'value' => 0],
+            ],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -48,7 +50,9 @@ final class RateLimitsTest extends TestCase
         $result = $this->client->organization->workspaces->rateLimits->update(
             'rate_limit_id',
             workspaceID: 'workspace_id',
-            limits: [['type' => WorkspaceRateLimitType::FAST_ITPMCA, 'value' => 0]],
+            limits: [
+                ['type' => WorkspaceRateLimitType::FAST_ITPMCA, 'value' => 0],
+            ],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

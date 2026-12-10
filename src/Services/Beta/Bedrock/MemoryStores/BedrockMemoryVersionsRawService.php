@@ -75,22 +75,28 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memory_versions.retrieve',
-                route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}',
-                query: ['view'],
-                attributes: [
-                    'gen_ai.memory.store.id' => $memoryStoreID,
-                    'anthropic.memory_store.memory_version.id' => $memoryVersionID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memory_versions.retrieve',
+                    route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}',
+                    query: ['view'],
+                    attributes: [
+                        'gen_ai.memory.store.id' => $memoryStoreID,
+                        'anthropic.memory_store.memory_version.id' => $memoryVersionID,
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsBedrockMemoryVersion::class,
         );
     }
@@ -167,31 +173,37 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memory_versions.list',
-                route: '/v1/memory_stores/{memory_store_id}/memory_versions',
-                query: [
-                    'created_at[gte]',
-                    'created_at[lte]',
-                    'created_by_me',
-                    'limit',
-                    'memory_id',
-                    'operation',
-                    'page',
-                    'session_id',
-                    'session_thread_id',
-                    'tool_use_id',
-                    'view',
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+                $options,
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memory_versions.list',
+                    route: '/v1/memory_stores/{memory_store_id}/memory_versions',
+                    query: [
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'created_by_me',
+                        'limit',
+                        'memory_id',
+                        'operation',
+                        'page',
+                        'session_id',
+                        'session_thread_id',
+                        'tool_use_id',
+                        'view',
+                    ],
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: BetaManagedAgentsBedrockMemoryVersion::class,
             page: PageCursor::class,
         );
@@ -235,21 +247,27 @@ final class BedrockMemoryVersionsRawService implements BedrockMemoryVersionsRawC
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memory_versions.redact',
-                route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact',
-                attributes: [
-                    'gen_ai.memory.store.id' => $memoryStoreID,
-                    'anthropic.memory_store.memory_version.id' => $memoryVersionID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memory_versions.redact',
+                    route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact',
+                    attributes: [
+                        'gen_ai.memory.store.id' => $memoryStoreID,
+                        'anthropic.memory_store.memory_version.id' => $memoryVersionID,
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsBedrockMemoryVersion::class,
         );
     }

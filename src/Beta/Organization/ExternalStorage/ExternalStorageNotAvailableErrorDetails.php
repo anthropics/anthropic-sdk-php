@@ -24,7 +24,7 @@ final class ExternalStorageNotAvailableErrorDetails implements BaseModel
     /** @var 'external_storage_not_available' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('external_storage_not_available')
+        type: new ConstantOf('external_storage_not_available'),
     )]
     public string $errorCode = 'external_storage_not_available';
 

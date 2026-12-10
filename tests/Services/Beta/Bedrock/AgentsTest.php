@@ -70,7 +70,9 @@ final class AgentsTest extends TestCase
             ],
             metadata: ['foo' => 'bar'],
             multiagent: [
-                'agents' => ['agent_011CZkYqphY8vELVzwCUpqiQ', ['type' => 'self']],
+                'agents' => [
+                    'agent_011CZkYqphY8vELVzwCUpqiQ', ['type' => 'self'],
+                ],
                 'type' => 'coordinator',
             ],
             skills: [['path' => '/workspace/skills', 'type' => 'sandbox_path']],
@@ -87,7 +89,8 @@ final class AgentsTest extends TestCase
                         ],
                     ],
                     'defaultConfig' => [
-                        'enabled' => true, 'permissionPolicy' => ['type' => 'always_allow'],
+                        'enabled' => true,
+                        'permissionPolicy' => ['type' => 'always_allow'],
                     ],
                 ],
             ],
@@ -143,7 +146,10 @@ final class AgentsTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(ManagedAgentsBedrockAgentListItem::class, $item);
+            $this->assertInstanceOf(
+                ManagedAgentsBedrockAgentListItem::class,
+                $item,
+            );
         }
     }
 

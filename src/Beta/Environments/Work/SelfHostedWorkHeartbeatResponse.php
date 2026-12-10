@@ -66,7 +66,10 @@ final class SelfHostedWorkHeartbeatResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * SelfHostedWorkHeartbeatResponse::with(
-     *   lastHeartbeat: ..., leaseExtended: ..., state: ..., ttlSeconds: ...
+     *   lastHeartbeat: ...,
+     *   leaseExtended: ...,
+     *   state: ...,
+     *   ttlSeconds: ...,
      * )
      * ```
      *

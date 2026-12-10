@@ -76,7 +76,7 @@ final class DeploymentCreateParams implements BaseModel
      */
     #[Required(
         'initial_events',
-        list: BetaManagedAgentsDeploymentInitialEventParams::class
+        list: BetaManagedAgentsDeploymentInitialEventParams::class,
     )]
     public array $initialEvents;
 
@@ -93,7 +93,7 @@ final class DeploymentCreateParams implements BaseModel
      */
     #[Optional(
         'async_tools',
-        union: BetaManagedAgentsSessionAsyncToolsParams::class
+        union: BetaManagedAgentsSessionAsyncToolsParams::class,
     )]
     public BetaManagedAgentsSessionAsyncToolsEnabledParams|BetaManagedAgentsSessionAsyncToolsDisabledParams|null $asyncTools;
 
@@ -161,7 +161,10 @@ final class DeploymentCreateParams implements BaseModel
      * To enforce required parameters use
      * ```
      * DeploymentCreateParams::with(
-     *   agent: ..., environmentID: ..., initialEvents: ..., name: ...
+     *   agent: ...,
+     *   environmentID: ...,
+     *   initialEvents: ...,
+     *   name: ...,
      * )
      * ```
      *

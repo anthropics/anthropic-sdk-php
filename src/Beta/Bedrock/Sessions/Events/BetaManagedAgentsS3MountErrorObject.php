@@ -61,7 +61,9 @@ final class BetaManagedAgentsS3MountErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsS3MountErrorObject::with(
-     *   message: ..., path: ..., retryStatus: ...
+     *   message: ...,
+     *   path: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

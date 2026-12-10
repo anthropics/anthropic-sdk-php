@@ -75,7 +75,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -84,14 +84,16 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.workspaces.list',
-                route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces',
-                query: ['limit', 'page'],
-                attributes: [
-                    'anthropic.organization.telemetry_destination.id' => $destinationID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.workspaces.list',
+                    route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces',
+                    query: ['limit', 'page'],
+                    attributes: [
+                        'anthropic.organization.telemetry_destination.id' => $destinationID,
+                    ],
+                ),
+            ),
             convert: BetaTelemetryDestinationWorkspace::class,
             page: PageCursor::class,
         );
@@ -141,7 +143,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -150,14 +152,16 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.workspaces.add',
-                route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}',
-                attributes: [
-                    'anthropic.organization.telemetry_destination.id' => $destinationID,
-                    'anthropic.organization.telemetry_destination.workspace.id' => $workspaceID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.workspaces.add',
+                    route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}',
+                    attributes: [
+                        'anthropic.organization.telemetry_destination.id' => $destinationID,
+                        'anthropic.organization.telemetry_destination.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: BetaTelemetryDestinationWorkspace::class,
         );
     }
@@ -206,7 +210,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -215,14 +219,16 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.workspaces.remove',
-                route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}',
-                attributes: [
-                    'anthropic.organization.telemetry_destination.id' => $destinationID,
-                    'anthropic.organization.telemetry_destination.workspace.id' => $workspaceID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.workspaces.remove',
+                    route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}',
+                    attributes: [
+                        'anthropic.organization.telemetry_destination.id' => $destinationID,
+                        'anthropic.organization.telemetry_destination.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: BetaDeletedTelemetryDestinationWorkspace::class,
         );
     }

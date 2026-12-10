@@ -59,7 +59,10 @@ final class ManagedAgentsWorkflowRunPhaseStartedEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsWorkflowRunPhaseStartedEvent::with(
-     *   id: ..., processedAt: ..., workflowRunID: ..., workflowRunPhaseID: ...
+     *   id: ...,
+     *   processedAt: ...,
+     *   workflowRunID: ...,
+     *   workflowRunPhaseID: ...,
      * )
      * ```
      *

@@ -48,7 +48,7 @@ interface ServiceAccountsRawContract
      */
     public function retrieve(
         string $serviceAccountID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
@@ -98,6 +98,6 @@ interface ServiceAccountsRawContract
      */
     public function archive(
         string $serviceAccountID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }

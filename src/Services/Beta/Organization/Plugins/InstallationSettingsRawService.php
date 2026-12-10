@@ -80,24 +80,38 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/plugins/%1$s/installation_settings', $pluginID],
+            path: [
+                'v1/organizations/plugins/%1$s/installation_settings',
+                $pluginID,
+            ],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
-                ['organizationID' => 'organization_id', 'targetType' => 'target_type'],
+                [
+                    'organizationID' => 'organization_id',
+                    'targetType' => 'target_type',
+                ],
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.installation_settings.list',
-                route: '/v1/organizations/plugins/{plugin_id}/installation_settings',
-                query: ['limit', 'organization_id', 'page', 'target_type'],
-                attributes: ['anthropic.organization.plugin.id' => $pluginID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.installation_settings.list',
+                    route: '/v1/organizations/plugins/{plugin_id}/installation_settings',
+                    query: ['limit', 'organization_id', 'page', 'target_type'],
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                    ],
+                ),
+            ),
             convert: BetaPluginInstallationSetting::class,
             page: PageCursor::class,
         );
@@ -161,19 +175,25 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.installation_settings.remove',
-                route: '/v1/organizations/plugins/{plugin_id}/installation_settings/{target}',
-                attributes: [
-                    'anthropic.organization.plugin.id' => $pluginID,
-                    'anthropic.organization.plugin.installation_setting.id' => $target,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.installation_settings.remove',
+                    route: '/v1/organizations/plugins/{plugin_id}/installation_settings/{target}',
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                        'anthropic.organization.plugin.installation_setting.id' => $target,
+                    ],
+                ),
+            ),
             convert: BetaDeletedPluginInstallationSetting::class,
         );
     }
@@ -234,7 +254,10 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
                 $target,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
@@ -242,16 +265,22 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
                 array_flip(['pluginID']),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.installation_settings.set',
-                route: '/v1/organizations/plugins/{plugin_id}/installation_settings/{target}',
-                attributes: [
-                    'anthropic.organization.plugin.id' => $pluginID,
-                    'anthropic.organization.plugin.installation_setting.id' => $target,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.installation_settings.set',
+                    route: '/v1/organizations/plugins/{plugin_id}/installation_settings/{target}',
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                        'anthropic.organization.plugin.installation_setting.id' => $target,
+                    ],
+                ),
+            ),
             convert: BetaPluginInstallationSetting::class,
         );
     }

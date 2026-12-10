@@ -22,7 +22,7 @@ final class AnalyticsConnectorChatCoworkUnifiedChatMetrics implements BaseModel
     use SdkModel;
 
     /**
-     * Same measure as `chat_metrics.distinct_conversation_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Same measure as `chat_metrics.distinct_conversation_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_conversation_connector_used_count')]
     public ?int $distinctConversationConnectorUsedCount;
@@ -65,7 +65,7 @@ final class AnalyticsConnectorChatCoworkUnifiedChatMetrics implements BaseModel
     }
 
     /**
-     * Same measure as `chat_metrics.distinct_conversation_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Same measure as `chat_metrics.distinct_conversation_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctConversationConnectorUsedCount(
         ?int $distinctConversationConnectorUsedCount

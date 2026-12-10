@@ -24,7 +24,7 @@ final class WorkspaceCreatedIncompleteErrorDetails implements BaseModel
     /** @var 'workspace_created_incomplete' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('workspace_created_incomplete')
+        type: new ConstantOf('workspace_created_incomplete'),
     )]
     public string $errorCode = 'workspace_created_incomplete';
 

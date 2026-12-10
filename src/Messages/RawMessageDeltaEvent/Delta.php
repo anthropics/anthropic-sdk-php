@@ -56,7 +56,10 @@ final class Delta implements BaseModel
      * To enforce required parameters use
      * ```
      * Delta::with(
-     *   container: ..., stopDetails: ..., stopReason: ..., stopSequence: ...
+     *   container: ...,
+     *   stopDetails: ...,
+     *   stopReason: ...,
+     *   stopSequence: ...,
      * )
      * ```
      *

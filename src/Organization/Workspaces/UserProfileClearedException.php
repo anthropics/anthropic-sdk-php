@@ -40,7 +40,9 @@ final class UserProfileClearedException extends BadRequestException
         );
 
         if (!$details instanceof UserProfileClearedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

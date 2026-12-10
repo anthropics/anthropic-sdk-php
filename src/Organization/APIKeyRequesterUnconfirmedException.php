@@ -40,7 +40,9 @@ final class APIKeyRequesterUnconfirmedException extends PermissionDeniedExceptio
         );
 
         if (!$details instanceof APIKeyRequesterUnconfirmedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

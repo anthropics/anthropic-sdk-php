@@ -28,10 +28,7 @@ final class RawContentBlockStartEvent implements BaseModel
     public string $type = 'content_block_start';
 
     /** @var ContentBlockVariants $contentBlock */
-    #[Required(
-        'content_block',
-        union: ContentBlock::class,
-    )]
+    #[Required('content_block', union: ContentBlock::class)]
     public TextBlock|ThinkingBlock|RedactedThinkingBlock|ToolUseBlock|ServerToolUseBlock|WebSearchToolResultBlock|WebFetchToolResultBlock|CodeExecutionToolResultBlock|BashCodeExecutionToolResultBlock|TextEditorCodeExecutionToolResultBlock|ToolSearchToolResultBlock|ContainerUploadBlock $contentBlock;
 
     #[Required]

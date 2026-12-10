@@ -65,7 +65,7 @@ final class BrowserScrollToInput implements BaseModel
      */
     public static function with(
         BrowserRefTarget|array $target,
-        ?string $tabID = null
+        ?string $tabID = null,
     ): self {
         $self = new self;
 

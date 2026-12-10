@@ -48,7 +48,9 @@ final class BetaManagedAgentsMCPToolset implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsMCPToolset::with(
-     *   configs: ..., defaultConfig: ..., mcpServerName: ...
+     *   configs: ...,
+     *   defaultConfig: ...,
+     *   mcpServerName: ...,
      * )
      * ```
      *

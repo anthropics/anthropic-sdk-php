@@ -47,15 +47,18 @@ final class BetaManagedAgentsExecutionIdentityParams implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?string $roleARN = null
+        ?string $roleARN = null,
     ): BetaManagedAgentsAWSRoleExecutionIdentityParams|BetaManagedAgentsServiceAccountExecutionIdentityParams {
         return match ($type) {
             Type::AWS_ROLE, 'aws_role' => BetaManagedAgentsAWSRoleExecutionIdentityParams::with(
-                roleARN: $roleARN ?? throw new \ArgumentCountError('$roleARN is required'),
+                roleARN: $roleARN ?? throw new \ArgumentCountError(
+                    '$roleARN is required'
+                ),
             ),
-            Type::SERVICE_ACCOUNT, 'service_account' => BetaManagedAgentsServiceAccountExecutionIdentityParams::with(
+            Type::SERVICE_ACCOUNT, 'service_account' => BetaManagedAgentsServiceAccountExecutionIdentityParams::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

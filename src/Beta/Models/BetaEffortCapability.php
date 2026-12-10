@@ -69,7 +69,12 @@ final class BetaEffortCapability implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaEffortCapability::with(
-     *   high: ..., low: ..., max: ..., medium: ..., supported: ..., xhigh: ...
+     *   high: ...,
+     *   low: ...,
+     *   max: ...,
+     *   medium: ...,
+     *   supported: ...,
+     *   xhigh: ...,
      * )
      * ```
      *

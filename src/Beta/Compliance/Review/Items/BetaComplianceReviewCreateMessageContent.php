@@ -75,7 +75,7 @@ final class BetaComplianceReviewCreateMessageContent implements BaseModel
      */
     public static function with(
         array $request,
-        BetaMessage|array|null $response
+        BetaMessage|array|null $response,
     ): self {
         $self = new self;
 

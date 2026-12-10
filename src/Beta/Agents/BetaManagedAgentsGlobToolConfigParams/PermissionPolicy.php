@@ -51,16 +51,15 @@ final class PermissionPolicy implements ConverterSource
      * @throws \UnhandledMatchError
      */
     public static function with(
-        Type|string $type,
+        Type|string $type
     ): BetaManagedAgentsAlwaysAllowPolicy|BetaManagedAgentsAlwaysAskPolicy|BetaManagedAgentsAutoPolicy {
         return match ($type) {
-            Type::ALWAYS_ALLOW, 'always_allow' => BetaManagedAgentsAlwaysAllowPolicy::with(
+            Type::ALWAYS_ALLOW, 'always_allow' => BetaManagedAgentsAlwaysAllowPolicy::with(),
+            Type::ALWAYS_ASK, 'always_ask' => BetaManagedAgentsAlwaysAskPolicy::with(),
+            Type::AUTO, 'auto' => BetaManagedAgentsAutoPolicy::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            Type::ALWAYS_ASK, 'always_ask' => BetaManagedAgentsAlwaysAskPolicy::with(
-            ),
-            Type::AUTO, 'auto' => BetaManagedAgentsAutoPolicy::with(
-            ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

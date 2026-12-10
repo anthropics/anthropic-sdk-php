@@ -62,7 +62,7 @@ final class BetaThinkingCapability implements BaseModel
      */
     public static function with(
         bool $supported,
-        BetaThinkingTypes|array $types
+        BetaThinkingTypes|array $types,
     ): self {
         $self = new self;
 

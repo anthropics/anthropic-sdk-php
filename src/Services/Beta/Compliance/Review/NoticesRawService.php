@@ -94,24 +94,24 @@ final class NoticesRawService implements NoticesRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.compliance.review.notices.list',
-                route: '/v1/compliance/review/notices',
-                query: [
-                    'case_id',
-                    'created_at[gt]',
-                    'created_at[gte]',
-                    'created_at[lt]',
-                    'created_at[lte]',
-                    'limit',
-                    'order',
-                    'page',
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.compliance.review.notices.list',
+                    route: '/v1/compliance/review/notices',
+                    query: [
+                        'case_id',
+                        'created_at[gt]',
+                        'created_at[gte]',
+                        'created_at[lt]',
+                        'created_at[lte]',
+                        'limit',
+                        'order',
+                        'page',
+                    ],
+                ),
+            ),
             convert: BetaComplianceReviewNotice::class,
             page: PageCursor::class,
         );

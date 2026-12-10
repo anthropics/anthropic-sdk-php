@@ -27,7 +27,7 @@ final class IPAllowlistTooManyChangesErrorDetails implements BaseModel
     /** @var 'ip_allowlist_too_many_changes' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('ip_allowlist_too_many_changes')
+        type: new ConstantOf('ip_allowlist_too_many_changes'),
     )]
     public string $errorCode = 'ip_allowlist_too_many_changes';
 
@@ -55,7 +55,9 @@ final class IPAllowlistTooManyChangesErrorDetails implements BaseModel
      * To enforce required parameters use
      * ```
      * IPAllowlistTooManyChangesErrorDetails::with(
-     *   added: ..., maxChanges: ..., removed: ...
+     *   added: ...,
+     *   maxChanges: ...,
+     *   removed: ...,
      * )
      * ```
      *

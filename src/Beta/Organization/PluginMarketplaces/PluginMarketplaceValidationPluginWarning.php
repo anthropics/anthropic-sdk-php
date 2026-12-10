@@ -25,7 +25,7 @@ final class PluginMarketplaceValidationPluginWarning implements BaseModel
     public string $errorCode;
 
     /**
-     * What would be left out, and why.
+     * What the warning is about, such as what would be left out and why.
      */
     #[Required]
     public string $message;
@@ -78,7 +78,7 @@ final class PluginMarketplaceValidationPluginWarning implements BaseModel
     }
 
     /**
-     * What would be left out, and why.
+     * What the warning is about, such as what would be left out and why.
      */
     public function withMessage(string $message): self
     {

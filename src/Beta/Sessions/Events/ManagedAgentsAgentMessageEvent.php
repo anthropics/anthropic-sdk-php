@@ -84,7 +84,7 @@ final class ManagedAgentsAgentMessageEvent implements BaseModel
     public static function with(
         string $id,
         array $content,
-        \DateTimeInterface $processedAt
+        \DateTimeInterface $processedAt,
     ): self {
         $self = new self;
 

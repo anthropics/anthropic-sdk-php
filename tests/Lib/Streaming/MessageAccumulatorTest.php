@@ -102,6 +102,24 @@ class MessageAccumulatorTest extends TestCase
         $this->assertSame(['location' => 'Paris'], (array) self::blockField($accumulator->message()->jsonSerialize(), index: 0, field: 'input'));
     }
 
+    public function testObjectsReadAsArraysAndAreSentBackAsObjects(): void
+    {
+        $block = MessageAccumulator::forMessages()
+            ->accumulate(['type' => 'message_start', 'message' => self::startMessage()])
+            ->accumulate(['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'tool_use', 'id' => 'toolu_1', 'name' => 'get_weather', 'input' => (object) [], 'extra' => (object) []]])
+            ->accumulate(['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'input_json_delta', 'partial_json' => '{"o":{},"l":[],"n":{"0":1}}']])
+            ->accumulate(['type' => 'content_block_stop', 'index' => 0])
+            ->message()->content[0]
+        ;
+
+        $this->assertSame(['o' => [], 'l' => [], 'n' => [1]], $block->toProperties()['input'] ?? null);
+        $this->assertSame([], $block->toProperties()['extra'] ?? null);
+        $this->assertSame(
+            '{"type":"tool_use","id":"toolu_1","input":{"o":{},"l":[],"n":{"0":1}},"name":"get_weather","extra":{}}',
+            json_encode($block),
+        );
+    }
+
     public function testFallbackSeamBlockRelabelsTheModel(): void
     {
         // the accumulated model is the SERVED model: a fallback seam block's

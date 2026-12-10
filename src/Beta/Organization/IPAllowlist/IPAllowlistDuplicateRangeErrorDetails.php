@@ -24,7 +24,7 @@ final class IPAllowlistDuplicateRangeErrorDetails implements BaseModel
     /** @var 'ip_allowlist_duplicate_range' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('ip_allowlist_duplicate_range')
+        type: new ConstantOf('ip_allowlist_duplicate_range'),
     )]
     public string $errorCode = 'ip_allowlist_duplicate_range';
 

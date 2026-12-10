@@ -61,12 +61,16 @@ final class PermissionsRawService implements PermissionsRawContract
             method: 'get',
             path: ['v1/organizations/rbac_roles/%1$s/permissions', $rbacRoleID],
             query: $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.rbac_roles.permissions.list',
-                route: '/v1/organizations/rbac_roles/{rbac_role_id}/permissions',
-                query: ['limit', 'page'],
-                attributes: ['anthropic.organization.rbac_role.id' => $rbacRoleID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.rbac_roles.permissions.list',
+                    route: '/v1/organizations/rbac_roles/{rbac_role_id}/permissions',
+                    query: ['limit', 'page'],
+                    attributes: [
+                        'anthropic.organization.rbac_role.id' => $rbacRoleID,
+                    ],
+                ),
+            ),
             convert: RBACRolePermission::class,
             page: PageCursor::class,
         );

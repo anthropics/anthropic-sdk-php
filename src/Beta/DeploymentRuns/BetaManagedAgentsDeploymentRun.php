@@ -83,7 +83,10 @@ final class BetaManagedAgentsDeploymentRun implements BaseModel
      *
      * @var BetaManagedAgentsTriggerContextVariants $triggerContext
      */
-    #[Required('trigger_context', union: BetaManagedAgentsTriggerContext::class)]
+    #[Required(
+        'trigger_context',
+        union: BetaManagedAgentsTriggerContext::class,
+    )]
     public BetaManagedAgentsScheduleTriggerContext|BetaManagedAgentsManualTriggerContext $triggerContext;
 
     /**

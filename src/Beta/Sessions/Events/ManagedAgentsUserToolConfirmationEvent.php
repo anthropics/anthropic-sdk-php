@@ -77,7 +77,9 @@ final class ManagedAgentsUserToolConfirmationEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsUserToolConfirmationEvent::with(
-     *   id: ..., result: ..., toolUseID: ...
+     *   id: ...,
+     *   result: ...,
+     *   toolUseID: ...,
      * )
      * ```
      *

@@ -40,7 +40,9 @@ final class OrganizationLevelScopedAPIKeyRequiredException extends PermissionDen
         );
 
         if (!$details instanceof OrganizationLevelScopedAPIKeyRequiredErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

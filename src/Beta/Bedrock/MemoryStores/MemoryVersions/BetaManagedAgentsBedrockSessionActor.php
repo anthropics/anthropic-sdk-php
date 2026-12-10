@@ -52,7 +52,9 @@ final class BetaManagedAgentsBedrockSessionActor implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsBedrockSessionActor::with(
-     *   sessionID: ..., sessionThreadID: ..., toolUseID: ...
+     *   sessionID: ...,
+     *   sessionThreadID: ...,
+     *   toolUseID: ...,
      * )
      * ```
      *
@@ -78,7 +80,7 @@ final class BetaManagedAgentsBedrockSessionActor implements BaseModel
     public static function with(
         string $sessionID,
         string $sessionThreadID,
-        string $toolUseID
+        string $toolUseID,
     ): self {
         $self = new self;
 

@@ -72,7 +72,11 @@ final class DirectoryConnector implements BaseModel
      * To enforce required parameters use
      * ```
      * DirectoryConnector::with(
-     *   id: ..., description: ..., directoryURL: ..., name: ..., url: ...
+     *   id: ...,
+     *   description: ...,
+     *   directoryURL: ...,
+     *   name: ...,
+     *   url: ...,
      * )
      * ```
      *

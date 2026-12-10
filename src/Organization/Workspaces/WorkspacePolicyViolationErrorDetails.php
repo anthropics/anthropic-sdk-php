@@ -23,7 +23,10 @@ final class WorkspacePolicyViolationErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'workspace_policy_violation' $errorCode */
-    #[Required('error_code', type: new ConstantOf('workspace_policy_violation'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('workspace_policy_violation'),
+    )]
     public string $errorCode = 'workspace_policy_violation';
 
     /**

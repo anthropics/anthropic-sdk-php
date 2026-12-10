@@ -81,7 +81,7 @@ final class CertificateRetrieveParams implements BaseModel
     public static function with(
         string $tunnelID,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

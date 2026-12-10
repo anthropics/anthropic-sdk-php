@@ -40,7 +40,9 @@ final class BlockNotRemovedException extends ServiceUnavailableException
         );
 
         if (!$details instanceof BlockNotRemovedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

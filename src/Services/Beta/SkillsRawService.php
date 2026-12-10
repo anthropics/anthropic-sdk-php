@@ -68,7 +68,8 @@ final class SkillsRawService implements SkillsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -80,22 +81,22 @@ final class SkillsRawService implements SkillsRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.create',
-                route: '/v1/skills',
-                createdId: 'anthropic.skill.id',
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.create',
+                    route: '/v1/skills',
+                    createdId: 'anthropic.skill.id',
+                ),
+            ),
             convert: BetaSkill::class,
         );
     }
@@ -137,16 +138,17 @@ final class SkillsRawService implements SkillsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.retrieve',
-                route: '/v1/skills/{skill_id}',
-                attributes: ['anthropic.skill.id' => $skillID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.retrieve',
+                    route: '/v1/skills/{skill_id}',
+                    attributes: ['anthropic.skill.id' => $skillID],
+                ),
+            ),
             convert: BetaSkill::class,
         );
     }
@@ -192,16 +194,17 @@ final class SkillsRawService implements SkillsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.list',
-                route: '/v1/skills',
-                query: ['limit', 'page', 'source'],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.list',
+                    route: '/v1/skills',
+                    query: ['limit', 'page', 'source'],
+                ),
+            ),
             convert: BetaSkill::class,
             page: PageCursor::class,
         );
@@ -244,16 +247,17 @@ final class SkillsRawService implements SkillsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.delete',
-                route: '/v1/skills/{skill_id}',
-                attributes: ['anthropic.skill.id' => $skillID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.delete',
+                    route: '/v1/skills/{skill_id}',
+                    attributes: ['anthropic.skill.id' => $skillID],
+                ),
+            ),
             convert: BetaDeletedSkill::class,
         );
     }

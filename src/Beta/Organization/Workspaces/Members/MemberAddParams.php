@@ -68,7 +68,7 @@ final class MemberAddParams implements BaseModel
      */
     public static function with(
         string $userID,
-        NoBillingWorkspaceRole|string $workspaceRole
+        NoBillingWorkspaceRole|string $workspaceRole,
     ): self {
         $self = new self;
 

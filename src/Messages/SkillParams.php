@@ -71,7 +71,7 @@ final class SkillParams implements BaseModel
     public static function with(
         string $skillID,
         Type|string $type,
-        ?string $version = null
+        ?string $version = null,
     ): self {
         $self = new self;
 

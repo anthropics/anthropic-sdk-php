@@ -30,13 +30,13 @@ final class AnalyticsDesignMetrics implements BaseModel
     public int $distinctProjectsCreatedCount;
 
     /**
-     * Number of distinct Claude Design projects the user worked in. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Claude Design projects the user worked in. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_projects_used_count')]
     public ?int $distinctProjectsUsedCount;
 
     /**
-     * Number of distinct Claude Design sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Claude Design sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_session_count')]
     public ?int $distinctSessionCount;
@@ -109,7 +109,7 @@ final class AnalyticsDesignMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct Claude Design projects the user worked in. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Claude Design projects the user worked in. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctProjectsUsedCount(
         ?int $distinctProjectsUsedCount
@@ -121,7 +121,7 @@ final class AnalyticsDesignMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct Claude Design sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Claude Design sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctSessionCount(?int $distinctSessionCount): self
     {

@@ -53,7 +53,9 @@ final class UserInput implements ConverterSource
         return match ($type) {
             Type::ALL, 'all' => WebFetchURLSourceAll::with(),
             Type::NONE, 'none' => WebFetchURLSourceNone::with(),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

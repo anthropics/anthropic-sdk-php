@@ -72,7 +72,7 @@ final class WebFetchBlock implements BaseModel
     public static function with(
         DocumentBlock|array $content,
         ?string $retrievedAt,
-        string $url
+        string $url,
     ): self {
         $self = new self;
 

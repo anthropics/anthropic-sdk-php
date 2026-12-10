@@ -79,7 +79,7 @@ final class MemoryVersionRedactParams implements BaseModel
     public static function with(
         string $memoryStoreID,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

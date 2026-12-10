@@ -85,12 +85,15 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
             method: 'post',
             path: 'v1/organizations/claude_tag/slack_channels',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -99,11 +102,13 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_channels.create',
-                route: '/v1/organizations/claude_tag/slack_channels',
-                createdId: 'anthropic.organization.claude_tag.slack_channel.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_channels.create',
+                    route: '/v1/organizations/claude_tag/slack_channels',
+                    createdId: 'anthropic.organization.claude_tag.slack_channel.id',
+                ),
+            ),
             convert: BetaClaudeTagSlackChannel::class,
         );
     }
@@ -152,7 +157,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -161,14 +166,16 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_channels.retrieve',
-                route: '/v1/organizations/claude_tag/slack_channels/{id}',
-                query: ['include_inherited'],
-                attributes: [
-                    'anthropic.organization.claude_tag.slack_channel.id' => $id,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_channels.retrieve',
+                    route: '/v1/organizations/claude_tag/slack_channels/{id}',
+                    query: ['include_inherited'],
+                    attributes: [
+                        'anthropic.organization.claude_tag.slack_channel.id' => $id,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagSlackChannel::class,
         );
     }
@@ -212,12 +219,15 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
             method: 'post',
             path: ['v1/organizations/claude_tag/slack_channels/%1$s', $id],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -226,13 +236,15 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_channels.update',
-                route: '/v1/organizations/claude_tag/slack_channels/{id}',
-                attributes: [
-                    'anthropic.organization.claude_tag.slack_channel.id' => $id,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_channels.update',
+                    route: '/v1/organizations/claude_tag/slack_channels/{id}',
+                    attributes: [
+                        'anthropic.organization.claude_tag.slack_channel.id' => $id,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagSlackChannel::class,
         );
     }
@@ -295,7 +307,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -304,17 +316,19 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_channels.list',
-                route: '/v1/organizations/claude_tag/slack_channels',
-                query: [
-                    'include_inherited',
-                    'limit',
-                    'page',
-                    'slack_channel_id',
-                    'slack_workspace_id',
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_channels.list',
+                    route: '/v1/organizations/claude_tag/slack_channels',
+                    query: [
+                        'include_inherited',
+                        'limit',
+                        'page',
+                        'slack_channel_id',
+                        'slack_workspace_id',
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagSlackChannel::class,
             page: PageCursor::class,
         );
@@ -356,7 +370,7 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
             path: ['v1/organizations/claude_tag/slack_channels/%1$s', $id],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -365,13 +379,15 @@ final class SlackChannelsRawService implements SlackChannelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_tag.slack_channels.delete',
-                route: '/v1/organizations/claude_tag/slack_channels/{id}',
-                attributes: [
-                    'anthropic.organization.claude_tag.slack_channel.id' => $id,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_tag.slack_channels.delete',
+                    route: '/v1/organizations/claude_tag/slack_channels/{id}',
+                    attributes: [
+                        'anthropic.organization.claude_tag.slack_channel.id' => $id,
+                    ],
+                ),
+            ),
             convert: BetaClaudeTagDeletedSlackChannel::class,
         );
     }

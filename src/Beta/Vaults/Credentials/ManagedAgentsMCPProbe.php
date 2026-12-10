@@ -63,7 +63,7 @@ final class ManagedAgentsMCPProbe implements BaseModel
      */
     public static function with(
         ManagedAgentsRefreshHTTPResponse|array|null $httpResponse,
-        string $method
+        string $method,
     ): self {
         $self = new self;
 

@@ -26,6 +26,11 @@ trait SdkModel
     private array $_data = [];
 
     /**
+     * @var array<string, mixed> values as received, where an array can't tell `{}` from `[]`
+     */
+    private array $_received = [];
+
+    /**
      * @internal
      *
      * @return array<string, mixed>
@@ -137,6 +142,24 @@ trait SdkModel
     /**
      * @internal
      *
+     * @return array<string, mixed> the properties, as received where they still equal what was received
+     */
+    public function toSend(): array
+    {
+        $properties = $this->toProperties();
+        foreach ($this->_received as $name => $received) {
+            if (($properties[$name] ?? null) === Util::plainArrays($received)) {
+                // A new array, for the same reason as in `__debugInfo()`.
+                $properties = array_replace($properties, [$name => $received]);
+            }
+        }
+
+        return $properties;
+    }
+
+    /**
+     * @internal
+     *
      * @param key-of<Shape> $offset
      */
     public function offsetExists(mixed $offset): bool
@@ -193,7 +216,12 @@ trait SdkModel
             ? self::$converter->properties[$offset]->type
             : 'mixed';
 
-        $coerced = Conversion::coerce($type, value: $value, state: new CoerceState(translateNames: false));
+        $received = Conversion::coerce($type, value: $value, state: new CoerceState(translateNames: false));
+        $coerced = Util::plainArrays($received);
+        unset($this->_received[$offset]);
+        if ($coerced !== $received) {
+            $this->_received[$offset] = $received;
+        }
 
         // Only API properties are set from data, so a key can't reach private state such as `_data`.
         if (array_key_exists($offset, array: self::$converter->properties)) {

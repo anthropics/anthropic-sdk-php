@@ -24,7 +24,10 @@ final class ThreadUnsupportedRequestErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'thread_unsupported_request' $errorCode */
-    #[Required('error_code', type: new ConstantOf('thread_unsupported_request'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('thread_unsupported_request'),
+    )]
     public string $errorCode = 'thread_unsupported_request';
 
     /**

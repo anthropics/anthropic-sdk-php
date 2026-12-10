@@ -73,7 +73,7 @@ final class ManagedAgentsS3MountSkill implements BaseModel
     public static function with(
         string $mountPath,
         string $region,
-        string $s3URI
+        string $s3URI,
     ): self {
         $self = new self;
 

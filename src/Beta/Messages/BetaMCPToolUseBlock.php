@@ -80,7 +80,7 @@ final class BetaMCPToolUseBlock implements BaseModel
         string $id,
         array $input,
         string $name,
-        string $serverName
+        string $serverName,
     ): self {
         $self = new self;
 

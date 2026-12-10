@@ -57,7 +57,7 @@ final class BetaManagedAgentsAgentToolset20260401BashInput implements BaseModel
     public static function with(
         ?string $command = null,
         ?bool $restart = null,
-        ?int $timeoutMs = null
+        ?int $timeoutMs = null,
     ): self {
         $self = new self;
 

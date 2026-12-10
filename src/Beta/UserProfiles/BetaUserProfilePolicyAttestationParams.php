@@ -47,15 +47,18 @@ final class BetaUserProfilePolicyAttestationParams implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?string $eligibilityListID = null
+        ?string $eligibilityListID = null,
     ): BetaUserProfilePolicyAttestationListMatch|BetaUserProfilePolicyAttestationDefinition {
         return match ($type) {
             Type::LIST, 'list' => BetaUserProfilePolicyAttestationListMatch::with(
-                eligibilityListID: $eligibilityListID ?? throw new \ArgumentCountError('$eligibilityListID is required'),
+                eligibilityListID: $eligibilityListID ?? throw new \ArgumentCountError(
+                    '$eligibilityListID is required'
+                ),
             ),
-            Type::POLICY, 'policy' => BetaUserProfilePolicyAttestationDefinition::with(
+            Type::POLICY, 'policy' => BetaUserProfilePolicyAttestationDefinition::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

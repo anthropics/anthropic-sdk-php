@@ -61,7 +61,9 @@ final class BetaManagedAgentsMountPathConflictErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsMountPathConflictErrorObject::with(
-     *   message: ..., path: ..., retryStatus: ...
+     *   message: ...,
+     *   path: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

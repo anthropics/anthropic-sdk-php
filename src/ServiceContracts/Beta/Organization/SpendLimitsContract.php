@@ -36,7 +36,7 @@ interface SpendLimitsContract
      */
     public function retrieve(
         string $spendLimitID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): SpendLimit;
 
     /**
@@ -75,7 +75,7 @@ interface SpendLimitsContract
      */
     public function delete(
         string $spendLimitID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): SpendLimitDeleteResponse;
 
     /**

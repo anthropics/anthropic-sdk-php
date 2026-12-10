@@ -24,7 +24,7 @@ final class EligibilityListFileRetiredErrorDetails implements BaseModel
     /** @var 'eligibility_list_file_retired' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('eligibility_list_file_retired')
+        type: new ConstantOf('eligibility_list_file_retired'),
     )]
     public string $errorCode = 'eligibility_list_file_retired';
 

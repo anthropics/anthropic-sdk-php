@@ -50,7 +50,9 @@ final class BetaGoogleManagedProjectStorageFailedCheck implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedProjectStorageFailedCheck::with(
-     *   check: ..., message: ..., role: ...
+     *   check: ...,
+     *   message: ...,
+     *   role: ...,
      * )
      * ```
      *
@@ -79,7 +81,7 @@ final class BetaGoogleManagedProjectStorageFailedCheck implements BaseModel
     public static function with(
         Check|string $check,
         string $message,
-        Role|string|null $role
+        Role|string|null $role,
     ): self {
         $self = new self;
 

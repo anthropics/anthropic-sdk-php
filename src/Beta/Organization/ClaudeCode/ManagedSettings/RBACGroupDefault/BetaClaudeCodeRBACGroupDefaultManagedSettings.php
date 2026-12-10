@@ -51,7 +51,8 @@ final class BetaClaudeCodeRBACGroupDefaultManagedSettings implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaClaudeCodeRBACGroupDefaultManagedSettings::with(
-     *   settings: ..., updatedAt: ...
+     *   settings: ...,
+     *   updatedAt: ...,
      * )
      * ```
      *
@@ -77,7 +78,7 @@ final class BetaClaudeCodeRBACGroupDefaultManagedSettings implements BaseModel
      */
     public static function with(
         ?array $settings,
-        ?\DateTimeInterface $updatedAt
+        ?\DateTimeInterface $updatedAt,
     ): self {
         $self = new self;
 

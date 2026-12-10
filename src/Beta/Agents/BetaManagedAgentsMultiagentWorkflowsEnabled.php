@@ -38,7 +38,7 @@ final class BetaManagedAgentsMultiagentWorkflowsEnabled implements BaseModel
      */
     #[Required(
         'inline_agents',
-        union: BetaManagedAgentsMultiagentInlineAgents::class
+        union: BetaManagedAgentsMultiagentInlineAgents::class,
     )]
     public BetaManagedAgentsMultiagentInlineAgentsEnabled|BetaManagedAgentsMultiagentInlineAgentsDisabled $inlineAgents;
 
@@ -47,7 +47,10 @@ final class BetaManagedAgentsMultiagentWorkflowsEnabled implements BaseModel
      *
      * @var list<BetaManagedAgentsAgentReference> $predefinedAgents
      */
-    #[Required('predefined_agents', list: BetaManagedAgentsAgentReference::class)]
+    #[Required(
+        'predefined_agents',
+        list: BetaManagedAgentsAgentReference::class,
+    )]
     public array $predefinedAgents;
 
     /**
@@ -56,7 +59,8 @@ final class BetaManagedAgentsMultiagentWorkflowsEnabled implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsMultiagentWorkflowsEnabled::with(
-     *   inlineAgents: ..., predefinedAgents: ...
+     *   inlineAgents: ...,
+     *   predefinedAgents: ...,
      * )
      * ```
      *

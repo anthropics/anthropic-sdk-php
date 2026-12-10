@@ -11,9 +11,12 @@ use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
+use Anthropic\Core\Exceptions\APITimeoutException;
+use Anthropic\Core\Exceptions\RetryableException;
 use Anthropic\Core\Implementation\RawResponse;
 use Anthropic\Core\Implementation\SentRequests;
 use Anthropic\Lib\Tracing\Tracing;
+use Anthropic\Middleware;
 use Anthropic\RequestOptions;
 use OpenTelemetry\API\Trace\Span;
 use OpenTelemetry\API\Trace\SpanInterface;
@@ -26,6 +29,7 @@ use Psr\Http\Message\UriInterface;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
+ * @phpstan-import-type MiddlewareItem from \Anthropic\RequestOptions
  *
  * @phpstan-type NormalizedRequest = array{
  *   method: string,
@@ -373,7 +377,7 @@ abstract class BaseClient
     /**
      * @internal
      *
-     * @return list<\Anthropic\Middleware>
+     * @return list<Middleware>
      */
     protected function backendMiddleware(): array
     {
@@ -432,7 +436,7 @@ abstract class BaseClient
             return false;
         }
 
-        // No response means the transport failed (connection refused/reset, DNS, TLS, timeout).
+        // No response means the transport failed (connection refused/reset, DNS, TLS, timeout), or middleware asked for a retry.
         if (is_null($rsp)) {
             return true;
         }
@@ -543,14 +547,9 @@ abstract class BaseClient
         // The request that the innermost step last sent. Middleware can answer without sending one.
         $sent = $req;
 
-        // The innermost step: per-backend signing and the actual HTTP
-        // send. Middleware wraps around this, so request modifications it
-        // makes are signed by transformRequest() here, per attempt.
+        // The innermost step, which runs inside all middleware, so that transformRequest() signs what they changed.
         $sendRequest = function (RequestInterface $req) use ($defaultTransporter, $streamingTransporter, $crossOrigin, $span, $call, $spanRequests, &$sent): ResponseInterface {
-            // Rewind the request body when a prior send consumed it — a
-            // custom-retry middleware calling callNext more than once, or
-            // stream reuse across SDK retries/redirects — so the full body
-            // is re-sent and per-attempt signing hashes it from the start.
+            // Middleware can send a request more than once.
             $body = $req->getBody();
             if ($body->isSeekable() && 0 !== $body->tell()) {
                 $body->rewind();
@@ -572,7 +571,7 @@ abstract class BaseClient
                 Tracing::traceRequest($span, $req, $call->query ?? [], $spanRequests, recordsContent: Tracing::recordsContent($this), contentQueryNames: $call->contentQuery ?? []);
             }
 
-            // Middleware can send a request once `request()` has returned, as a fallback request is sent while the application reads the stream: the call span is made current for it too.
+            // Middleware can send a request once `request()` has returned, while the application reads a stream: the call span is made current for it too.
             $scope = null;
 
             try {
@@ -592,12 +591,10 @@ abstract class BaseClient
             }
         };
 
-        // RequestOptions::parse merges by replacement, but middleware
-        // stacks compose: request-level middleware runs inside (after)
-        // client-level middleware rather than replacing it.
+        // Unlike other options, a call's middleware doesn't replace the client's: it runs inside it.
         $middleware = $opts->middleware ?? [];
         $clientMiddleware = $this->options->middleware ?? [];
-        if ($middleware !== $clientMiddleware && [] !== $clientMiddleware) {
+        if ($middleware !== $clientMiddleware) {
             $middleware = [...$clientMiddleware, ...$middleware];
         }
         $sendRequest = $this->applyMiddleware($sendRequest, middleware: [...$middleware, ...$this->backendMiddleware()], options: $opts);
@@ -608,7 +605,7 @@ abstract class BaseClient
 
         try {
             $rsp = $sendRequest($req);
-        } catch (\Anthropic\Core\Exceptions\RetryableException $e) {
+        } catch (RetryableException $e) {
             $middlewareRetry = $e;
         } catch (ClientExceptionInterface $e) {
             $err = $e;
@@ -645,15 +642,14 @@ abstract class BaseClient
         if ($code >= 400 || is_null($rsp)) {
             // A body that cannot seek cannot be replayed, so a retry could send it empty or truncated.
             if (!$body->isSeekable() || $toldNotToRetry || !$this->shouldRetry($opts, retryCount: $retryCount, rsp: $rsp)) {
-                if (null !== $middlewareRetry) {
-                    throw $middlewareRetry;
-                }
-
                 $reported = self::withEndpointOf($req, $sent);
 
-                throw is_null($rsp)
-                    ? new APIConnectionException($reported, previous: $err)
-                    : APIStatusException::from(request: $reported, response: $rsp);
+                throw match (true) {
+                    !is_null($middlewareRetry) => $middlewareRetry,
+                    !is_null($rsp) => APIStatusException::from(request: $reported, response: $rsp),
+                    $err instanceof APITimeoutException => new APITimeoutException($reported, previous: $err->getPrevious()),
+                    default => new APIConnectionException($reported, previous: $err),
+                };
             }
 
             $seconds = $this->retryDelay($opts, retryCount: $retryCount, rsp: $rsp);
@@ -684,27 +680,24 @@ abstract class BaseClient
     }
 
     /**
-     * Wrap the core send step with the configured middleware so that
-     * the first entry in the list runs outermost and the last runs closest
-     * to the transport.
-     *
      * @internal
      *
+     * Wraps `$sendRequest` in `$middleware`, the first entry outermost
+     *
      * @param \Closure(RequestInterface): ResponseInterface $sendRequest
-     * @param list<\Anthropic\Middleware|callable(RequestInterface, \Closure(RequestInterface): ResponseInterface, RequestOptions=): ResponseInterface> $middleware
+     * @param list<MiddlewareItem> $middleware
      *
      * @return \Closure(RequestInterface): ResponseInterface
      */
-    private function applyMiddleware(\Closure $sendRequest, array $middleware, RequestOptions $options): \Closure
-    {
+    private function applyMiddleware(
+        \Closure $sendRequest,
+        array $middleware,
+        RequestOptions $options
+    ): \Closure {
         foreach (array_reverse($middleware) as $mw) {
             $next = $sendRequest;
-            $sendRequest = $mw instanceof \Anthropic\Middleware
-                // The interface declares two parameters so existing
-                // implementations stay valid; the pipeline still passes the
-                // attempt's options third, and implementations opt in by
-                // declaring an optional third parameter (see Middleware).
-                // @phpstan-ignore arguments.count
+            $sendRequest = $mw instanceof Middleware
+                // @phpstan-ignore arguments.count (an implementation can declare a third parameter)
                 ? static fn (RequestInterface $req): ResponseInterface => $mw->handle($req, $next, $options)
                 : static fn (RequestInterface $req): ResponseInterface => $mw($req, $next, $options);
         }

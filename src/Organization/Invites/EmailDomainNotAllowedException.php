@@ -40,7 +40,9 @@ final class EmailDomainNotAllowedException extends BadRequestException
         );
 
         if (!$details instanceof EmailDomainNotAllowedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

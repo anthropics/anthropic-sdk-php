@@ -63,7 +63,10 @@ final class ManagedAgentsMemoryToolConfig implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsMemoryToolConfig::with(
-     *   enabled: ..., name: ..., permissionPolicy: ..., type: ...
+     *   enabled: ...,
+     *   name: ...,
+     *   permissionPolicy: ...,
+     *   type: ...,
      * )
      * ```
      *

@@ -40,7 +40,9 @@ final class ImageDimensionsTooLargeException extends BadRequestException
         );
 
         if (!$details instanceof ImageDimensionsTooLargeErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

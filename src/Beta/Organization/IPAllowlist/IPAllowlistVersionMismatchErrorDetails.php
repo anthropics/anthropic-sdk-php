@@ -24,7 +24,7 @@ final class IPAllowlistVersionMismatchErrorDetails implements BaseModel
     /** @var 'ip_allowlist_version_mismatch' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('ip_allowlist_version_mismatch')
+        type: new ConstantOf('ip_allowlist_version_mismatch'),
     )]
     public string $errorCode = 'ip_allowlist_version_mismatch';
 

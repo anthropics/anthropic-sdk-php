@@ -92,7 +92,9 @@ final class TargetsService implements TargetsContract
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,
     ): BetaClaudeTagSlackChannelBundleTarget|BetaClaudeTagSlackWorkspaceBundleTarget {
-        $params = Util::removeNulls(['bundleID' => $bundleID, 'betas' => $betas]);
+        $params = Util::removeNulls(
+            ['bundleID' => $bundleID, 'betas' => $betas]
+        );
 
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($targetID, params: $params, requestOptions: $requestOptions);
@@ -158,7 +160,9 @@ final class TargetsService implements TargetsContract
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,
     ): BetaClaudeTagDeletedBundleTarget {
-        $params = Util::removeNulls(['bundleID' => $bundleID, 'betas' => $betas]);
+        $params = Util::removeNulls(
+            ['bundleID' => $bundleID, 'betas' => $betas]
+        );
 
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->delete($targetID, params: $params, requestOptions: $requestOptions);

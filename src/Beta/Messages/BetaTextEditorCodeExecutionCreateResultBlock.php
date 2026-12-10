@@ -20,7 +20,9 @@ final class BetaTextEditorCodeExecutionCreateResultBlock implements BaseModel
     use SdkModel;
 
     /** @var 'text_editor_code_execution_create_result' $type */
-    #[Required(type: new ConstantOf('text_editor_code_execution_create_result'))]
+    #[Required(
+        type: new ConstantOf('text_editor_code_execution_create_result')
+    )]
     public string $type = 'text_editor_code_execution_create_result';
 
     #[Required('is_file_update')]

@@ -27,7 +27,7 @@ final class HeartbeatPreconditionFailedErrorDetails implements BaseModel
     /** @var 'heartbeat_precondition_failed' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('heartbeat_precondition_failed')
+        type: new ConstantOf('heartbeat_precondition_failed'),
     )]
     public string $errorCode = 'heartbeat_precondition_failed';
 

@@ -5,6 +5,8 @@ namespace Tests\Core;
 use Anthropic\Core\BaseClient;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
+use Anthropic\Core\Exceptions\RetryableException;
+use Anthropic\Middleware;
 use Anthropic\RequestOptions;
 use Http\Client\Exception\NetworkException;
 use Http\Client\Exception\TransferException;
@@ -15,6 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * @internal
@@ -173,6 +176,71 @@ class BaseClientTest extends TestCase
 
         $this->assertSame(['{"a":1}', '{"a":1}', '{"a":1}'], $client->seenBodies);
         $this->assertSame(['1', '2', '3'], array_map(static fn ($r) => $r->getHeaderLine('X-Attempt'), $transporter->getRequests()));
+    }
+
+    #[Test]
+    public function testMiddlewareRunsAroundEverySend(): void
+    {
+        /** @var \ArrayObject<int,string> $events */
+        $events = new \ArrayObject;
+        $callable = static function (RequestInterface $request, \Closure $callNext) use ($events): ResponseInterface {
+            /** @var \Closure(RequestInterface): ResponseInterface $callNext */
+            $response = $callNext($request->withHeader('X-Client', 'yes'));
+            $events->append("client saw {$response->getStatusCode()}");
+
+            return $callNext($request);
+        };
+        $class = new class($events) implements Middleware {
+            /** @param \ArrayObject<int,string> $events */
+            public function __construct(private \ArrayObject $events) {}
+
+            public function handle(RequestInterface $request, \Closure $callNext, ?RequestOptions $options = null): ResponseInterface
+            {
+                $this->events->append("call has '{$request->getHeaderLine('X-Client')}', signature '{$request->getHeaderLine('X-Signature')}', {$options?->maxRetries} retries");
+
+                return $callNext($request);
+            }
+        };
+        [, $transporter, $requestOptions] = $this->buildClient(['maxRetries' => 0, 'middleware' => [$callable]], status: 400);
+        $client = new class(headers: ['Content-Type' => 'application/json'], baseUrl: 'http://localhost', options: $requestOptions) extends BaseClient {
+            protected function transformRequest(RequestInterface $request): RequestInterface
+            {
+                return $request->withHeader('X-Signature', $request->getBody()->getContents());
+            }
+        };
+
+        try {
+            $client->request('POST', '/', body: ['a' => 1], options: ['middleware' => [$class]]);
+            $this->fail('expected an APIStatusException');
+        } catch (APIStatusException) {
+        }
+
+        $this->assertSame(["call has 'yes', signature '', 0 retries", 'client saw 400', "call has '', signature '', 0 retries"], $events->getArrayCopy());
+        $this->assertSame(['{"a":1}', '{"a":1}'], array_map(static fn ($r) => $r->getHeaderLine('X-Signature'), $transporter->getRequests()));
+    }
+
+    #[Test]
+    public function testRetryableExceptionFromMiddlewareIsRetriedThenThrown(): void
+    {
+        $middleware = new class() implements Middleware {
+            private int $attempts = 0;
+
+            public function handle(RequestInterface $request, \Closure $callNext): ResponseInterface
+            {
+                return 3 === ++$this->attempts ? $callNext($request) : throw new RetryableException("attempt {$this->attempts}");
+            }
+        };
+        [$client, $transporter] = $this->buildClient(['maxRetries' => 2, 'maxRetryDelay' => 0.0, 'middleware' => [$middleware]]);
+
+        $client->request('GET', '/');
+        $this->assertCount(1, $transporter->getRequests());
+
+        try {
+            $client->request('GET', '/');
+            $this->fail('expected a RetryableException');
+        } catch (RetryableException $e) {
+            $this->assertStringEndsWith('attempt 6', $e->getMessage());
+        }
     }
 
     #[Test]

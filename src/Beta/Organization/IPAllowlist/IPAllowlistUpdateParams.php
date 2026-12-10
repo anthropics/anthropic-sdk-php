@@ -94,7 +94,7 @@ final class IPAllowlistUpdateParams implements BaseModel
     public static function with(
         array $ipRanges,
         string $ipRangesVersion,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

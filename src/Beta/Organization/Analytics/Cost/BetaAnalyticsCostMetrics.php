@@ -50,7 +50,10 @@ final class BetaAnalyticsCostMetrics implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaAnalyticsCostMetrics::with(
-     *   amount: ..., currency: ..., listAmount: ..., requests: ...
+     *   amount: ...,
+     *   currency: ...,
+     *   listAmount: ...,
+     *   requests: ...,
      * )
      * ```
      *
@@ -78,7 +81,7 @@ final class BetaAnalyticsCostMetrics implements BaseModel
         string $amount,
         string $listAmount,
         ?int $requests,
-        string $currency = 'USD'
+        string $currency = 'USD',
     ): self {
         $self = new self;
 

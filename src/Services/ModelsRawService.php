@@ -63,13 +63,15 @@ final class ModelsRawService implements ModelsRawContract
             path: ['v1/models/%1$s', $modelID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.models.retrieve',
-                route: '/v1/models/{model_id}',
-                attributes: ['anthropic.model.id' => $modelID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.models.retrieve',
+                    route: '/v1/models/{model_id}',
+                    attributes: ['anthropic.model.id' => $modelID],
+                ),
+            ),
             convert: ModelInfo::class,
         );
     }
@@ -104,7 +106,9 @@ final class ModelsRawService implements ModelsRawContract
             $params,
             $requestOptions,
         );
-        $query_params = array_flip(['afterID', 'beforeID', 'lifecycle', 'limit']);
+        $query_params = array_flip(
+            ['afterID', 'beforeID', 'lifecycle', 'limit']
+        );
 
         /** @var array<string,string> */
         $header_params = array_diff_key($parsed, $query_params);
@@ -119,13 +123,15 @@ final class ModelsRawService implements ModelsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.models.list',
-                route: '/v1/models',
-                query: ['after_id', 'before_id', 'lifecycle', 'limit'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.models.list',
+                    route: '/v1/models',
+                    query: ['after_id', 'before_id', 'lifecycle', 'limit'],
+                ),
+            ),
             convert: ModelInfo::class,
             page: Page::class,
         );

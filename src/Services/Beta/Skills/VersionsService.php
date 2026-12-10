@@ -70,7 +70,11 @@ final class VersionsService implements VersionsContract
         RequestOptions|array|null $requestOptions = null,
     ): SkillVersion {
         $params = Util::removeNulls(
-            ['files' => $files, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'files' => $files,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type
@@ -108,7 +112,11 @@ final class VersionsService implements VersionsContract
         RequestOptions|array|null $requestOptions = null,
     ): SkillVersion {
         $params = Util::removeNulls(
-            ['skillID' => $skillID, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'skillID' => $skillID,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type
@@ -193,7 +201,11 @@ final class VersionsService implements VersionsContract
         RequestOptions|array|null $requestOptions = null,
     ): DeletedSkillVersion {
         $params = Util::removeNulls(
-            ['skillID' => $skillID, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'skillID' => $skillID,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type
@@ -229,7 +241,11 @@ final class VersionsService implements VersionsContract
         RequestOptions|array|null $requestOptions = null,
     ): string {
         $params = Util::removeNulls(
-            ['skillID' => $skillID, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'skillID' => $skillID,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type

@@ -36,7 +36,10 @@ final class VersionsTest extends TestCase
         $result = $this->client->beta->organization->plugins->versions->create(
             'plugin_id',
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true),
+                ),
             ],
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
@@ -51,7 +54,10 @@ final class VersionsTest extends TestCase
         $result = $this->client->beta->organization->plugins->versions->create(
             'plugin_id',
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true),
+                ),
             ],
             releaseNotes: 'release_notes',
             betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
@@ -65,11 +71,18 @@ final class VersionsTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->beta->organization->plugins->versions->retrieve(
-            'version',
-            pluginID: 'plugin_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->plugins
+            ->versions
+            ->retrieve(
+                'version',
+                pluginID: 'plugin_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaPluginVersion::class, $result);
@@ -78,13 +91,20 @@ final class VersionsTest extends TestCase
     #[Test]
     public function testRetrieveWithOptionalParams(): void
     {
-        $result = $this->client->beta->organization->plugins->versions->retrieve(
-            'version',
-            pluginID: 'plugin_id',
-            organizationID: 'organization_id',
-            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->plugins
+            ->versions
+            ->retrieve(
+                'version',
+                pluginID: 'plugin_id',
+                organizationID: 'organization_id',
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaPluginVersion::class, $result);
@@ -95,7 +115,7 @@ final class VersionsTest extends TestCase
     {
         $page = $this->client->beta->organization->plugins->versions->list(
             'plugin_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -110,11 +130,18 @@ final class VersionsTest extends TestCase
     #[Test]
     public function testDownload(): void
     {
-        $result = $this->client->beta->organization->plugins->versions->download(
-            'version',
-            pluginID: 'plugin_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->plugins
+            ->versions
+            ->download(
+                'version',
+                pluginID: 'plugin_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertIsString($result);
@@ -123,13 +150,20 @@ final class VersionsTest extends TestCase
     #[Test]
     public function testDownloadWithOptionalParams(): void
     {
-        $result = $this->client->beta->organization->plugins->versions->download(
-            'version',
-            pluginID: 'plugin_id',
-            organizationID: 'organization_id',
-            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->plugins
+            ->versions
+            ->download(
+                'version',
+                pluginID: 'plugin_id',
+                organizationID: 'organization_id',
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertIsString($result);

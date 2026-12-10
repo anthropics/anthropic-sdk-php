@@ -37,13 +37,15 @@ final class ConfigurationTest extends TestCase
             ->claudeCode
             ->managedSettings
             ->configuration
-            ->retrieve(requestOptions: ['extraQueryParams' => ['beta' => 'true']])
+            ->retrieve(
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaClaudeCodeManagedSettingsConfiguration::class,
-            $result
+            $result,
         );
     }
 
@@ -63,7 +65,7 @@ final class ConfigurationTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaClaudeCodeManagedSettingsConfiguration::class,
-            $result
+            $result,
         );
     }
 }

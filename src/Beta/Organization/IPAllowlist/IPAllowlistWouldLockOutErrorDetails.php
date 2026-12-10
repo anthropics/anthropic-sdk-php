@@ -22,7 +22,10 @@ final class IPAllowlistWouldLockOutErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'ip_allowlist_would_lock_out' $errorCode */
-    #[Required('error_code', type: new ConstantOf('ip_allowlist_would_lock_out'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('ip_allowlist_would_lock_out'),
+    )]
     public string $errorCode = 'ip_allowlist_would_lock_out';
 
     /**
