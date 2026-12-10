@@ -12,6 +12,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 /**
  * @phpstan-type BetaWebhookEnvironmentCreatedEventDataShape = array{
  *   id: string,
+ *   environmentID: string,
  *   organizationID: string,
  *   type: 'environment.created',
  *   workspaceID: string,
@@ -27,10 +28,18 @@ final class BetaWebhookEnvironmentCreatedEventData implements BaseModel
     public string $type = 'environment.created';
 
     /**
-     * ID of the environment that triggered the event.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
+
+    /**
+     * ID of the environment that triggered the event.
+     */
+    #[Required('environment_id')]
+    public string $environmentID;
 
     #[Required('organization_id')]
     public string $organizationID;
@@ -45,6 +54,7 @@ final class BetaWebhookEnvironmentCreatedEventData implements BaseModel
      * ```
      * BetaWebhookEnvironmentCreatedEventData::with(
      *   id: ...,
+     *   environmentID: ...,
      *   organizationID: ...,
      *   workspaceID: ...,
      * )
@@ -55,6 +65,7 @@ final class BetaWebhookEnvironmentCreatedEventData implements BaseModel
      * ```
      * (new BetaWebhookEnvironmentCreatedEventData())
      *   ->withID(...)
+     *   ->withEnvironmentID(...)
      *   ->withOrganizationID(...)
      *   ->withWorkspaceID(...)
      * ```
@@ -71,12 +82,14 @@ final class BetaWebhookEnvironmentCreatedEventData implements BaseModel
      */
     public static function with(
         string $id,
+        string $environmentID,
         string $organizationID,
         string $workspaceID,
     ): self {
         $self = new self;
 
         $self['id'] = $id;
+        $self['environmentID'] = $environmentID;
         $self['organizationID'] = $organizationID;
         $self['workspaceID'] = $workspaceID;
 
@@ -84,12 +97,23 @@ final class BetaWebhookEnvironmentCreatedEventData implements BaseModel
     }
 
     /**
-     * ID of the environment that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      */
     public function withID(string $id): self
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the environment that triggered the event.
+     */
+    public function withEnvironmentID(string $environmentID): self
+    {
+        $self = clone $this;
+        $self['environmentID'] = $environmentID;
 
         return $self;
     }

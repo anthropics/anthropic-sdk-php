@@ -31,7 +31,7 @@ final class WebhooksTest extends TestCase
     #[Test]
     public function testParseUnverified(): void
     {
-        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
+        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","session_id":"sesn_011CZkZAtmR3yMPDzynEDxu7","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
         $this->client->beta->webhooks->parseUnverified($payload);
         // unwrap successful if not error thrown, increment assertion count to avoid risky test warning
         $this->addToAssertionCount(1);
@@ -51,7 +51,7 @@ final class WebhooksTest extends TestCase
     {
         $this->expectException(\ArgumentCountError::class);
 
-        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
+        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","session_id":"sesn_011CZkZAtmR3yMPDzynEDxu7","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
         // @phpstan-ignore arguments.count
         $this->client->beta->webhooks->unwrap($payload);
     }
@@ -86,7 +86,7 @@ final class WebhooksTest extends TestCase
             'Webhook key must not be null or empty in order to unwrap'
         );
 
-        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
+        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","session_id":"sesn_011CZkZAtmR3yMPDzynEDxu7","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
         $webhook = new Webhook('whsec_c2VjcmV0Cg==');
         $messageId = '1';
         $timestamp = time();
@@ -104,7 +104,7 @@ final class WebhooksTest extends TestCase
     #[Test]
     public function testUnwrapWithVerification(): void
     {
-        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
+        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","session_id":"sesn_011CZkZAtmR3yMPDzynEDxu7","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
         $secret = 'whsec_c2VjcmV0Cg==';
         $webhook = new Webhook($secret);
         $messageId = '1';
@@ -125,7 +125,7 @@ final class WebhooksTest extends TestCase
     #[Test]
     public function testUnwrapWithMixedCaseHeaders(): void
     {
-        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
+        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","session_id":"sesn_011CZkZAtmR3yMPDzynEDxu7","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
         $secret = 'whsec_c2VjcmV0Cg==';
         $webhook = new Webhook($secret);
         $messageId = '1';
@@ -148,7 +148,7 @@ final class WebhooksTest extends TestCase
     {
         $this->expectException(WebhookException::class);
 
-        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
+        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","session_id":"sesn_011CZkZAtmR3yMPDzynEDxu7","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
         $secret = 'whsec_c2VjcmV0Cg==';
         $webhook = new Webhook($secret);
         $messageId = '1';
@@ -168,7 +168,7 @@ final class WebhooksTest extends TestCase
     #[Test]
     public function testUnwrapStackTraceOmitsSecret(): void
     {
-        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
+        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","session_id":"sesn_011CZkZAtmR3yMPDzynEDxu7","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
         $secret = 'whsec_c2VjcmV0Cg==';
         ini_set('zend.exception_ignore_args', '0');
 
@@ -189,7 +189,7 @@ final class WebhooksTest extends TestCase
     {
         $this->expectException(WebhookException::class);
 
-        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
+        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","session_id":"sesn_011CZkZAtmR3yMPDzynEDxu7","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
         $secret = 'whsec_c2VjcmV0Cg==';
         $webhook = new Webhook($secret);
         $messageId = '1';
@@ -210,7 +210,7 @@ final class WebhooksTest extends TestCase
     {
         $this->expectException(WebhookException::class);
 
-        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
+        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","session_id":"sesn_011CZkZAtmR3yMPDzynEDxu7","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
         $secret = 'whsec_c2VjcmV0Cg==';
         $webhook = new Webhook($secret);
         $messageId = '1';
@@ -231,7 +231,7 @@ final class WebhooksTest extends TestCase
     {
         $this->expectException(WebhookException::class);
 
-        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
+        $payload = '{"id":"whe_0f1e2d3c4b5a69788796a5b4c3d2e1f0","created_at":"2026-03-15T10:00:00Z","data":{"id":"sesn_011CZkZAtmR3yMPDzynEDxu7","organization_id":"org_011CZkZZAe0sMna4vkBdtrfx","session_id":"sesn_011CZkZAtmR3yMPDzynEDxu7","type":"session.status_idled","workspace_id":"wrkspc_011CZkZaBF1tNoB5wlCeusgy"},"type":"event"}';
         $secret = 'whsec_c2VjcmV0Cg==';
         $webhook = new Webhook($secret);
         $messageId = '1';

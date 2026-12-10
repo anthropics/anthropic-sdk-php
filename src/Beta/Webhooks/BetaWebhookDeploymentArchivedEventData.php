@@ -12,6 +12,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 /**
  * @phpstan-type BetaWebhookDeploymentArchivedEventDataShape = array{
  *   id: string,
+ *   deploymentID: string,
  *   organizationID: string,
  *   type: 'deployment.archived',
  *   workspaceID: string,
@@ -27,10 +28,18 @@ final class BetaWebhookDeploymentArchivedEventData implements BaseModel
     public string $type = 'deployment.archived';
 
     /**
-     * ID of the deployment that triggered the event.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
+
+    /**
+     * ID of the deployment that triggered the event.
+     */
+    #[Required('deployment_id')]
+    public string $deploymentID;
 
     #[Required('organization_id')]
     public string $organizationID;
@@ -45,6 +54,7 @@ final class BetaWebhookDeploymentArchivedEventData implements BaseModel
      * ```
      * BetaWebhookDeploymentArchivedEventData::with(
      *   id: ...,
+     *   deploymentID: ...,
      *   organizationID: ...,
      *   workspaceID: ...,
      * )
@@ -55,6 +65,7 @@ final class BetaWebhookDeploymentArchivedEventData implements BaseModel
      * ```
      * (new BetaWebhookDeploymentArchivedEventData())
      *   ->withID(...)
+     *   ->withDeploymentID(...)
      *   ->withOrganizationID(...)
      *   ->withWorkspaceID(...)
      * ```
@@ -71,12 +82,14 @@ final class BetaWebhookDeploymentArchivedEventData implements BaseModel
      */
     public static function with(
         string $id,
+        string $deploymentID,
         string $organizationID,
         string $workspaceID,
     ): self {
         $self = new self;
 
         $self['id'] = $id;
+        $self['deploymentID'] = $deploymentID;
         $self['organizationID'] = $organizationID;
         $self['workspaceID'] = $workspaceID;
 
@@ -84,12 +97,23 @@ final class BetaWebhookDeploymentArchivedEventData implements BaseModel
     }
 
     /**
-     * ID of the deployment that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      */
     public function withID(string $id): self
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the deployment that triggered the event.
+     */
+    public function withDeploymentID(string $deploymentID): self
+    {
+        $self = clone $this;
+        $self['deploymentID'] = $deploymentID;
 
         return $self;
     }
