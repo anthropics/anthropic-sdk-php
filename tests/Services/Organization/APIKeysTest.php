@@ -5,6 +5,7 @@ namespace Tests\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Util;
 use Anthropic\Organization\APIKeys\APIKey;
+use Anthropic\Organization\APIKeys\DeletedAPIKey;
 use Anthropic\Page;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
@@ -58,5 +59,14 @@ final class APIKeysTest extends TestCase
             // @phpstan-ignore-next-line method.alreadyNarrowedType
             $this->assertInstanceOf(APIKey::class, $item);
         }
+    }
+
+    #[Test]
+    public function testDelete(): void
+    {
+        $result = $this->client->organization->apiKeys->delete('api_key_id');
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(DeletedAPIKey::class, $result);
     }
 }
