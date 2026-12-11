@@ -381,4 +381,6 @@ enum ErrorCode: string
     case REPOSITORY_READ_ONLY = 'repository_read_only';
 
     case REPOSITORY_RENAMED = 'repository_renamed';
+
+    case REPOSITORY_WRITABLE = 'repository_writable';
 }

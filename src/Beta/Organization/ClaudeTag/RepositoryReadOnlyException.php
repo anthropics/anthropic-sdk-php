@@ -10,7 +10,7 @@ use Anthropic\Core\Exceptions\BadRequestException;
 use Anthropic\Core\Util;
 
 /**
- * An added entry would raise read-only access that the Bundle grants. Read-only access is changed in claude.ai.
+ * An added entry of `repositories` would raise read-only access that the Bundle grants, and the request leaves `read_only_repositories` out.
  */
 final class RepositoryReadOnlyException extends BadRequestException
 {

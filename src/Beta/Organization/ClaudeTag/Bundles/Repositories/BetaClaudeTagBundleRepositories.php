@@ -10,10 +10,13 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * The GitHub repositories a Bundle grants Claude read and write access to.
+ * The GitHub repositories a Bundle grants Claude write access or read-only access to.
  *
  * @phpstan-type BetaClaudeTagBundleRepositoriesShape = array{
- *   bundleID: string, repositories: list<string>, type: 'bundle_repositories'
+ *   bundleID: string,
+ *   readOnlyRepositories: list<string>,
+ *   repositories: list<string>,
+ *   type: 'bundle_repositories',
  * }
  */
 final class BetaClaudeTagBundleRepositories implements BaseModel
@@ -32,7 +35,15 @@ final class BetaClaudeTagBundleRepositories implements BaseModel
     public string $bundleID;
 
     /**
-     * Entries of the form `owner/repo`, or `owner/*` for every repository Claude's GitHub App reaches in that GitHub organization, with `host/` in front on a GitHub Enterprise host. Each is spelled as GitHub spells it now, and the list is sorted by code point after lowercasing.
+     * The repositories with read-only access, spelled and sorted like `repositories`. A repository with write access is only in `repositories`.
+     *
+     * @var list<string> $readOnlyRepositories
+     */
+    #[Required('read_only_repositories', list: 'string')]
+    public array $readOnlyRepositories;
+
+    /**
+     * The repositories with write access. Entries of the form `owner/repo`, or `owner/*` for every repository Claude's GitHub App reaches in that GitHub organization, with `host/` in front on a GitHub Enterprise host. Each is spelled as GitHub spells it now, and the list is sorted by code point after lowercasing.
      *
      * @var list<string> $repositories
      */
@@ -44,7 +55,11 @@ final class BetaClaudeTagBundleRepositories implements BaseModel
      *
      * To enforce required parameters use
      * ```
-     * BetaClaudeTagBundleRepositories::with(bundleID: ..., repositories: ...)
+     * BetaClaudeTagBundleRepositories::with(
+     *   bundleID: ...,
+     *   readOnlyRepositories: ...,
+     *   repositories: ...,
+     * )
      * ```
      *
      * Otherwise ensure the following setters are called
@@ -52,6 +67,7 @@ final class BetaClaudeTagBundleRepositories implements BaseModel
      * ```
      * (new BetaClaudeTagBundleRepositories())
      *   ->withBundleID(...)
+     *   ->withReadOnlyRepositories(...)
      *   ->withRepositories(...)
      * ```
      */
@@ -65,13 +81,18 @@ final class BetaClaudeTagBundleRepositories implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param list<string> $readOnlyRepositories
      * @param list<string> $repositories
      */
-    public static function with(string $bundleID, array $repositories): self
-    {
+    public static function with(
+        string $bundleID,
+        array $readOnlyRepositories,
+        array $repositories,
+    ): self {
         $self = new self;
 
         $self['bundleID'] = $bundleID;
+        $self['readOnlyRepositories'] = $readOnlyRepositories;
         $self['repositories'] = $repositories;
 
         return $self;
@@ -89,7 +110,20 @@ final class BetaClaudeTagBundleRepositories implements BaseModel
     }
 
     /**
-     * Entries of the form `owner/repo`, or `owner/*` for every repository Claude's GitHub App reaches in that GitHub organization, with `host/` in front on a GitHub Enterprise host. Each is spelled as GitHub spells it now, and the list is sorted by code point after lowercasing.
+     * The repositories with read-only access, spelled and sorted like `repositories`. A repository with write access is only in `repositories`.
+     *
+     * @param list<string> $readOnlyRepositories
+     */
+    public function withReadOnlyRepositories(array $readOnlyRepositories): self
+    {
+        $self = clone $this;
+        $self['readOnlyRepositories'] = $readOnlyRepositories;
+
+        return $self;
+    }
+
+    /**
+     * The repositories with write access. Entries of the form `owner/repo`, or `owner/*` for every repository Claude's GitHub App reaches in that GitHub organization, with `host/` in front on a GitHub Enterprise host. Each is spelled as GitHub spells it now, and the list is sorted by code point after lowercasing.
      *
      * @param list<string> $repositories
      */

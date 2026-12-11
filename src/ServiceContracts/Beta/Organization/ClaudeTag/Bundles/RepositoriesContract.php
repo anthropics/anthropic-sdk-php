@@ -19,6 +19,7 @@ use Anthropic\Beta\Organization\ClaudeTag\RepositoryLimitExceededException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryNotAvailableException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryReadOnlyException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryRenamedException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryWritableException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsConflictException;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\RequestOptions;
@@ -51,6 +52,7 @@ interface RepositoriesContract
      * @api
      *
      * @param string $bundleID Path param: The Bundle's identifier, starting with `capp_`.
+     * @param list<string>|null $readOnlyRepositories Body param: The whole list of repositories with read-only access. Each entry the update adds has the form `owner/repo`. Order and letter case are ignored. At most 1,000 distinct entries when the update adds one. Null or an empty list clears it.
      * @param list<string>|null $repositories Body param: The whole list, in the forms a read returns. Order and letter case are ignored. At most 1,000 distinct entries when the update adds one. Null or an empty list clears it.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
      * @param RequestOpts|null $requestOptions
@@ -63,6 +65,7 @@ interface RepositoriesContract
      * @throws RepositoryNotAvailableException
      * @throws RepositoryReadOnlyException
      * @throws RepositoryRenamedException
+     * @throws RepositoryWritableException
      * @throws APIKeyScopeMissingException
      * @throws ClaudeTagWritesNotEnabledException
      * @throws ComplianceConfigurationRestrictedException
@@ -73,6 +76,7 @@ interface RepositoriesContract
      */
     public function update(
         string $bundleID,
+        ?array $readOnlyRepositories = null,
         ?array $repositories = null,
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,

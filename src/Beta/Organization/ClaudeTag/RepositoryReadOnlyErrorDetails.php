@@ -10,7 +10,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * An added entry would raise read-only access that the Bundle grants. Read-only access is changed in claude.ai.
+ * An added entry of `repositories` would raise read-only access that the Bundle grants, and the request leaves `read_only_repositories` out.
  *
  * @phpstan-type RepositoryReadOnlyErrorDetailsShape = array{
  *   errorCode: 'repository_read_only', repositories: list<string>

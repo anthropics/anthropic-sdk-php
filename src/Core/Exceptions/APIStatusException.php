@@ -57,6 +57,7 @@ use Anthropic\Beta\Organization\ClaudeTag\RepositoryLimitExceededException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryNotAvailableException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryReadOnlyException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryRenamedException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryWritableException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpEnvironmentNotFoundException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsConflictException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsRefusedException;
@@ -309,6 +310,7 @@ class APIStatusException extends APIException
         '400 repository_not_available' => RepositoryNotAvailableException::class,
         '400 repository_read_only' => RepositoryReadOnlyException::class,
         '400 repository_renamed' => RepositoryRenamedException::class,
+        '400 repository_writable' => RepositoryWritableException::class,
         '400 request_body_encoding_invalid' => RequestBodyEncodingInvalidException::class,
         '400 request_body_encoding_unsupported' => RequestBodyEncodingUnsupportedException::class,
         '400 request_body_timeout' => BetaRequestBodyTimeoutException::class,
