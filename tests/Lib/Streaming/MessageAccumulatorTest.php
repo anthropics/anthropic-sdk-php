@@ -182,7 +182,8 @@ class MessageAccumulatorTest extends TestCase
         $block = $accumulator->message()->content[0];
         $this->assertInstanceOf(ToolUseBlock::class, $block);
         $this->assertSame([], $block->input);
-        $this->assertSame('{}', json_encode($block->jsonSerialize()['input']));
+        $wire = (array) $block->jsonSerialize();
+        $this->assertSame('{}', json_encode($wire['input']));
     }
 
     /** @return iterable<string,array{string}> */
