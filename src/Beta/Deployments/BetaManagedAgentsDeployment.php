@@ -6,6 +6,9 @@ namespace Anthropic\Beta\Deployments;
 
 use Anthropic\Beta\Agents\BetaManagedAgentsAgentReference;
 use Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit;
+use Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncTools;
+use Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsDisabled;
+use Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsEnabled;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
@@ -16,11 +19,13 @@ use Anthropic\Core\Conversion\ConstantOf;
  * A deployment is a configured instance of an agent — it binds the agent to everything needed to run it autonomously: an environment, credentials, initial events, and an optional schedule.
  *
  * @phpstan-import-type BetaManagedAgentsAgentReferenceShape from \Anthropic\Beta\Agents\BetaManagedAgentsAgentReference
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncTools
  * @phpstan-import-type BetaManagedAgentsDeploymentInitialEventShape from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentInitialEvent
  * @phpstan-import-type BetaManagedAgentsDeploymentPausedReasonShape from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentPausedReason
  * @phpstan-import-type BetaManagedAgentsSessionResourceConfigShape from \Anthropic\Beta\Deployments\BetaManagedAgentsSessionResourceConfig
  * @phpstan-import-type BetaManagedAgentsScheduleShape from \Anthropic\Beta\Deployments\BetaManagedAgentsSchedule
  * @phpstan-import-type BetaManagedAgentsBudgetLimitShape from \Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsVariants from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncTools
  * @phpstan-import-type BetaManagedAgentsDeploymentInitialEventVariants from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentInitialEvent
  * @phpstan-import-type BetaManagedAgentsDeploymentPausedReasonVariants from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentPausedReason
  * @phpstan-import-type BetaManagedAgentsSessionResourceConfigVariants from \Anthropic\Beta\Deployments\BetaManagedAgentsSessionResourceConfig
@@ -29,6 +34,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  *   id: string,
  *   agent: BetaManagedAgentsAgentReference|BetaManagedAgentsAgentReferenceShape,
  *   archivedAt: \DateTimeInterface|null,
+ *   asyncTools: BetaManagedAgentsSessionAsyncToolsShape,
  *   createdAt: \DateTimeInterface,
  *   description: string|null,
  *   environmentID: string,
@@ -73,6 +79,14 @@ final class BetaManagedAgentsDeployment implements BaseModel
     public ?\DateTimeInterface $archivedAt;
 
     /**
+     * Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment.
+     *
+     * @var BetaManagedAgentsSessionAsyncToolsVariants $asyncTools
+     */
+    #[Required('async_tools', union: BetaManagedAgentsSessionAsyncTools::class)]
+    public BetaManagedAgentsSessionAsyncToolsEnabled|BetaManagedAgentsSessionAsyncToolsDisabled $asyncTools;
+
+    /**
      * Time the deployment was created.
      */
     #[Required('created_at')]
@@ -97,7 +111,7 @@ final class BetaManagedAgentsDeployment implements BaseModel
      */
     #[Required(
         'initial_events',
-        list: BetaManagedAgentsDeploymentInitialEvent::class
+        list: BetaManagedAgentsDeploymentInitialEvent::class,
     )]
     public array $initialEvents;
 
@@ -122,7 +136,7 @@ final class BetaManagedAgentsDeployment implements BaseModel
      */
     #[Required(
         'paused_reason',
-        union: BetaManagedAgentsDeploymentPausedReason::class
+        union: BetaManagedAgentsDeploymentPausedReason::class,
     )]
     public BetaManagedAgentsManualDeploymentPausedReason|BetaManagedAgentsErrorDeploymentPausedReason|null $pausedReason;
 
@@ -177,6 +191,7 @@ final class BetaManagedAgentsDeployment implements BaseModel
      *   id: ...,
      *   agent: ...,
      *   archivedAt: ...,
+     *   asyncTools: ...,
      *   createdAt: ...,
      *   description: ...,
      *   environmentID: ...,
@@ -199,6 +214,7 @@ final class BetaManagedAgentsDeployment implements BaseModel
      *   ->withID(...)
      *   ->withAgent(...)
      *   ->withArchivedAt(...)
+     *   ->withAsyncTools(...)
      *   ->withCreatedAt(...)
      *   ->withDescription(...)
      *   ->withEnvironmentID(...)
@@ -224,6 +240,7 @@ final class BetaManagedAgentsDeployment implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param BetaManagedAgentsAgentReference|BetaManagedAgentsAgentReferenceShape $agent
+     * @param BetaManagedAgentsSessionAsyncToolsShape $asyncTools
      * @param list<BetaManagedAgentsDeploymentInitialEventShape> $initialEvents
      * @param array<string,string> $metadata
      * @param BetaManagedAgentsDeploymentPausedReasonShape|null $pausedReason
@@ -237,6 +254,7 @@ final class BetaManagedAgentsDeployment implements BaseModel
         string $id,
         BetaManagedAgentsAgentReference|array $agent,
         ?\DateTimeInterface $archivedAt,
+        BetaManagedAgentsSessionAsyncToolsEnabled|array|BetaManagedAgentsSessionAsyncToolsDisabled $asyncTools,
         \DateTimeInterface $createdAt,
         ?string $description,
         string $environmentID,
@@ -256,6 +274,7 @@ final class BetaManagedAgentsDeployment implements BaseModel
         $self['id'] = $id;
         $self['agent'] = $agent;
         $self['archivedAt'] = $archivedAt;
+        $self['asyncTools'] = $asyncTools;
         $self['createdAt'] = $createdAt;
         $self['description'] = $description;
         $self['environmentID'] = $environmentID;
@@ -306,6 +325,20 @@ final class BetaManagedAgentsDeployment implements BaseModel
     {
         $self = clone $this;
         $self['archivedAt'] = $archivedAt;
+
+        return $self;
+    }
+
+    /**
+     * Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment.
+     *
+     * @param BetaManagedAgentsSessionAsyncToolsShape $asyncTools
+     */
+    public function withAsyncTools(
+        BetaManagedAgentsSessionAsyncToolsEnabled|array|BetaManagedAgentsSessionAsyncToolsDisabled $asyncTools,
+    ): self {
+        $self = clone $this;
+        $self['asyncTools'] = $asyncTools;
 
         return $self;
     }

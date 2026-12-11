@@ -11,6 +11,7 @@ use GuzzleHttp\Psr7\Response;
 use Http\Discovery\Psr17FactoryDiscovery;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Client\NetworkExceptionInterface;
 
 /**
  * @internal
@@ -40,11 +41,48 @@ class StreamingHttpClientTest extends TestCase
         $this->assertSame('{"type":"error"}', (string) $response->getBody());
     }
 
+    public function testConnectionThatClosesInsideTheHeadersIsAConnectionFailure(): void
+    {
+        $cases = [
+            "HTTP/1.1 200 OK\r\nContent-Ty" => true,
+            "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nTransfer-Encoding: chunked\r\n" => true,
+            "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n" => false,
+            "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n" => false,
+        ];
+
+        foreach ($cases as $sent => $fails) {
+            $script = <<<'PHP'
+                $server = stream_socket_server('tcp://127.0.0.1:0');
+                echo stream_socket_get_name($server, false), "\n";
+                $conn = stream_socket_accept($server, 30);
+                while (!in_array(fgets($conn), ["\r\n", false], true));
+                fwrite($conn, $argv[1]);
+                PHP;
+            $child = proc_open([PHP_BINARY, '-r', $script, '--', $sent], [1 => ['pipe', 'w']], $pipes);
+            $this->assertIsResource($child);
+
+            $thrown = null;
+
+            try {
+                $address = trim((string) fgets($pipes[1]));
+                $request = Psr17FactoryDiscovery::findRequestFactory()->createRequest('GET', "http://{$address}/");
+                $this->assertSame('', (string) (new StreamingHttpClient(new GuzzleClient))->sendRequest($request)->getBody());
+            } catch (NetworkExceptionInterface $e) {
+                $thrown = $e;
+            } finally {
+                proc_terminate($child);
+                proc_close($child);
+            }
+
+            $this->assertSame($fails, !is_null($thrown), $sent);
+        }
+    }
+
     public function testYieldsChunkedBodyAsItArrives(): void
     {
         // The first chunk comes 0.2 s after the headers because PHP hands over at once what arrives with them;
         // a read that waits for a full buffer returns both chunks.
-        $child = proc_open([PHP_BINARY, '-r', <<<'PHP'
+        $script = <<<'PHP'
             $server = stream_socket_server('tcp://127.0.0.1:0');
             echo stream_socket_get_name($server, false), "\n";
             $conn = stream_socket_accept($server, 30);
@@ -54,7 +92,8 @@ class StreamingHttpClientTest extends TestCase
             fwrite($conn, "5\r\nhello\r\n");
             sleep(5);
             fwrite($conn, "4\r\nlate\r\n0\r\n\r\n");
-            PHP], [1 => ['pipe', 'w']], $pipes);
+            PHP;
+        $child = proc_open([PHP_BINARY, '-r', $script], [1 => ['pipe', 'w']], $pipes);
         $this->assertIsResource($child);
 
         try {

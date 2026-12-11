@@ -83,23 +83,24 @@ final class WorkspacesRawService implements WorkspacesRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/service_accounts/%1$s/workspaces', $serviceAccountID,
+                'v1/organizations/service_accounts/%1$s/workspaces',
+                $serviceAccountID,
             ],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.service_accounts.workspaces.list',
-                route: '/v1/organizations/service_accounts/{service_account_id}/workspaces',
-                query: ['limit', 'page'],
-                attributes: [
-                    'anthropic.organization.service_account.id' => $serviceAccountID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.service_accounts.workspaces.list',
+                    route: '/v1/organizations/service_accounts/{service_account_id}/workspaces',
+                    query: ['limit', 'page'],
+                    attributes: [
+                        'anthropic.organization.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccountWorkspaceMember::class,
             page: PageCursor::class,
         );
@@ -147,28 +148,32 @@ final class WorkspacesRawService implements WorkspacesRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/service_accounts/%1$s/workspaces', $serviceAccountID,
+                'v1/organizations/service_accounts/%1$s/workspaces',
+                $serviceAccountID,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.service_accounts.workspaces.add',
-                route: '/v1/organizations/service_accounts/{service_account_id}/workspaces',
-                attributes: [
-                    'anthropic.organization.service_account.id' => $serviceAccountID,
-                ],
-                createdId: [
-                    'anthropic.organization.service_account.workspace.id' => 'workspace_id',
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.service_accounts.workspaces.add',
+                    route: '/v1/organizations/service_accounts/{service_account_id}/workspaces',
+                    attributes: [
+                        'anthropic.organization.service_account.id' => $serviceAccountID,
+                    ],
+                    createdId: [
+                        'anthropic.organization.service_account.workspace.id' => 'workspace_id',
+                    ],
+                ),
+            ),
             convert: ServiceAccountWorkspaceMember::class,
         );
     }
@@ -222,18 +227,18 @@ final class WorkspacesRawService implements WorkspacesRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.service_accounts.workspaces.remove',
-                route: '/v1/organizations/service_accounts/{service_account_id}/workspaces/{workspace_id}',
-                attributes: [
-                    'anthropic.organization.service_account.id' => $serviceAccountID,
-                    'anthropic.organization.service_account.workspace.id' => $workspaceID,
-                ],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.service_accounts.workspaces.remove',
+                    route: '/v1/organizations/service_accounts/{service_account_id}/workspaces/{workspace_id}',
+                    attributes: [
+                        'anthropic.organization.service_account.id' => $serviceAccountID,
+                        'anthropic.organization.service_account.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: WorkspaceRemoveResponse::class,
         );
     }

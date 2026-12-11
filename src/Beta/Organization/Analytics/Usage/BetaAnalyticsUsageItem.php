@@ -54,7 +54,10 @@ final class BetaAnalyticsUsageItem implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaAnalyticsUsageItem::with(
-     *   endingAt: ..., group: ..., startingAt: ..., usage: ...
+     *   endingAt: ...,
+     *   group: ...,
+     *   startingAt: ...,
+     *   usage: ...,
      * )
      * ```
      *

@@ -44,7 +44,10 @@ final class ManagedAgentsBedrockSessionAgentUpdate implements BaseModel
      *
      * @var list<ManagedAgentsBedrockAgentToolParamsVariants>|null $tools
      */
-    #[Optional(list: ManagedAgentsBedrockAgentToolParams::class, nullable: true)]
+    #[Optional(
+        list: ManagedAgentsBedrockAgentToolParams::class,
+        nullable: true,
+    )]
     public ?array $tools;
 
     public function __construct()
@@ -62,7 +65,7 @@ final class ManagedAgentsBedrockSessionAgentUpdate implements BaseModel
      */
     public static function with(
         ?array $mcpServers = null,
-        ?array $tools = null
+        ?array $tools = null,
     ): self {
         $self = new self;
 

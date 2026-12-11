@@ -10,6 +10,7 @@ use Anthropic\Beta\Messages\BetaFallbackCreditTokenParam\Mode as BetaFallbackCre
 use Anthropic\Beta\Messages\BetaFallbackParam;
 use Anthropic\Core\Conversion;
 use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Util;
 use Anthropic\Lib\Helpers\StainlessHelperHeader;
 use Anthropic\Middleware;
@@ -368,7 +369,7 @@ final class RefusalFallbackMiddleware implements Middleware
         $prevModel = is_string($attemptBody['model'] ?? null) ? $attemptBody['model'] : null;
 
         while ($index < count($this->fallbacks) - 1) {
-            [$response, $refusal] = $this->refusal($response);
+            [$response, $refusal] = $this->refusal($response, request: $request);
             if (is_null($refusal)) {
                 break;
             }
@@ -421,7 +422,7 @@ final class RefusalFallbackMiddleware implements Middleware
             $prevModel = is_string($entry['model'] ?? null) ? $entry['model'] : $prevModel;
         }
 
-        return [] === $seams ? $response : $this->withSeamsPrepended($response, seams: $seams, ledger: $ledger, servingModel: $prevModel);
+        return [] === $seams ? $response : $this->withSeamsPrepended($response, request: $request, seams: $seams, ledger: $ledger, servingModel: $prevModel);
     }
 
     /**
@@ -673,7 +674,7 @@ final class RefusalFallbackMiddleware implements Middleware
                 $model = $this->body['model'] ?? '';
                 $this->effModel = is_string($model) ? $model : '';
                 $this->hopModel = $this->effModel;
-                $this->decoder = new SseDecoder($response->getBody());
+                $this->decoder = new SseDecoder($response);
                 $this->send = $send;
                 $this->onHop = $onHop;
             }
@@ -976,7 +977,7 @@ final class RefusalFallbackMiddleware implements Middleware
                 $this->startRaw = null;
                 $this->startSuppressed = false;
                 $this->decoder->close();
-                $this->decoder = new SseDecoder($response->getBody());
+                $this->decoder = new SseDecoder($response);
             }
 
             /**
@@ -1229,7 +1230,7 @@ final class RefusalFallbackMiddleware implements Middleware
                 }
 
                 if (array_key_exists('compaction_content', $raw)) {
-                    $block['content'] = self::str($block['content'] ?? null).self::str($raw['compaction_content']);
+                    $block['content'] = $raw['compaction_content'];
                 }
                 if (array_key_exists('compaction_encrypted', $raw)) {
                     $block['encrypted_content'] = $raw['compaction_encrypted'];
@@ -1246,7 +1247,7 @@ final class RefusalFallbackMiddleware implements Middleware
              */
             private static function foldCompaction(array $raw, array $delta): array
             {
-                $raw['compaction_content'] = self::str($raw['compaction_content'] ?? null).self::str($delta['content'] ?? null);
+                $raw['compaction_content'] = $delta['content'] ?? null;
                 if (array_key_exists('encrypted_content', $delta)) {
                     $raw['compaction_encrypted'] = $delta['encrypted_content'];
                 }
@@ -1268,8 +1269,6 @@ final class RefusalFallbackMiddleware implements Middleware
                     'signature_delta' => $raw['signature'] = self::str($raw['signature'] ?? null).self::str($delta['signature'] ?? null),
                     'input_json_delta' => $raw['partial_json'] = self::str($raw['partial_json'] ?? null).self::str($delta['partial_json'] ?? null),
                     'citations_delta' => $raw['citations'] = [...(is_array($raw['citations'] ?? null) ? $raw['citations'] : []), $delta['citation'] ?? null],
-                    // compaction content accumulates like the accumulator's fold —
-                    // a claim that drops it can never match the mint-side hash
                     'compaction_delta' => $raw = self::foldCompaction($raw, delta: $delta),
                     default => null,
                 };
@@ -1556,13 +1555,14 @@ final class RefusalFallbackMiddleware implements Middleware
      * @return array{ResponseInterface, array{mixed,string|null}|null}
      */
     private function refusal(
-        ResponseInterface $response
+        ResponseInterface $response,
+        RequestInterface $request
     ): array {
         if (200 !== $response->getStatusCode() || '' !== $response->getHeaderLine('Content-Encoding')) {
             return [$response, null];
         }
 
-        [$message, $response] = $this->parseResponseBody($response);
+        [$message, $response] = $this->parseResponseBody($response, request: $request);
         if ('refusal' !== self::field($message, property: 'stopReason', key: 'stop_reason')) {
             return [$response, null];
         }
@@ -1692,11 +1692,12 @@ final class RefusalFallbackMiddleware implements Middleware
      */
     private function withSeamsPrepended(
         ResponseInterface $response,
+        RequestInterface $request,
         array $seams,
         array $ledger,
         ?string $servingModel
     ): ResponseInterface {
-        $raw = (string) $response->getBody();
+        $raw = self::readBody($response, request: $request);
         $decoded = json_decode($raw, associative: true);
         if (!is_array($decoded) || !is_array($decoded['content'] ?? null) || !array_is_list($decoded['content'])) {
             return $response;
@@ -1763,13 +1764,10 @@ final class RefusalFallbackMiddleware implements Middleware
      *
      * @return array{mixed, ResponseInterface}
      */
-    private function parseResponseBody(ResponseInterface $response): array
+    private function parseResponseBody(ResponseInterface $response, RequestInterface $request): array
     {
         $stream = $response->getBody();
-        if ($stream->isSeekable()) {
-            $stream->rewind();
-        }
-        $raw = $stream->getContents();
+        $raw = self::readBody($response, request: $request);
         if ($stream->isSeekable()) {
             $stream->rewind();
         } else {
@@ -1777,6 +1775,21 @@ final class RefusalFallbackMiddleware implements Middleware
         }
 
         return [json_decode($raw, associative: true), $response];
+    }
+
+    private static function readBody(ResponseInterface $response, RequestInterface $request): string
+    {
+        $stream = $response->getBody();
+
+        try {
+            if ($stream->isSeekable()) {
+                $stream->rewind();
+            }
+
+            return $stream->getContents();
+        } catch (\RuntimeException $e) {
+            throw DiscoveredHttpClient::readError($stream, $request, $e);
+        }
     }
 
     /**
@@ -1849,7 +1862,16 @@ final class SseDecoder
 
     private bool $eof = false;
 
-    public function __construct(private readonly StreamInterface $stream) {}
+    private readonly StreamInterface $stream;
+
+    /** How many bytes of the declared `Content-Length` are still to come. */
+    private int $missing;
+
+    public function __construct(ResponseInterface $response)
+    {
+        $this->stream = $response->getBody();
+        $this->missing = (int) $response->getHeaderLine('Content-Length');
+    }
 
     public function close(): void
     {
@@ -1922,15 +1944,15 @@ final class SseDecoder
                 return null;
             }
 
-            if ($this->stream->eof()) {
-                $this->eof = true;
-
-                continue;
-            }
-            $chunk = $this->stream->read(8192);
+            $chunk = $this->stream->eof() ? '' : $this->stream->read(8192);
             if ('' === $chunk) {
                 $this->eof = true;
+                if ($this->missing > 0) {
+                    // The client raises its connection error for a body that throws this.
+                    throw new \RuntimeException("Connection closed {$this->missing} bytes early");
+                }
             }
+            $this->missing -= strlen($chunk);
             $this->buffer .= $chunk;
         }
     }

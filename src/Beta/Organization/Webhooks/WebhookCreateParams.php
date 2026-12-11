@@ -8,6 +8,7 @@ use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\Organization\Webhooks\WebhookCreateParams\EnabledEvent;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
@@ -51,6 +52,7 @@ final class WebhookCreateParams implements BaseModel
      * The HTTPS URL that deliveries are sent to.
      */
     #[Required]
+    #[Sensitive]
     public string $url;
 
     /**

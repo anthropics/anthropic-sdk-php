@@ -34,7 +34,7 @@ final class UsersTest extends TestCase
     {
         $result = $this->client->beta->organization->users->retrieve(
             'user_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -88,7 +88,7 @@ final class UsersTest extends TestCase
     {
         $result = $this->client->beta->organization->users->remove(
             'user_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -100,7 +100,7 @@ final class UsersTest extends TestCase
     {
         $result = $this->client->beta->organization->users->signOut(
             'user_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

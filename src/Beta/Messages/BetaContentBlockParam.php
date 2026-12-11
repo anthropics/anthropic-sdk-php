@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Messages;
 
 use Anthropic\Beta\Messages\BetaContentBlockParam\Type;
 use Anthropic\Beta\Messages\BetaServerToolUseBlockParam\Name;
+use Anthropic\Beta\Messages\BetaToolResultBlockParam\Status;
 use Anthropic\Core\Concerns\SdkUnion;
 use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
@@ -116,6 +117,7 @@ final class BetaContentBlockParam implements ConverterSource
      * @param array<string,mixed>|null $input
      * @param ($type is Type::TOOL_USE|'tool_use'|Type::MCP_TOOL_USE|'mcp_tool_use' ? string|null : Name|value-of<Name>|null) $name
      * @param ($type is Type::TOOL_USE|'tool_use' ? CallerShape|null : ($type is Type::SERVER_TOOL_USE|'server_tool_use' ? CallerShape1|null : ($type is Type::WEB_SEARCH_TOOL_RESULT|'web_search_tool_result' ? CallerShape2|null : CallerShape3|null))) $caller
+     * @param Status|value-of<Status>|null $status
      * @param list<ToolChangeShape>|null $toolChanges
      * @param ($type is Type::TOOL_ADDITION|'tool_addition' ? ToolShape|null : ToolShape1|null) $tool
      * @param list<BetaMCPToolParam|BetaMCPToolParamShape>|null $tools
@@ -146,6 +148,7 @@ final class BetaContentBlockParam implements ConverterSource
         ?string $toolsetName = null,
         ?string $toolUseID = null,
         ?bool $isError = null,
+        Status|string|null $status = null,
         ?string $serverName = null,
         ?string $fileID = null,
         ?string $encryptedContent = null,
@@ -159,20 +162,26 @@ final class BetaContentBlockParam implements ConverterSource
     ): BetaTextBlockParam|BetaImageBlockParam|BetaRequestDocumentBlock|BetaSearchResultBlockParam|BetaThinkingBlockParam|BetaRedactedThinkingBlockParam|BetaToolUseBlockParam|BetaToolResultBlockParam|BetaServerToolUseBlockParam|BetaWebSearchToolResultBlockParam|BetaWebFetchToolResultBlockParam|BetaAdvisorToolResultBlockParam|BetaCodeExecutionToolResultBlockParam|BetaBashCodeExecutionToolResultBlockParam|BetaTextEditorCodeExecutionToolResultBlockParam|BetaToolSearchToolResultBlockParam|BetaMCPToolUseBlockParam|BetaRequestMCPToolResultBlockParam|BetaContainerUploadBlockParam|BetaCompactionBlockParam|BetaRequestToolAdditionBlock|BetaRequestToolRemovalBlock|BetaMCPToolListingBlockParam|BetaFallbackBlockParam {
         return match ($type) {
             Type::TEXT, 'text' => BetaTextBlockParam::with(
-                text: $text ?? throw new \ArgumentCountError('$text is required'),
+                text: $text ?? throw new \ArgumentCountError(
+                    '$text is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::IMAGE, 'image' => BetaImageBlockParam::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 transformations: $transformations,
             ),
             Type::DOCUMENT, 'document' => BetaRequestDocumentBlock::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
@@ -181,111 +190,172 @@ final class BetaContentBlockParam implements ConverterSource
             ),
             Type::SEARCH_RESULT, 'search_result' => BetaSearchResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
-                title: $title ?? throw new \ArgumentCountError('$title is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
+                title: $title ?? throw new \ArgumentCountError(
+                    '$title is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::THINKING, 'thinking' => BetaThinkingBlockParam::with(
-                signature: $signature ?? throw new \ArgumentCountError('$signature is required'),
-                thinking: $thinking ?? throw new \ArgumentCountError('$thinking is required'),
+                signature: $signature ?? throw new \ArgumentCountError(
+                    '$signature is required'
+                ),
+                thinking: $thinking ?? throw new \ArgumentCountError(
+                    '$thinking is required'
+                ),
             ),
             Type::REDACTED_THINKING, 'redacted_thinking' => BetaRedactedThinkingBlockParam::with(
-                data: $data ?? throw new \ArgumentCountError('$data is required')
+                data: $data ?? throw new \ArgumentCountError(
+                    '$data is required'
+                ),
             ),
             Type::TOOL_USE, 'tool_use' => BetaToolUseBlockParam::with(
                 id: $id ?? throw new \ArgumentCountError('$id is required'),
-                input: $input ?? throw new \ArgumentCountError('$input is required'),
+                input: $input ?? throw new \ArgumentCountError(
+                    '$input is required'
+                ),
                 // @phpstan-ignore argument.type
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
                 toolsetName: $toolsetName,
             ),
             Type::TOOL_RESULT, 'tool_result' => BetaToolResultBlockParam::with(
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 content: $content,
                 isError: $isError,
+                status: $status,
                 toolsetName: $toolsetName,
             ),
             Type::SERVER_TOOL_USE, 'server_tool_use' => BetaServerToolUseBlockParam::with(
                 id: $id ?? throw new \ArgumentCountError('$id is required'),
-                input: $input ?? throw new \ArgumentCountError('$input is required'),
+                input: $input ?? throw new \ArgumentCountError(
+                    '$input is required'
+                ),
                 // @phpstan-ignore argument.type
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
             ),
             Type::WEB_SEARCH_TOOL_RESULT, 'web_search_tool_result' => BetaWebSearchToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
             ),
             Type::WEB_FETCH_TOOL_RESULT, 'web_fetch_tool_result' => BetaWebFetchToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
             ),
             Type::ADVISOR_TOOL_RESULT, 'advisor_tool_result' => BetaAdvisorToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::CODE_EXECUTION_TOOL_RESULT, 'code_execution_tool_result' => BetaCodeExecutionToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::BASH_CODE_EXECUTION_TOOL_RESULT, 'bash_code_execution_tool_result' => BetaBashCodeExecutionToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::TEXT_EDITOR_CODE_EXECUTION_TOOL_RESULT, 'text_editor_code_execution_tool_result' => BetaTextEditorCodeExecutionToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::TOOL_SEARCH_TOOL_RESULT, 'tool_search_tool_result' => BetaToolSearchToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::MCP_TOOL_USE, 'mcp_tool_use' => BetaMCPToolUseBlockParam::with(
                 id: $id ?? throw new \ArgumentCountError('$id is required'),
-                input: $input ?? throw new \ArgumentCountError('$input is required'),
+                input: $input ?? throw new \ArgumentCountError(
+                    '$input is required'
+                ),
                 // @phpstan-ignore argument.type
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
-                serverName: $serverName ?? throw new \ArgumentCountError('$serverName is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
+                serverName: $serverName ?? throw new \ArgumentCountError(
+                    '$serverName is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::MCP_TOOL_RESULT, 'mcp_tool_result' => BetaRequestMCPToolResultBlockParam::with(
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 content: $content,
                 isError: $isError,
             ),
             Type::CONTAINER_UPLOAD, 'container_upload' => BetaContainerUploadBlockParam::with(
-                fileID: $fileID ?? throw new \ArgumentCountError('$fileID is required'),
+                fileID: $fileID ?? throw new \ArgumentCountError(
+                    '$fileID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::COMPACTION, 'compaction' => BetaCompactionBlockParam::with(
@@ -298,24 +368,36 @@ final class BetaContentBlockParam implements ConverterSource
             ),
             Type::TOOL_ADDITION, 'tool_addition' => BetaRequestToolAdditionBlock::with(
                 // @phpstan-ignore argument.type
-                tool: $tool ?? throw new \ArgumentCountError('$tool is required'),
+                tool: $tool ?? throw new \ArgumentCountError(
+                    '$tool is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::TOOL_REMOVAL, 'tool_removal' => BetaRequestToolRemovalBlock::with(
                 // @phpstan-ignore argument.type
-                tool: $tool ?? throw new \ArgumentCountError('$tool is required'),
+                tool: $tool ?? throw new \ArgumentCountError(
+                    '$tool is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::MCP_TOOL_LISTING, 'mcp_tool_listing' => BetaMCPToolListingBlockParam::with(
-                mcpServerName: $mcpServerName ?? throw new \ArgumentCountError('$mcpServerName is required'),
-                tools: $tools ?? throw new \ArgumentCountError('$tools is required'),
+                mcpServerName: $mcpServerName ?? throw new \ArgumentCountError(
+                    '$mcpServerName is required'
+                ),
+                tools: $tools ?? throw new \ArgumentCountError(
+                    '$tools is required'
+                ),
             ),
             Type::FALLBACK, 'fallback' => BetaFallbackBlockParam::with(
-                from: $from ?? throw new \ArgumentCountError('$from is required'),
+                from: $from ?? throw new \ArgumentCountError(
+                    '$from is required'
+                ),
                 to: $to ?? throw new \ArgumentCountError('$to is required'),
                 trigger: $trigger,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

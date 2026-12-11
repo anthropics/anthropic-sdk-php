@@ -29,7 +29,7 @@ interface RBACGroupsContract
      */
     public function create(
         string $name,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): RBACGroup;
 
     /**
@@ -42,7 +42,7 @@ interface RBACGroupsContract
      */
     public function retrieve(
         string $rbacGroupID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): RBACGroup;
 
     /**
@@ -93,6 +93,6 @@ interface RBACGroupsContract
      */
     public function delete(
         string $rbacGroupID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): DeletedRBACGroup;
 }

@@ -62,11 +62,15 @@ final class BetaMessageParam implements ConverterSource
         return match ($role) {
             Role::USER, 'user' => BetaUserMessageParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
             ),
             Role::ASSISTANT, 'assistant' => BetaAssistantMessageParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
             ),
             Role::SYSTEM, 'system' => BetaSystemMessageParam::with(
                 clearAt: $clearAt,
@@ -74,7 +78,9 @@ final class BetaMessageParam implements ConverterSource
                 content: $content,
                 outputConfig: $outputConfig,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($role, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($role, true))
+            ),
         };
     }
 }

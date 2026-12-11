@@ -77,7 +77,7 @@ final class DataControlsRawService implements DataControlsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -86,13 +86,15 @@ final class DataControlsRawService implements DataControlsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.providers.google.projects.data_controls.retrieve',
-                route: '/v1/organizations/providers/google/projects/{project_number}/data_controls',
-                attributes: [
-                    'anthropic.organization.provider.google.project.id' => $projectNumber,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.providers.google.projects.data_controls.retrieve',
+                    route: '/v1/organizations/providers/google/projects/{project_number}/data_controls',
+                    attributes: [
+                        'anthropic.organization.provider.google.project.id' => $projectNumber,
+                    ],
+                ),
+            ),
             convert: BetaGoogleManagedProjectDataControls::class,
         );
     }
@@ -149,12 +151,15 @@ final class DataControlsRawService implements DataControlsRawContract
                 $projectNumber,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -163,13 +168,15 @@ final class DataControlsRawService implements DataControlsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.providers.google.projects.data_controls.update',
-                route: '/v1/organizations/providers/google/projects/{project_number}/data_controls',
-                attributes: [
-                    'anthropic.organization.provider.google.project.id' => $projectNumber,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.providers.google.projects.data_controls.update',
+                    route: '/v1/organizations/providers/google/projects/{project_number}/data_controls',
+                    attributes: [
+                        'anthropic.organization.provider.google.project.id' => $projectNumber,
+                    ],
+                ),
+            ),
             convert: BetaGoogleManagedProjectDataControls::class,
         );
     }

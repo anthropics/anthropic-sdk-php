@@ -370,9 +370,14 @@ class TracingTest extends TestCase
      */
     private static function client(\Http\Mock\Client $transporter, array|false|null $openTelemetry): Client
     {
-        // Some tests pass what the option's type rules out.
-        // @phpstan-ignore-next-line argument.type
-        return new Client(baseUrl: 'http://localhost', apiKey: 'my-anthropic-api-key', requestOptions: ['transporter' => $transporter, 'maxRetries' => 1], openTelemetry: $openTelemetry);
+        return new Client(
+            baseUrl: 'http://localhost',
+            apiKey: 'my-anthropic-api-key',
+            requestOptions: ['transporter' => $transporter, 'maxRetries' => 1],
+            // Some tests pass what the option's type rules out.
+            // @phpstan-ignore-next-line argument.type
+            openTelemetry: $openTelemetry,
+        );
     }
 
     /**

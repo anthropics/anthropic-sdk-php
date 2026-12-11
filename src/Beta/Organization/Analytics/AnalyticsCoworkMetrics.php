@@ -61,25 +61,25 @@ final class AnalyticsCoworkMetrics implements BaseModel
     public int $dispatchTurnCount;
 
     /**
-     * Number of distinct connectors used in Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct connectors used in Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_connectors_used_count')]
     public ?int $distinctConnectorsUsedCount;
 
     /**
-     * Number of distinct plugins used in Cowork sessions. Null while Cowork plugin-use metrics are not enabled for this organization. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct plugins used in Cowork sessions. Null while Cowork plugin-use metrics are not enabled for this organization. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_plugins_used_count')]
     public ?int $distinctPluginsUsedCount;
 
     /**
-     * Number of distinct Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_session_count')]
     public ?int $distinctSessionCount;
 
     /**
-     * Number of distinct skills used in Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct skills used in Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_skills_used_count')]
     public ?int $distinctSkillsUsedCount;
@@ -121,7 +121,7 @@ final class AnalyticsCoworkMetrics implements BaseModel
     public ?int $pluginsUsedCount;
 
     /**
-     * Number of distinct Cowork sessions with at least one successful file-edit tool call. Null while the file-edit metrics are not enabled for this organization. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Cowork sessions with at least one successful file-edit tool call. Null while the file-edit metrics are not enabled for this organization. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('sessions_with_file_edits_count')]
     public ?int $sessionsWithFileEditsCount;
@@ -284,7 +284,7 @@ final class AnalyticsCoworkMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct connectors used in Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct connectors used in Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctConnectorsUsedCount(
         ?int $distinctConnectorsUsedCount
@@ -296,7 +296,7 @@ final class AnalyticsCoworkMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct plugins used in Cowork sessions. Null while Cowork plugin-use metrics are not enabled for this organization. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct plugins used in Cowork sessions. Null while Cowork plugin-use metrics are not enabled for this organization. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctPluginsUsedCount(
         ?int $distinctPluginsUsedCount
@@ -308,7 +308,7 @@ final class AnalyticsCoworkMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctSessionCount(?int $distinctSessionCount): self
     {
@@ -319,7 +319,7 @@ final class AnalyticsCoworkMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct skills used in Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct skills used in Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctSkillsUsedCount(
         ?int $distinctSkillsUsedCount
@@ -397,7 +397,7 @@ final class AnalyticsCoworkMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct Cowork sessions with at least one successful file-edit tool call. Null while the file-edit metrics are not enabled for this organization. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Cowork sessions with at least one successful file-edit tool call. Null while the file-edit metrics are not enabled for this organization. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withSessionsWithFileEditsCount(
         ?int $sessionsWithFileEditsCount

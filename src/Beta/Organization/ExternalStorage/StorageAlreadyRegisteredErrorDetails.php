@@ -22,7 +22,10 @@ final class StorageAlreadyRegisteredErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'storage_already_registered' $errorCode */
-    #[Required('error_code', type: new ConstantOf('storage_already_registered'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('storage_already_registered'),
+    )]
     public string $errorCode = 'storage_already_registered';
 
     public function __construct()

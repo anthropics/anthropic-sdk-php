@@ -32,7 +32,7 @@ final class BetaClaudeCodeRBACGroupDefaultManagedSettings implements BaseModel
     public string $type = 'claude_code_rbac_group_default_managed_settings';
 
     /**
-     * The default settings document, or `null` if none are set or the stored document is damaged and can no longer be read. To tell these apart, `updated_at` is `null` only when none are set. Replacing a damaged document fixes this.
+     * The default settings document, or `null` if none are set or the document can no longer be read. To tell these apart, `updated_at` is `null` only when none are set. An unreadable document stays `null` until it is replaced.
      *
      * @var array<string,mixed>|null $settings
      */
@@ -51,7 +51,8 @@ final class BetaClaudeCodeRBACGroupDefaultManagedSettings implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaClaudeCodeRBACGroupDefaultManagedSettings::with(
-     *   settings: ..., updatedAt: ...
+     *   settings: ...,
+     *   updatedAt: ...,
      * )
      * ```
      *
@@ -77,7 +78,7 @@ final class BetaClaudeCodeRBACGroupDefaultManagedSettings implements BaseModel
      */
     public static function with(
         ?array $settings,
-        ?\DateTimeInterface $updatedAt
+        ?\DateTimeInterface $updatedAt,
     ): self {
         $self = new self;
 
@@ -88,7 +89,7 @@ final class BetaClaudeCodeRBACGroupDefaultManagedSettings implements BaseModel
     }
 
     /**
-     * The default settings document, or `null` if none are set or the stored document is damaged and can no longer be read. To tell these apart, `updated_at` is `null` only when none are set. Replacing a damaged document fixes this.
+     * The default settings document, or `null` if none are set or the document can no longer be read. To tell these apart, `updated_at` is `null` only when none are set. An unreadable document stays `null` until it is replaced.
      *
      * @param array<string,mixed>|null $settings
      */

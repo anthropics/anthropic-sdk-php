@@ -47,7 +47,7 @@ interface RulesRawContract
      */
     public function retrieve(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
@@ -96,6 +96,6 @@ interface RulesRawContract
      */
     public function archive(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }

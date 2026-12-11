@@ -61,7 +61,9 @@ final class BetaManagedAgentsWorkingDirectoryErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsWorkingDirectoryErrorObject::with(
-     *   message: ..., path: ..., retryStatus: ...
+     *   message: ...,
+     *   path: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

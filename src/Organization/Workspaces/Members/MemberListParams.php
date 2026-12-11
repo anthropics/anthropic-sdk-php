@@ -57,7 +57,7 @@ final class MemberListParams implements BaseModel
     public static function with(
         ?string $afterID = null,
         ?string $beforeID = null,
-        ?int $limit = null
+        ?int $limit = null,
     ): self {
         $self = new self;
 

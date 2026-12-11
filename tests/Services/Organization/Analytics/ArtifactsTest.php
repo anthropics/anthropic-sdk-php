@@ -33,7 +33,7 @@ final class ArtifactsTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->organization->analytics->artifacts->list(
-            date: '2019-12-27'
+            date: '2026-09-01'
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -49,7 +49,7 @@ final class ArtifactsTest extends TestCase
     public function testListWithOptionalParams(): void
     {
         $page = $this->client->organization->analytics->artifacts->list(
-            date: '2019-12-27',
+            date: '2026-09-01',
             filter: ['string'],
             groupBy: [AnalyticsArtifactGroupBy::PRODUCT],
             limit: 1,

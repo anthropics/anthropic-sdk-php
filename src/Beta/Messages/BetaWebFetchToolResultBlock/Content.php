@@ -26,6 +26,8 @@ final class Content implements ConverterSource
      */
     public static function variants(): array
     {
-        return [BetaWebFetchToolResultErrorBlock::class, BetaWebFetchBlock::class];
+        return [
+            BetaWebFetchToolResultErrorBlock::class, BetaWebFetchBlock::class,
+        ];
     }
 }

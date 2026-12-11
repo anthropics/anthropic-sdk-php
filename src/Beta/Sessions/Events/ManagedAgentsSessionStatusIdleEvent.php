@@ -62,7 +62,10 @@ final class ManagedAgentsSessionStatusIdleEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsSessionStatusIdleEvent::with(
-     *   id: ..., processedAt: ..., stopDetails: ..., stopReason: ...
+     *   id: ...,
+     *   processedAt: ...,
+     *   stopDetails: ...,
+     *   stopReason: ...,
      * )
      * ```
      *

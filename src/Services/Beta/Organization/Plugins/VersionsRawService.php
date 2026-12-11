@@ -102,24 +102,32 @@ final class VersionsRawService implements VersionsRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.versions.create',
-                route: '/v1/organizations/plugins/{plugin_id}/versions',
-                attributes: ['anthropic.organization.plugin.id' => $pluginID],
-                createdId: 'anthropic.organization.plugin.version.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.versions.create',
+                    route: '/v1/organizations/plugins/{plugin_id}/versions',
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                    ],
+                    createdId: 'anthropic.organization.plugin.version.id',
+                ),
+            ),
             convert: BetaPluginVersion::class,
         );
     }
@@ -165,7 +173,9 @@ final class VersionsRawService implements VersionsRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/plugins/%1$s/versions/%2$s', $pluginID, $version,
+                'v1/organizations/plugins/%1$s/versions/%2$s',
+                $pluginID,
+                $version,
             ],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
@@ -173,20 +183,26 @@ final class VersionsRawService implements VersionsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.versions.retrieve',
-                route: '/v1/organizations/plugins/{plugin_id}/versions/{version}',
-                query: ['organization_id'],
-                attributes: [
-                    'anthropic.organization.plugin.id' => $pluginID,
-                    'anthropic.organization.plugin.version.id' => $version,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.versions.retrieve',
+                    route: '/v1/organizations/plugins/{plugin_id}/versions/{version}',
+                    query: ['organization_id'],
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                        'anthropic.organization.plugin.version.id' => $version,
+                    ],
+                ),
+            ),
             convert: BetaPluginVersion::class,
         );
     }
@@ -240,17 +256,25 @@ final class VersionsRawService implements VersionsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.versions.list',
-                route: '/v1/organizations/plugins/{plugin_id}/versions',
-                query: ['limit', 'organization_id', 'page'],
-                attributes: ['anthropic.organization.plugin.id' => $pluginID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.versions.list',
+                    route: '/v1/organizations/plugins/{plugin_id}/versions',
+                    query: ['limit', 'organization_id', 'page'],
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                    ],
+                ),
+            ),
             convert: BetaPluginVersion::class,
             page: PageCursor::class,
         );
@@ -331,17 +355,23 @@ final class VersionsRawService implements VersionsRawContract
                 ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'ce-plugins-2026-09-01']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.plugins.versions.download',
-                route: '/v1/organizations/plugins/{plugin_id}/versions/{version}/content',
-                query: ['organization_id'],
-                attributes: [
-                    'anthropic.organization.plugin.id' => $pluginID,
-                    'anthropic.organization.plugin.version.id' => $version,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'ce-plugins-2026-09-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.plugins.versions.download',
+                    route: '/v1/organizations/plugins/{plugin_id}/versions/{version}/content',
+                    query: ['organization_id'],
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                        'anthropic.organization.plugin.version.id' => $version,
+                    ],
+                ),
+            ),
             convert: 'binary',
         );
     }

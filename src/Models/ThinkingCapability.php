@@ -62,7 +62,7 @@ final class ThinkingCapability implements BaseModel
      */
     public static function with(
         bool $supported,
-        ThinkingTypes|array $types
+        ThinkingTypes|array $types,
     ): self {
         $self = new self;
 

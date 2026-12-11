@@ -34,7 +34,7 @@ final class ManagedAgentsUserToolResultEventParams implements BaseModel
     public string $type = 'user.tool_result';
 
     /**
-     * The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+     * The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
      */
     #[Required('tool_use_id')]
     public string $toolUseID;
@@ -82,7 +82,7 @@ final class ManagedAgentsUserToolResultEventParams implements BaseModel
     public static function with(
         string $toolUseID,
         ?array $content = null,
-        ?bool $isError = null
+        ?bool $isError = null,
     ): self {
         $self = new self;
 
@@ -95,7 +95,7 @@ final class ManagedAgentsUserToolResultEventParams implements BaseModel
     }
 
     /**
-     * The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+     * The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
      */
     public function withToolUseID(string $toolUseID): self
     {

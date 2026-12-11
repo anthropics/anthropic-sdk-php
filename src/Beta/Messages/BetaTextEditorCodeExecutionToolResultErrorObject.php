@@ -41,7 +41,8 @@ class BetaTextEditorCodeExecutionToolResultErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaTextEditorCodeExecutionToolResultErrorObject::with(
-     *   errorCode: ..., errorMessage: ...
+     *   errorCode: ...,
+     *   errorMessage: ...,
      * )
      * ```
      *
@@ -67,7 +68,7 @@ class BetaTextEditorCodeExecutionToolResultErrorObject implements BaseModel
      */
     public static function with(
         ErrorCode|string $errorCode,
-        ?string $errorMessage
+        ?string $errorMessage,
     ): self {
         $self = new self;
 

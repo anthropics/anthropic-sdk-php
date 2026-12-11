@@ -35,4 +35,14 @@ enum Type: string
     case REPOSITORY_CHECKOUT_ERROR = 'repository_checkout_error';
 
     case REPOSITORY_CLONE_ERROR = 'repository_clone_error';
+
+    case MEDIA_DOWNLOAD_FAILED_ERROR = 'media_download_failed_error';
+
+    case MEDIA_PROCESSING_FAILED_ERROR = 'media_processing_failed_error';
+
+    case IMAGE_DIMENSIONS_TOO_LARGE_ERROR = 'image_dimensions_too_large_error';
+
+    case FILE_NOT_FOUND_ERROR = 'file_not_found_error';
+
+    case MEDIA_REJECTED_ERROR = 'media_rejected_error';
 }

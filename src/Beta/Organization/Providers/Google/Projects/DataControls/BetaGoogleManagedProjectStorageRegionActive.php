@@ -44,7 +44,7 @@ final class BetaGoogleManagedProjectStorageRegionActive implements BaseModel
      */
     #[Required(
         'failed_checks',
-        list: BetaGoogleManagedProjectStorageFailedCheck::class
+        list: BetaGoogleManagedProjectStorageFailedCheck::class,
     )]
     public array $failedChecks;
 
@@ -60,7 +60,9 @@ final class BetaGoogleManagedProjectStorageRegionActive implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaGoogleManagedProjectStorageRegionActive::with(
-     *   effectiveBucket: ..., failedChecks: ..., validatedAt: ...
+     *   effectiveBucket: ...,
+     *   failedChecks: ...,
+     *   validatedAt: ...,
      * )
      * ```
      *

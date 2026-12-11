@@ -69,7 +69,7 @@ final class BedrockMemoryVersionRedactParams implements BaseModel
      */
     public static function with(
         string $memoryStoreID,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

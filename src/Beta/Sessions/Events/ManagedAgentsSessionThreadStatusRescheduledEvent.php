@@ -59,7 +59,10 @@ final class ManagedAgentsSessionThreadStatusRescheduledEvent implements BaseMode
      * To enforce required parameters use
      * ```
      * ManagedAgentsSessionThreadStatusRescheduledEvent::with(
-     *   id: ..., agentName: ..., processedAt: ..., sessionThreadID: ...
+     *   id: ...,
+     *   agentName: ...,
+     *   processedAt: ...,
+     *   sessionThreadID: ...,
      * )
      * ```
      *

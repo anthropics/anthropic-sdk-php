@@ -113,7 +113,7 @@ final class ManagedAgentsUserDefineOutcomeEventParams implements BaseModel
      * @param RubricShape $rubric
      */
     public function withRubric(
-        ManagedAgentsFileRubricParams|array|ManagedAgentsTextRubricParams $rubric
+        ManagedAgentsFileRubricParams|array|ManagedAgentsTextRubricParams $rubric,
     ): self {
         $self = clone $this;
         $self['rubric'] = $rubric;

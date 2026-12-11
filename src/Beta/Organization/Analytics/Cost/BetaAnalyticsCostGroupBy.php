@@ -14,6 +14,8 @@ enum BetaAnalyticsCostGroupBy: string
 
     case API_KEY_ID = 'api_key_id';
 
+    case CLAUDE_PROJECT_ID = 'claude_project_id';
+
     case CLAUDE_TAG_CATEGORY = 'claude_tag_category';
 
     case CLAUDE_TAG_USER_ID = 'claude_tag_user_id';

@@ -94,7 +94,9 @@ final class ManagedAgentsBedrockSessionUpdatedEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsBedrockSessionUpdatedEvent::with(
-     *   id: ..., processedAt: ..., sentBy: ...
+     *   id: ...,
+     *   processedAt: ...,
+     *   sentBy: ...,
      * )
      * ```
      *

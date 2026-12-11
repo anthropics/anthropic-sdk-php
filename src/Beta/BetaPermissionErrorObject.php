@@ -93,5 +93,5 @@ class BetaPermissionErrorObject implements BaseModel
 
 class_alias(
     BetaPermissionErrorObject::class,
-    'Anthropic\Beta\BetaPermissionError'
+    'Anthropic\Beta\BetaPermissionError',
 );

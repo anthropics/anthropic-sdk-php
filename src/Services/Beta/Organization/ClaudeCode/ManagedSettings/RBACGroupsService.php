@@ -163,7 +163,7 @@ final class RBACGroupsService implements RBACGroupsContract
      * A write that returns `503` may have applied. Retrying it is safe.
      *
      * @param string $rbacGroupID Path param: The RBAC Group's ID, prefixed `rbac_group_`.
-     * @param array<string,mixed> $settings Body param: The whole settings document, a JSON object of Claude Code managed settings. It replaces any stored document. At most 1 MiB as the server stores it, which can be larger than the request body.
+     * @param array<string,mixed> $settings Body param: The whole settings document, a JSON object of Claude Code managed settings. It replaces any stored document. At most 1 MiB, measured as compact JSON with non-ASCII characters written as Unicode escapes.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: This endpoint is in beta: requests must send `ce-claude-code-managed-settings-2026-10-06` in this header.
      * @param RequestOpts|null $requestOptions
      *
@@ -183,7 +183,9 @@ final class RBACGroupsService implements RBACGroupsContract
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,
     ): BetaClaudeCodeRBACGroupManagedSettings {
-        $params = Util::removeNulls(['settings' => $settings, 'betas' => $betas]);
+        $params = Util::removeNulls(
+            ['settings' => $settings, 'betas' => $betas]
+        );
 
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->set($rbacGroupID, params: $params, requestOptions: $requestOptions);

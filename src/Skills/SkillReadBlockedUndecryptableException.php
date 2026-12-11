@@ -40,7 +40,9 @@ final class SkillReadBlockedUndecryptableException extends ConflictException
         );
 
         if (!$details instanceof SkillReadBlockedUndecryptableErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

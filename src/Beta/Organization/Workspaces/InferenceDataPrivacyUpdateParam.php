@@ -112,7 +112,7 @@ final class InferenceDataPrivacyUpdateParam implements BaseModel
      * @param StorageMemberParamShape $transcriptsStorage
      */
     public function withTranscriptsStorage(
-        InternalStorageParam|array|ExternalStorageMemberParam $transcriptsStorage
+        InternalStorageParam|array|ExternalStorageMemberParam $transcriptsStorage,
     ): self {
         $self = clone $this;
         $self['transcriptsStorage'] = $transcriptsStorage;

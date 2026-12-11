@@ -18,6 +18,7 @@ use Anthropic\Beta\Organization\Analytics\Cost\BetaAnalyticsCostGroupBy;
 use Anthropic\Beta\Organization\Analytics\Cost\BetaAnalyticsCostItem;
 use Anthropic\Beta\Organization\Analytics\Cost\BetaAnalyticsCostOrderBy;
 use Anthropic\Beta\Organization\Analytics\Cost\CostListParams;
+use Anthropic\Beta\Organization\Analytics\Cost\CostListParams\Tags;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
@@ -28,6 +29,7 @@ use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Organization\Analytics\CostRawContract;
 
 /**
+ * @phpstan-import-type TagsShape from \Anthropic\Beta\Organization\Analytics\Cost\CostListParams\Tags
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
  */
 final class CostRawService implements CostRawContract
@@ -63,6 +65,7 @@ final class CostRawService implements CostRawContract
      *   actorTypes?: list<AnalyticsActorType|value-of<AnalyticsActorType>>|null,
      *   agentIDs?: list<string>|null,
      *   apiKeyIDs?: list<string>|null,
+     *   claudeProjectIDs?: list<string>|null,
      *   claudeTagCategories?: list<AnalyticsClaudeTagCategory|value-of<AnalyticsClaudeTagCategory>>|null,
      *   claudeTagUserIDs?: list<string>|null,
      *   contextWindows?: list<AnalyticsContextWindow|value-of<AnalyticsContextWindow>>|null,
@@ -70,7 +73,7 @@ final class CostRawService implements CostRawContract
      *   endingAt?: \DateTimeInterface|null,
      *   environmentIDs?: list<string>|null,
      *   excludeDeletedUsers?: bool,
-     *   groupBy?: list<BetaAnalyticsCostGroupBy|value-of<BetaAnalyticsCostGroupBy>>|null,
+     *   groupBy?: list<string|BetaAnalyticsCostGroupBy|value-of<BetaAnalyticsCostGroupBy>>|null,
      *   inferenceGeos?: list<AnalyticsInferenceGeoFilter|value-of<AnalyticsInferenceGeoFilter>>|null,
      *   limit?: int,
      *   models?: list<string>|null,
@@ -84,6 +87,7 @@ final class CostRawService implements CostRawContract
      *   sessionIDs?: list<string>|null,
      *   slackChannelIDs?: list<string>|null,
      *   speeds?: list<AnalyticsSpeed|value-of<AnalyticsSpeed>>|null,
+     *   tags?: Tags|TagsShape,
      *   timeBucketWidth?: AnalyticsTimeBucketWidth|value-of<AnalyticsTimeBucketWidth>|null,
      *   userProfileIDs?: list<string>|null,
      *   workspaceIDs?: list<string>|null,
@@ -110,6 +114,7 @@ final class CostRawService implements CostRawContract
                 'actorTypes',
                 'agentIDs',
                 'apiKeyIDs',
+                'claudeProjectIDs',
                 'claudeTagCategories',
                 'claudeTagUserIDs',
                 'contextWindows',
@@ -131,6 +136,7 @@ final class CostRawService implements CostRawContract
                 'sessionIDs',
                 'slackChannelIDs',
                 'speeds',
+                'tags',
                 'timeBucketWidth',
                 'userProfileIDs',
                 'workspaceIDs',
@@ -152,6 +158,7 @@ final class CostRawService implements CostRawContract
                     'actorTypes' => 'actor_types',
                     'agentIDs' => 'agent_ids',
                     'apiKeyIDs' => 'api_key_ids',
+                    'claudeProjectIDs' => 'claude_project_ids',
                     'claudeTagCategories' => 'claude_tag_categories',
                     'claudeTagUserIDs' => 'claude_tag_user_ids',
                     'contextWindows' => 'context_windows',
@@ -174,7 +181,7 @@ final class CostRawService implements CostRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -183,41 +190,45 @@ final class CostRawService implements CostRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.analytics.cost.list',
-                route: '/v1/organizations/analytics/cost',
-                query: [
-                    'actor_ids',
-                    'actor_types',
-                    'agent_ids',
-                    'api_key_ids',
-                    'claude_tag_categories',
-                    'claude_tag_user_ids',
-                    'context_windows',
-                    'deployment_ids',
-                    'ending_at',
-                    'environment_ids',
-                    'exclude_deleted_users',
-                    'group_by',
-                    'inference_geos',
-                    'limit',
-                    'models',
-                    'order',
-                    'order_by',
-                    'organization_ids',
-                    'page',
-                    'products',
-                    'rbac_group_ids',
-                    'service_tiers',
-                    'session_ids',
-                    'slack_channel_ids',
-                    'speeds',
-                    'starting_at',
-                    'time_bucket_width',
-                    'user_profile_ids',
-                    'workspace_ids',
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.analytics.cost.list',
+                    route: '/v1/organizations/analytics/cost',
+                    query: [
+                        'actor_ids',
+                        'actor_types',
+                        'agent_ids',
+                        'api_key_ids',
+                        'claude_project_ids',
+                        'claude_tag_categories',
+                        'claude_tag_user_ids',
+                        'context_windows',
+                        'deployment_ids',
+                        'ending_at',
+                        'environment_ids',
+                        'exclude_deleted_users',
+                        'group_by',
+                        'inference_geos',
+                        'limit',
+                        'models',
+                        'order',
+                        'order_by',
+                        'organization_ids',
+                        'page',
+                        'products',
+                        'rbac_group_ids',
+                        'service_tiers',
+                        'session_ids',
+                        'slack_channel_ids',
+                        'speeds',
+                        'starting_at',
+                        'tags',
+                        'time_bucket_width',
+                        'user_profile_ids',
+                        'workspace_ids',
+                    ],
+                ),
+            ),
             convert: BetaAnalyticsCostItem::class,
             page: ReportPageCursor::class,
         );

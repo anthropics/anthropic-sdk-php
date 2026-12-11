@@ -46,17 +46,21 @@ final class APIKeysRawService implements APIKeysRawContract
      */
     public function retrieve(
         string $apiKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/api_keys/%1$s', $apiKeyID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.api_keys.retrieve',
-                route: '/v1/organizations/api_keys/{api_key_id}',
-                attributes: ['anthropic.organization.api_key.id' => $apiKeyID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.api_keys.retrieve',
+                    route: '/v1/organizations/api_keys/{api_key_id}',
+                    attributes: [
+                        'anthropic.organization.api_key.id' => $apiKeyID,
+                    ],
+                ),
+            ),
             convert: APIKey::class,
         );
     }
@@ -95,11 +99,15 @@ final class APIKeysRawService implements APIKeysRawContract
             method: 'post',
             path: ['v1/organizations/api_keys/%1$s', $apiKeyID],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.api_keys.update',
-                route: '/v1/organizations/api_keys/{api_key_id}',
-                attributes: ['anthropic.organization.api_key.id' => $apiKeyID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.api_keys.update',
+                    route: '/v1/organizations/api_keys/{api_key_id}',
+                    attributes: [
+                        'anthropic.organization.api_key.id' => $apiKeyID,
+                    ],
+                ),
+            ),
             convert: APIKey::class,
         );
     }
@@ -145,18 +153,20 @@ final class APIKeysRawService implements APIKeysRawContract
                     'workspaceID' => 'workspace_id',
                 ],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.api_keys.list',
-                route: '/v1/organizations/api_keys',
-                query: [
-                    'after_id',
-                    'before_id',
-                    'created_by_user_id',
-                    'limit',
-                    'status',
-                    'workspace_id',
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.api_keys.list',
+                    route: '/v1/organizations/api_keys',
+                    query: [
+                        'after_id',
+                        'before_id',
+                        'created_by_user_id',
+                        'limit',
+                        'status',
+                        'workspace_id',
+                    ],
+                ),
+            ),
             convert: APIKey::class,
             page: Page::class,
         );

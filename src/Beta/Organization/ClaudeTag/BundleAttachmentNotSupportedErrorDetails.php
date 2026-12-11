@@ -10,7 +10,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * The Bundle has an attachment this API does not support editing, so its instructions can be changed only in claude.ai.
+ * The Bundle has an attachment this API does not support editing, so the Bundle can be changed only in claude.ai.
  *
  * @phpstan-type BundleAttachmentNotSupportedErrorDetailsShape = array{
  *   errorCode: 'bundle_attachment_not_supported'
@@ -24,7 +24,7 @@ final class BundleAttachmentNotSupportedErrorDetails implements BaseModel
     /** @var 'bundle_attachment_not_supported' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('bundle_attachment_not_supported')
+        type: new ConstantOf('bundle_attachment_not_supported'),
     )]
     public string $errorCode = 'bundle_attachment_not_supported';
 

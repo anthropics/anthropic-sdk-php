@@ -67,14 +67,14 @@ final class BetaManagedAgentsSessionAgent implements BaseModel
      */
     #[Required(
         'execution_identity',
-        union: BetaManagedAgentsExecutionIdentity::class
+        union: BetaManagedAgentsExecutionIdentity::class,
     )]
     public BetaManagedAgentsAWSRoleExecutionIdentity|BetaManagedAgentsServiceAccountExecutionIdentity $executionIdentity;
 
     /** @var list<BetaManagedAgentsMCPServerURLDefinition> $mcpServers */
     #[Required(
         'mcp_servers',
-        list: BetaManagedAgentsMCPServerURLDefinition::class
+        list: BetaManagedAgentsMCPServerURLDefinition::class,
     )]
     public array $mcpServers;
 

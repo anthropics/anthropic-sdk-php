@@ -59,7 +59,10 @@ final class ManagedAgentsSpanOutcomeEvaluationStartEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsSpanOutcomeEvaluationStartEvent::with(
-     *   id: ..., iteration: ..., outcomeID: ..., processedAt: ...
+     *   id: ...,
+     *   iteration: ...,
+     *   outcomeID: ...,
+     *   processedAt: ...,
      * )
      * ```
      *

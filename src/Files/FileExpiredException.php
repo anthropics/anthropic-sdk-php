@@ -40,7 +40,9 @@ final class FileExpiredException extends NotFoundException
         );
 
         if (!$details instanceof FileExpiredErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

@@ -143,7 +143,7 @@ class RawResponse implements BaseResponse
     private function getDecoded(): mixed
     {
         if (!$this->decoded) {
-            $decoded = 'binary' === $this->convert ? Util::streamIterator($this->response->getBody()) : Util::decodeContent($this->response, $this->request);
+            $decoded = 'binary' === $this->convert ? Util::bodyIterator($this->response, $this->request) : Util::decodeContent($this->response, $this->request, needsValue: is_null($this->stream) && ($this->convert instanceof Converter || is_a($this->convert, ConverterSource::class, allow_string: true)));
             if (!is_null($this->unwrap)) {
                 $decoded = Util::dig($decoded, key: $this->unwrap);
             }

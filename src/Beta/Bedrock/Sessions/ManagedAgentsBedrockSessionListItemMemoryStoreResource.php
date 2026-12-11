@@ -43,7 +43,8 @@ final class ManagedAgentsBedrockSessionListItemMemoryStoreResource implements Ba
      * To enforce required parameters use
      * ```
      * ManagedAgentsBedrockSessionListItemMemoryStoreResource::with(
-     *   id: ..., memoryStoreID: ...
+     *   id: ...,
+     *   memoryStoreID: ...,
      * )
      * ```
      *

@@ -24,7 +24,7 @@ final class RBACGroupOwnerAccessUnconfirmedErrorDetails implements BaseModel
     /** @var 'rbac_group_owner_access_unconfirmed' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('rbac_group_owner_access_unconfirmed')
+        type: new ConstantOf('rbac_group_owner_access_unconfirmed'),
     )]
     public string $errorCode = 'rbac_group_owner_access_unconfirmed';
 

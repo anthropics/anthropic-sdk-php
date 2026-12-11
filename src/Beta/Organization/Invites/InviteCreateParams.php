@@ -82,7 +82,7 @@ final class InviteCreateParams implements BaseModel
     public static function with(
         string $email,
         Role|string $role,
-        ?array $rbacGroupIDs = null
+        ?array $rbacGroupIDs = null,
     ): self {
         $self = new self;
 

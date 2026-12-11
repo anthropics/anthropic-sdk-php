@@ -50,19 +50,23 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
      */
     public function retrieve(
         string $spendLimitID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/spend_limits/%1$s', $spendLimitID],
-            options: RequestOptions::parse($requestOptions)->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.spend_limits.retrieve',
-                route: '/v1/organizations/spend_limits/{spend_limit_id}',
-                attributes: ['anthropic.organization.spend_limit.id' => $spendLimitID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.spend_limits.retrieve',
+                    route: '/v1/organizations/spend_limits/{spend_limit_id}',
+                    attributes: [
+                        'anthropic.organization.spend_limit.id' => $spendLimitID,
+                    ],
+                ),
+            ),
             convert: SpendLimit::class,
         );
     }
@@ -101,7 +105,9 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
             $params,
             $requestOptions,
         );
-        $query_params = array_flip(['limit', 'page', 'scopeType', 'workspaceID']);
+        $query_params = array_flip(
+            ['limit', 'page', 'scopeType', 'workspaceID']
+        );
 
         /** @var array<string,string> */
         $header_params = array_diff_key($parsed, $query_params);
@@ -116,18 +122,22 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
-                    'extraHeaders' => ['anthropic-beta' => 'spend-limit-reads-2026-09-26'],
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'spend-limit-reads-2026-09-26',
+                    ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.spend_limits.list',
-                route: '/v1/organizations/spend_limits',
-                query: ['limit', 'page', 'scope_type', 'workspace_id'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.spend_limits.list',
+                    route: '/v1/organizations/spend_limits',
+                    query: ['limit', 'page', 'scope_type', 'workspace_id'],
+                ),
+            ),
             convert: SpendLimit::class,
             page: PageCursor::class,
         );
@@ -156,19 +166,23 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
      */
     public function delete(
         string $spendLimitID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
             path: ['v1/organizations/spend_limits/%1$s', $spendLimitID],
-            options: RequestOptions::parse($requestOptions)->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.spend_limits.delete',
-                route: '/v1/organizations/spend_limits/{spend_limit_id}',
-                attributes: ['anthropic.organization.spend_limit.id' => $spendLimitID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.spend_limits.delete',
+                    route: '/v1/organizations/spend_limits/{spend_limit_id}',
+                    attributes: [
+                        'anthropic.organization.spend_limit.id' => $spendLimitID,
+                    ],
+                ),
+            ),
             convert: SpendLimitDeleteResponse::class,
         );
     }
@@ -215,20 +229,23 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
             method: 'post',
             path: 'v1/organizations/spend_limits',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.spend_limits.set',
-                route: '/v1/organizations/spend_limits',
-                createdId: 'anthropic.organization.spend_limit.id',
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.spend_limits.set',
+                    route: '/v1/organizations/spend_limits',
+                    createdId: 'anthropic.organization.spend_limit.id',
+                ),
+            ),
             convert: SpendLimit::class,
         );
     }

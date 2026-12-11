@@ -6,6 +6,7 @@ namespace Anthropic\Lib\Streaming;
 
 use Anthropic\Beta\Messages\BetaMessage;
 use Anthropic\Core\Conversion;
+use Anthropic\Core\Util;
 use Anthropic\Messages\Message;
 
 /**
@@ -125,17 +126,22 @@ final class MessageAccumulator
             foreach ($this->inputBuffers as $index => $buffer) {
                 // an incomplete buffer (stream still mid-block) decodes to
                 // null and the start event's placeholder stays
-                $decoded = json_decode($buffer, associative: true);
+                $decoded = self::decodeInput($buffer);
                 $block = $content[$index] ?? null;
                 if (!is_null($decoded) && is_array($block)) {
                     $block['input'] = $decoded;
                     $content[$index] = $block;
                 }
             }
+            foreach ($content as $index => $block) {
+                if (is_array($block) && isset($block['input']) && [] === (array) $block['input']) {
+                    $content[$index] = [...$block, 'input' => []];
+                }
+            }
             $snapshot['content'] = $content;
         }
 
-        $message = Conversion::coerce($this->convert, value: $snapshot);
+        $message = Conversion::coerce($this->convert, value: Util::keepObjects($snapshot));
         assert($message instanceof Message || $message instanceof BetaMessage);
 
         return $message;
@@ -207,11 +213,6 @@ final class MessageAccumulator
         }
 
         $block = self::wireShape($event['content_block'] ?? null) ?? [];
-        $input = $block['input'] ?? null;
-        if ($input instanceof \stdClass && [] === get_object_vars($input)) {
-            // Typed events serialize an empty map as an object; the message model expects an array.
-            $block['input'] = [];
-        }
         $content[] = $block;
         $snapshot = $this->snapshot ?? [];
         $snapshot['content'] = $content;
@@ -270,7 +271,7 @@ final class MessageAccumulator
                 break;
 
             case 'compaction_delta':
-                $block['content'] = self::str($block['content'] ?? null).self::str($delta['content'] ?? null);
+                $block['content'] = $delta['content'] ?? null;
                 $block['encrypted_content'] = $delta['encrypted_content'] ?? null;
 
                 break;
@@ -292,7 +293,7 @@ final class MessageAccumulator
         }
         unset($this->inputBuffers[$index]);
 
-        $decoded = json_decode($buffer, associative: true);
+        $decoded = self::decodeInput($buffer);
         if (is_null($decoded)) {
             // a block cut open by a refusal can complete with an incomplete
             // buffer; the start event's placeholder stays
@@ -314,6 +315,15 @@ final class MessageAccumulator
             $snapshot['content'] = $content;
         }
         $this->snapshot = $snapshot;
+    }
+
+    private static function decodeInput(string $buffer): mixed
+    {
+        try {
+            return Util::decodeJson($buffer);
+        } catch (\JsonException) {
+            return null;
+        }
     }
 
     private static function str(mixed $value): string

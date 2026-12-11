@@ -68,7 +68,9 @@ final class ManagedAgentsEnvironmentVariableCreateParams implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsEnvironmentVariableCreateParams::with(
-     *   networking: ..., secretName: ..., secretValue: ...
+     *   networking: ...,
+     *   secretName: ...,
+     *   secretValue: ...,
      * )
      * ```
      *

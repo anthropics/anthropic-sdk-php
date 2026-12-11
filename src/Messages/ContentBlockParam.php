@@ -9,6 +9,7 @@ use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 use Anthropic\Messages\ContentBlockParam\Type;
 use Anthropic\Messages\ServerToolUseBlockParam\Name;
+use Anthropic\Messages\ToolResultBlockParam\Status;
 
 /**
  * @phpstan-import-type TextBlockParamShape from \Anthropic\Messages\TextBlockParam
@@ -93,6 +94,7 @@ final class ContentBlockParam implements ConverterSource
      * @param array<string,mixed>|null $input
      * @param ($type is Type::TOOL_USE|'tool_use' ? string|null : Name|value-of<Name>|null) $name
      * @param ($type is Type::TOOL_USE|'tool_use' ? CallerShape|null : ($type is Type::SERVER_TOOL_USE|'server_tool_use' ? CallerShape1|null : ($type is Type::WEB_SEARCH_TOOL_RESULT|'web_search_tool_result' ? CallerShape2|null : CallerShape3|null))) $caller
+     * @param Status|value-of<Status>|null $status
      *
      * @return ($type is Type::TEXT|'text' ? TextBlockParam : ($type is Type::IMAGE|'image' ? ImageBlockParam : ($type is Type::DOCUMENT|'document' ? DocumentBlockParam : ($type is Type::SEARCH_RESULT|'search_result' ? SearchResultBlockParam : ($type is Type::THINKING|'thinking' ? ThinkingBlockParam : ($type is Type::REDACTED_THINKING|'redacted_thinking' ? RedactedThinkingBlockParam : ($type is Type::TOOL_USE|'tool_use' ? ToolUseBlockParam : ($type is Type::TOOL_RESULT|'tool_result' ? ToolResultBlockParam : ($type is Type::SERVER_TOOL_USE|'server_tool_use' ? ServerToolUseBlockParam : ($type is Type::WEB_SEARCH_TOOL_RESULT|'web_search_tool_result' ? WebSearchToolResultBlockParam : ($type is Type::WEB_FETCH_TOOL_RESULT|'web_fetch_tool_result' ? WebFetchToolResultBlockParam : ($type is Type::CODE_EXECUTION_TOOL_RESULT|'code_execution_tool_result' ? CodeExecutionToolResultBlockParam : ($type is Type::BASH_CODE_EXECUTION_TOOL_RESULT|'bash_code_execution_tool_result' ? BashCodeExecutionToolResultBlockParam : ($type is Type::TEXT_EDITOR_CODE_EXECUTION_TOOL_RESULT|'text_editor_code_execution_tool_result' ? TextEditorCodeExecutionToolResultBlockParam : ($type is Type::TOOL_SEARCH_TOOL_RESULT|'tool_search_tool_result' ? ToolSearchToolResultBlockParam : ($type is Type::CONTAINER_UPLOAD|'container_upload' ? ContainerUploadBlockParam : TextBlockParam|ImageBlockParam|DocumentBlockParam|SearchResultBlockParam|ThinkingBlockParam|RedactedThinkingBlockParam|ToolUseBlockParam|ToolResultBlockParam|ServerToolUseBlockParam|WebSearchToolResultBlockParam|WebFetchToolResultBlockParam|CodeExecutionToolResultBlockParam|BashCodeExecutionToolResultBlockParam|TextEditorCodeExecutionToolResultBlockParam|ToolSearchToolResultBlockParam|ContainerUploadBlockParam))))))))))))))))
      *
@@ -118,24 +120,31 @@ final class ContentBlockParam implements ConverterSource
         ?string $toolsetName = null,
         ?string $toolUseID = null,
         ?bool $isError = null,
+        Status|string|null $status = null,
         ?string $fileID = null,
     ): TextBlockParam|ImageBlockParam|DocumentBlockParam|SearchResultBlockParam|ThinkingBlockParam|RedactedThinkingBlockParam|ToolUseBlockParam|ToolResultBlockParam|ServerToolUseBlockParam|WebSearchToolResultBlockParam|WebFetchToolResultBlockParam|CodeExecutionToolResultBlockParam|BashCodeExecutionToolResultBlockParam|TextEditorCodeExecutionToolResultBlockParam|ToolSearchToolResultBlockParam|ContainerUploadBlockParam {
         return match ($type) {
             Type::TEXT, 'text' => TextBlockParam::with(
-                text: $text ?? throw new \ArgumentCountError('$text is required'),
+                text: $text ?? throw new \ArgumentCountError(
+                    '$text is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::IMAGE, 'image' => ImageBlockParam::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 transformations: $transformations,
             ),
             Type::DOCUMENT, 'document' => DocumentBlockParam::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
@@ -144,93 +153,144 @@ final class ContentBlockParam implements ConverterSource
             ),
             Type::SEARCH_RESULT, 'search_result' => SearchResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
-                title: $title ?? throw new \ArgumentCountError('$title is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
+                title: $title ?? throw new \ArgumentCountError(
+                    '$title is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::THINKING, 'thinking' => ThinkingBlockParam::with(
-                signature: $signature ?? throw new \ArgumentCountError('$signature is required'),
-                thinking: $thinking ?? throw new \ArgumentCountError('$thinking is required'),
+                signature: $signature ?? throw new \ArgumentCountError(
+                    '$signature is required'
+                ),
+                thinking: $thinking ?? throw new \ArgumentCountError(
+                    '$thinking is required'
+                ),
             ),
             Type::REDACTED_THINKING, 'redacted_thinking' => RedactedThinkingBlockParam::with(
-                data: $data ?? throw new \ArgumentCountError('$data is required')
+                data: $data ?? throw new \ArgumentCountError(
+                    '$data is required'
+                ),
             ),
             Type::TOOL_USE, 'tool_use' => ToolUseBlockParam::with(
                 id: $id ?? throw new \ArgumentCountError('$id is required'),
-                input: $input ?? throw new \ArgumentCountError('$input is required'),
+                input: $input ?? throw new \ArgumentCountError(
+                    '$input is required'
+                ),
                 // @phpstan-ignore argument.type
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
                 toolsetName: $toolsetName,
             ),
             Type::TOOL_RESULT, 'tool_result' => ToolResultBlockParam::with(
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 content: $content,
                 isError: $isError,
+                status: $status,
                 toolsetName: $toolsetName,
             ),
             Type::SERVER_TOOL_USE, 'server_tool_use' => ServerToolUseBlockParam::with(
                 id: $id ?? throw new \ArgumentCountError('$id is required'),
-                input: $input ?? throw new \ArgumentCountError('$input is required'),
+                input: $input ?? throw new \ArgumentCountError(
+                    '$input is required'
+                ),
                 // @phpstan-ignore argument.type
-                name: $name ?? throw new \ArgumentCountError('$name is required'),
+                name: $name ?? throw new \ArgumentCountError(
+                    '$name is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
             ),
             Type::WEB_SEARCH_TOOL_RESULT, 'web_search_tool_result' => WebSearchToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
             ),
             Type::WEB_FETCH_TOOL_RESULT, 'web_fetch_tool_result' => WebFetchToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 caller: $caller,
             ),
             Type::CODE_EXECUTION_TOOL_RESULT, 'code_execution_tool_result' => CodeExecutionToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::BASH_CODE_EXECUTION_TOOL_RESULT, 'bash_code_execution_tool_result' => BashCodeExecutionToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::TEXT_EDITOR_CODE_EXECUTION_TOOL_RESULT, 'text_editor_code_execution_tool_result' => TextEditorCodeExecutionToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::TOOL_SEARCH_TOOL_RESULT, 'tool_search_tool_result' => ToolSearchToolResultBlockParam::with(
                 // @phpstan-ignore argument.type
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
-                toolUseID: $toolUseID ?? throw new \ArgumentCountError('$toolUseID is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
+                toolUseID: $toolUseID ?? throw new \ArgumentCountError(
+                    '$toolUseID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::CONTAINER_UPLOAD, 'container_upload' => ContainerUploadBlockParam::with(
-                fileID: $fileID ?? throw new \ArgumentCountError('$fileID is required'),
+                fileID: $fileID ?? throw new \ArgumentCountError(
+                    '$fileID is required'
+                ),
                 cacheControl: $cacheControl,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

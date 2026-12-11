@@ -58,11 +58,12 @@ final class BetaManagedAgentsMultiagentSubagentsParams implements ConverterSourc
         return match ($type) {
             Type::ENABLED, 'enabled' => BetaManagedAgentsMultiagentSubagentsEnabledParams::with(
                 inlineAgents: $inlineAgents,
-                predefinedAgents: $predefinedAgents
+                predefinedAgents: $predefinedAgents,
             ),
-            Type::DISABLED, 'disabled' => BetaManagedAgentsMultiagentSubagentsDisabledParams::with(
+            Type::DISABLED, 'disabled' => BetaManagedAgentsMultiagentSubagentsDisabledParams::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

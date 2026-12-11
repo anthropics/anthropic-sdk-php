@@ -137,11 +137,19 @@ enum AnthropicBeta: string
     /** @deprecated This value is no longer needed. Remove it from your requests. */
     case CE_USER_MANAGEMENT_2026_07_13 = 'ce-user-management-2026-07-13';
 
+    case ADMIN_IP_ALLOWLIST_2026_10_22 = 'admin-ip-allowlist-2026-10-22';
+
     case CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06 = 'ce-claude-code-managed-settings-2026-10-06';
+
+    case CE_CONNECTORS_2026_09_16 = 'ce-connectors-2026-09-16';
+
+    case CE_PROJECT_TAGS_2026_10_09 = 'ce-project-tags-2026-10-09';
 
     case EFS_2026_10_01 = 'efs-2026-10-01';
 
     case GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 = 'google-managed-data-controls-2026-09-01';
+
+    case PLATFORM_EFS_ATTESTATION_2026_11_05 = 'platform-efs-attestation-2026-11-05';
 
     case USER_PROFILES_BILLING_2026_10_01 = 'user-profiles-billing-2026-10-01';
 }

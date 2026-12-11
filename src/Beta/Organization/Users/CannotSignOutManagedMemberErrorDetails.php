@@ -24,7 +24,7 @@ final class CannotSignOutManagedMemberErrorDetails implements BaseModel
     /** @var 'cannot_sign_out_managed_member' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('cannot_sign_out_managed_member')
+        type: new ConstantOf('cannot_sign_out_managed_member'),
     )]
     public string $errorCode = 'cannot_sign_out_managed_member';
 

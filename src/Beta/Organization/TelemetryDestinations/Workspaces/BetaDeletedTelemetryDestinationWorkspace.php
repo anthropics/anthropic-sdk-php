@@ -45,7 +45,8 @@ final class BetaDeletedTelemetryDestinationWorkspace implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaDeletedTelemetryDestinationWorkspace::with(
-     *   telemetryDestinationID: ..., workspaceID: ...
+     *   telemetryDestinationID: ...,
+     *   workspaceID: ...,
      * )
      * ```
      *
@@ -69,7 +70,7 @@ final class BetaDeletedTelemetryDestinationWorkspace implements BaseModel
      */
     public static function with(
         string $telemetryDestinationID,
-        string $workspaceID
+        string $workspaceID,
     ): self {
         $self = new self;
 

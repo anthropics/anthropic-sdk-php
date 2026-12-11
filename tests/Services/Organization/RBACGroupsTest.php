@@ -65,7 +65,9 @@ final class RBACGroupsTest extends TestCase
     #[Test]
     public function testUpdate(): void
     {
-        $result = $this->client->organization->rbacGroups->update('rbac_group_id');
+        $result = $this->client->organization->rbacGroups->update(
+            'rbac_group_id'
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(RBACGroup::class, $result);
@@ -88,7 +90,9 @@ final class RBACGroupsTest extends TestCase
     #[Test]
     public function testDelete(): void
     {
-        $result = $this->client->organization->rbacGroups->delete('rbac_group_id');
+        $result = $this->client->organization->rbacGroups->delete(
+            'rbac_group_id'
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(DeletedRBACGroup::class, $result);

@@ -9,9 +9,12 @@ use Anthropic\Core\FileParam;
 use Anthropic\Core\Implementation\StreamingHttpClient;
 use Anthropic\RequestOptions;
 use GuzzleHttp\Client as GuzzleClient;
+use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\FnStream;
 use GuzzleHttp\Psr7\NoSeekStream;
+use GuzzleHttp\Psr7\Utils;
 use Http\Client\Exception\HttpException;
 use Http\Client\Exception\NetworkException;
 use Http\Client\Exception\RequestException;
@@ -283,6 +286,49 @@ class RetryTest extends TestCase
         }
         $this->assertCount(1, $transporter->getRequests());
         $this->assertSame([], $client->sleeps);
+    }
+
+    #[Test]
+    public function testErrorWithDroppedBodyKeepsItsStatus(): void
+    {
+        $req = Psr17FactoryDiscovery::findRequestFactory()->createRequest('GET', 'http://localhost');
+        $dropped = new HttpException('transfer closed with outstanding read data remaining', $req, $this->response(400));
+        $unreadable = FnStream::decorate(Utils::streamFor('abc'), [
+            '__toString' => static fn () => throw new \RuntimeException('Unable to read from stream'),
+        ]);
+
+        foreach ([$dropped, $this->response(400)->withBody($unreadable)] as $result) {
+            [$client, $transporter] = $this->buildClient();
+            $result instanceof HttpException ? $transporter->addException($result) : $transporter->addResponse($result);
+            $thrown = null;
+
+            try {
+                $client->request('GET', '/');
+            } catch (\Exception $e) {
+                $thrown = $e;
+            }
+
+            $this->assertInstanceOf(APIStatusException::class, $thrown);
+            $this->assertSame(400, $thrown->status);
+            $this->assertCount(1, $transporter->getRequests());
+        }
+    }
+
+    #[Test]
+    public function testRefusedTokenRequestIsNotTheStatusOfTheCall(): void
+    {
+        $tokenRequest = Psr17FactoryDiscovery::findRequestFactory()->createRequest('POST', 'http://localhost/token');
+        $refused = new ClientException('invalid_grant', $tokenRequest, $this->response(400));
+
+        [$client, $transporter] = $this->buildClient(maxRetries: 0);
+        $transporter->addException($refused);
+
+        try {
+            $client->request('GET', '/');
+            $this->fail('should raise APIConnectionException');
+        } catch (APIConnectionException $e) {
+            $this->assertSame($refused, $e->getPrevious());
+        }
     }
 
     #[Test]

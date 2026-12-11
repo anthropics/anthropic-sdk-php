@@ -47,17 +47,19 @@ final class UsersRawService implements UsersRawContract
      */
     public function retrieve(
         string $userID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/users/%1$s', $userID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.users.retrieve',
-                route: '/v1/organizations/users/{user_id}',
-                attributes: ['anthropic.organization.user.id' => $userID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.users.retrieve',
+                    route: '/v1/organizations/users/{user_id}',
+                    attributes: ['anthropic.organization.user.id' => $userID],
+                ),
+            ),
             convert: OrganizationUser::class,
         );
     }
@@ -91,11 +93,13 @@ final class UsersRawService implements UsersRawContract
             method: 'post',
             path: ['v1/organizations/users/%1$s', $userID],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.users.update',
-                route: '/v1/organizations/users/{user_id}',
-                attributes: ['anthropic.organization.user.id' => $userID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.users.update',
+                    route: '/v1/organizations/users/{user_id}',
+                    attributes: ['anthropic.organization.user.id' => $userID],
+                ),
+            ),
             convert: OrganizationUser::class,
         );
     }
@@ -133,13 +137,15 @@ final class UsersRawService implements UsersRawContract
             path: 'v1/organizations/users',
             query: Util::array_transform_keys(
                 $parsed,
-                ['afterID' => 'after_id', 'beforeID' => 'before_id']
+                ['afterID' => 'after_id', 'beforeID' => 'before_id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.users.list',
-                route: '/v1/organizations/users',
-                query: ['after_id', 'before_id', 'email', 'limit', 'roles'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.users.list',
+                    route: '/v1/organizations/users',
+                    query: ['after_id', 'before_id', 'email', 'limit', 'roles'],
+                ),
+            ),
             convert: OrganizationUser::class,
             page: Page::class,
         );
@@ -163,17 +169,19 @@ final class UsersRawService implements UsersRawContract
      */
     public function remove(
         string $userID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
             path: ['v1/organizations/users/%1$s', $userID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.users.remove',
-                route: '/v1/organizations/users/{user_id}',
-                attributes: ['anthropic.organization.user.id' => $userID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.users.remove',
+                    route: '/v1/organizations/users/{user_id}',
+                    attributes: ['anthropic.organization.user.id' => $userID],
+                ),
+            ),
             convert: UserRemoveResponse::class,
         );
     }

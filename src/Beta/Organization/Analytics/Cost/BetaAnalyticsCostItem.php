@@ -54,7 +54,10 @@ final class BetaAnalyticsCostItem implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaAnalyticsCostItem::with(
-     *   cost: ..., endingAt: ..., group: ..., startingAt: ...
+     *   cost: ...,
+     *   endingAt: ...,
+     *   group: ...,
+     *   startingAt: ...,
      * )
      * ```
      *

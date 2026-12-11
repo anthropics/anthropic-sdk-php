@@ -12,6 +12,7 @@ use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageNotAvailableExcep
 use Anthropic\Beta\Organization\ExternalStorage\GrantRequiredException;
 use Anthropic\Beta\Organization\ExternalStorage\InvalidStorageARNException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageAttachLimitReachedException;
+use Anthropic\Beta\Organization\ExternalStorage\StorageCapacityReachedException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageChangedConcurrentlyException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageNotAttachableException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageProfileStillRequiredException;
@@ -31,6 +32,7 @@ use Anthropic\Organization\ChangeOutcomeUnknownException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyChangedException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyValidationFailedException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyValidationTimedOutException;
+use Anthropic\Organization\Workspaces\BAAConfirmationRequiredException;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
 use Anthropic\Organization\Workspaces\StorageAttachedDuringArchiveException;
 use Anthropic\Organization\Workspaces\StorageProfileMismatchException;
@@ -56,6 +58,7 @@ interface WorkspacesRawContract
      * @return BaseResponse<Workspace>
      *
      * @throws BetaApprovalRequiredException
+     * @throws BAAConfirmationRequiredException
      * @throws ExternalKeyValidationFailedException
      * @throws ExternalKeyValidationTimedOutException
      * @throws ExternalStorageNotAvailableException
@@ -65,6 +68,7 @@ interface WorkspacesRawContract
      * @throws InvalidStorageARNException
      * @throws KeyProfileMismatchException
      * @throws BetaOrganizationNotEligibleException
+     * @throws StorageCapacityReachedException
      * @throws StorageNotAttachableException
      * @throws StorageProfileMismatchException
      * @throws StorageVerificationFailedException
@@ -109,6 +113,7 @@ interface WorkspacesRawContract
      * @return BaseResponse<Workspace>
      *
      * @throws BetaApprovalRequiredException
+     * @throws BAAConfirmationRequiredException
      * @throws ExternalKeyValidationFailedException
      * @throws ExternalKeyValidationTimedOutException
      * @throws ExternalStorageNotAvailableException
@@ -119,6 +124,7 @@ interface WorkspacesRawContract
      * @throws KeyProfileMismatchException
      * @throws BetaOrganizationNotEligibleException
      * @throws StorageAttachLimitReachedException
+     * @throws StorageCapacityReachedException
      * @throws StorageNotAttachableException
      * @throws StorageProfileMismatchException
      * @throws StorageProfileStillRequiredException

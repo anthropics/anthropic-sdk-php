@@ -40,7 +40,9 @@ final class SandboxEgressRestrictedException extends PermissionDeniedException
         );
 
         if (!$details instanceof SandboxEgressRestrictedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

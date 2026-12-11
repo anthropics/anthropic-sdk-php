@@ -123,7 +123,7 @@ final class RulesService implements RulesContract
      */
     public function retrieve(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): FederationRule {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($federationRuleID, requestOptions: $requestOptions);
@@ -264,7 +264,7 @@ final class RulesService implements RulesContract
      */
     public function archive(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): FederationRule {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->archive($federationRuleID, requestOptions: $requestOptions);

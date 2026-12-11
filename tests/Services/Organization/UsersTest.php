@@ -43,7 +43,7 @@ final class UsersTest extends TestCase
     {
         $result = $this->client->organization->users->update(
             'user_id',
-            role: 'user'
+            role: 'user',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -55,7 +55,7 @@ final class UsersTest extends TestCase
     {
         $result = $this->client->organization->users->update(
             'user_id',
-            role: 'user'
+            role: 'user',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

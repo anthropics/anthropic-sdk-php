@@ -10,7 +10,7 @@ use Anthropic\Core\Exceptions\BadRequestException;
 use Anthropic\Core\Util;
 
 /**
- * The Bundle has an attachment this API does not support editing, so its instructions can be changed only in claude.ai.
+ * The Bundle has an attachment this API does not support editing, so the Bundle can be changed only in claude.ai.
  */
 final class BundleAttachmentNotSupportedException extends BadRequestException
 {
@@ -40,7 +40,9 @@ final class BundleAttachmentNotSupportedException extends BadRequestException
         );
 
         if (!$details instanceof BundleAttachmentNotSupportedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

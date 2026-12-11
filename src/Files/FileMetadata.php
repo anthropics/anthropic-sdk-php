@@ -87,7 +87,11 @@ final class FileMetadata implements BaseModel
      * To enforce required parameters use
      * ```
      * FileMetadata::with(
-     *   id: ..., createdAt: ..., filename: ..., mimeType: ..., sizeBytes: ...
+     *   id: ...,
+     *   createdAt: ...,
+     *   filename: ...,
+     *   mimeType: ...,
+     *   sizeBytes: ...,
      * )
      * ```
      *

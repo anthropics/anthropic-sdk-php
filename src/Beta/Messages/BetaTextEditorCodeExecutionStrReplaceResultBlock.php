@@ -52,7 +52,11 @@ final class BetaTextEditorCodeExecutionStrReplaceResultBlock implements BaseMode
      * To enforce required parameters use
      * ```
      * BetaTextEditorCodeExecutionStrReplaceResultBlock::with(
-     *   lines: ..., newLines: ..., newStart: ..., oldLines: ..., oldStart: ...
+     *   lines: ...,
+     *   newLines: ...,
+     *   newStart: ...,
+     *   oldLines: ...,
+     *   oldStart: ...,
      * )
      * ```
      *

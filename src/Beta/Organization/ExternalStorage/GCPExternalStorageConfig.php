@@ -73,7 +73,7 @@ final class GCPExternalStorageConfig implements BaseModel
     public static function with(
         string $bucketName,
         string $projectNumber,
-        string $region
+        string $region,
     ): self {
         $self = new self;
 

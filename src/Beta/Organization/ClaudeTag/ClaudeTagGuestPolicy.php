@@ -53,9 +53,10 @@ final class ClaudeTagGuestPolicy implements ConverterSource
         return match ($type) {
             Type::ALLOW, 'allow' => ClaudeTagGuestPolicyAllow::with(),
             Type::RESTRICT, 'restrict' => ClaudeTagGuestPolicyRestrict::with(),
-            Type::CHANNEL_ONLY, 'channel_only' => ClaudeTagGuestPolicyChannelOnly::with(
+            Type::CHANNEL_ONLY, 'channel_only' => ClaudeTagGuestPolicyChannelOnly::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

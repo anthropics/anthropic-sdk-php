@@ -50,14 +50,20 @@ final class SessionsTest extends TestCase
         $result = $this->client->beta->sessions->create(
             agent: 'agent_011CZkYpogX7uDKUyvBTophP',
             environmentID: 'env_011CZkZ9X2dpNyB7HsEFoRfW',
+            asyncTools: ['type' => 'enabled'],
             budget: [
-                'maxListCost' => ['amount' => '2500', 'currency' => BetaCurrency::USD],
+                'maxListCost' => [
+                    'amount' => '2500', 'currency' => BetaCurrency::USD,
+                ],
                 'type' => 'limit',
             ],
             initialEvents: [
                 [
                     'content' => [
-                        ['text' => 'Where is my order #1234?', 'type' => 'text'],
+                        [
+                            'text' => 'Where is my order #1234?',
+                            'type' => 'text',
+                        ],
                     ],
                     'type' => 'user.message',
                 ],
@@ -130,7 +136,10 @@ final class SessionsTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(BetaManagedAgentsDeletedSession::class, $result);
+        $this->assertInstanceOf(
+            BetaManagedAgentsDeletedSession::class,
+            $result,
+        );
     }
 
     #[Test]

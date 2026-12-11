@@ -30,11 +30,6 @@ final class Content implements ConverterSource
      */
     public static function variants(): array
     {
-        return [
-            'string',
-            new ListOf(
-                Content\Content::class
-            ),
-        ];
+        return ['string', new ListOf(Content\Content::class)];
     }
 }

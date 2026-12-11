@@ -40,7 +40,9 @@ final class RBACGroupOwnerAccessUnconfirmedException extends BadRequestException
         );
 
         if (!$details instanceof RBACGroupOwnerAccessUnconfirmedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

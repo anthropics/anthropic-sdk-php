@@ -35,11 +35,17 @@ final class TelemetryDestinationsTest extends TestCase
     #[Test]
     public function testCreate(): void
     {
-        $result = $this->client->beta->organization->telemetryDestinations->create(
-            endpointURL: 'https://gateway.example.com',
-            workspaces: ['type' => 'all'],
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->telemetryDestinations
+            ->create(
+                endpointURL: 'https://gateway.example.com',
+                workspaces: ['type' => 'all'],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(TelemetryDestination::class, $result);
@@ -48,20 +54,26 @@ final class TelemetryDestinationsTest extends TestCase
     #[Test]
     public function testCreateWithOptionalParams(): void
     {
-        $result = $this->client->beta->organization->telemetryDestinations->create(
-            endpointURL: 'https://gateway.example.com',
-            workspaces: ['type' => 'all'],
-            displayName: 'display_name',
-            headers: ['foo' => 'string'],
-            traces: [
-                'contentMode' => TelemetryDestinationContentMode::METADATA_ONLY,
-                'enabled' => true,
-                'endpointURL' => 'endpoint_url',
-                'maxContentBytes' => 0,
-            ],
-            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->telemetryDestinations
+            ->create(
+                endpointURL: 'https://gateway.example.com',
+                workspaces: ['type' => 'all'],
+                displayName: 'display_name',
+                headers: ['foo' => 'string'],
+                traces: [
+                    'contentMode' => TelemetryDestinationContentMode::METADATA_ONLY,
+                    'enabled' => true,
+                    'endpointURL' => 'endpoint_url',
+                    'maxContentBytes' => 0,
+                ],
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(TelemetryDestination::class, $result);
@@ -88,10 +100,16 @@ final class TelemetryDestinationsTest extends TestCase
     #[Test]
     public function testUpdate(): void
     {
-        $result = $this->client->beta->organization->telemetryDestinations->update(
-            'destination_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->telemetryDestinations
+            ->update(
+                'destination_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(TelemetryDestination::class, $result);
@@ -116,10 +134,16 @@ final class TelemetryDestinationsTest extends TestCase
     #[Test]
     public function testDelete(): void
     {
-        $result = $this->client->beta->organization->telemetryDestinations->delete(
-            'destination_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->telemetryDestinations
+            ->delete(
+                'destination_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(DeletedTelemetryDestination::class, $result);
@@ -128,12 +152,21 @@ final class TelemetryDestinationsTest extends TestCase
     #[Test]
     public function testTest(): void
     {
-        $result = $this->client->beta->organization->telemetryDestinations->test(
-            'destination_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->telemetryDestinations
+            ->test(
+                'destination_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(TelemetryDestinationTestResponse::class, $result);
+        $this->assertInstanceOf(
+            TelemetryDestinationTestResponse::class,
+            $result,
+        );
     }
 }

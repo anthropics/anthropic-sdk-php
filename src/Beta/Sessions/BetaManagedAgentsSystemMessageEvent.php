@@ -80,7 +80,7 @@ final class BetaManagedAgentsSystemMessageEvent implements BaseModel
     public static function with(
         string $id,
         array $content,
-        ?\DateTimeInterface $processedAt = null
+        ?\DateTimeInterface $processedAt = null,
     ): self {
         $self = new self;
 

@@ -56,7 +56,9 @@ final class BedrockThreadsService implements BedrockThreadsContract
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,
     ): BetaManagedAgentsBedrockSessionThread {
-        $params = Util::removeNulls(['sessionID' => $sessionID, 'betas' => $betas]);
+        $params = Util::removeNulls(
+            ['sessionID' => $sessionID, 'betas' => $betas]
+        );
 
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($threadID, params: $params, requestOptions: $requestOptions);
@@ -114,7 +116,9 @@ final class BedrockThreadsService implements BedrockThreadsContract
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,
     ): BetaManagedAgentsBedrockSessionThread {
-        $params = Util::removeNulls(['sessionID' => $sessionID, 'betas' => $betas]);
+        $params = Util::removeNulls(
+            ['sessionID' => $sessionID, 'betas' => $betas]
+        );
 
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->archive($threadID, params: $params, requestOptions: $requestOptions);

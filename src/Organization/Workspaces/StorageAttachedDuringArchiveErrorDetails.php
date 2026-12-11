@@ -10,7 +10,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * The Workspace was archived, but External Storage was attached to it during the archive and is still attached. To detach it, archive the Workspace again as a caller with the `org:external-storage:use` permission.
+ * The Workspace was archived, but External Storage was attached to it during the archive and is still attached. To detach it, archive the Workspace again as a caller with the `data-controls:external-storage:attach` permission.
  *
  * @phpstan-type StorageAttachedDuringArchiveErrorDetailsShape = array{
  *   errorCode: 'storage_attached_during_archive'
@@ -24,7 +24,7 @@ final class StorageAttachedDuringArchiveErrorDetails implements BaseModel
     /** @var 'storage_attached_during_archive' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('storage_attached_during_archive')
+        type: new ConstantOf('storage_attached_during_archive'),
     )]
     public string $errorCode = 'storage_attached_during_archive';
 

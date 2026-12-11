@@ -79,7 +79,7 @@ final class CredentialArchiveParams implements BaseModel
     public static function with(
         string $vaultID,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

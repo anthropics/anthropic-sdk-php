@@ -54,7 +54,7 @@ final class ConfigurationService implements ConfigurationContract
      */
     public function retrieve(
         ?array $betas = null,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BetaClaudeCodeManagedSettingsConfiguration {
         $params = Util::removeNulls(['betas' => $betas]);
 

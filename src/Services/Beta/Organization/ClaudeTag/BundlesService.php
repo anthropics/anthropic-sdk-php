@@ -19,6 +19,8 @@ use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Organization\ClaudeTag\BundlesContract;
+use Anthropic\Services\Beta\Organization\ClaudeTag\Bundles\PluginsService;
+use Anthropic\Services\Beta\Organization\ClaudeTag\Bundles\RepositoriesService;
 use Anthropic\Services\Beta\Organization\ClaudeTag\Bundles\TargetsService;
 
 /**
@@ -34,6 +36,16 @@ final class BundlesService implements BundlesContract
     /**
      * @api
      */
+    public PluginsService $plugins;
+
+    /**
+     * @api
+     */
+    public RepositoriesService $repositories;
+
+    /**
+     * @api
+     */
     public TargetsService $targets;
 
     /**
@@ -42,13 +54,15 @@ final class BundlesService implements BundlesContract
     public function __construct(private Client $client)
     {
         $this->raw = new BundlesRawService($client);
+        $this->plugins = new PluginsService($client);
+        $this->repositories = new RepositoriesService($client);
         $this->targets = new TargetsService($client);
     }
 
     /**
      * @api
      *
-     * Get one Bundle. What the Bundle grants (connectors, repositories and credentials) is never returned.
+     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and Get Bundle Repositories return its Plugins and repositories.
      *
      * @param string $bundleID The Bundle's identifier, starting with `capp_`.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.

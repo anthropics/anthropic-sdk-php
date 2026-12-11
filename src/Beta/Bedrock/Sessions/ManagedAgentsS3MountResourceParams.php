@@ -88,7 +88,10 @@ final class ManagedAgentsS3MountResourceParams implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsS3MountResourceParams::with(
-     *   mountAs: ..., mountPath: ..., region: ..., s3URI: ...
+     *   mountAs: ...,
+     *   mountPath: ...,
+     *   region: ...,
+     *   s3URI: ...,
      * )
      * ```
      *

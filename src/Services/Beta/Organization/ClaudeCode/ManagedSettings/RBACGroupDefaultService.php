@@ -54,7 +54,7 @@ final class RBACGroupDefaultService implements RBACGroupDefaultContract
      */
     public function retrieve(
         ?array $betas = null,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BetaClaudeCodeRBACGroupDefaultManagedSettings {
         $params = Util::removeNulls(['betas' => $betas]);
 
@@ -75,7 +75,7 @@ final class RBACGroupDefaultService implements RBACGroupDefaultContract
      *
      * A write that returns `503` may have applied. Retrying it is safe.
      *
-     * @param array<string,mixed>|null $settings Body param: The whole settings document, a JSON object of Claude Code managed settings. It replaces any stored document, or `null` clears the default settings. At most 1 MiB as the server stores it, which can be larger than the request body.
+     * @param array<string,mixed>|null $settings Body param: The whole settings document, a JSON object of Claude Code managed settings. It replaces any stored document, or `null` clears the default settings. At most 1 MiB, measured as compact JSON with non-ASCII characters written as Unicode escapes.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: This endpoint is in beta: requests must send `ce-claude-code-managed-settings-2026-10-06` in this header.
      * @param RequestOpts|null $requestOptions
      *
@@ -94,7 +94,7 @@ final class RBACGroupDefaultService implements RBACGroupDefaultContract
     ): BetaClaudeCodeRBACGroupDefaultManagedSettings {
         $params = Util::removeNulls(
             ['settings' => $settings, 'betas' => $betas],
-            except: ['settings']
+            except: ['settings'],
         );
 
         // @phpstan-ignore-next-line argument.type

@@ -75,7 +75,9 @@ final class ManagedAgentsS3ObjectResourceParams implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsS3ObjectResourceParams::with(
-     *   mountPath: ..., region: ..., s3URI: ...
+     *   mountPath: ...,
+     *   region: ...,
+     *   s3URI: ...,
      * )
      * ```
      *

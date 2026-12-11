@@ -28,7 +28,8 @@ final class Model implements ConverterSource
     public static function variants(): array
     {
         return [
-            BetaManagedAgentsModelConfigParams::class, BetaManagedAgentsModel::class,
+            BetaManagedAgentsModelConfigParams::class,
+            BetaManagedAgentsModel::class,
         ];
     }
 }

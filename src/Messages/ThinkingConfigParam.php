@@ -63,18 +63,21 @@ final class ThinkingConfigParam implements ConverterSource
     ): ThinkingConfigEnabled|ThinkingConfigDisabled|ThinkingConfigBetweenTools|ThinkingConfigAdaptive {
         return match ($type) {
             Type::ENABLED, 'enabled' => ThinkingConfigEnabled::with(
-                budgetTokens: $budgetTokens ?? throw new \ArgumentCountError('$budgetTokens is required'),
+                budgetTokens: $budgetTokens ?? throw new \ArgumentCountError(
+                    '$budgetTokens is required'
+                ),
                 // @phpstan-ignore argument.type
                 display: $display,
             ),
             Type::DISABLED, 'disabled' => ThinkingConfigDisabled::with(),
-            Type::BETWEEN_TOOLS, 'between_tools' => ThinkingConfigBetweenTools::with(
-            ),
+            Type::BETWEEN_TOOLS, 'between_tools' => ThinkingConfigBetweenTools::with(),
             Type::ADAPTIVE, 'adaptive' => ThinkingConfigAdaptive::with(
                 // @phpstan-ignore argument.type
                 display: $display,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

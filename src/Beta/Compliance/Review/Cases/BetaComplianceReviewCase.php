@@ -12,7 +12,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 /**
  * A record of an organization's messages that Anthropic flagged and sent to the organization to review. It lists the messages by ID and doesn't include their content.
  *
- * @phpstan-import-type BetaComplianceReviewEnforcementActionShape from \Anthropic\Beta\Compliance\Review\Cases\BetaComplianceReviewEnforcementAction
+ * @phpstan-import-type BetaComplianceReviewRefusalActionShape from \Anthropic\Beta\Compliance\Review\Cases\BetaComplianceReviewRefusalAction
  * @phpstan-import-type BetaComplianceReviewCaseStatusShape from \Anthropic\Beta\Compliance\Review\Cases\BetaComplianceReviewCaseStatus
  * @phpstan-import-type BetaComplianceReviewTranscriptShape from \Anthropic\Beta\Compliance\Review\Cases\BetaComplianceReviewTranscript
  * @phpstan-import-type BetaComplianceReviewCaseStatusVariants from \Anthropic\Beta\Compliance\Review\Cases\BetaComplianceReviewCaseStatus
@@ -20,7 +20,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  * @phpstan-type BetaComplianceReviewCaseShape = array{
  *   id: string,
  *   createdAt: \DateTimeInterface,
- *   enforcementAction: null|BetaComplianceReviewEnforcementAction|BetaComplianceReviewEnforcementActionShape,
+ *   enforcementAction: null|BetaComplianceReviewRefusalAction|BetaComplianceReviewRefusalActionShape,
  *   organizationID: string,
  *   policyCategories: list<BetaComplianceReviewPolicyCategory|value-of<BetaComplianceReviewPolicyCategory>>,
  *   status: BetaComplianceReviewCaseStatusShape,
@@ -56,10 +56,10 @@ final class BetaComplianceReviewCase implements BaseModel
     public \DateTimeInterface $createdAt;
 
     /**
-     * The action that Anthropic took before it sent the case. Null when it took none.
+     * The action that Anthropic took before it sent the case. Null when none of this field's types applied to the case at that time.
      */
     #[Required('enforcement_action')]
-    public ?BetaComplianceReviewEnforcementAction $enforcementAction;
+    public ?BetaComplianceReviewRefusalAction $enforcementAction;
 
     /**
      * The UUID of the organization that sent the flagged messages, which the case belongs to.
@@ -74,7 +74,7 @@ final class BetaComplianceReviewCase implements BaseModel
      */
     #[Required(
         'policy_categories',
-        list: BetaComplianceReviewPolicyCategory::class
+        list: BetaComplianceReviewPolicyCategory::class,
     )]
     public array $policyCategories;
 
@@ -149,7 +149,7 @@ final class BetaComplianceReviewCase implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param BetaComplianceReviewEnforcementAction|BetaComplianceReviewEnforcementActionShape|null $enforcementAction
+     * @param BetaComplianceReviewRefusalAction|BetaComplianceReviewRefusalActionShape|null $enforcementAction
      * @param list<BetaComplianceReviewPolicyCategory|value-of<BetaComplianceReviewPolicyCategory>> $policyCategories
      * @param BetaComplianceReviewCaseStatusShape $status
      * @param list<BetaComplianceReviewTranscript|BetaComplianceReviewTranscriptShape> $transcripts
@@ -157,7 +157,7 @@ final class BetaComplianceReviewCase implements BaseModel
     public static function with(
         string $id,
         \DateTimeInterface $createdAt,
-        BetaComplianceReviewEnforcementAction|array|null $enforcementAction,
+        BetaComplianceReviewRefusalAction|array|null $enforcementAction,
         string $organizationID,
         array $policyCategories,
         BetaComplianceReviewCaseOpen|array|BetaComplianceReviewCaseClosed $status,
@@ -203,12 +203,12 @@ final class BetaComplianceReviewCase implements BaseModel
     }
 
     /**
-     * The action that Anthropic took before it sent the case. Null when it took none.
+     * The action that Anthropic took before it sent the case. Null when none of this field's types applied to the case at that time.
      *
-     * @param BetaComplianceReviewEnforcementAction|BetaComplianceReviewEnforcementActionShape|null $enforcementAction
+     * @param BetaComplianceReviewRefusalAction|BetaComplianceReviewRefusalActionShape|null $enforcementAction
      */
     public function withEnforcementAction(
-        BetaComplianceReviewEnforcementAction|array|null $enforcementAction
+        BetaComplianceReviewRefusalAction|array|null $enforcementAction
     ): self {
         $self = clone $this;
         $self['enforcementAction'] = $enforcementAction;
@@ -246,7 +246,7 @@ final class BetaComplianceReviewCase implements BaseModel
      * @param BetaComplianceReviewCaseStatusShape $status
      */
     public function withStatus(
-        BetaComplianceReviewCaseOpen|array|BetaComplianceReviewCaseClosed $status
+        BetaComplianceReviewCaseOpen|array|BetaComplianceReviewCaseClosed $status,
     ): self {
         $self = clone $this;
         $self['status'] = $status;

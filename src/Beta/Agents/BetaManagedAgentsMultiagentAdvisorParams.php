@@ -47,15 +47,18 @@ final class BetaManagedAgentsMultiagentAdvisorParams implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?string $model = null
+        ?string $model = null,
     ): BetaManagedAgentsMultiagentAdvisorEnabledParams|BetaManagedAgentsMultiagentAdvisorDisabledParams {
         return match ($type) {
             Type::ENABLED, 'enabled' => BetaManagedAgentsMultiagentAdvisorEnabledParams::with(
-                model: $model ?? throw new \ArgumentCountError('$model is required')
+                model: $model ?? throw new \ArgumentCountError(
+                    '$model is required'
+                ),
             ),
-            Type::DISABLED, 'disabled' => BetaManagedAgentsMultiagentAdvisorDisabledParams::with(
+            Type::DISABLED, 'disabled' => BetaManagedAgentsMultiagentAdvisorDisabledParams::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

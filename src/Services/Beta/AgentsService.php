@@ -137,7 +137,11 @@ final class AgentsService implements AgentsContract
         RequestOptions|array|null $requestOptions = null,
     ): BetaManagedAgentsAgent {
         $params = Util::removeNulls(
-            ['version' => $version, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'version' => $version,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type

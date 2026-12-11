@@ -72,7 +72,11 @@ final class BetaManagedAgentsBedrockAgentToolResultEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsBedrockAgentToolResultEvent::with(
-     *   id: ..., content: ..., isError: ..., processedAt: ..., toolUseID: ...
+     *   id: ...,
+     *   content: ...,
+     *   isError: ...,
+     *   processedAt: ...,
+     *   toolUseID: ...,
      * )
      * ```
      *

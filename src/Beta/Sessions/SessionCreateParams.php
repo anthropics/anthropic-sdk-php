@@ -19,16 +19,19 @@ use Anthropic\Core\Contracts\BaseModel;
  * @see Anthropic\Services\Beta\SessionsService::create()
  *
  * @phpstan-import-type AgentShape from \Anthropic\Beta\Sessions\SessionCreateParams\Agent
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsParamsShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsParams
  * @phpstan-import-type BetaManagedAgentsBudgetLimitShape from \Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit
  * @phpstan-import-type InitialEventShape from \Anthropic\Beta\Sessions\SessionCreateParams\InitialEvent
  * @phpstan-import-type ResourceShape from \Anthropic\Beta\Sessions\SessionCreateParams\Resource
  * @phpstan-import-type AgentVariants from \Anthropic\Beta\Sessions\SessionCreateParams\Agent
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsParamsVariants from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncToolsParams
  * @phpstan-import-type InitialEventVariants from \Anthropic\Beta\Sessions\SessionCreateParams\InitialEvent
  * @phpstan-import-type ResourceVariants from \Anthropic\Beta\Sessions\SessionCreateParams\Resource
  *
  * @phpstan-type SessionCreateParamsShape = array{
  *   agent: AgentShape,
  *   environmentID: string,
+ *   asyncTools?: BetaManagedAgentsSessionAsyncToolsParamsShape|null,
  *   budget?: null|BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape,
  *   initialEvents?: list<InitialEventShape>|null,
  *   metadata?: array<string,string>|null,
@@ -58,6 +61,17 @@ final class SessionCreateParams implements BaseModel
      */
     #[Required('environment_id')]
     public string $environmentID;
+
+    /**
+     * Whether the agent can keep working and respond to messages while its tool calls run. Defaults to disabled. Supported on select models; with `enabled`, session creation fails with an error if the model does not support async tools.
+     *
+     * @var BetaManagedAgentsSessionAsyncToolsParamsVariants|null $asyncTools
+     */
+    #[Optional(
+        'async_tools',
+        union: BetaManagedAgentsSessionAsyncToolsParams::class,
+    )]
+    public BetaManagedAgentsSessionAsyncToolsEnabledParams|BetaManagedAgentsSessionAsyncToolsDisabledParams|null $asyncTools;
 
     /**
      * Enforced spend ceiling for the session. Omit to create an uncapped session. Every model the session can run — the agent's model and each callable agent's model — must have a public list price, or the request is rejected with reason `model_not_budgetable`.
@@ -144,6 +158,7 @@ final class SessionCreateParams implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param AgentShape $agent
+     * @param BetaManagedAgentsSessionAsyncToolsParamsShape|null $asyncTools
      * @param BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape|null $budget
      * @param list<InitialEventShape>|null $initialEvents
      * @param array<string,string>|null $metadata
@@ -154,6 +169,7 @@ final class SessionCreateParams implements BaseModel
     public static function with(
         string|BetaManagedAgentsAgentParams|array|BetaManagedAgentsAgentWithOverridesParams $agent,
         string $environmentID,
+        BetaManagedAgentsSessionAsyncToolsEnabledParams|array|BetaManagedAgentsSessionAsyncToolsDisabledParams|null $asyncTools = null,
         BetaManagedAgentsBudgetLimit|array|null $budget = null,
         ?array $initialEvents = null,
         ?array $metadata = null,
@@ -168,6 +184,7 @@ final class SessionCreateParams implements BaseModel
         $self['agent'] = $agent;
         $self['environmentID'] = $environmentID;
 
+        null !== $asyncTools && $self['asyncTools'] = $asyncTools;
         null !== $budget && $self['budget'] = $budget;
         null !== $initialEvents && $self['initialEvents'] = $initialEvents;
         null !== $metadata && $self['metadata'] = $metadata;
@@ -201,6 +218,20 @@ final class SessionCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['environmentID'] = $environmentID;
+
+        return $self;
+    }
+
+    /**
+     * Whether the agent can keep working and respond to messages while its tool calls run. Defaults to disabled. Supported on select models; with `enabled`, session creation fails with an error if the model does not support async tools.
+     *
+     * @param BetaManagedAgentsSessionAsyncToolsParamsShape $asyncTools
+     */
+    public function withAsyncTools(
+        BetaManagedAgentsSessionAsyncToolsEnabledParams|array|BetaManagedAgentsSessionAsyncToolsDisabledParams $asyncTools,
+    ): self {
+        $self = clone $this;
+        $self['asyncTools'] = $asyncTools;
 
         return $self;
     }

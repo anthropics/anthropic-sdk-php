@@ -78,7 +78,11 @@ final class SkillVersion implements BaseModel
      * To enforce required parameters use
      * ```
      * SkillVersion::with(
-     *   id: ..., createdAt: ..., description: ..., name: ..., skillID: ...
+     *   id: ...,
+     *   createdAt: ...,
+     *   description: ...,
+     *   name: ...,
+     *   skillID: ...,
      * )
      * ```
      *

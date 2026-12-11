@@ -60,7 +60,7 @@ final class BetaCompactionContentBlockDelta implements BaseModel
      */
     public static function with(
         ?string $content,
-        ?string $encryptedContent
+        ?string $encryptedContent,
     ): self {
         $self = new self;
 

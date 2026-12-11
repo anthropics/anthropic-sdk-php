@@ -35,6 +35,23 @@ final class ClientTest extends TestCase
         'ANTHROPIC_BASE_URL',
     ];
     private const ORGANIZATION_BASE_URL = 'https://claude.googleapis.com/v1/projects/proj/locations/us-east5/claudeOrganization/invoke';
+    private const WORKSPACE_BASE_URL = 'https://claude.googleapis.com/v1/projects/proj/locations/us-east5/workspaces/ws/invoke';
+    private const ORGANIZATION_ROUTE_FAMILIES = ['compliance', 'organizations', 'user_profiles'];
+    private const WORKSPACE_ROUTE_FAMILIES = [
+        'agents',
+        'deployment_runs',
+        'deployments',
+        'dreams',
+        'environments',
+        'files',
+        'memory_stores',
+        'messages',
+        'models',
+        'sessions',
+        'skills',
+        'tunnels',
+        'vaults',
+    ];
     private MockClient $transporter;
 
     /** @var array<string,string|null> */
@@ -649,7 +666,7 @@ final class ClientTest extends TestCase
         $this->assertSame(
             [
                 self::ORGANIZATION_BASE_URL.'/v1/organizations/me',
-                'https://claude.googleapis.com/v1/projects/proj/locations/us-east5/workspaces/ws/invoke/v1/messages',
+                self::WORKSPACE_BASE_URL.'/v1/messages',
                 self::ORGANIZATION_BASE_URL.'/v1/organizations/me',
             ],
             $this->requestedUrls()
@@ -669,7 +686,7 @@ final class ClientTest extends TestCase
         $this->assertSame(
             [
                 self::ORGANIZATION_BASE_URL.'/v1/organizations/me',
-                'https://claude.googleapis.com/v1/projects/proj/locations/us-east5/workspaces/ws/invoke/v1/organizations_other/me',
+                self::WORKSPACE_BASE_URL.'/v1/organizations_other/me',
             ],
             $this->requestedUrls()
         );
@@ -739,9 +756,137 @@ final class ClientTest extends TestCase
         $this->assertSame(
             [
                 self::ORGANIZATION_BASE_URL.'/v1/user_profiles',
-                'https://claude.googleapis.com/v1/projects/proj/locations/us-east5/workspaces/ws/invoke/v1/user_profiles_other',
-                'https://claude.googleapis.com/v1/projects/proj/locations/us-east5/workspaces/ws/invoke/v1/messages',
+                self::WORKSPACE_BASE_URL.'/v1/user_profiles_other',
+                self::WORKSPACE_BASE_URL.'/v1/messages',
             ],
+            $this->requestedUrls()
+        );
+    }
+
+    public function testComplianceReviewRouteUsesOrganizationBaseUrl(): void
+    {
+        $client = $this->makeClient();
+
+        $this->transporter->addResponse($this->jsonResponse());
+        $this->transporter->addResponse($this->jsonResponse());
+        $this->transporter->addResponse($this->jsonResponse());
+        $this->transporter->addResponse($this->jsonResponse());
+        $this->transporter->addResponse($this->jsonResponse());
+
+        $client->beta->compliance->review->cases->list();
+        $client->beta->compliance->review->cases->retrieve('rvc_1');
+        $client->beta->compliance->review->cases->respond('rvc_1', 'no_violation');
+        $client->beta->compliance->review->notices->list();
+        $client->beta->compliance->review->items->retrieve('item_1');
+
+        $this->assertSame(
+            [
+                self::ORGANIZATION_BASE_URL.'/v1/compliance/review/cases',
+                self::ORGANIZATION_BASE_URL.'/v1/compliance/review/cases/rvc_1',
+                self::ORGANIZATION_BASE_URL.'/v1/compliance/review/cases/rvc_1/respond',
+                self::ORGANIZATION_BASE_URL.'/v1/compliance/review/notices',
+                self::ORGANIZATION_BASE_URL.'/v1/compliance/review/items/item_1',
+            ],
+            $this->requestedUrls()
+        );
+    }
+
+    public function testOnlyCompliancePathUsesOrganizationBaseUrl(): void
+    {
+        $client = $this->makeClient();
+
+        $this->transporter->addResponse($this->jsonResponse());
+        $this->transporter->addResponse($this->jsonResponse());
+        $this->transporter->addResponse($this->jsonResponse());
+        $this->transporter->addResponse($this->jsonResponse());
+        $this->transporter->addResponse($this->jsonResponse());
+
+        $client->request('get', 'v1/compliance/activities');
+        $client->request('get', 'v1/compliance/review');
+        $client->request('get', 'v1/compliance/reviews/x');
+        $client->request('get', 'v1/compliance');
+        $client->request('get', 'v1/compliances/x');
+
+        $this->assertSame(
+            [
+                self::ORGANIZATION_BASE_URL.'/v1/compliance/activities',
+                self::ORGANIZATION_BASE_URL.'/v1/compliance/review',
+                self::ORGANIZATION_BASE_URL.'/v1/compliance/reviews/x',
+                self::WORKSPACE_BASE_URL.'/v1/compliance',
+                self::WORKSPACE_BASE_URL.'/v1/compliances/x',
+            ],
+            $this->requestedUrls()
+        );
+    }
+
+    public function testEveryGeneratedRouteFamilyHasAnEndpointDecision(): void
+    {
+        $generated = array_keys(self::generatedPathsByRouteFamily());
+
+        $undecided = array_diff($generated, self::ORGANIZATION_ROUTE_FAMILIES, self::WORKSPACE_ROUTE_FAMILIES);
+
+        $scanFailed = 'generatedPathsByRouteFamily() no longer finds the request paths in src/Services.';
+        $this->assertContains('messages', $generated, $scanFailed);
+        $this->assertContains('compliance', $generated, $scanFailed);
+        $this->assertGreaterThanOrEqual(10, count($generated), $scanFailed);
+        $this->assertSame([], $undecided, sprintf(
+            'src/Services has route families with no endpoint decision: %s. '
+            .'Decide whether Google Cloud serves each one at the organization or the workspace endpoint. '
+            .'For the organization endpoint, add it to ORGANIZATION_PATH_PATTERN in src/GoogleCloud/Client.php. '
+            .'Then add it to ORGANIZATION_ROUTE_FAMILIES or WORKSPACE_ROUTE_FAMILIES in this test.',
+            implode(', ', $undecided)
+        ));
+    }
+
+    /**
+     * @param list<string> $paths
+     */
+    #[DataProvider('routeFamilies')]
+    public function testGeneratedRoutesUseTheBaseUrlOfTheirFamily(string $baseUrl, array $paths): void
+    {
+        $client = $this->makeClient();
+
+        foreach ($paths as $path) {
+            $client->request('get', $path);
+        }
+
+        $this->assertSame(
+            array_map(static fn (string $path) => "{$baseUrl}/{$path}", $paths),
+            $this->requestedUrls()
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function routeFamilies(): iterable
+    {
+        $paths = self::generatedPathsByRouteFamily();
+
+        foreach (self::ORGANIZATION_ROUTE_FAMILIES as $family) {
+            yield $family => [self::ORGANIZATION_BASE_URL, $paths[$family] ?? ["v1/{$family}/x"]];
+        }
+
+        foreach (self::WORKSPACE_ROUTE_FAMILIES as $family) {
+            yield $family => [self::WORKSPACE_BASE_URL, $paths[$family] ?? ["v1/{$family}/x"]];
+        }
+    }
+
+    public function testComplianceReviewRouteDoesNotRequireWorkspaceId(): void
+    {
+        $client = new Client(
+            project: 'proj',
+            location: 'us-east5',
+            tokenProvider: fn () => 'tok',
+            requestOptions: ['transporter' => $this->transporter],
+        );
+
+        $this->transporter->addResponse($this->jsonResponse());
+
+        $client->beta->compliance->review->cases->list();
+
+        $this->assertSame(
+            [self::ORGANIZATION_BASE_URL.'/v1/compliance/review/cases'],
             $this->requestedUrls()
         );
     }
@@ -1027,6 +1172,30 @@ final class ClientTest extends TestCase
             static fn (RequestInterface $request) => (string) $request->getUri(),
             array_values($this->transporter->getRequests())
         );
+    }
+
+    /** @return array<string,list<string>> */
+    private static function generatedPathsByRouteFamily(): array
+    {
+        $services = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator(dirname(__DIR__, 2).'/src/Services', \FilesystemIterator::SKIP_DOTS)
+        );
+
+        $paths = [];
+        foreach ($services as $service) {
+            assert($service instanceof \SplFileInfo);
+            preg_match_all(
+                '#\bpath:\s*\[?\s*\'(v1/([^/?\']+)[^\']*)\'#',
+                file_get_contents($service->getPathname()) ?: '',
+                $matches,
+                PREG_SET_ORDER
+            );
+            foreach ($matches as [, $template, $family]) {
+                $paths[$family][preg_replace('/%\d+\$s/', 'x', $template)] = true;
+            }
+        }
+
+        return array_map(array_keys(...), $paths);
     }
 
     private function getLastRequest(): RequestInterface

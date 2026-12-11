@@ -19,7 +19,7 @@ use Anthropic\Core\Conversion\MapOf;
  *
  * If another request changes the destination while the update runs, the API returns a 409 `conflict_error`. Read the destination again, then retry the update.
  *
- * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health) to learn more about changing a destination.
+ * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health) to learn more about changing a destination.
  *
  * @see Anthropic\Services\Beta\Organization\TelemetryDestinationsService::update()
  *
@@ -93,7 +93,7 @@ final class TelemetryDestinationUpdateParams implements BaseModel
     /**
      * The new workspace scope, in the same form as on create. The field can't be `null`.
      *
-     * The API refuses an update that changes the type or sends `workspace_ids` while the destination's list has more than 750 workspaces. Remove workspaces one at a time until 750 or fewer remain, then send the update again.
+     * The API refuses an update that changes the type or sends `workspace_ids` while the destination's list has more than 750 workspaces.
      *
      * @var TelemetryDestinationWorkspacesParamsVariants|null $workspaces
      */
@@ -222,7 +222,7 @@ final class TelemetryDestinationUpdateParams implements BaseModel
     /**
      * The new workspace scope, in the same form as on create. The field can't be `null`.
      *
-     * The API refuses an update that changes the type or sends `workspace_ids` while the destination's list has more than 750 workspaces. Remove workspaces one at a time until 750 or fewer remain, then send the update again.
+     * The API refuses an update that changes the type or sends `workspace_ids` while the destination's list has more than 750 workspaces.
      *
      * @param TelemetryDestinationWorkspacesParamsShape $workspaces
      */

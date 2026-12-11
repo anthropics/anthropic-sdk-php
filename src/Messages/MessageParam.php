@@ -51,7 +51,7 @@ final class MessageParam implements ConverterSource
      */
     public static function with(
         Role|string $role,
-        string|array $content
+        string|array $content,
     ): UserMessageParam|AssistantMessageParam|SystemMessageParam {
         return match ($role) {
             Role::USER, 'user' => UserMessageParam::with(
@@ -66,7 +66,9 @@ final class MessageParam implements ConverterSource
                 // @phpstan-ignore argument.type
                 content: $content,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($role, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($role, true))
+            ),
         };
     }
 }

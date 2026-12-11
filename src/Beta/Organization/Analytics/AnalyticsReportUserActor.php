@@ -61,7 +61,10 @@ final class AnalyticsReportUserActor implements BaseModel
      * To enforce required parameters use
      * ```
      * AnalyticsReportUserActor::with(
-     *   deleted: ..., emailAddress: ..., name: ..., userID: ...
+     *   deleted: ...,
+     *   emailAddress: ...,
+     *   name: ...,
+     *   userID: ...,
      * )
      * ```
      *
@@ -89,7 +92,7 @@ final class AnalyticsReportUserActor implements BaseModel
         bool $deleted,
         ?string $emailAddress,
         ?string $name,
-        string $userID
+        string $userID,
     ): self {
         $self = new self;
 

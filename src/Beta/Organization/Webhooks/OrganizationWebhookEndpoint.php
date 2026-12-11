@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Organization\Webhooks;
 
 use Anthropic\Beta\Organization\Webhooks\OrganizationWebhookEndpoint\EnabledEvent;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 
@@ -86,6 +87,7 @@ final class OrganizationWebhookEndpoint implements BaseModel
      * The HTTPS URL that deliveries are sent to.
      */
     #[Required]
+    #[Sensitive]
     public string $url;
 
     /**

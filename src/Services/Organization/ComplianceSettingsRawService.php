@@ -8,6 +8,7 @@ use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseException;
 use Anthropic\Organization\ComplianceSettings\ComplianceSettingUpdateParams;
 use Anthropic\Organization\ComplianceSettings\OrganizationComplianceSettings;
 use Anthropic\RequestOptions;
@@ -49,10 +50,12 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
         return $this->client->request(
             method: 'get',
             path: 'v1/organizations/compliance_settings',
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.compliance_settings.retrieve',
-                route: '/v1/organizations/compliance_settings',
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.compliance_settings.retrieve',
+                    route: '/v1/organizations/compliance_settings',
+                ),
+            ),
             convert: OrganizationComplianceSettings::class,
         );
     }
@@ -70,13 +73,12 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
      * whether the Compliance API is enabled.
      *
      * A request that sets `state` to its current value succeeds and leaves the
-     * resource unchanged. A `disabled` request stays in effect until a later
-     * `enabled` request or the organization's next provisioning action that
-     * enables Access Transparency: enabling Access Transparency also enables
-     * the Compliance API, which serves its activity events, so such
-     * provisioning (including re-runs) re-enables the Compliance API even
-     * after a `disabled` request. Automated provisioning never disables
-     * compliance settings.
+     * resource unchanged. Automated provisioning never disables compliance
+     * settings.
+     *
+     * A `disabled` request that would turn the Compliance API off can be refused
+     * with a 400 error (`error_code` `compliance_api_in_use`) if the organization
+     * has a feature that requires it. The error message says which feature.
      *
      * @param array{
      *   state: ComplianceSettingsStateParamShape
@@ -85,6 +87,7 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
      *
      * @return BaseResponse<OrganizationComplianceSettings>
      *
+     * @throws ComplianceAPIInUseException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
@@ -102,10 +105,12 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
             method: 'post',
             path: 'v1/organizations/compliance_settings',
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.compliance_settings.update',
-                route: '/v1/organizations/compliance_settings',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.compliance_settings.update',
+                    route: '/v1/organizations/compliance_settings',
+                ),
+            ),
             convert: OrganizationComplianceSettings::class,
         );
     }

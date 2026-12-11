@@ -70,33 +70,53 @@ final class ManagedAgentsBedrockSessionResourceParams implements ConverterSource
     ): BetaManagedAgentsMemoryStoreResourceParam|ManagedAgentsS3MountResourceParams|ManagedAgentsS3ObjectResourceParams|ManagedAgentsSandboxPathResourceParams {
         return match ($type) {
             Type::MEMORY_STORE, 'memory_store' => BetaManagedAgentsMemoryStoreResourceParam::with(
-                memoryStoreID: $memoryStoreID ?? throw new \ArgumentCountError('$memoryStoreID is required'),
+                memoryStoreID: $memoryStoreID ?? throw new \ArgumentCountError(
+                    '$memoryStoreID is required'
+                ),
                 access: $access,
                 instructions: $instructions,
             ),
             Type::S3_MOUNT, 's3_mount' => ManagedAgentsS3MountResourceParams::with(
-                mountAs: $mountAs ?? throw new \ArgumentCountError('$mountAs is required'),
-                mountPath: $mountPath ?? throw new \ArgumentCountError('$mountPath is required'),
-                region: $region ?? throw new \ArgumentCountError('$region is required'),
-                s3URI: $s3URI ?? throw new \ArgumentCountError('$s3URI is required'),
+                mountAs: $mountAs ?? throw new \ArgumentCountError(
+                    '$mountAs is required'
+                ),
+                mountPath: $mountPath ?? throw new \ArgumentCountError(
+                    '$mountPath is required'
+                ),
+                region: $region ?? throw new \ArgumentCountError(
+                    '$region is required'
+                ),
+                s3URI: $s3URI ?? throw new \ArgumentCountError(
+                    '$s3URI is required'
+                ),
                 description: $description,
                 instructions: $instructions,
                 isOutput: $isOutput,
             ),
             Type::S3_OBJECT, 's3_object' => ManagedAgentsS3ObjectResourceParams::with(
-                mountPath: $mountPath ?? throw new \ArgumentCountError('$mountPath is required'),
-                region: $region ?? throw new \ArgumentCountError('$region is required'),
-                s3URI: $s3URI ?? throw new \ArgumentCountError('$s3URI is required'),
+                mountPath: $mountPath ?? throw new \ArgumentCountError(
+                    '$mountPath is required'
+                ),
+                region: $region ?? throw new \ArgumentCountError(
+                    '$region is required'
+                ),
+                s3URI: $s3URI ?? throw new \ArgumentCountError(
+                    '$s3URI is required'
+                ),
                 description: $description,
                 instructions: $instructions,
             ),
             Type::SANDBOX_PATH, 'sandbox_path' => ManagedAgentsSandboxPathResourceParams::with(
-                path: $path ?? throw new \ArgumentCountError('$path is required'),
+                path: $path ?? throw new \ArgumentCountError(
+                    '$path is required'
+                ),
                 description: $description,
                 instructions: $instructions,
                 isOutput: $isOutput,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

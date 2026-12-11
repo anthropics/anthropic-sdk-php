@@ -61,7 +61,7 @@ final class ServiceAccountListParams implements BaseModel
     public static function with(
         ?bool $includeArchived = null,
         ?int $limit = null,
-        ?string $page = null
+        ?string $page = null,
     ): self {
         $self = new self;
 

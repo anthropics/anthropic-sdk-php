@@ -474,7 +474,7 @@ final class MessageCountTokensParams implements BaseModel
      * @param ToolChoiceShape $toolChoice
      */
     public function withToolChoice(
-        ToolChoiceAuto|array|ToolChoiceAny|ToolChoiceTool|ToolChoiceNone $toolChoice
+        ToolChoiceAuto|array|ToolChoiceAny|ToolChoiceTool|ToolChoiceNone $toolChoice,
     ): self {
         $self = clone $this;
         $self['toolChoice'] = $toolChoice;

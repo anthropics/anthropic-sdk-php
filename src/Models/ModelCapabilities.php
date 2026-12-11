@@ -18,6 +18,7 @@ use Anthropic\Core\Contracts\BaseModel;
  * @phpstan-import-type ThinkingCapabilityShape from \Anthropic\Models\ThinkingCapability
  *
  * @phpstan-type ModelCapabilitiesShape = array{
+ *   asyncTools: CapabilitySupport|CapabilitySupportShape,
  *   batch: CapabilitySupport|CapabilitySupportShape,
  *   citations: CapabilitySupport|CapabilitySupportShape,
  *   codeExecution: CapabilitySupport|CapabilitySupportShape,
@@ -34,6 +35,12 @@ final class ModelCapabilities implements BaseModel
 {
     /** @use SdkModel<ModelCapabilitiesShape> */
     use SdkModel;
+
+    /**
+     * Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
+     */
+    #[Required('async_tools')]
+    public CapabilitySupport $asyncTools;
 
     /**
      * Whether the model supports the Batch API.
@@ -101,6 +108,7 @@ final class ModelCapabilities implements BaseModel
      * To enforce required parameters use
      * ```
      * ModelCapabilities::with(
+     *   asyncTools: ...,
      *   batch: ...,
      *   citations: ...,
      *   codeExecution: ...,
@@ -118,6 +126,7 @@ final class ModelCapabilities implements BaseModel
      *
      * ```
      * (new ModelCapabilities())
+     *   ->withAsyncTools(...)
      *   ->withBatch(...)
      *   ->withCitations(...)
      *   ->withCodeExecution(...)
@@ -140,6 +149,7 @@ final class ModelCapabilities implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param CapabilitySupport|CapabilitySupportShape $asyncTools
      * @param CapabilitySupport|CapabilitySupportShape $batch
      * @param CapabilitySupport|CapabilitySupportShape $citations
      * @param CapabilitySupport|CapabilitySupportShape $codeExecution
@@ -152,6 +162,7 @@ final class ModelCapabilities implements BaseModel
      * @param ThinkingCapability|ThinkingCapabilityShape $thinking
      */
     public static function with(
+        CapabilitySupport|array $asyncTools,
         CapabilitySupport|array $batch,
         CapabilitySupport|array $citations,
         CapabilitySupport|array $codeExecution,
@@ -165,6 +176,7 @@ final class ModelCapabilities implements BaseModel
     ): self {
         $self = new self;
 
+        $self['asyncTools'] = $asyncTools;
         $self['batch'] = $batch;
         $self['citations'] = $citations;
         $self['codeExecution'] = $codeExecution;
@@ -175,6 +187,19 @@ final class ModelCapabilities implements BaseModel
         $self['serverTools'] = $serverTools;
         $self['structuredOutputs'] = $structuredOutputs;
         $self['thinking'] = $thinking;
+
+        return $self;
+    }
+
+    /**
+     * Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
+     *
+     * @param CapabilitySupport|CapabilitySupportShape $asyncTools
+     */
+    public function withAsyncTools(CapabilitySupport|array $asyncTools): self
+    {
+        $self = clone $this;
+        $self['asyncTools'] = $asyncTools;
 
         return $self;
     }

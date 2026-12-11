@@ -43,7 +43,8 @@ final class ManagedAgentsAWSAgentCoreGatewayMCPServerParams implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsAWSAgentCoreGatewayMCPServerParams::with(
-     *   gatewayARN: ..., name: ...
+     *   gatewayARN: ...,
+     *   name: ...,
      * )
      * ```
      *

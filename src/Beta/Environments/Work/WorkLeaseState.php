@@ -56,7 +56,10 @@ final class WorkLeaseState implements BaseModel
      * To enforce required parameters use
      * ```
      * WorkLeaseState::with(
-     *   lastHeartbeat: ..., leaseExtended: ..., state: ..., ttlSeconds: ...
+     *   lastHeartbeat: ...,
+     *   leaseExtended: ...,
+     *   state: ...,
+     *   ttlSeconds: ...,
      * )
      * ```
      *

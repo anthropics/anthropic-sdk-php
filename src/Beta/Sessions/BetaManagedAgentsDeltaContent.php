@@ -69,7 +69,7 @@ final class BetaManagedAgentsDeltaContent implements BaseModel
      */
     public static function with(
         ManagedAgentsTextBlock|array $content,
-        ?int $index = null
+        ?int $index = null,
     ): self {
         $self = new self;
 

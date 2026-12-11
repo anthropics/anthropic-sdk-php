@@ -67,7 +67,7 @@ final class BetaBrowserHoldKeyInput implements BaseModel
     public static function with(
         float $duration,
         string $text,
-        ?string $tabID = null
+        ?string $tabID = null,
     ): self {
         $self = new self;
 

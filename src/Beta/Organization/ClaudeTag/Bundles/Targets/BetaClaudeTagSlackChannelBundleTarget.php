@@ -52,7 +52,9 @@ final class BetaClaudeTagSlackChannelBundleTarget implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaClaudeTagSlackChannelBundleTarget::with(
-     *   id: ..., createdAt: ..., slackChannelID: ...
+     *   id: ...,
+     *   createdAt: ...,
+     *   slackChannelID: ...,
      * )
      * ```
      *
@@ -78,7 +80,7 @@ final class BetaClaudeTagSlackChannelBundleTarget implements BaseModel
     public static function with(
         string $id,
         \DateTimeInterface $createdAt,
-        string $slackChannelID
+        string $slackChannelID,
     ): self {
         $self = new self;
 

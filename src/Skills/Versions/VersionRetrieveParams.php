@@ -67,7 +67,7 @@ final class VersionRetrieveParams implements BaseModel
      */
     public static function with(
         string $skillID,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

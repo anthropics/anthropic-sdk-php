@@ -6,7 +6,7 @@ namespace Anthropic\Beta\Messages\BetaToolSearchToolResultError;
 
 // Loading the class registers this name as its alias.
 class_exists(
-    \Anthropic\Beta\Messages\BetaToolSearchToolResultErrorObject\ErrorCode::class
+    \Anthropic\Beta\Messages\BetaToolSearchToolResultErrorObject\ErrorCode::class,
 );
 
 // This block never runs. It declares the name for IDEs and static analyzers.

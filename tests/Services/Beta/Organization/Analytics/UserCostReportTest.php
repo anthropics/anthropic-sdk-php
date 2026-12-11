@@ -35,10 +35,17 @@ final class UserCostReportTest extends TestCase
     #[Test]
     public function testList(): void
     {
-        $page = $this->client->beta->organization->analytics->userCostReport->list(
-            startingAt: new \DateTimeImmutable('2019-12-27T18:11:19.117Z'),
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $page = $this
+            ->client
+            ->beta
+            ->organization
+            ->analytics
+            ->userCostReport
+            ->list(
+                startingAt: new \DateTimeImmutable('2026-09-01T00:00:00Z'),
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(ReportPageCursor::class, $page);
@@ -52,28 +59,35 @@ final class UserCostReportTest extends TestCase
     #[Test]
     public function testListWithOptionalParams(): void
     {
-        $page = $this->client->beta->organization->analytics->userCostReport->list(
-            startingAt: new \DateTimeImmutable('2019-12-27T18:11:19.117Z'),
-            bucketWidth: '1d',
-            claudeTagCategories: [AnalyticsClaudeTagCategory::ENGAGED],
-            claudeTagUserIDs: ['U0123ABCDEF'],
-            contextWindows: [AnalyticsContextWindow::FROM_0_TO_200K],
-            endingAt: new \DateTimeImmutable('2019-12-27T18:11:19.117Z'),
-            excludeDeletedUsers: true,
-            groupBy: ['claude_tag_category'],
-            inferenceGeos: [AnalyticsInferenceGeoFilter::GLOBAL],
-            limit: 1,
-            models: ['string'],
-            order: 'asc',
-            orderBy: 'amount',
-            page: 'page',
-            products: [AnalyticsProductFilter::CHAT],
-            rbacGroupIDs: ['rbac_group_012rppKaSVsmTo6NqRDXQXNF'],
-            slackChannelIDs: ['C0123ABCDEF'],
-            speeds: ['fast'],
-            userIDs: ['user_01AbCdEfGhIjKlMnOpQrSt'],
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $page = $this
+            ->client
+            ->beta
+            ->organization
+            ->analytics
+            ->userCostReport
+            ->list(
+                startingAt: new \DateTimeImmutable('2026-09-01T00:00:00Z'),
+                bucketWidth: '1d',
+                claudeTagCategories: [AnalyticsClaudeTagCategory::ENGAGED],
+                claudeTagUserIDs: ['U0123ABCDEF'],
+                contextWindows: [AnalyticsContextWindow::FROM_0_TO_200K],
+                endingAt: new \DateTimeImmutable('2019-12-27T18:11:19.117Z'),
+                excludeDeletedUsers: true,
+                groupBy: ['claude_tag_category'],
+                inferenceGeos: [AnalyticsInferenceGeoFilter::GLOBAL],
+                limit: 1,
+                models: ['string'],
+                order: 'asc',
+                orderBy: 'amount',
+                page: 'page',
+                products: [AnalyticsProductFilter::CHAT],
+                rbacGroupIDs: ['rbac_group_012rppKaSVsmTo6NqRDXQXNF'],
+                slackChannelIDs: ['C0123ABCDEF'],
+                speeds: ['fast'],
+                userIDs: ['user_01AbCdEfGhIjKlMnOpQrSt'],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(ReportPageCursor::class, $page);

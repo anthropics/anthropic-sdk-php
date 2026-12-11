@@ -69,13 +69,15 @@ final class ItemsRawService implements ItemsRawContract
                     'userProfileID' => 'anthropic-user-profile-id',
                 ],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.compliance.review.items.retrieve',
-                route: '/v1/compliance/review/items/{item_id}',
-                attributes: ['anthropic.compliance.review.item.id' => $itemID],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.compliance.review.items.retrieve',
+                    route: '/v1/compliance/review/items/{item_id}',
+                    attributes: [
+                        'anthropic.compliance.review.item.id' => $itemID,
+                    ],
+                ),
+            ),
             convert: BetaComplianceReviewItem::class,
         );
     }

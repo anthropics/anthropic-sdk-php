@@ -49,11 +49,11 @@ final class BetaManagedAgentsMultiagentInlineAgentsParams implements ConverterSo
         Type|string $type
     ): BetaManagedAgentsMultiagentInlineAgentsEnabledParams|BetaManagedAgentsMultiagentInlineAgentsDisabledParams {
         return match ($type) {
-            Type::ENABLED, 'enabled' => BetaManagedAgentsMultiagentInlineAgentsEnabledParams::with(
+            Type::ENABLED, 'enabled' => BetaManagedAgentsMultiagentInlineAgentsEnabledParams::with(),
+            Type::DISABLED, 'disabled' => BetaManagedAgentsMultiagentInlineAgentsDisabledParams::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            Type::DISABLED, 'disabled' => BetaManagedAgentsMultiagentInlineAgentsDisabledParams::with(
-            ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

@@ -47,11 +47,11 @@ final class BetaClaudeCodeManagedSettingsModeParam implements ConverterSource
         Type|string $type
     ): BetaClaudeCodeManagedSettingsOrganizationModeParam|BetaClaudeCodeManagedSettingsRBACGroupsModeParam {
         return match ($type) {
-            Type::ORGANIZATION, 'organization' => BetaClaudeCodeManagedSettingsOrganizationModeParam::with(
+            Type::ORGANIZATION, 'organization' => BetaClaudeCodeManagedSettingsOrganizationModeParam::with(),
+            Type::RBAC_GROUPS, 'rbac_groups' => BetaClaudeCodeManagedSettingsRBACGroupsModeParam::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            Type::RBAC_GROUPS, 'rbac_groups' => BetaClaudeCodeManagedSettingsRBACGroupsModeParam::with(
-            ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

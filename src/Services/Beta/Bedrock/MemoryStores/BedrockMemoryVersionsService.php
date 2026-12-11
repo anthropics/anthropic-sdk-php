@@ -56,7 +56,11 @@ final class BedrockMemoryVersionsService implements BedrockMemoryVersionsContrac
         RequestOptions|array|null $requestOptions = null,
     ): BetaManagedAgentsBedrockMemoryVersion {
         $params = Util::removeNulls(
-            ['memoryStoreID' => $memoryStoreID, 'view' => $view, 'betas' => $betas]
+            [
+                'memoryStoreID' => $memoryStoreID,
+                'view' => $view,
+                'betas' => $betas,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type

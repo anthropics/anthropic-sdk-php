@@ -51,7 +51,10 @@ final class BetaWebhookSessionThreadTerminatedEventData implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaWebhookSessionThreadTerminatedEventData::with(
-     *   id: ..., organizationID: ..., sessionThreadID: ..., workspaceID: ...
+     *   id: ...,
+     *   organizationID: ...,
+     *   sessionThreadID: ...,
+     *   workspaceID: ...,
      * )
      * ```
      *

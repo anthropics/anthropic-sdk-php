@@ -22,7 +22,10 @@ final class CompactionBlockMisplacedErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'compaction_block_misplaced' $errorCode */
-    #[Required('error_code', type: new ConstantOf('compaction_block_misplaced'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('compaction_block_misplaced'),
+    )]
     public string $errorCode = 'compaction_block_misplaced';
 
     public function __construct()

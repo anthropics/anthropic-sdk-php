@@ -59,7 +59,7 @@ final class VersionListParams implements BaseModel
     public static function with(
         ?int $limit = null,
         ?string $page = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

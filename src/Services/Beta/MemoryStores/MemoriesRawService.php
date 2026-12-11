@@ -67,7 +67,8 @@ final class MemoriesRawService implements MemoriesRawContract
         );
         $query_params = array_flip(['view']);
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
@@ -76,23 +77,32 @@ final class MemoriesRawService implements MemoriesRawContract
             path: ['v1/memory_stores/%1$s/memories', $memoryStoreID],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys([...$query_params, ...$header_params]))
+                array_flip(array_keys([...$query_params, ...$header_params])),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memories.create',
-                route: '/v1/memory_stores/{memory_store_id}/memories',
-                query: ['view'],
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-                createdId: 'gen_ai.memory.record.id',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memories.create',
+                    route: '/v1/memory_stores/{memory_store_id}/memories',
+                    query: ['view'],
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                    createdId: 'gen_ai.memory.record.id',
+                ),
+            ),
             convert: ManagedAgentsMemory::class,
         );
     }
@@ -134,26 +144,37 @@ final class MemoriesRawService implements MemoriesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/memory_stores/%1$s/memories/%2$s', $memoryStoreID, $memoryID],
+            path: [
+                'v1/memory_stores/%1$s/memories/%2$s',
+                $memoryStoreID,
+                $memoryID,
+            ],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memories.retrieve',
-                route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',
-                query: ['view'],
-                attributes: [
-                    'gen_ai.memory.store.id' => $memoryStoreID,
-                    'gen_ai.memory.record.id' => $memoryID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memories.retrieve',
+                    route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',
+                    query: ['view'],
+                    attributes: [
+                        'gen_ai.memory.store.id' => $memoryStoreID,
+                        'gen_ai.memory.record.id' => $memoryID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsMemory::class,
         );
     }
@@ -192,37 +213,53 @@ final class MemoriesRawService implements MemoriesRawContract
         unset($parsed['memoryStoreID']);
         $query_params = array_flip(['view']);
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/memory_stores/%1$s/memories/%2$s', $memoryStoreID, $memoryID],
+            path: [
+                'v1/memory_stores/%1$s/memories/%2$s',
+                $memoryStoreID,
+                $memoryID,
+            ],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 array_diff_key(
                     $parsed,
-                    array_flip(array_keys([...$query_params, ...$header_params]))
+                    array_flip(
+                        array_keys([...$query_params, ...$header_params])
+                    ),
                 ),
                 array_flip(['memoryStoreID']),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memories.update',
-                route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',
-                query: ['view'],
-                attributes: [
-                    'gen_ai.memory.store.id' => $memoryStoreID,
-                    'gen_ai.memory.record.id' => $memoryID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memories.update',
+                    route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',
+                    query: ['view'],
+                    attributes: [
+                        'gen_ai.memory.store.id' => $memoryStoreID,
+                        'gen_ai.memory.record.id' => $memoryID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsMemory::class,
         );
     }
@@ -275,19 +312,26 @@ final class MemoriesRawService implements MemoriesRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
+                ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memories.list',
-                route: '/v1/memory_stores/{memory_store_id}/memories',
-                query: ['depth', 'limit', 'page', 'path_prefix', 'view'],
-                contentQuery: ['page'],
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memories.list',
+                    route: '/v1/memory_stores/{memory_store_id}/memories',
+                    query: ['depth', 'limit', 'page', 'path_prefix', 'view'],
+                    contentQuery: ['page'],
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: ManagedAgentsMemoryListItem::class,
             page: PageCursor::class,
         );
@@ -330,7 +374,11 @@ final class MemoriesRawService implements MemoriesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
-            path: ['v1/memory_stores/%1$s/memories/%2$s', $memoryStoreID, $memoryID],
+            path: [
+                'v1/memory_stores/%1$s/memories/%2$s',
+                $memoryStoreID,
+                $memoryID,
+            ],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 ['expectedContentSha256' => 'expected_content_sha256'],
@@ -338,21 +386,28 @@ final class MemoriesRawService implements MemoriesRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memories.delete',
-                route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',
-                query: ['expected_content_sha256'],
-                attributes: [
-                    'gen_ai.memory.store.id' => $memoryStoreID,
-                    'gen_ai.memory.record.id' => $memoryID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memories.delete',
+                    route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',
+                    query: ['expected_content_sha256'],
+                    attributes: [
+                        'gen_ai.memory.store.id' => $memoryStoreID,
+                        'gen_ai.memory.record.id' => $memoryID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsDeletedMemory::class,
         );
     }

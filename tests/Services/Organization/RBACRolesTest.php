@@ -31,7 +31,9 @@ final class RBACRolesTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->organization->rbacRoles->retrieve('rbac_role_id');
+        $result = $this->client->organization->rbacRoles->retrieve(
+            'rbac_role_id'
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(RBACRole::class, $result);

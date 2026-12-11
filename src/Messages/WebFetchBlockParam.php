@@ -73,7 +73,7 @@ final class WebFetchBlockParam implements BaseModel
     public static function with(
         DocumentBlockParam|array $content,
         string $url,
-        ?string $retrievedAt = null
+        ?string $retrievedAt = null,
     ): self {
         $self = new self;
 

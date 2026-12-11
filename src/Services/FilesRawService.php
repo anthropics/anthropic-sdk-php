@@ -77,13 +77,15 @@ final class FilesRawService implements FilesRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.files.list',
-                route: '/v1/files',
-                query: ['ids', 'limit', 'page'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.files.list',
+                    route: '/v1/files',
+                    query: ['ids', 'limit', 'page'],
+                ),
+            ),
             convert: FileMetadata::class,
             page: PageCursor::class,
         );
@@ -122,13 +124,15 @@ final class FilesRawService implements FilesRawContract
             path: ['v1/files/%1$s', $fileID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.files.delete',
-                route: '/v1/files/{file_id}',
-                attributes: ['anthropic.file.id' => $fileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.files.delete',
+                    route: '/v1/files/{file_id}',
+                    attributes: ['anthropic.file.id' => $fileID],
+                ),
+            ),
             convert: DeletedFile::class,
         );
     }
@@ -170,11 +174,13 @@ final class FilesRawService implements FilesRawContract
                 ['Accept' => 'application/binary', ...$parsed],
                 ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.files.download',
-                route: '/v1/files/{file_id}/content',
-                attributes: ['anthropic.file.id' => $fileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.files.download',
+                    route: '/v1/files/{file_id}/content',
+                    attributes: ['anthropic.file.id' => $fileID],
+                ),
+            ),
             convert: 'binary',
         );
     }
@@ -212,13 +218,15 @@ final class FilesRawService implements FilesRawContract
             path: ['v1/files/%1$s', $fileID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.files.retrieve_metadata',
-                route: '/v1/files/{file_id}',
-                attributes: ['anthropic.file.id' => $fileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.files.retrieve_metadata',
+                    route: '/v1/files/{file_id}',
+                    attributes: ['anthropic.file.id' => $fileID],
+                ),
+            ),
             convert: FileMetadata::class,
         );
     }
@@ -261,20 +269,22 @@ final class FilesRawService implements FilesRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.files.upload',
-                route: '/v1/files',
-                createdId: 'anthropic.file.id',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.files.upload',
+                    route: '/v1/files',
+                    createdId: 'anthropic.file.id',
+                ),
+            ),
             convert: FileMetadata::class,
         );
     }

@@ -162,7 +162,11 @@ final class EventsService implements EventsContract
         RequestOptions|array|null $requestOptions = null,
     ): ManagedAgentsSendSessionEvents {
         $params = Util::removeNulls(
-            ['events' => $events, 'betas' => $betas, 'workspaceID' => $workspaceID]
+            [
+                'events' => $events,
+                'betas' => $betas,
+                'workspaceID' => $workspaceID,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type

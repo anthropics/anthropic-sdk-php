@@ -58,7 +58,9 @@ class ManagedAgentsRepositoryCheckoutErrorObject implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsRepositoryCheckoutErrorObject::with(
-     *   message: ..., repositoryURL: ..., retryStatus: ...
+     *   message: ...,
+     *   repositoryURL: ...,
+     *   retryStatus: ...,
      * )
      * ```
      *

@@ -94,6 +94,7 @@ final class NewOrganizationWebhookEndpoint implements BaseModel
      * The HTTPS URL that deliveries are sent to.
      */
     #[Required]
+    #[Sensitive]
     public string $url;
 
     /**

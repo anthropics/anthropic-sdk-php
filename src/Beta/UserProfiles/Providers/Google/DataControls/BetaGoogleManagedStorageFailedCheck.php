@@ -77,7 +77,7 @@ final class BetaGoogleManagedStorageFailedCheck implements BaseModel
     public static function with(
         Check|string $check,
         string $message,
-        Role|string|null $role
+        Role|string|null $role,
     ): self {
         $self = new self;
 

@@ -70,13 +70,24 @@ final class SummariesRawService implements SummariesRawContract
             path: 'v1/organizations/analytics/summaries',
             query: Util::array_transform_keys(
                 $parsed,
-                ['startingDate' => 'starting_date', 'endingDate' => 'ending_date'],
+                [
+                    'startingDate' => 'starting_date',
+                    'endingDate' => 'ending_date',
+                ],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.analytics.summaries.list',
-                route: '/v1/organizations/analytics/summaries',
-                query: ['ending_date', 'filter', 'limit', 'page', 'starting_date'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.analytics.summaries.list',
+                    route: '/v1/organizations/analytics/summaries',
+                    query: [
+                        'ending_date',
+                        'filter',
+                        'limit',
+                        'page',
+                        'starting_date',
+                    ],
+                ),
+            ),
             convert: AnalyticsSingleDayActivitySummary::class,
             page: PageCursor::class,
         );

@@ -24,7 +24,7 @@ final class ExternalKeyInWorkspacePolicyErrorDetails implements BaseModel
     /** @var 'external_key_in_workspace_policy' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('external_key_in_workspace_policy')
+        type: new ConstantOf('external_key_in_workspace_policy'),
     )]
     public string $errorCode = 'external_key_in_workspace_policy';
 

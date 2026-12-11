@@ -47,7 +47,7 @@ final class APIKeysService implements APIKeysContract
      */
     public function retrieve(
         string $apiKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): APIKey {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($apiKeyID, requestOptions: $requestOptions);

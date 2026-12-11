@@ -24,7 +24,7 @@ final class BetaRBACGroupManagedSettingsNotFoundErrorDetails implements BaseMode
     /** @var 'rbac_group_managed_settings_not_found' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('rbac_group_managed_settings_not_found')
+        type: new ConstantOf('rbac_group_managed_settings_not_found'),
     )]
     public string $errorCode = 'rbac_group_managed_settings_not_found';
 

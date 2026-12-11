@@ -49,7 +49,9 @@ final class GCPExternalStorageConfigParam implements BaseModel
      * To enforce required parameters use
      * ```
      * GCPExternalStorageConfigParam::with(
-     *   bucketName: ..., projectNumber: ..., region: ...
+     *   bucketName: ...,
+     *   projectNumber: ...,
+     *   region: ...,
      * )
      * ```
      *
@@ -75,7 +77,7 @@ final class GCPExternalStorageConfigParam implements BaseModel
     public static function with(
         string $bucketName,
         string $projectNumber,
-        string $region
+        string $region,
     ): self {
         $self = new self;
 

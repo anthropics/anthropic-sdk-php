@@ -174,13 +174,13 @@ final class BetaMessageThread
         $this->startTurn($messages, $params);
 
         try {
-            [$reply, $createdWith] = $this->request(
+            [$reply, $createdWith, $replayedWith] = $this->request(
                 // @phpstan-ignore argument.type
                 fn (array $arguments) => $this->client->beta->messages->create(...$arguments),
                 $params,
                 $requestOptions,
             );
-            $this->recordReply($reply, $createdWith);
+            $this->recordReply($reply, $createdWith, $replayedWith);
 
             return $reply;
         } finally {
@@ -210,7 +210,7 @@ final class BetaMessageThread
         $this->startTurn($messages, $params);
 
         try {
-            [$events, $createdWith] = $this->request(
+            [$events, $createdWith, $replayedWith] = $this->request(
                 // @phpstan-ignore argument.type
                 fn (array $arguments) => $this->client->beta->messages->createStream(...$arguments),
                 $params,
@@ -222,7 +222,7 @@ final class BetaMessageThread
             throw $e;
         }
 
-        $stream = $this->forward($events, $createdWith);
+        $stream = $this->forward($events, $createdWith, $replayedWith);
 
         // A generator that never ran skips its `finally`, so valid() runs it up to the first event. One that has ended cannot be iterated.
         return new TracedStream($events, $stream->valid() ? $stream : (static fn () => yield from [])());
@@ -284,7 +284,7 @@ final class BetaMessageThread
 
         $sent = array_map(self::messageParam(...), $this->stored);
         $given = array_slice(array_map(self::messageParam(...), $messages), 0, count($sent));
-        if ($given !== $sent && self::json($given) !== self::json($sent)) {
+        if ($given !== $sent && !self::sameJson($given, $sent)) {
             $this->stored = [];
             $this->startNewThread();
         }
@@ -346,7 +346,7 @@ final class BetaMessageThread
      */
     public static function sameMessage(array|BaseModel $message, array|BaseModel $other): bool
     {
-        return self::json($message) === self::json($other);
+        return self::sameJson($message, $other);
     }
 
     /**
@@ -469,13 +469,17 @@ final class BetaMessageThread
      * @param array<string, mixed> $params
      * @param RequestOpts|null $requestOptions
      *
-     * @return array{T, CreateOnly} the response, and the `system` and `tools` of the thread that the request was part of
+     * @return array{T, CreateOnly, string|null} the response, the `system` and `tools` of the thread that the request was part of, and the `$replayedWith` of the `Anchor` that the reply makes
      */
     private function request(\Closure $send, array $params, RequestOptions|array|null $requestOptions): array
     {
         while (true) {
             $arguments = self::overlay($this->fields, $params);
             $createOnly = $this->createOnly($arguments);
+            // A tool runner keeps the `requestOptions` of its params among the fields.
+            $fields = array_diff_key($arguments, ['requestOptions' => true]);
+            ksort($fields);
+            $replayedWith = Unanchored::CREATE_AFTER_NOT_FOUND === $this->next ? self::json($fields) : null;
 
             $arguments['messages'] = array_map(self::messageParam(...), $this->staged);
             if (isset($arguments['tools'])) {
@@ -501,9 +505,9 @@ final class BetaMessageThread
             $arguments['requestOptions'] = $options->withExtraHeaders([...$headers, StainlessHelperHeader::HEADER => $helpers]);
 
             try {
-                return [$send($arguments), $createOnly];
+                return [$send($arguments), $createOnly, $replayedWith];
             } catch (APIStatusException $e) {
-                if (!$this->recoversFrom($e)) {
+                if (!$this->recoversFrom($e, $fields)) {
                     throw $e;
                 }
             }
@@ -513,8 +517,10 @@ final class BetaMessageThread
     /**
      * Whether the request should be sent again because the API rejected its thread in a way that
      * the thread has now adjusted for.
+     *
+     * @param array<string, mixed> $fields the request fields of the turn
      */
-    private function recoversFrom(APIStatusException $error): bool
+    private function recoversFrom(APIStatusException $error, array $fields): bool
     {
         $code = $error->body;
         foreach (['error', 'details', 'error_code'] as $key) {
@@ -524,8 +530,10 @@ final class BetaMessageThread
         if ($this->next instanceof Anchor && in_array($code, self::REPLAY_ERROR_CODES, true)) {
             $this->next = match (true) {
                 'thread_not_found' !== $code => Unanchored::CREATE,
-                // The API kept neither the thread nor the one that replaced it, so it may be unable to store this conversation.
-                $this->next->createdAfterNotFound && UnsupportedRequestBehavior::CONTINUE_UNTHREADED === $this->unsupportedRequestBehavior => Unanchored::UNTHREADED,
+                // The API kept neither the thread nor the one that replaced it, and no change to the request explains that, so it may be unable to store this conversation.
+                UnsupportedRequestBehavior::CONTINUE_UNTHREADED === $this->unsupportedRequestBehavior
+                && null !== $this->next->replayedWith
+                && self::json($fields) === $this->next->replayedWith => Unanchored::UNTHREADED,
                 default => Unanchored::CREATE_AFTER_NOT_FOUND,
             };
 
@@ -578,7 +586,7 @@ final class BetaMessageThread
      *
      * @return \Generator<int, StreamEvent>
      */
-    private function forward(BaseStream $events, array $createdWith): \Generator
+    private function forward(BaseStream $events, array $createdWith, ?string $replayedWith): \Generator
     {
         $accumulator = MessageAccumulator::forBetaMessages();
         // `null` until the reply starts.
@@ -592,7 +600,7 @@ final class BetaMessageThread
                 } elseif ('content_block_stop' === $event->type) {
                     ++$finishedBlocks;
                 } elseif ('message_stop' === $event->type) {
-                    $this->recordReply(self::snapshot($accumulator), $createdWith);
+                    $this->recordReply(self::snapshot($accumulator), $createdWith, $replayedWith);
                     $this->endTurn();
                 }
 
@@ -623,7 +631,7 @@ final class BetaMessageThread
      *
      * @param CreateOnly $createdWith
      */
-    private function recordReply(BetaMessage $reply, array $createdWith): void
+    private function recordReply(BetaMessage $reply, array $createdWith, ?string $replayedWith): void
     {
         if (BetaStopReason::REFUSAL->value === $reply->stopReason) {
             $this->startNewThread();
@@ -639,7 +647,7 @@ final class BetaMessageThread
             }
             $this->next = self::isFromAFallbackModel($reply)
                 ? Unanchored::CREATE
-                : new Anchor($reply->id, $createdWith['json'], createdAfterNotFound: Unanchored::CREATE_AFTER_NOT_FOUND === $this->next);
+                : new Anchor($reply->id, $createdWith['json'], $replayedWith);
         }
         $this->fields = self::withContainerOf($this->fields, $reply);
     }
@@ -783,6 +791,14 @@ final class BetaMessageThread
 
         // @phpstan-ignore return.type
         return is_array($messages) && array_is_list($messages) ? $messages : [$messages];
+    }
+
+    /**
+     * Compared as arrays, because a caller's copy of a reply has `[]` where the reply has `{}`.
+     */
+    private static function sameJson(mixed $value, mixed $other): bool
+    {
+        return json_decode(self::json($value), associative: true, flags: JSON_THROW_ON_ERROR) === json_decode(self::json($other), associative: true, flags: JSON_THROW_ON_ERROR);
     }
 
     private static function json(mixed $value): string

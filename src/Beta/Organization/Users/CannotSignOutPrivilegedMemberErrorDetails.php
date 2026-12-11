@@ -24,7 +24,7 @@ final class CannotSignOutPrivilegedMemberErrorDetails implements BaseModel
     /** @var 'cannot_sign_out_privileged_member' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('cannot_sign_out_privileged_member')
+        type: new ConstantOf('cannot_sign_out_privileged_member'),
     )]
     public string $errorCode = 'cannot_sign_out_privileged_member';
 

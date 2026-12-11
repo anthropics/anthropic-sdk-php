@@ -82,7 +82,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -91,13 +91,15 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.retrieve',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
-                attributes: [
-                    'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.retrieve',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
+                    attributes: [
+                        'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeCodeRBACGroupManagedSettings::class,
         );
     }
@@ -144,7 +146,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -153,11 +155,13 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.list',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_groups',
-                query: ['limit', 'page'],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.list',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_groups',
+                    query: ['limit', 'page'],
+                ),
+            ),
             convert: BetaClaudeCodeRBACGroupManagedSettingsSummary::class,
             page: PageCursor::class,
         );
@@ -209,7 +213,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -218,13 +222,15 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.delete',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
-                attributes: [
-                    'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.delete',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
+                    attributes: [
+                        'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
+                    ],
+                ),
+            ),
             convert: BetaDeletedClaudeCodeRBACGroupManagedSettings::class,
         );
     }
@@ -282,12 +288,15 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                 $rbacGroupID,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -296,13 +305,15 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.set',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
-                attributes: [
-                    'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.set',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
+                    attributes: [
+                        'anthropic.organization.claude_code.managed_setting.rbac_group.id' => $rbacGroupID,
+                    ],
+                ),
+            ),
             convert: BetaClaudeCodeRBACGroupManagedSettings::class,
         );
     }

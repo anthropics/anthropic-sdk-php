@@ -16,6 +16,7 @@ use Anthropic\Core\Conversion\DumpState;
 use Anthropic\Core\Conversion\ListOf;
 use Anthropic\Core\Conversion\MapOf;
 use Anthropic\Core\Conversion\UnionOf;
+use Anthropic\Core\Util;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -133,7 +134,7 @@ class Crate implements BaseModel
     public ?string $size;
 
     /** @var list<string>|null */
-    #[Optional(list: Size::class)]
+    #[Optional(type: new ListOf(Size::class))]
     public ?array $sizes;
 
     /** @var array<string, string>|null */
@@ -317,7 +318,7 @@ class Shelter implements BaseModel
     public ?Microchip $chip;
 
     /** @var list<Microchip>|null */
-    #[Optional(list: Microchip::class)]
+    #[Optional(type: new ListOf(Microchip::class))]
     public ?array $chips;
 
     #[Optional]
@@ -643,6 +644,43 @@ class ModelTest extends TestCase
     }
 
     #[Test]
+    public function testReceivedObjectReadsAsAnArrayAndIsSentBackAsAnObject(): void
+    {
+        $json = '{"name":"k","collar":{"tag":{"a":{},"b":[],"c":[{},[]]}},"extra":{"0":{"0":1}}}';
+        $kennel = Conversion::coerce(Kennel::class, value: Util::decodeJson($json));
+
+        $this->assertInstanceOf(Kennel::class, $kennel);
+        $this->assertSame(['a' => [], 'b' => [], 'c' => [[], []]], $kennel->collar['tag'] ?? null);
+        $this->assertSame([[1]], $kennel['extra']);
+        $this->assertSame($json, json_encode($kennel));
+        $this->assertSame($json, json_encode(Conversion::dump(Kennel::class, value: $kennel->jsonSerialize())));
+    }
+
+    #[Test]
+    public function testEditedValueIsSentInPlaceOfTheReceivedOne(): void
+    {
+        $kennel = Conversion::coerce(Kennel::class, value: Util::decodeJson('{"name":"k","kept":{},"edited":{},"removed":{}}'));
+
+        $this->assertInstanceOf(Kennel::class, $kennel);
+        $kennel['edited'] = [];
+        unset($kennel['removed']);
+
+        $this->assertSame('{"name":"k","kept":{},"edited":[]}', json_encode($kennel));
+    }
+
+    #[Test]
+    public function testSendingLeavesAReferencedValueAnArray(): void
+    {
+        $kennel = Conversion::coerce(Kennel::class, value: Util::decodeJson('{"name":"k","extra":{}}'));
+
+        $this->assertInstanceOf(Kennel::class, $kennel);
+        $extra = &$kennel['extra'];
+
+        $this->assertSame('{"name":"k","extra":{}}', json_encode($kennel));
+        $this->assertSame([], $extra);
+    }
+
+    #[Test]
     public function testArrayLeftEmptyByANullIsSentAsAnObject(): void
     {
         foreach ([Collar::class => ['color' => null], Kennel::class => ['collar' => null]] as $type => $value) {
@@ -738,5 +776,26 @@ class ModelTest extends TestCase
         $this->assertStringContainsString('REDACTED', print_r($shelter, return: true));
         $this->assertSame($chip, $chips[0] ?? null);
         $this->assertSame('FAKE_pin', $pinCode);
+    }
+
+    #[Test]
+    public function testBuiltInTypeNamesAreNotAskedOfTheAutoloaders(): void
+    {
+        $asked = [];
+        $autoloader = static function (string $class) use (&$asked): void {
+            $asked[] = $class;
+        };
+        spl_autoload_register($autoloader);
+
+        try {
+            foreach (['mixed', 'null', 'bool', 'int', 'float', 'string'] as $type) {
+                Conversion::coerce($type, value: null);
+                Conversion::dump($type, value: null);
+            }
+        } finally {
+            spl_autoload_unregister($autoloader);
+        }
+
+        $this->assertSame([], $asked);
     }
 }

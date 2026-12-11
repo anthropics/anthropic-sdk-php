@@ -18,7 +18,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * Adding a workspace that is already on the list changes nothing and returns the existing entry. An archived workspace that isn't on the list yet can't be added. A destination whose `workspaces.type` is `all` doesn't have a list, so the API returns 400. To change which workspaces such a destination covers, update its `workspaces`.
  *
- * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
+ * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
  *
  * @see Anthropic\Services\Beta\Organization\TelemetryDestinations\WorkspacesService::add()
  *
@@ -75,7 +75,7 @@ final class WorkspaceAddParams implements BaseModel
      */
     public static function with(
         string $destinationID,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 

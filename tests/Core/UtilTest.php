@@ -3,6 +3,8 @@
 namespace Tests\Core;
 
 use Anthropic\Core\BaseClient;
+use Anthropic\Core\Conversion\Contracts\Converter;
+use Anthropic\Core\Conversion\ListOf;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
@@ -69,6 +71,13 @@ class UtilTest extends TestCase
     {
         $this->assertSame(['b' => 0, 'c' => ['d' => null]], Util::removeNulls(['a' => null, 'b' => 0, 'c' => ['d' => null]]));
         $this->assertSame(['a' => null], Util::removeNulls(['a' => null, 'b' => null], except: ['a']));
+    }
+
+    #[Test]
+    public function testDigTreatsAFunctionNameAsAKey(): void
+    {
+        $this->assertSame(1, Util::dig(['strrev' => 1], key: 'strrev'));
+        $this->assertNull(Util::dig(['a' => 1], key: 'strrev'));
     }
 
     #[Test]
@@ -311,6 +320,51 @@ class UtilTest extends TestCase
     }
 
     #[Test]
+    public function testBodyThatCannotBeReadRaisesConnectionException(): void
+    {
+        $cases = [
+            'JSON' => [200, 'application/json', 'mixed'],
+            'file' => [200, 'application/json', 'binary'],
+        ];
+
+        foreach ($cases as $name => [$status, $type, $convert]) {
+            $failure = new \RuntimeException('Unable to read from stream');
+            $body = FnStream::decorate(Utils::streamFor('abc'), [
+                'eof' => static fn () => false,
+                'read' => static fn () => throw $failure,
+                'getContents' => static fn () => throw $failure,
+                '__toString' => static fn () => throw $failure,
+            ]);
+            $thrown = null;
+
+            try {
+                $parsed = $this->parsed(new Response($status, ['Content-Type' => $type], $body), $convert);
+                if ($parsed instanceof \Iterator) {
+                    iterator_to_array($parsed, preserve_keys: false);
+                }
+            } catch (\Exception $e) {
+                $thrown = $e;
+            }
+
+            $this->assertInstanceOf(APIConnectionException::class, $thrown, $name);
+        }
+    }
+
+    #[Test]
+    public function testEmptyBodyOfAValueRaisesConnectionException(): void
+    {
+        foreach ([['Content-Type' => 'application/json'], []] as $headers) {
+            try {
+                $this->parsed(new Response(200, $headers), new ListOf('string'));
+                $this->fail('Expected the connection exception');
+            } catch (APIConnectionException) {
+            }
+        }
+
+        $this->assertNull($this->parsed(new Response(200), 'null'));
+    }
+
+    #[Test]
     public function testStreamedBodyShorterThanDeclaredRaisesConnectionException(): void
     {
         $read = '';
@@ -349,6 +403,15 @@ class UtilTest extends TestCase
      */
     private function streamed(Response $response): \Iterator
     {
+        $chunks = $this->parsed($response, 'mixed');
+        $this->assertInstanceOf(\Iterator::class, $chunks);
+
+        // @phpstan-ignore-next-line return.type
+        return $chunks;
+    }
+
+    private function parsed(Response $response, Converter|string $convert): mixed
+    {
         $transporter = new MockClient;
         $transporter->addResponse($response);
         $options = RequestOptions::with(
@@ -359,10 +422,6 @@ class UtilTest extends TestCase
         );
         $client = new class(headers: [], baseUrl: 'http://localhost', options: $options) extends BaseClient {};
 
-        $chunks = $client->request('GET', '/', convert: 'mixed')->parse();
-        $this->assertInstanceOf(\Iterator::class, $chunks);
-
-        // @phpstan-ignore-next-line return.type
-        return $chunks;
+        return $client->request('GET', '/', convert: $convert)->parse();
     }
 }

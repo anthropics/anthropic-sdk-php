@@ -33,7 +33,7 @@ final class UserProfileExternalUserDetails implements BaseModel
      */
     #[Required(
         'account_status',
-        enum: UserProfileExternalUserAccountStatus::class
+        enum: UserProfileExternalUserAccountStatus::class,
     )]
     public ?string $accountStatus;
 

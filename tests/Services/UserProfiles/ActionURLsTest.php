@@ -32,7 +32,7 @@ final class ActionURLsTest extends TestCase
     {
         $result = $this->client->userProfiles->actionURLs->create(
             'uprof_011CZkZCu8hGbp5mYRQgUmz9',
-            action: ['type' => 'enroll_end_user']
+            action: ['type' => 'enroll_end_user'],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

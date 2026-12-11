@@ -67,7 +67,7 @@ final class ManagedAgentsAgentThreadContextCompactedEvent implements BaseModel
      */
     public static function with(
         string $id,
-        \DateTimeInterface $processedAt
+        \DateTimeInterface $processedAt,
     ): self {
         $self = new self;
 

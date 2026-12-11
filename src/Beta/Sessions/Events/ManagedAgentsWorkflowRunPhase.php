@@ -68,7 +68,7 @@ final class ManagedAgentsWorkflowRunPhase implements BaseModel
     public static function with(
         string $id,
         ?string $description,
-        string $name
+        string $name,
     ): self {
         $self = new self;
 

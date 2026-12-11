@@ -73,7 +73,10 @@ final class ManagedAgentsAgentThreadMessageReceivedEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsAgentThreadMessageReceivedEvent::with(
-     *   id: ..., content: ..., fromSessionThreadID: ..., processedAt: ...
+     *   id: ...,
+     *   content: ...,
+     *   fromSessionThreadID: ...,
+     *   processedAt: ...,
      * )
      * ```
      *

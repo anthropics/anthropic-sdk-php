@@ -24,7 +24,7 @@ final class BetaExternalKeyProviderMismatchErrorDetails implements BaseModel
     /** @var 'external_key_provider_mismatch' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('external_key_provider_mismatch')
+        type: new ConstantOf('external_key_provider_mismatch'),
     )]
     public string $errorCode = 'external_key_provider_mismatch';
 

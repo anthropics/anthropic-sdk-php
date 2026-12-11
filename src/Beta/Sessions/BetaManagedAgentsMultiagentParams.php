@@ -71,14 +71,18 @@ final class BetaManagedAgentsMultiagentParams implements ConverterSource
     ): BetaManagedAgentsMultiagentCoordinatorParams|BetaManagedAgentsMultiagent20261001Params {
         return match ($type) {
             Type::COORDINATOR, 'coordinator' => BetaManagedAgentsMultiagentCoordinatorParams::with(
-                agents: $agents ?? throw new \ArgumentCountError('$agents is required'),
+                agents: $agents ?? throw new \ArgumentCountError(
+                    '$agents is required'
+                ),
             ),
             Type::MULTIAGENT_20261001, 'multiagent_20261001' => BetaManagedAgentsMultiagent20261001Params::with(
                 advisor: $advisor,
                 subagents: $subagents,
-                workflows: $workflows
+                workflows: $workflows,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

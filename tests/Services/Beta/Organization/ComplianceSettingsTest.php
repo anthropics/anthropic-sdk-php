@@ -31,9 +31,15 @@ final class ComplianceSettingsTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->beta->organization->complianceSettings->retrieve(
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->complianceSettings
+            ->retrieve(
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(ComplianceSettings::class, $result);

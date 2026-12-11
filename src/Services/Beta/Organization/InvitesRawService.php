@@ -76,13 +76,13 @@ final class InvitesRawService implements InvitesRawContract
             method: 'post',
             path: 'v1/organizations/invites',
             body: (object) $parsed,
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.invites.create',
-                route: '/v1/organizations/invites',
-                createdId: 'anthropic.organization.invite.id',
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.invites.create',
+                    route: '/v1/organizations/invites',
+                    createdId: 'anthropic.organization.invite.id',
+                ),
+            ),
             convert: OrganizationInvite::class,
         );
     }
@@ -101,19 +101,23 @@ final class InvitesRawService implements InvitesRawContract
      */
     public function retrieve(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/invites/%1$s', $inviteID],
-            options: RequestOptions::parse($requestOptions)->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.invites.retrieve',
-                route: '/v1/organizations/invites/{invite_id}',
-                attributes: ['anthropic.organization.invite.id' => $inviteID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.invites.retrieve',
+                    route: '/v1/organizations/invites/{invite_id}',
+                    attributes: [
+                        'anthropic.organization.invite.id' => $inviteID,
+                    ],
+                ),
+            ),
             convert: OrganizationInvite::class,
         );
     }
@@ -152,15 +156,22 @@ final class InvitesRawService implements InvitesRawContract
             path: 'v1/organizations/invites',
             query: Util::array_transform_keys(
                 $parsed,
-                ['afterID' => 'after_id', 'beforeID' => 'before_id']
+                ['afterID' => 'after_id', 'beforeID' => 'before_id'],
             ),
-            options: $options->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.invites.list',
-                route: '/v1/organizations/invites',
-                query: ['after_id', 'before_id', 'email', 'limit', 'roles', 'statuses'],
-            )),
+            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.invites.list',
+                    route: '/v1/organizations/invites',
+                    query: [
+                        'after_id',
+                        'before_id',
+                        'email',
+                        'limit',
+                        'roles',
+                        'statuses',
+                    ],
+                ),
+            ),
             convert: OrganizationInvite::class,
             page: Page::class,
         );
@@ -181,19 +192,23 @@ final class InvitesRawService implements InvitesRawContract
      */
     public function delete(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
             path: ['v1/organizations/invites/%1$s', $inviteID],
-            options: RequestOptions::parse($requestOptions)->withQualifiers([
-                'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.invites.delete',
-                route: '/v1/organizations/invites/{invite_id}',
-                attributes: ['anthropic.organization.invite.id' => $inviteID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.invites.delete',
+                    route: '/v1/organizations/invites/{invite_id}',
+                    attributes: [
+                        'anthropic.organization.invite.id' => $inviteID,
+                    ],
+                ),
+            ),
             convert: InviteDeleteResponse::class,
         );
     }

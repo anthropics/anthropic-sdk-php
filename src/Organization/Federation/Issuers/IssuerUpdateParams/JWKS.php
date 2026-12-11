@@ -62,16 +62,20 @@ final class JWKS implements ConverterSource
         return match ($type) {
             Type::DISCOVERY, 'discovery' => JWKSDiscovery::with(
                 caCertPEM: $caCertPEM,
-                discoveryBase: $discoveryBase
+                discoveryBase: $discoveryBase,
             ),
             Type::EXPLICIT_URL, 'explicit_url' => JWKSExplicitURL::with(
                 url: $url ?? throw new \ArgumentCountError('$url is required'),
                 caCertPEM: $caCertPEM,
             ),
             Type::INLINE, 'inline' => JWKSInline::with(
-                keys: $keys ?? throw new \ArgumentCountError('$keys is required')
+                keys: $keys ?? throw new \ArgumentCountError(
+                    '$keys is required'
+                ),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

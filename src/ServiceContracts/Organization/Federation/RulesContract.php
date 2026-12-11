@@ -59,7 +59,7 @@ interface RulesContract
      */
     public function retrieve(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): FederationRule;
 
     /**
@@ -124,6 +124,6 @@ interface RulesContract
      */
     public function archive(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): FederationRule;
 }

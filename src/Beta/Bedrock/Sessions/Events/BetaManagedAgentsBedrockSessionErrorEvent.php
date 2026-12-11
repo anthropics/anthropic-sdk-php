@@ -62,7 +62,9 @@ final class BetaManagedAgentsBedrockSessionErrorEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsBedrockSessionErrorEvent::with(
-     *   id: ..., error: ..., processedAt: ...
+     *   id: ...,
+     *   error: ...,
+     *   processedAt: ...,
      * )
      * ```
      *

@@ -71,7 +71,7 @@ final class ThinkingConfigEnabled implements BaseModel
      */
     public static function with(
         int $budgetTokens,
-        Display|string|null $display = null
+        Display|string|null $display = null,
     ): self {
         $self = new self;
 

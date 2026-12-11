@@ -9,7 +9,6 @@ use Anthropic\Lib\Credentials\Contracts\Closeable;
 use Http\Discovery\Exception\NotFoundException;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Discovery\Psr18ClientDiscovery;
-use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -93,17 +92,14 @@ final class RefreshTokenProvider implements AccessTokenProvider, Closeable
             $request = $request->withHeader('anthropic-beta', self::BETA_HEADER);
             $request = $request->withBody($this->streamFactory->createStream($jsonBody));
 
-            $response = $this->httpClient->sendRequest($request);
-        } catch (ClientExceptionInterface|\InvalidArgumentException $e) {
+            [$statusCode, $responseBody] = TokenRequest::send($this->httpClient, $request, $this->streamFactory, 'Refresh token request failed');
+        } catch (\InvalidArgumentException $e) {
             $reason = str_contains($this->tokenEndpointBaseUrl, '@') || str_contains($e->getMessage(), '@')
                 ? ' (the reason is left out because the URL may hold a password)'
                 : ': '.$e->getMessage();
 
             throw new OAuthException(0, "Refresh token request failed{$reason}", $e);
         }
-
-        $statusCode = $response->getStatusCode();
-        $responseBody = (string) $response->getBody();
 
         if ($statusCode < 200 || $statusCode >= 300) {
             throw new OAuthException($statusCode, self::redactErrorBody($statusCode, $responseBody));

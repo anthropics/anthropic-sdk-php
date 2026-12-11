@@ -50,7 +50,8 @@ final class BetaTextEditorCodeExecutionToolResultBlockParam implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaTextEditorCodeExecutionToolResultBlockParam::with(
-     *   content: ..., toolUseID: ...
+     *   content: ...,
+     *   toolUseID: ...,
      * )
      * ```
      *

@@ -50,7 +50,7 @@ interface RBACGroupsRawContract
      */
     public function retrieve(
         string $rbacGroupID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
@@ -101,6 +101,6 @@ interface RBACGroupsRawContract
      */
     public function delete(
         string $rbacGroupID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }

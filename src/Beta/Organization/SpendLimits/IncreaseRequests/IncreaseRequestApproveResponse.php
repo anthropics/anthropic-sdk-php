@@ -72,7 +72,7 @@ final class IncreaseRequestApproveResponse implements BaseModel
      */
     #[Required(
         'resolved_by',
-        union: BetaSpendLimitIncreaseRequestResolvedBy::class
+        union: BetaSpendLimitIncreaseRequestResolvedBy::class,
     )]
     public SpendLimitUserActor|SpendLimitScopedAPIKeyActor|null $resolvedBy;
 

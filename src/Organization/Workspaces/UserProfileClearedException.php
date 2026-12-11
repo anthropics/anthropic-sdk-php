@@ -10,7 +10,7 @@ use Anthropic\Core\Exceptions\BadRequestException;
 use Anthropic\Core\Util;
 
 /**
- * Deleting a user profile removed it from the Workspace, and a user profile can't be attached to that Workspace again. Create a new Workspace for the user profile.
+ * An earlier delete of a user profile removed it from the Workspace, and a user profile can't be attached to that Workspace again. Create a new Workspace for the user profile.
  */
 final class UserProfileClearedException extends BadRequestException
 {
@@ -40,7 +40,9 @@ final class UserProfileClearedException extends BadRequestException
         );
 
         if (!$details instanceof UserProfileClearedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

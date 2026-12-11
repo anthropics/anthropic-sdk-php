@@ -31,7 +31,7 @@ final class TextEditorCodeExecutionToolResultErrorParam implements BaseModel
     /** @var value-of<TextEditorCodeExecutionToolResultErrorCode> $errorCode */
     #[Required(
         'error_code',
-        enum: TextEditorCodeExecutionToolResultErrorCode::class
+        enum: TextEditorCodeExecutionToolResultErrorCode::class,
     )]
     public string $errorCode;
 

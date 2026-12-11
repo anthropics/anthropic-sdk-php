@@ -64,17 +64,20 @@ final class WorkspacesRawService implements WorkspacesRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/federation_rules/%1$s/workspaces', $federationRuleID,
+                'v1/organizations/federation_rules/%1$s/workspaces',
+                $federationRuleID,
             ],
             query: $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.workspaces.list',
-                route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces',
-                query: ['limit', 'page'],
-                attributes: [
-                    'anthropic.organization.federation_rule.id' => $federationRuleID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.workspaces.list',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces',
+                    query: ['limit', 'page'],
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: FederationRuleWorkspace::class,
             page: PageCursor::class,
         );
@@ -119,19 +122,22 @@ final class WorkspacesRawService implements WorkspacesRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/federation_rules/%1$s/workspaces', $federationRuleID,
+                'v1/organizations/federation_rules/%1$s/workspaces',
+                $federationRuleID,
             ],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.workspaces.add',
-                route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces',
-                attributes: [
-                    'anthropic.organization.federation_rule.id' => $federationRuleID,
-                ],
-                createdId: [
-                    'anthropic.organization.federation_rule.workspace.id' => 'workspace_id',
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.workspaces.add',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                    createdId: [
+                        'anthropic.organization.federation_rule.workspace.id' => 'workspace_id',
+                    ],
+                ),
+            ),
             convert: FederationRuleWorkspace::class,
         );
     }
@@ -177,14 +183,16 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $federationRuleID,
                 $workspaceID,
             ],
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.federation.rules.workspaces.remove',
-                route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces/{workspace_id}',
-                attributes: [
-                    'anthropic.organization.federation_rule.id' => $federationRuleID,
-                    'anthropic.organization.federation_rule.workspace.id' => $workspaceID,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.federation.rules.workspaces.remove',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces/{workspace_id}',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                        'anthropic.organization.federation_rule.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: WorkspaceRemoveResponse::class,
         );
     }

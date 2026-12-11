@@ -85,7 +85,7 @@ final class VersionCreateParams implements BaseModel
     public static function with(
         array $files,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

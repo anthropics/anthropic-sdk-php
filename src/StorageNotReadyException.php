@@ -10,7 +10,7 @@ use Anthropic\Core\Exceptions\ServiceUnavailableException;
 use Anthropic\Core\Util;
 
 /**
- * This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
+ * This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10 minutes, check its status under Storage destinations in the Claude Console, then contact your Anthropic account team.
  */
 final class StorageNotReadyException extends ServiceUnavailableException
 {
@@ -40,7 +40,9 @@ final class StorageNotReadyException extends ServiceUnavailableException
         );
 
         if (!$details instanceof StorageNotReadyErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

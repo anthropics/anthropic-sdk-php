@@ -101,29 +101,41 @@ final class Content implements ConverterSource
     ): TextBlockParam|ImageBlockParam|SearchResultBlockParam|DocumentBlockParam|ToolReferenceBlockParam|BrowserStateBlockParam {
         return match ($type) {
             Type::TEXT, 'text' => TextBlockParam::with(
-                text: $text ?? throw new \ArgumentCountError('$text is required'),
+                text: $text ?? throw new \ArgumentCountError(
+                    '$text is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::IMAGE, 'image' => ImageBlockParam::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 transformations: $transformations,
             ),
             Type::SEARCH_RESULT, 'search_result' => SearchResultBlockParam::with(
-                content: $content ?? throw new \ArgumentCountError('$content is required'),
+                content: $content ?? throw new \ArgumentCountError(
+                    '$content is required'
+                ),
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
-                title: $title ?? throw new \ArgumentCountError('$title is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
+                title: $title ?? throw new \ArgumentCountError(
+                    '$title is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
             ),
             Type::DOCUMENT, 'document' => DocumentBlockParam::with(
                 // @phpstan-ignore argument.type
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 // @phpstan-ignore argument.type
                 citations: $citations,
@@ -131,15 +143,21 @@ final class Content implements ConverterSource
                 title: $title,
             ),
             Type::TOOL_REFERENCE, 'tool_reference' => ToolReferenceBlockParam::with(
-                toolName: $toolName ?? throw new \ArgumentCountError('$toolName is required'),
+                toolName: $toolName ?? throw new \ArgumentCountError(
+                    '$toolName is required'
+                ),
                 cacheControl: $cacheControl,
             ),
             Type::BROWSER_STATE, 'browser_state' => BrowserStateBlockParam::with(
-                tabs: $tabs ?? throw new \ArgumentCountError('$tabs is required'),
+                tabs: $tabs ?? throw new \ArgumentCountError(
+                    '$tabs is required'
+                ),
                 cacheControl: $cacheControl,
                 stateChanges: $stateChanges,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

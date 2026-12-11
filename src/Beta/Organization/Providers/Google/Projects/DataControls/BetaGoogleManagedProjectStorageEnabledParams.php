@@ -38,7 +38,7 @@ final class BetaGoogleManagedProjectStorageEnabledParams implements BaseModel
     #[Optional(
         type: new MapOf(
             BetaGoogleManagedProjectBucketReference::class,
-            nullable: true
+            nullable: true,
         ),
     )]
     public ?array $buckets;

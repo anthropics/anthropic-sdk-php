@@ -10,6 +10,7 @@ use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\MapOf;
 
 /**
  * Register one of your end customers and get the ID to send on the requests you make for them.
@@ -19,14 +20,15 @@ use Anthropic\Core\Contracts\BaseModel;
  * @see Anthropic\Services\Beta\UserProfilesService::create()
  *
  * @phpstan-import-type BetaUserProfileExternalUserDetailsParamsShape from \Anthropic\Beta\UserProfiles\BetaUserProfileExternalUserDetailsParams
+ * @phpstan-import-type BetaUserProfilePolicyAttestationParamsShape from \Anthropic\Beta\UserProfiles\BetaUserProfilePolicyAttestationParams
+ * @phpstan-import-type BetaUserProfilePolicyAttestationParamsVariants from \Anthropic\Beta\UserProfiles\BetaUserProfilePolicyAttestationParams
  *
  * @phpstan-type UserProfileCreateParamsShape = array{
  *   accessType?: null|AccessType|value-of<AccessType>,
- *   externalID?: string|null,
  *   externalUserDetails?: null|BetaUserProfileExternalUserDetailsParams|BetaUserProfileExternalUserDetailsParamsShape,
- *   externalUserOnboardedAt?: \DateTimeInterface|null,
  *   metadata?: array<string,string>|null,
  *   name?: string|null,
+ *   policyAttestations?: array<string,BetaUserProfilePolicyAttestationParamsShape|null>|null,
  *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>|null,
  *   workspaceID?: string|null,
  * }
@@ -46,22 +48,10 @@ final class UserProfileCreateParams implements BaseModel
     public ?string $accessType;
 
     /**
-     * Platform's own identifier for this user. Not enforced unique. Maximum 255 characters. Legacy field, accepted only under the `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers; without one of them, send `external_user_details.reference_id`.
-     */
-    #[Optional('external_id', nullable: true)]
-    public ?string $externalID;
-
-    /**
      * Details about the entity this profile represents, as the platform states them. Every field is optional. Not accepted under the legacy `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers, which take the top-level `external_id` (and, under `user-profiles-2026-08-18`, `external_user_onboarded_at`) instead.
      */
     #[Optional('external_user_details')]
     public ?BetaUserProfileExternalUserDetailsParams $externalUserDetails;
-
-    /**
-     * When the entity this profile represents opened its account with the platform, in RFC 3339 format: for an `application` profile, when the end-user signed up; for a `passthrough` profile, when the company became the platform's customer. Must be a complete timestamp no more than 1 minute in the future. Optional. Legacy field, accepted only under the `user-profiles-2026-08-18` beta header; without a legacy header, send `external_user_details.onboarded_at`.
-     */
-    #[Optional('external_user_onboarded_at')]
-    public ?\DateTimeInterface $externalUserOnboardedAt;
 
     /**
      * Free-form key-value data to attach to this user profile. Maximum 16 keys, with keys up to 64 characters and values up to 512 characters. Values must be non-empty strings.
@@ -76,6 +66,20 @@ final class UserProfileCreateParams implements BaseModel
      */
     #[Optional(nullable: true)]
     public ?string $name;
+
+    /**
+     * Policy attestations to record on the new profile, keyed by attestation key (for example `efs_edc_20261119`). Each value says how the platform established the attestation. A key sent with `null` records nothing. Keys must be attestation keys that Anthropic has published; any other key is rejected. Needs the `platform-efs-attestation-2026-11-05` beta header, and only platforms that Anthropic has approved for this can send it.
+     *
+     * @var array<string,BetaUserProfilePolicyAttestationParamsVariants|null>|null $policyAttestations
+     */
+    #[Optional(
+        'policy_attestations',
+        type: new MapOf(
+            BetaUserProfilePolicyAttestationParams::class,
+            nullable: true,
+        ),
+    )]
+    public ?array $policyAttestations;
 
     /**
      * Optional header to specify the beta version(s) you want to use.
@@ -106,26 +110,25 @@ final class UserProfileCreateParams implements BaseModel
      * @param AccessType|value-of<AccessType>|null $accessType
      * @param BetaUserProfileExternalUserDetailsParams|BetaUserProfileExternalUserDetailsParamsShape|null $externalUserDetails
      * @param array<string,string>|null $metadata
+     * @param array<string,BetaUserProfilePolicyAttestationParamsShape|null>|null $policyAttestations
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
      */
     public static function with(
         AccessType|string|null $accessType = null,
-        ?string $externalID = null,
         BetaUserProfileExternalUserDetailsParams|array|null $externalUserDetails = null,
-        ?\DateTimeInterface $externalUserOnboardedAt = null,
         ?array $metadata = null,
         ?string $name = null,
+        ?array $policyAttestations = null,
         ?array $betas = null,
         ?string $workspaceID = null,
     ): self {
         $self = new self;
 
         null !== $accessType && $self['accessType'] = $accessType;
-        null !== $externalID && $self['externalID'] = $externalID;
         null !== $externalUserDetails && $self['externalUserDetails'] = $externalUserDetails;
-        null !== $externalUserOnboardedAt && $self['externalUserOnboardedAt'] = $externalUserOnboardedAt;
         null !== $metadata && $self['metadata'] = $metadata;
         null !== $name && $self['name'] = $name;
+        null !== $policyAttestations && $self['policyAttestations'] = $policyAttestations;
         null !== $betas && $self['betas'] = $betas;
         null !== $workspaceID && $self['workspaceID'] = $workspaceID;
 
@@ -146,17 +149,6 @@ final class UserProfileCreateParams implements BaseModel
     }
 
     /**
-     * Platform's own identifier for this user. Not enforced unique. Maximum 255 characters. Legacy field, accepted only under the `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers; without one of them, send `external_user_details.reference_id`.
-     */
-    public function withExternalID(?string $externalID): self
-    {
-        $self = clone $this;
-        $self['externalID'] = $externalID;
-
-        return $self;
-    }
-
-    /**
      * Details about the entity this profile represents, as the platform states them. Every field is optional. Not accepted under the legacy `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers, which take the top-level `external_id` (and, under `user-profiles-2026-08-18`, `external_user_onboarded_at`) instead.
      *
      * @param BetaUserProfileExternalUserDetailsParams|BetaUserProfileExternalUserDetailsParamsShape $externalUserDetails
@@ -166,18 +158,6 @@ final class UserProfileCreateParams implements BaseModel
     ): self {
         $self = clone $this;
         $self['externalUserDetails'] = $externalUserDetails;
-
-        return $self;
-    }
-
-    /**
-     * When the entity this profile represents opened its account with the platform, in RFC 3339 format: for an `application` profile, when the end-user signed up; for a `passthrough` profile, when the company became the platform's customer. Must be a complete timestamp no more than 1 minute in the future. Optional. Legacy field, accepted only under the `user-profiles-2026-08-18` beta header; without a legacy header, send `external_user_details.onboarded_at`.
-     */
-    public function withExternalUserOnboardedAt(
-        \DateTimeInterface $externalUserOnboardedAt
-    ): self {
-        $self = clone $this;
-        $self['externalUserOnboardedAt'] = $externalUserOnboardedAt;
 
         return $self;
     }
@@ -202,6 +182,19 @@ final class UserProfileCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['name'] = $name;
+
+        return $self;
+    }
+
+    /**
+     * Policy attestations to record on the new profile, keyed by attestation key (for example `efs_edc_20261119`). Each value says how the platform established the attestation. A key sent with `null` records nothing. Keys must be attestation keys that Anthropic has published; any other key is rejected. Needs the `platform-efs-attestation-2026-11-05` beta header, and only platforms that Anthropic has approved for this can send it.
+     *
+     * @param array<string,BetaUserProfilePolicyAttestationParamsShape|null> $policyAttestations
+     */
+    public function withPolicyAttestations(array $policyAttestations): self
+    {
+        $self = clone $this;
+        $self['policyAttestations'] = $policyAttestations;
 
         return $self;
     }

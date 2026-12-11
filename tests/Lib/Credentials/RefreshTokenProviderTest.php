@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Lib\Credentials;
 
+use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Lib\Credentials\OAuthException;
 use Anthropic\Lib\Credentials\RefreshTokenProvider;
 use GuzzleHttp\Psr7\HttpFactory;
@@ -168,9 +170,9 @@ class RefreshTokenProviderTest extends TestCase
 
         try {
             $this->makeProvider(tokenEndpointBaseUrl: $url)->fetchToken();
-            $this->fail('Expected OAuthException');
-        } catch (OAuthException $e) {
-            $this->assertSame('Anthropic OAuth Error'.PHP_EOL.$message, $e->getMessage());
+            $this->fail('Expected APIConnectionException');
+        } catch (APIConnectionException $e) {
+            $this->assertSame('Anthropic API Connection Error'.PHP_EOL.$message, $e->getMessage());
             $this->assertSame($quotesUrl, $e->getPrevious());
         }
     }
@@ -191,8 +193,9 @@ class RefreshTokenProviderTest extends TestCase
         yield 'no @' => ['https://gw.invalid', 'Refresh token request failed: Could not resolve host for "https://gw.invalid/v1/oauth/token".'];
     }
 
+    /** @param class-string<AnthropicException> $expected */
     #[DataProvider('clientReasonProvider')]
-    public function testTransportFailureReason(\Exception $clientException, string $message): void
+    public function testTransportFailureReason(\Exception $clientException, string $expected, string $message): void
     {
         $this->writeCredentials(['refresh_token' => 'rt_disk']);
         $httpClient = new class($clientException) implements ClientInterface {
@@ -206,15 +209,16 @@ class RefreshTokenProviderTest extends TestCase
 
         try {
             $this->makeProvider(tokenEndpointBaseUrl: 'https://gw.invalid', httpClient: $httpClient)->fetchToken();
-            $this->fail('Expected OAuthException');
-        } catch (OAuthException $e) {
-            $this->assertSame('Anthropic OAuth Error'.PHP_EOL.$message, $e->getMessage());
+            $this->fail('Expected an exception');
+        } catch (AnthropicException $e) {
+            $this->assertInstanceOf($expected, $e);
+            $this->assertStringEndsWith(PHP_EOL.$message, $e->getMessage());
             $this->assertStringNotContainsString('pw-dummy', $e->getMessage());
             $this->assertSame($clientException, $e->getPrevious());
         }
     }
 
-    /** @return iterable<string, array{\Exception, string}> */
+    /** @return iterable<string, array{\Exception, class-string<AnthropicException>, string}> */
     public static function clientReasonProvider(): iterable
     {
         $request = Psr17FactoryDiscovery::findRequestFactory()->createRequest('POST', '/');
@@ -222,16 +226,19 @@ class RefreshTokenProviderTest extends TestCase
 
         yield 'proxy password' => [
             new NetworkException('Failed to connect to http://user:pw-dummy@proxy.invalid:8080', $request),
+            APIConnectionException::class,
             $leftOut,
         ];
 
         yield 'no @' => [
             new NetworkException('Failed to connect to http://proxy.invalid:8080', $request),
+            APIConnectionException::class,
             'Refresh token request failed: Failed to connect to http://proxy.invalid:8080',
         ];
 
         yield 'not a PSR-18 exception' => [
             new \InvalidArgumentException('Invalid URL: https://user:pw-dummy@gw.invalid/v1/oauth/token'),
+            OAuthException::class,
             $leftOut,
         ];
     }

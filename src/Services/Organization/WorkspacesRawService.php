@@ -13,6 +13,7 @@ use Anthropic\Organization\ChangeOutcomeUnknownException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyChangedException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyValidationFailedException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyValidationTimedOutException;
+use Anthropic\Organization\Workspaces\BAAConfirmationRequiredException;
 use Anthropic\Organization\Workspaces\DataResidencyCreateConfig;
 use Anthropic\Organization\Workspaces\DataResidencyUpdateConfig;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
@@ -85,11 +86,13 @@ final class WorkspacesRawService implements WorkspacesRawContract
             method: 'post',
             path: 'v1/organizations/workspaces',
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.create',
-                route: '/v1/organizations/workspaces',
-                createdId: 'anthropic.organization.workspace.id',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.create',
+                    route: '/v1/organizations/workspaces',
+                    createdId: 'anthropic.organization.workspace.id',
+                ),
+            ),
             convert: Workspace::class,
         );
     }
@@ -108,17 +111,21 @@ final class WorkspacesRawService implements WorkspacesRawContract
      */
     public function retrieve(
         string $workspaceID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/workspaces/%1$s', $workspaceID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.retrieve',
-                route: '/v1/organizations/workspaces/{workspace_id}',
-                attributes: ['anthropic.organization.workspace.id' => $workspaceID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.retrieve',
+                    route: '/v1/organizations/workspaces/{workspace_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: Workspace::class,
         );
     }
@@ -140,6 +147,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      *
      * @return BaseResponse<Workspace>
      *
+     * @throws BAAConfirmationRequiredException
      * @throws ExternalKeyValidationFailedException
      * @throws ExternalKeyValidationTimedOutException
      * @throws KeyProfileMismatchException
@@ -167,11 +175,15 @@ final class WorkspacesRawService implements WorkspacesRawContract
             method: 'post',
             path: ['v1/organizations/workspaces/%1$s', $workspaceID],
             body: (object) $parsed,
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.update',
-                route: '/v1/organizations/workspaces/{workspace_id}',
-                attributes: ['anthropic.organization.workspace.id' => $workspaceID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.update',
+                    route: '/v1/organizations/workspaces/{workspace_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: Workspace::class,
         );
     }
@@ -188,6 +200,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      *   includeArchived?: bool,
      *   includeDefault?: bool,
      *   limit?: int,
+     *   userProfileIDs?: list<string>,
      * }|WorkspaceListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -215,20 +228,24 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     'beforeID' => 'before_id',
                     'includeArchived' => 'include_archived',
                     'includeDefault' => 'include_default',
+                    'userProfileIDs' => 'user_profile_ids',
                 ],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.list',
-                route: '/v1/organizations/workspaces',
-                query: [
-                    'after_id',
-                    'before_id',
-                    'ids',
-                    'include_archived',
-                    'include_default',
-                    'limit',
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.list',
+                    route: '/v1/organizations/workspaces',
+                    query: [
+                        'after_id',
+                        'before_id',
+                        'ids',
+                        'include_archived',
+                        'include_default',
+                        'limit',
+                        'user_profile_ids',
+                    ],
+                ),
+            ),
             convert: Workspace::class,
             page: Page::class,
         );
@@ -249,17 +266,21 @@ final class WorkspacesRawService implements WorkspacesRawContract
      */
     public function archive(
         string $workspaceID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: ['v1/organizations/workspaces/%1$s/archive', $workspaceID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.workspaces.archive',
-                route: '/v1/organizations/workspaces/{workspace_id}/archive',
-                attributes: ['anthropic.organization.workspace.id' => $workspaceID],
-            )),
+            options: RequestOptions::parse($requestOptions)->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.workspaces.archive',
+                    route: '/v1/organizations/workspaces/{workspace_id}/archive',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: Workspace::class,
         );
     }

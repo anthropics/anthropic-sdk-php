@@ -24,7 +24,7 @@ final class UserProfileBillingNotAuthorizedErrorDetails implements BaseModel
     /** @var 'user_profile_billing_not_authorized' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('user_profile_billing_not_authorized')
+        type: new ConstantOf('user_profile_billing_not_authorized'),
     )]
     public string $errorCode = 'user_profile_billing_not_authorized';
 

@@ -22,7 +22,10 @@ final class CompactionContentMismatchErrorDetails implements BaseModel
     use SdkModel;
 
     /** @var 'compaction_content_mismatch' $errorCode */
-    #[Required('error_code', type: new ConstantOf('compaction_content_mismatch'))]
+    #[Required(
+        'error_code',
+        type: new ConstantOf('compaction_content_mismatch'),
+    )]
     public string $errorCode = 'compaction_content_mismatch';
 
     public function __construct()

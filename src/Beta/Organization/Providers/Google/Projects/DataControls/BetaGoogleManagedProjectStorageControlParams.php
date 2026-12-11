@@ -50,15 +50,16 @@ final class BetaGoogleManagedProjectStorageControlParams implements ConverterSou
      */
     public static function with(
         Type|string $type,
-        ?array $buckets = null
+        ?array $buckets = null,
     ): BetaGoogleManagedProjectStorageDisabledParams|BetaGoogleManagedProjectStorageEnabledParams {
         return match ($type) {
-            Type::DISABLED, 'disabled' => BetaGoogleManagedProjectStorageDisabledParams::with(
-            ),
+            Type::DISABLED, 'disabled' => BetaGoogleManagedProjectStorageDisabledParams::with(),
             Type::ENABLED, 'enabled' => BetaGoogleManagedProjectStorageEnabledParams::with(
                 buckets: $buckets
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

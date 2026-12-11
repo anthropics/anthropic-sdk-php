@@ -40,7 +40,9 @@ final class AlreadyMemberException extends BadRequestException
         );
 
         if (!$details instanceof AlreadyMemberErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

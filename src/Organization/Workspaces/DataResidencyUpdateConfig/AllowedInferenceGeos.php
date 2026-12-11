@@ -15,7 +15,7 @@ use Anthropic\Organization\Workspaces\AllowedInferenceGeo;
  * Permitted inference geo values. Use 'unrestricted' to allow all geos, or a list of specific geos.
  *
  * @phpstan-type AllowedInferenceGeosVariants = 'unrestricted'|list<value-of<AllowedInferenceGeo>>
- * @phpstan-type AllowedInferenceGeosShape = AllowedInferenceGeosVariants
+ * @phpstan-type AllowedInferenceGeosShape = AllowedInferenceGeosVariants|list<AllowedInferenceGeo|value-of<AllowedInferenceGeo>>
  */
 final class AllowedInferenceGeos implements ConverterSource
 {
@@ -27,7 +27,8 @@ final class AllowedInferenceGeos implements ConverterSource
     public static function variants(): array
     {
         return [
-            new ListOf(AllowedInferenceGeo::class), new ConstantOf('unrestricted'),
+            new ListOf(AllowedInferenceGeo::class),
+            new ConstantOf('unrestricted'),
         ];
     }
 }

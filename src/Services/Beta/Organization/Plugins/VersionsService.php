@@ -87,7 +87,11 @@ final class VersionsService implements VersionsContract
         RequestOptions|array|null $requestOptions = null,
     ): BetaPluginVersion {
         $params = Util::removeNulls(
-            ['files' => $files, 'releaseNotes' => $releaseNotes, 'betas' => $betas]
+            [
+                'files' => $files,
+                'releaseNotes' => $releaseNotes,
+                'betas' => $betas,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type

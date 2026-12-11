@@ -8,6 +8,7 @@ use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\Messages\BetaAssistantMessageParam;
 use Anthropic\Beta\Messages\BetaContainerParams;
 use Anthropic\Beta\Messages\BetaMessageParam;
+use Anthropic\Beta\Messages\BetaMetadata;
 use Anthropic\Beta\Messages\BetaRawMessageDeltaEvent;
 use Anthropic\Beta\Messages\BetaSystemMessageParam;
 use Anthropic\Beta\Messages\BetaTextBlock;
@@ -148,6 +149,45 @@ final class BetaMessageThreadTest extends TestCase
 
         $this->assertSame([self::MORE], $this->body(1)['messages']);
         $this->assertCount(4, $thread->messages());
+    }
+
+    #[Test]
+    public function testStagingACopyOfAReplyWithAnEmptyObjectIsANoOp(): void
+    {
+        $block = static fn (mixed $options): array => ['type' => 'tool_use', 'id' => 'toolu_1', 'input' => ['options' => $options], 'name' => 'get_weather'];
+        $this->respond(self::json(200, self::message('msg_1', [$block(new \stdClass)], 'tool_use')), $this->reply('msg_2', 'Two'));
+        $thread = $this->newThread();
+        $thread->send(self::HI);
+
+        $thread->send([['role' => 'assistant', 'content' => [$block([])]], self::MORE]);
+
+        $this->assertSame([self::MORE], $this->body(1)['messages']);
+    }
+
+    #[Test]
+    public function testAHistoryWithACopyOfAReplyWithAnEmptyObjectKeepsTheThread(): void
+    {
+        $block = static fn (mixed $options): array => ['type' => 'tool_use', 'id' => 'toolu_1', 'input' => ['options' => $options], 'name' => 'get_weather'];
+        $this->respond(self::json(200, self::message('msg_1', [$block(new \stdClass)], 'tool_use')), $this->reply('msg_2', 'Two'));
+        $thread = $this->newThread();
+        $thread->send(self::HI);
+
+        $thread->setMessages([self::HI, ['role' => 'assistant', 'content' => [$block([])]], self::MORE]);
+        $thread->send();
+
+        $this->assertSame([self::MORE], $this->body(1)['messages']);
+    }
+
+    #[Test]
+    public function testAHistoryNestedTooDeeplyToCompareIsRefused(): void
+    {
+        $block = static fn (string $city): array => ['type' => 'tool_use', 'id' => 'toolu_1', 'input' => ['options' => array_reduce(range(1, 507), static fn (mixed $nested) => [$nested], $city)], 'name' => 'get_weather'];
+        $this->respond(self::json(200, self::message('msg_1', [$block('Paris')], 'tool_use')));
+        $thread = $this->newThread();
+        $thread->send(self::HI);
+
+        $this->expectException(\JsonException::class);
+        $thread->setMessages([self::HI, ['role' => 'assistant', 'content' => [$block('London')]]]);
     }
 
     #[Test]
@@ -442,6 +482,147 @@ final class BetaMessageThreadTest extends TestCase
             4,
             [$create, self::continues('msg_1'), $create, $create, self::continues('msg_2'), null],
         ];
+    }
+
+    /**
+     * @param \Closure(BetaMessageThread): mixed $replayed the turn that is replayed
+     * @param \Closure(BetaMessageThread): mixed $next the turn after it
+     */
+    #[Test]
+    #[DataProvider('turnsAfterAReplay')]
+    public function testAThreadStopsThreadingOnlyWhenTheTurnHasTheRequestFieldsOfTheReplay(\Closure $replayed, \Closure $next, bool $threaded): void
+    {
+        $this->respond($this->reply('msg_1', 'One'), self::notFound(), $this->reply('msg_2', 'Two'), self::notFound(), $this->reply('msg_3', 'Three'));
+        $thread = $this->newThread(unsupportedRequestBehavior: 'continue_unthreaded');
+        $thread->send(self::HI);
+
+        $replayed($thread);
+        $next($thread);
+
+        $this->assertSame(
+            [['type' => 'create'], self::continues('msg_1'), ['type' => 'create'], self::continues('msg_2'), $threaded ? ['type' => 'create'] : null],
+            $this->threads(),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{\Closure(BetaMessageThread): mixed, \Closure(BetaMessageThread): mixed, bool}> the turn that is replayed, the turn after it, and whether that turn is replayed on a thread
+     */
+    public static function turnsAfterAReplay(): iterable
+    {
+        $send = static fn (BetaMessageThread $thread) => $thread->send(self::MORE);
+        $sendWithMoreTokens = static fn (BetaMessageThread $thread) => $thread->send(self::MORE, ['maxTokens' => 128]);
+        $sendAfter = static fn (\Closure $change) => static function (BetaMessageThread $thread) use ($change) {
+            $change($thread);
+            $thread->send(self::MORE);
+        };
+        $metadata = BetaMetadata::with(userID: 'one');
+
+        yield 'update() changes a field' => [$send, $sendAfter(static fn (BetaMessageThread $thread) => $thread->update(['maxTokens' => 128])), true];
+
+        yield 'the turn has a field of its own' => [$send, $sendWithMoreTokens, true];
+
+        yield 'the replayed turn had a field of its own' => [$sendWithMoreTokens, $send, true];
+
+        yield 'a model among the fields is edited in place' => [
+            $sendAfter(static fn (BetaMessageThread $thread) => $thread->update(['metadata' => $metadata])),
+            $sendAfter(static function () use ($metadata) { $metadata->userID = 'two'; }),
+            true,
+        ];
+
+        yield 'update() sets a field to the value it has' => [$send, $sendAfter(static fn (BetaMessageThread $thread) => $thread->update(['maxTokens' => 64])), false];
+
+        yield 'update() sets no field' => [$send, $sendAfter(static fn (BetaMessageThread $thread) => $thread->update([])), false];
+
+        yield 'both turns have the same field of their own' => [$sendWithMoreTokens, $sendWithMoreTokens, false];
+
+        yield 'both turns have the same fields of their own, in another order' => [
+            static fn (BetaMessageThread $thread) => $thread->send(self::MORE, ['serviceTier' => 'auto', 'stopSequences' => ['END']]),
+            static fn (BetaMessageThread $thread) => $thread->send(self::MORE, ['stopSequences' => ['END'], 'serviceTier' => 'auto']),
+            false,
+        ];
+
+        yield 'append() stages a message' => [$send, $sendAfter(static fn (BetaMessageThread $thread) => $thread->append(self::LAST)), false];
+
+        yield 'update() changes the request options alone' => [
+            $send,
+            $sendAfter(static fn (BetaMessageThread $thread) => $thread->update([], ['extraHeaders' => ['x-test' => 'update']])),
+            false,
+        ];
+
+        yield 'the turn has request options of its own' => [
+            $send,
+            static fn (BetaMessageThread $thread) => $thread->send(self::MORE, requestOptions: ['extraHeaders' => ['x-test' => 'turn']]),
+            false,
+        ];
+    }
+
+    #[Test]
+    public function testAThreadGoesOnThreadingForAsLongAsEachTurnThatIsNotFoundChangesARequestField(): void
+    {
+        $this->respond(
+            $this->reply('msg_1', 'One'),
+            self::notFound(),
+            $this->reply('msg_2', 'Two'),
+            self::notFound(),
+            $this->reply('msg_3', 'Three'),
+            self::notFound(),
+            $this->reply('msg_4', 'Four'),
+            $this->reply('msg_5', 'Five'),
+        );
+        $thread = $this->newThread(unsupportedRequestBehavior: 'continue_unthreaded');
+        $thread->send(self::HI);
+
+        $thread->update(['maxTokens' => 128]);
+        $thread->send(self::HI);
+        $thread->update(['maxTokens' => 64]);
+        $thread->send(self::HI);
+        $thread->send(self::HI);
+        $thread->send(self::HI);
+
+        $create = ['type' => 'create'];
+        $this->assertSame([$create, self::continues('msg_1'), $create, self::continues('msg_2'), $create, self::continues('msg_3'), null, null], $this->threads());
+        $this->assertSame([64, 128, 128, 64, 64, 64, 64, 64], array_map(fn (int $index) => $this->body($index)['max_tokens'], range(0, 7)));
+    }
+
+    #[Test]
+    public function testTheRequestFieldsOfAReplayAreThoseOfTheTurnThatCreatedTheThread(): void
+    {
+        $this->respond($this->reply('msg_1', 'One'), self::notFound(), self::error(500, 'api_error'), $this->reply('msg_2', 'Two'), self::notFound(), $this->reply('msg_3', 'Three'));
+        $thread = $this->newThread(unsupportedRequestBehavior: 'continue_unthreaded');
+        $thread->send(self::HI);
+        $this->assertThrows(APIStatusException::class, static fn () => $thread->send(self::MORE));
+
+        $thread->send(self::MORE, ['maxTokens' => 128]);
+        $thread->send(self::LAST, ['maxTokens' => 128]);
+
+        $create = ['type' => 'create'];
+        $this->assertSame([$create, self::continues('msg_1'), $create, $create, self::continues('msg_2'), null], $this->threads());
+    }
+
+    #[Test]
+    public function testAnUpdateWhileAReplayStreamsChangesTheTurnAfterIt(): void
+    {
+        $this->respond(
+            $this->reply('msg_1', 'One'),
+            self::notFound(),
+            self::sse(self::start('msg_2'), ...self::text(0, 'Two'), ...self::stop()),
+            self::notFound(),
+            $this->reply('msg_3', 'Three'),
+        );
+        $thread = $this->newThread(unsupportedRequestBehavior: 'continue_unthreaded');
+        $thread->send(self::HI);
+
+        foreach ($thread->sendStream(self::MORE) as $event) {
+            if ('message_start' === $event->type) {
+                $thread->update(['maxTokens' => 128]);
+            }
+        }
+        $thread->send(self::LAST);
+
+        $create = ['type' => 'create'];
+        $this->assertSame([$create, self::continues('msg_1'), $create, self::continues('msg_2'), $create], $this->threads());
+        $this->assertSame([64, 64, 64, 128, 128], array_map(fn (int $index) => $this->body($index)['max_tokens'], range(0, 4)));
     }
 
     #[Test]
@@ -1061,7 +1242,7 @@ final class BetaMessageThreadTest extends TestCase
         $turn = ['two' => 'turn'];
         $thread->send(self::HI, requestOptions: ['extraHeaders' => $turn, 'extraQueryParams' => $turn, 'extraBodyParams' => $turn]);
         iterator_to_array($thread->sendStream(self::MORE, requestOptions: RequestOptions::with(extraHeaders: $turn)), false);
-        $thread->send(self::MORE, requestOptions: ['timeout' => 5.0]);
+        $thread->send(self::MORE, requestOptions: ['maxRetries' => 1]);
         $thread->update([], ['extraHeaders' => ['three' => 'update']]);
         $thread->send(self::MORE);
         $thread->send(self::MORE, requestOptions: ['extraHeaders' => []]);

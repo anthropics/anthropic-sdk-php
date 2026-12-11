@@ -51,13 +51,12 @@ final class BetaManagedAgentsBedrockMCPElicitationResponse implements ConverterS
         Type|string $type
     ): BetaManagedAgentsBedrockMCPElicitationAccept|BetaManagedAgentsBedrockMCPElicitationDecline|BetaManagedAgentsBedrockMCPElicitationCancel {
         return match ($type) {
-            Type::ACCEPT, 'accept' => BetaManagedAgentsBedrockMCPElicitationAccept::with(
+            Type::ACCEPT, 'accept' => BetaManagedAgentsBedrockMCPElicitationAccept::with(),
+            Type::DECLINE, 'decline' => BetaManagedAgentsBedrockMCPElicitationDecline::with(),
+            Type::CANCEL, 'cancel' => BetaManagedAgentsBedrockMCPElicitationCancel::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            Type::DECLINE, 'decline' => BetaManagedAgentsBedrockMCPElicitationDecline::with(
-            ),
-            Type::CANCEL, 'cancel' => BetaManagedAgentsBedrockMCPElicitationCancel::with(
-            ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

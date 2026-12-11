@@ -47,7 +47,7 @@ final class ManagedAgentsEnvironmentVariableUpdateParams implements BaseModel
      */
     #[Optional(
         union: ManagedAgentsCredentialNetworkingParams::class,
-        nullable: true
+        nullable: true,
     )]
     public ManagedAgentsUnrestrictedCredentialNetworkingParams|ManagedAgentsLimitedCredentialNetworkingParams|null $networking;
 

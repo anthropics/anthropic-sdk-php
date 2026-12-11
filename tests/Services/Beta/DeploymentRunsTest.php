@@ -52,7 +52,10 @@ final class DeploymentRunsTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(BetaManagedAgentsDeploymentRun::class, $item);
+            $this->assertInstanceOf(
+                BetaManagedAgentsDeploymentRun::class,
+                $item,
+            );
         }
     }
 }

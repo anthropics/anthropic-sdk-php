@@ -85,7 +85,7 @@ final class EventSendParams implements BaseModel
     public static function with(
         array $events,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

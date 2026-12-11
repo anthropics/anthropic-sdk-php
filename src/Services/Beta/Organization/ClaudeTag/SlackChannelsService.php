@@ -139,7 +139,9 @@ final class SlackChannelsService implements SlackChannelsContract
         ?array $betas = null,
         RequestOptions|array|null $requestOptions = null,
     ): BetaClaudeTagSlackChannel {
-        $params = Util::removeNulls(['settings' => $settings, 'betas' => $betas]);
+        $params = Util::removeNulls(
+            ['settings' => $settings, 'betas' => $betas]
+        );
 
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->update($id, params: $params, requestOptions: $requestOptions);

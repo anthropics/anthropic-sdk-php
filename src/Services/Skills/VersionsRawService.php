@@ -78,21 +78,23 @@ final class VersionsRawService implements VersionsRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.versions.create',
-                route: '/v1/skills/{skill_id}/versions',
-                attributes: ['anthropic.skill.id' => $skillID],
-                createdId: 'anthropic.skill.version.id',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.versions.create',
+                    route: '/v1/skills/{skill_id}/versions',
+                    attributes: ['anthropic.skill.id' => $skillID],
+                    createdId: 'anthropic.skill.version.id',
+                ),
+            ),
             convert: SkillVersion::class,
         );
     }
@@ -134,16 +136,18 @@ final class VersionsRawService implements VersionsRawContract
             path: ['v1/skills/%1$s/versions/%2$s', $skillID, $version],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.versions.retrieve',
-                route: '/v1/skills/{skill_id}/versions/{version}',
-                attributes: [
-                    'anthropic.skill.id' => $skillID,
-                    'anthropic.skill.version.id' => $version,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.versions.retrieve',
+                    route: '/v1/skills/{skill_id}/versions/{version}',
+                    attributes: [
+                        'anthropic.skill.id' => $skillID,
+                        'anthropic.skill.version.id' => $version,
+                    ],
+                ),
+            ),
             convert: SkillVersion::class,
         );
     }
@@ -188,14 +192,16 @@ final class VersionsRawService implements VersionsRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.versions.list',
-                route: '/v1/skills/{skill_id}/versions',
-                query: ['limit', 'page'],
-                attributes: ['anthropic.skill.id' => $skillID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.versions.list',
+                    route: '/v1/skills/{skill_id}/versions',
+                    query: ['limit', 'page'],
+                    attributes: ['anthropic.skill.id' => $skillID],
+                ),
+            ),
             convert: SkillVersion::class,
             page: PageCursor::class,
         );
@@ -236,16 +242,18 @@ final class VersionsRawService implements VersionsRawContract
             path: ['v1/skills/%1$s/versions/%2$s', $skillID, $version],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.versions.delete',
-                route: '/v1/skills/{skill_id}/versions/{version}',
-                attributes: [
-                    'anthropic.skill.id' => $skillID,
-                    'anthropic.skill.version.id' => $version,
-                ],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.versions.delete',
+                    route: '/v1/skills/{skill_id}/versions/{version}',
+                    attributes: [
+                        'anthropic.skill.id' => $skillID,
+                        'anthropic.skill.version.id' => $version,
+                    ],
+                ),
+            ),
             convert: DeletedSkillVersion::class,
         );
     }

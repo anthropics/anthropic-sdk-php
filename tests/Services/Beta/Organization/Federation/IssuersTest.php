@@ -32,11 +32,18 @@ final class IssuersTest extends TestCase
     #[Test]
     public function testCreate(): void
     {
-        $result = $this->client->beta->organization->federation->issuers->create(
-            issuerURL: 'https://token.actions.githubusercontent.com',
-            name: 'github-actions',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->federation
+            ->issuers
+            ->create(
+                issuerURL: 'https://token.actions.githubusercontent.com',
+                name: 'github-actions',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaFederationIssuer::class, $result);
@@ -45,19 +52,26 @@ final class IssuersTest extends TestCase
     #[Test]
     public function testCreateWithOptionalParams(): void
     {
-        $result = $this->client->beta->organization->federation->issuers->create(
-            issuerURL: 'https://token.actions.githubusercontent.com',
-            name: 'github-actions',
-            checkJTI: true,
-            jwks: [
-                'type' => 'discovery',
-                'caCertPEM' => 'ca_cert_pem',
-                'discoveryBase' => 'discovery_base',
-            ],
-            maxJWTLifetimeSeconds: 1,
-            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->federation
+            ->issuers
+            ->create(
+                issuerURL: 'https://token.actions.githubusercontent.com',
+                name: 'github-actions',
+                checkJTI: true,
+                jwks: [
+                    'type' => 'discovery',
+                    'caCertPEM' => 'ca_cert_pem',
+                    'discoveryBase' => 'discovery_base',
+                ],
+                maxJWTLifetimeSeconds: 1,
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaFederationIssuer::class, $result);
@@ -66,10 +80,17 @@ final class IssuersTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->beta->organization->federation->issuers->retrieve(
-            'federation_issuer_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->federation
+            ->issuers
+            ->retrieve(
+                'federation_issuer_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaFederationIssuer::class, $result);
@@ -78,10 +99,17 @@ final class IssuersTest extends TestCase
     #[Test]
     public function testUpdate(): void
     {
-        $result = $this->client->beta->organization->federation->issuers->update(
-            'federation_issuer_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->federation
+            ->issuers
+            ->update(
+                'federation_issuer_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaFederationIssuer::class, $result);
@@ -106,10 +134,17 @@ final class IssuersTest extends TestCase
     #[Test]
     public function testArchive(): void
     {
-        $result = $this->client->beta->organization->federation->issuers->archive(
-            'federation_issuer_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->federation
+            ->issuers
+            ->archive(
+                'federation_issuer_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaFederationIssuer::class, $result);

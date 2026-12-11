@@ -75,7 +75,7 @@ final class BetaComputerLeftClickDragInput implements BaseModel
     public static function with(
         array $coordinate,
         array $startCoordinate,
-        ?string $text = null
+        ?string $text = null,
     ): self {
         $self = new self;
 

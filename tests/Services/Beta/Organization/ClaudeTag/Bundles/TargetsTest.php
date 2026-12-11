@@ -164,7 +164,10 @@ final class TargetsTest extends TestCase
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(BetaClaudeTagDeletedBundleTarget::class, $result);
+        $this->assertInstanceOf(
+            BetaClaudeTagDeletedBundleTarget::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -186,6 +189,9 @@ final class TargetsTest extends TestCase
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(BetaClaudeTagDeletedBundleTarget::class, $result);
+        $this->assertInstanceOf(
+            BetaClaudeTagDeletedBundleTarget::class,
+            $result,
+        );
     }
 }

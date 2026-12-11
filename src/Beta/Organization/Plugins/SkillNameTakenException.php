@@ -10,7 +10,7 @@ use Anthropic\Core\Exceptions\ConflictException;
 use Anthropic\Core\Util;
 
 /**
- * One of the Plugin's skills has the name of an organization skill. `skill_name` is that name.
+ * One of the Plugin's skills has the name of an organization skill that this API does not list. `skill_name` is that name.
  */
 final class SkillNameTakenException extends ConflictException
 {
@@ -40,7 +40,9 @@ final class SkillNameTakenException extends ConflictException
         );
 
         if (!$details instanceof SkillNameTakenErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

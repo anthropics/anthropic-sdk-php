@@ -51,7 +51,9 @@ final class BetaManagedAgentsWebFetchURLSourceUserInput implements ConverterSour
         return match ($type) {
             Type::ALL, 'all' => BetaManagedAgentsWebFetchURLSourceAll::with(),
             Type::NONE, 'none' => BetaManagedAgentsWebFetchURLSourceNone::with(),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

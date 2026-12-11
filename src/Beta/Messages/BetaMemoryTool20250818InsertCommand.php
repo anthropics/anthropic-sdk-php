@@ -51,7 +51,9 @@ final class BetaMemoryTool20250818InsertCommand implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaMemoryTool20250818InsertCommand::with(
-     *   insertLine: ..., insertText: ..., path: ...
+     *   insertLine: ...,
+     *   insertText: ...,
+     *   path: ...,
      * )
      * ```
      *
@@ -77,7 +79,7 @@ final class BetaMemoryTool20250818InsertCommand implements BaseModel
     public static function with(
         int $insertLine,
         string $insertText,
-        string $path
+        string $path,
     ): self {
         $self = new self;
 

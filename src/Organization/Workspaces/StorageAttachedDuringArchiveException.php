@@ -10,7 +10,7 @@ use Anthropic\Core\Exceptions\ConflictException;
 use Anthropic\Core\Util;
 
 /**
- * The Workspace was archived, but External Storage was attached to it during the archive and is still attached. To detach it, archive the Workspace again as a caller with the `org:external-storage:use` permission.
+ * The Workspace was archived, but External Storage was attached to it during the archive and is still attached. To detach it, archive the Workspace again as a caller with the `data-controls:external-storage:attach` permission.
  */
 final class StorageAttachedDuringArchiveException extends ConflictException
 {
@@ -40,7 +40,9 @@ final class StorageAttachedDuringArchiveException extends ConflictException
         );
 
         if (!$details instanceof StorageAttachedDuringArchiveErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

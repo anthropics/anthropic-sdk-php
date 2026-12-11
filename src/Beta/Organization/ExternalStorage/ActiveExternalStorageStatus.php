@@ -63,7 +63,7 @@ final class ActiveExternalStorageStatus implements BaseModel
      */
     public static function with(
         bool $healthy,
-        \DateTimeInterface $lastCheckedAt
+        \DateTimeInterface $lastCheckedAt,
     ): self {
         $self = new self;
 

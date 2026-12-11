@@ -52,7 +52,7 @@ final class BetaClearToolUses20250919Edit implements BaseModel
     #[Optional(
         'clear_tool_inputs',
         union: ClearToolInputs::class,
-        nullable: true
+        nullable: true,
     )]
     public bool|array|null $clearToolInputs;
 

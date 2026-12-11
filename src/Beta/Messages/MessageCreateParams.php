@@ -271,11 +271,9 @@ final class MessageCreateParams implements BaseModel
     public ?BetaOutputConfig $outputConfig;
 
     /**
-     * @deprecated
+     * @deprecated Use `output_config.format` instead. This parameter will be removed in a future release.
      *
-     * Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-     *
-     * A schema to specify Claude's output format in responses. This parameter will be removed in a future release.
+     * A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
      */
     #[Optional('output_format', nullable: true)]
     public ?BetaJSONOutputFormat $outputFormat;
@@ -833,9 +831,7 @@ final class MessageCreateParams implements BaseModel
     }
 
     /**
-     * Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-     *
-     * A schema to specify Claude's output format in responses. This parameter will be removed in a future release.
+     * A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
      *
      * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat
      */

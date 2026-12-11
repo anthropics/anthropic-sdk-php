@@ -50,7 +50,7 @@ final class RBACGroupsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaClaudeCodeRBACGroupManagedSettings::class,
-            $result
+            $result,
         );
     }
 
@@ -74,7 +74,7 @@ final class RBACGroupsTest extends TestCase
             // @phpstan-ignore-next-line method.alreadyNarrowedType
             $this->assertInstanceOf(
                 BetaClaudeCodeRBACGroupManagedSettingsSummary::class,
-                $item
+                $item,
             );
         }
     }
@@ -98,7 +98,7 @@ final class RBACGroupsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaDeletedClaudeCodeRBACGroupManagedSettings::class,
-            $result
+            $result,
         );
     }
 
@@ -122,7 +122,7 @@ final class RBACGroupsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaClaudeCodeRBACGroupManagedSettings::class,
-            $result
+            $result,
         );
     }
 
@@ -147,7 +147,7 @@ final class RBACGroupsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaClaudeCodeRBACGroupManagedSettings::class,
-            $result
+            $result,
         );
     }
 }

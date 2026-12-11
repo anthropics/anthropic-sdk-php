@@ -73,7 +73,9 @@ final class ManagedAgentsAgentMCPToolResultEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsAgentMCPToolResultEvent::with(
-     *   id: ..., mcpToolUseID: ..., processedAt: ...
+     *   id: ...,
+     *   mcpToolUseID: ...,
+     *   processedAt: ...,
      * )
      * ```
      *

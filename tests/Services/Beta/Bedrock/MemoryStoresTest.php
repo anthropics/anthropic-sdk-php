@@ -43,7 +43,10 @@ final class MemoryStoresTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsBedrockMemoryStore::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsBedrockMemoryStore::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -61,7 +64,10 @@ final class MemoryStoresTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsBedrockMemoryStore::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsBedrockMemoryStore::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -75,7 +81,10 @@ final class MemoryStoresTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsBedrockMemoryStore::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsBedrockMemoryStore::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -89,7 +98,10 @@ final class MemoryStoresTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsBedrockMemoryStore::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsBedrockMemoryStore::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -108,7 +120,7 @@ final class MemoryStoresTest extends TestCase
             // @phpstan-ignore-next-line method.alreadyNarrowedType
             $this->assertInstanceOf(
                 ManagedAgentsBedrockMemoryStoreListItem::class,
-                $item
+                $item,
             );
         }
     }
@@ -126,7 +138,7 @@ final class MemoryStoresTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsDeletedMemoryStore::class,
-            $result
+            $result,
         );
     }
 
@@ -141,6 +153,9 @@ final class MemoryStoresTest extends TestCase
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsBedrockMemoryStore::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsBedrockMemoryStore::class,
+            $result,
+        );
     }
 }

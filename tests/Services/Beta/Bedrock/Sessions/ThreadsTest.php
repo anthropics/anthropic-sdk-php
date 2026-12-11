@@ -33,37 +33,49 @@ final class ThreadsTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = (new BedrockService($this->client))->sessions->threads->retrieve(
-            'sthr_011CZkZVWa6oJjw1rgXZpnBt',
-            sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
-            requestOptions: [
-                'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
-            ],
-        );
+        $result = (new BedrockService($this->client))
+            ->sessions
+            ->threads
+            ->retrieve(
+                'sthr_011CZkZVWa6oJjw1rgXZpnBt',
+                sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
+                requestOptions: [
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
+                ],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsBedrockSessionThread::class,
-            $result
+            $result,
         );
     }
 
     #[Test]
     public function testRetrieveWithOptionalParams(): void
     {
-        $result = (new BedrockService($this->client))->sessions->threads->retrieve(
-            'sthr_011CZkZVWa6oJjw1rgXZpnBt',
-            sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
-            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
-            requestOptions: [
-                'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
-            ],
-        );
+        $result = (new BedrockService($this->client))
+            ->sessions
+            ->threads
+            ->retrieve(
+                'sthr_011CZkZVWa6oJjw1rgXZpnBt',
+                sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: [
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
+                ],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsBedrockSessionThread::class,
-            $result
+            $result,
         );
     }
 
@@ -84,7 +96,7 @@ final class ThreadsTest extends TestCase
             // @phpstan-ignore-next-line method.alreadyNarrowedType
             $this->assertInstanceOf(
                 BetaManagedAgentsBedrockSessionThread::class,
-                $item
+                $item,
             );
         }
     }
@@ -92,37 +104,49 @@ final class ThreadsTest extends TestCase
     #[Test]
     public function testArchive(): void
     {
-        $result = (new BedrockService($this->client))->sessions->threads->archive(
-            'sthr_011CZkZVWa6oJjw1rgXZpnBt',
-            sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
-            requestOptions: [
-                'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
-            ],
-        );
+        $result = (new BedrockService($this->client))
+            ->sessions
+            ->threads
+            ->archive(
+                'sthr_011CZkZVWa6oJjw1rgXZpnBt',
+                sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
+                requestOptions: [
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
+                ],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsBedrockSessionThread::class,
-            $result
+            $result,
         );
     }
 
     #[Test]
     public function testArchiveWithOptionalParams(): void
     {
-        $result = (new BedrockService($this->client))->sessions->threads->archive(
-            'sthr_011CZkZVWa6oJjw1rgXZpnBt',
-            sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
-            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
-            requestOptions: [
-                'extraQueryParams' => ['beta' => 'true', 'bedrock' => 'true'],
-            ],
-        );
+        $result = (new BedrockService($this->client))
+            ->sessions
+            ->threads
+            ->archive(
+                'sthr_011CZkZVWa6oJjw1rgXZpnBt',
+                sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: [
+                    'extraQueryParams' => [
+                        'beta' => 'true', 'bedrock' => 'true',
+                    ],
+                ],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsBedrockSessionThread::class,
-            $result
+            $result,
         );
     }
 }

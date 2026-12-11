@@ -44,7 +44,7 @@ final class ManagedAgentsBedrockSessionListItemUsage implements BaseModel
      */
     public static function with(
         ?int $inputTokens = null,
-        ?int $outputTokens = null
+        ?int $outputTokens = null,
     ): self {
         $self = new self;
 

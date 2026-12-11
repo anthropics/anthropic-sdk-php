@@ -3,12 +3,16 @@
 namespace Anthropic\Core\Exceptions;
 
 use Anthropic\Beta\BetaCMEKNotApprovedException;
+use Anthropic\Beta\BetaCMEKNotRuledOutException;
+use Anthropic\Beta\BetaCMEKOperationUnsupportedException;
 use Anthropic\Beta\BetaExternalKeyNotFoundException;
 use Anthropic\Beta\BetaExternalKeyProviderMismatchException;
 use Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationException;
 use Anthropic\Beta\BetaGCPProjectNotVerifiedException;
+use Anthropic\Beta\BetaIPNotInAllowedRangeException;
 use Anthropic\Beta\BetaOrganizationNotEnrolledInBetaException;
 use Anthropic\Beta\BetaRegionNotSupportedException;
+use Anthropic\Beta\BetaRemoteSessionsNotEnabledException;
 use Anthropic\Beta\BetaRequestBodyTimeoutException;
 use Anthropic\Beta\BetaStorageInUseException;
 use Anthropic\Beta\BetaStorageNotApprovedException;
@@ -20,9 +24,18 @@ use Anthropic\Beta\Environments\BetaEnvironmentUpdateDisabledException;
 use Anthropic\Beta\Environments\BetaInvalidConfigTypeChangeException;
 use Anthropic\Beta\Environments\BetaInvalidMetadataException;
 use Anthropic\Beta\Environments\Work\HeartbeatPreconditionFailedException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyArchivedException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyNotListException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagValueArchivedException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagValueNotOnListException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTooManyListedTagValuesException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTooManyUnlistedTagValuesException;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaUnknownTagKeyException;
 use Anthropic\Beta\Organization\BetaApprovalRequiredException;
 use Anthropic\Beta\Organization\BetaAuthorizationCheckUnavailableException;
 use Anthropic\Beta\Organization\BetaHumanReviewNotAvailableException;
+use Anthropic\Beta\Organization\BetaInvalidTagValueException;
+use Anthropic\Beta\Organization\BetaLegalAttestationRequiredException;
 use Anthropic\Beta\Organization\BetaOrganizationNotEligibleException;
 use Anthropic\Beta\Organization\BetaReportPageTooLargeException;
 use Anthropic\Beta\Organization\BetaTooManyReportGroupsException;
@@ -37,9 +50,24 @@ use Anthropic\Beta\Organization\ClaudeTag\BundleOnCallException;
 use Anthropic\Beta\Organization\ClaudeTag\ClaudeTagWritesNotEnabledException;
 use Anthropic\Beta\Organization\ClaudeTag\ComplianceConfigurationRestrictedException;
 use Anthropic\Beta\Organization\ClaudeTag\OrganizationLevelScopedAPIKeyRequiredException;
+use Anthropic\Beta\Organization\ClaudeTag\PluginLimitExceededException;
+use Anthropic\Beta\Organization\ClaudeTag\PluginNotAvailableException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryLimitExceededException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryNotAvailableException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryReadOnlyException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryRenamedException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpEnvironmentNotFoundException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsConflictException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsRefusedException;
+use Anthropic\Beta\Organization\ConnectorRequestBlocks\BlockNotRecordedException;
+use Anthropic\Beta\Organization\ConnectorRequestBlocks\BlockNotRemovedException;
+use Anthropic\Beta\Organization\ConnectorRequests\ConnectorRequestApprovedException;
+use Anthropic\Beta\Organization\ConnectorRequests\ConnectorRequestDeniedException;
+use Anthropic\Beta\Organization\ConnectorRequests\TooManyConnectorRequestsException;
+use Anthropic\Beta\Organization\Connectors\ConnectorPreviouslyRemovedException;
+use Anthropic\Beta\Organization\Connectors\ConnectorRequiresSetupException;
+use Anthropic\Beta\Organization\Connectors\ConnectorUnavailableException;
+use Anthropic\Beta\Organization\Connectors\TooManyConnectorsException;
 use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageInUseException;
 use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageInWorkspacePolicyException;
 use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageNotAvailableException;
@@ -48,11 +76,21 @@ use Anthropic\Beta\Organization\ExternalStorage\InvalidStorageARNException;
 use Anthropic\Beta\Organization\ExternalStorage\ProviderNotAllowedException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageAlreadyRegisteredException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageAttachLimitReachedException;
+use Anthropic\Beta\Organization\ExternalStorage\StorageCapacityReachedException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageChangedConcurrentlyException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageNotAttachableException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageProfileStillRequiredException;
 use Anthropic\Beta\Organization\ExternalStorage\StorageVerificationFailedException;
 use Anthropic\Beta\Organization\ExternalStorage\UnsupportedRegionException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistBusyException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistCannotRemoveLastRangeException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistChangesDisabledException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistDuplicateRangeException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistRangeTooBroadException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyChangesException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyRangesException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistVersionMismatchException;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistWouldLockOutException;
 use Anthropic\Beta\Organization\Plugins\PluginNameTakenException;
 use Anthropic\Beta\Organization\Plugins\RegistrationPendingException;
 use Anthropic\Beta\Organization\Plugins\ScanFailedException;
@@ -69,6 +107,8 @@ use Anthropic\Beta\Organization\Users\CannotSignOutSelfException;
 use Anthropic\Beta\Organization\Workspaces\HumanReviewOnWithExternalStorageException;
 use Anthropic\Beta\Organization\Workspaces\TranscriptsStorageRequiredException;
 use Anthropic\Beta\Organization\Workspaces\WorkspaceChangedConcurrentlyException;
+use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListFileRetiredException;
+use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListNotFoundException;
 use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\ClaudeCodeVersionTooOldException;
 use Anthropic\CMEKContextUnavailableException;
@@ -84,6 +124,8 @@ use Anthropic\ErrorType;
 use Anthropic\Files\FileExpiredException;
 use Anthropic\Files\FileNotDownloadableException;
 use Anthropic\Files\StorageQuotaExceededException;
+use Anthropic\InferenceGeoRequiredException;
+use Anthropic\LinkedBillingRequiredException;
 use Anthropic\LinkedOrganizationBillingUnavailableException;
 use Anthropic\LinkedOrganizationSpendLimitReachedException;
 use Anthropic\Messages\AvailableToolsLimitExceededException;
@@ -96,7 +138,10 @@ use Anthropic\Messages\CompactionSignatureInvalidException;
 use Anthropic\Messages\CompactionToolChangesMismatchException;
 use Anthropic\Messages\CompactionTooManyToolReferencesException;
 use Anthropic\Messages\CompactionUnavailableException;
+use Anthropic\Messages\DocumentTextLimitExceededException;
 use Anthropic\Messages\ImageDimensionsTooLargeException;
+use Anthropic\Messages\MediaDownloadFailedException;
+use Anthropic\Messages\MediaProcessingFailedException;
 use Anthropic\Messages\ThreadAlreadyContinuedException;
 use Anthropic\Messages\ThreadContinueInFlightException;
 use Anthropic\Messages\ThreadFingerprintMismatchException;
@@ -108,6 +153,7 @@ use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
 use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededException;
 use Anthropic\Organization\ChangeOutcomeUnknownException;
+use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseException;
 use Anthropic\Organization\ConcurrentMembershipChangeException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyChangedException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyInWorkspacePolicyException;
@@ -122,6 +168,7 @@ use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
 use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\Organization\RBACRoleNotFoundException;
 use Anthropic\Organization\Users\CannotRemoveLastMemberException;
+use Anthropic\Organization\Workspaces\BAAConfirmationRequiredException;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
 use Anthropic\Organization\Workspaces\StorageAttachedDuringArchiveException;
 use Anthropic\Organization\Workspaces\StorageProfileMismatchException;
@@ -137,6 +184,7 @@ use Anthropic\RampLimitExceededException;
 use Anthropic\RequestBodyEncodingInvalidException;
 use Anthropic\RequestBodyEncodingUnsupportedException;
 use Anthropic\RequestBodyTooLargeAfterDecodingException;
+use Anthropic\RequestJSONValuesLimitExceededException;
 use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\Skills\SkillReadBlockedUndecryptableException;
 use Anthropic\StorageNotReadyException;
@@ -177,6 +225,7 @@ class APIStatusException extends APIException
         '400 already_member' => AlreadyMemberException::class,
         '400 approval_required' => BetaApprovalRequiredException::class,
         '400 available_tools_limit_exceeded' => AvailableToolsLimitExceededException::class,
+        '400 baa_confirmation_required' => BAAConfirmationRequiredException::class,
         '400 bundle_attachment_not_supported' => BundleAttachmentNotSupportedException::class,
         '400 bundle_on_call' => BundleOnCallException::class,
         '400 cannot_invite_emails_with_unverified_domains' => CannotInviteEmailsWithUnverifiedDomainsException::class,
@@ -189,6 +238,8 @@ class APIStatusException extends APIException
         '400 cmek_key_disabled' => CMEKKeyDisabledException::class,
         '400 cmek_key_network_blocked' => CMEKKeyNetworkBlockedException::class,
         '400 cmek_not_approved' => BetaCMEKNotApprovedException::class,
+        '400 cmek_not_ruled_out' => BetaCMEKNotRuledOutException::class,
+        '400 cmek_operation_unsupported' => BetaCMEKOperationUnsupportedException::class,
         '400 compaction_block_ambiguous' => CompactionBlockAmbiguousException::class,
         '400 compaction_block_misplaced' => CompactionBlockMisplacedException::class,
         '400 compaction_content_mismatch' => CompactionContentMismatchException::class,
@@ -197,6 +248,13 @@ class APIStatusException extends APIException
         '400 compaction_signature_invalid' => CompactionSignatureInvalidException::class,
         '400 compaction_too_many_tool_references' => CompactionTooManyToolReferencesException::class,
         '400 compaction_tool_changes_mismatch' => CompactionToolChangesMismatchException::class,
+        '400 compliance_api_in_use' => ComplianceAPIInUseException::class,
+        '400 connector_previously_removed' => ConnectorPreviouslyRemovedException::class,
+        '400 connector_request_approved' => ConnectorRequestApprovedException::class,
+        '400 connector_request_denied' => ConnectorRequestDeniedException::class,
+        '400 connector_requires_setup' => ConnectorRequiresSetupException::class,
+        '400 connector_unavailable' => ConnectorUnavailableException::class,
+        '400 document_text_limit_exceeded' => DocumentTextLimitExceededException::class,
         '400 email_domain_not_allowed' => EmailDomainNotAllowedException::class,
         '400 environment_archived' => BetaEnvironmentArchivedException::class,
         '400 external_key_in_workspace_policy' => ExternalKeyInWorkspacePolicyException::class,
@@ -213,11 +271,22 @@ class APIStatusException extends APIException
         '400 human_review_not_available' => BetaHumanReviewNotAvailableException::class,
         '400 human_review_on_with_external_storage' => HumanReviewOnWithExternalStorageException::class,
         '400 image_dimensions_too_large' => ImageDimensionsTooLargeException::class,
+        '400 inference_geo_required' => InferenceGeoRequiredException::class,
         '400 invalid_config_type_change' => BetaInvalidConfigTypeChangeException::class,
         '400 invalid_metadata' => BetaInvalidMetadataException::class,
         '400 invalid_storage_arn' => InvalidStorageARNException::class,
+        '400 invalid_tag_value' => BetaInvalidTagValueException::class,
         '400 invite_already_exists' => InviteAlreadyExistsException::class,
+        '400 ip_allowlist_cannot_remove_last_range' => IPAllowlistCannotRemoveLastRangeException::class,
+        '400 ip_allowlist_duplicate_range' => IPAllowlistDuplicateRangeException::class,
+        '400 ip_allowlist_range_too_broad' => IPAllowlistRangeTooBroadException::class,
+        '400 ip_allowlist_too_many_changes' => IPAllowlistTooManyChangesException::class,
+        '400 ip_allowlist_too_many_ranges' => IPAllowlistTooManyRangesException::class,
+        '400 ip_allowlist_would_lock_out' => IPAllowlistWouldLockOutException::class,
         '400 key_profile_mismatch' => KeyProfileMismatchException::class,
+        '400 legal_attestation_required' => BetaLegalAttestationRequiredException::class,
+        '400 media_download_failed' => MediaDownloadFailedException::class,
+        '400 media_processing_failed' => MediaProcessingFailedException::class,
         '400 org_api_key_limit_exceeded' => OrgAPIKeyLimitExceededException::class,
         '400 org_member_limit_exceeded' => OrgMemberLimitExceededException::class,
         '400 organization_not_eligible' => BetaOrganizationNotEligibleException::class,
@@ -226,34 +295,51 @@ class APIStatusException extends APIException
         '400 organization_type_not_supported' => OrganizationTypeNotSupportedException::class,
         '400 organization_url_fetch_disabled' => OrganizationURLFetchDisabledException::class,
         '400 parent_organization_required' => ParentOrganizationRequiredException::class,
+        '400 plugin_limit_exceeded' => PluginLimitExceededException::class,
+        '400 plugin_not_available' => PluginNotAvailableException::class,
         '400 provider_not_allowed' => ProviderNotAllowedException::class,
         '400 rbac_group_grants_owner_access' => RBACGroupGrantsOwnerAccessException::class,
         '400 rbac_group_order_limit_exceeded' => BetaRBACGroupOrderLimitExceededException::class,
         '400 rbac_group_owner_access_unconfirmed' => RBACGroupOwnerAccessUnconfirmedException::class,
         '400 region_not_supported' => BetaRegionNotSupportedException::class,
         '400 report_page_too_large' => BetaReportPageTooLargeException::class,
+        '400 repository_limit_exceeded' => RepositoryLimitExceededException::class,
+        '400 repository_not_available' => RepositoryNotAvailableException::class,
+        '400 repository_read_only' => RepositoryReadOnlyException::class,
+        '400 repository_renamed' => RepositoryRenamedException::class,
         '400 request_body_encoding_invalid' => RequestBodyEncodingInvalidException::class,
         '400 request_body_encoding_unsupported' => RequestBodyEncodingUnsupportedException::class,
         '400 request_body_timeout' => BetaRequestBodyTimeoutException::class,
+        '400 request_json_values_limit_exceeded' => RequestJSONValuesLimitExceededException::class,
         '400 scan_failed' => ScanFailedException::class,
         '400 settings_document_limit_exceeded' => BetaSettingsDocumentLimitExceededException::class,
         '400 settings_history_limit_exceeded' => BetaSettingsHistoryLimitExceededException::class,
         '400 slack_channel_set_up_settings_refused' => SlackChannelSetUpSettingsRefusedException::class,
         '400 storage_attach_limit_reached' => StorageAttachLimitReachedException::class,
+        '400 storage_capacity_reached' => StorageCapacityReachedException::class,
         '400 storage_not_approved' => BetaStorageNotApprovedException::class,
         '400 storage_not_attachable' => StorageNotAttachableException::class,
         '400 storage_profile_mismatch' => StorageProfileMismatchException::class,
         '400 storage_profile_still_required' => StorageProfileStillRequiredException::class,
         '400 storage_quota_exceeded' => StorageQuotaExceededException::class,
         '400 storage_verification_failed' => StorageVerificationFailedException::class,
+        '400 tag_key_archived' => BetaTagKeyArchivedException::class,
+        '400 tag_key_not_list' => BetaTagKeyNotListException::class,
+        '400 tag_value_archived' => BetaTagValueArchivedException::class,
+        '400 tag_value_not_on_list' => BetaTagValueNotOnListException::class,
         '400 thread_already_continued' => ThreadAlreadyContinuedException::class,
         '400 thread_continue_in_flight' => ThreadContinueInFlightException::class,
         '400 thread_fingerprint_mismatch' => ThreadFingerprintMismatchException::class,
         '400 thread_unsupported_request' => ThreadUnsupportedRequestException::class,
+        '400 too_many_connector_requests' => TooManyConnectorRequestsException::class,
+        '400 too_many_connectors' => TooManyConnectorsException::class,
+        '400 too_many_listed_tag_values' => BetaTooManyListedTagValuesException::class,
         '400 too_many_report_groups' => BetaTooManyReportGroupsException::class,
+        '400 too_many_unlisted_tag_values' => BetaTooManyUnlistedTagValuesException::class,
         '400 tool_name_conflict' => ToolNameConflictException::class,
         '400 tool_reference_unresolved' => ToolReferenceUnresolvedException::class,
         '400 transcripts_storage_required' => TranscriptsStorageRequiredException::class,
+        '400 unknown_tag_key' => BetaUnknownTagKeyException::class,
         '400 unsupported_charset' => BetaUnsupportedCharsetException::class,
         '400 unsupported_region' => UnsupportedRegionException::class,
         '400 user_profile_cleared' => UserProfileClearedException::class,
@@ -275,11 +361,17 @@ class APIStatusException extends APIException
         '403 compliance_configuration_restricted' => ComplianceConfigurationRestrictedException::class,
         '403 environment_create_disabled' => BetaEnvironmentCreateDisabledException::class,
         '403 environment_update_disabled' => BetaEnvironmentUpdateDisabledException::class,
+        '403 ip_allowlist_changes_disabled' => IPAllowlistChangesDisabledException::class,
+        '403 ip_not_in_allowed_range' => BetaIPNotInAllowedRangeException::class,
+        '403 linked_billing_required' => LinkedBillingRequiredException::class,
         '403 organization_level_scoped_api_key_required' => OrganizationLevelScopedAPIKeyRequiredException::class,
+        '403 remote_sessions_not_enabled' => BetaRemoteSessionsNotEnabledException::class,
         '403 sandbox_egress_restricted' => SandboxEgressRestrictedException::class,
         '403 spend_limits_admin_api_writes_not_enabled' => SpendLimitsAdminAPIWritesNotEnabledException::class,
         '403 user_profile_billing_not_authorized' => UserProfileBillingNotAuthorizedException::class,
         '403 user_profile_not_billable' => UserProfileNotBillableException::class,
+        '404 eligibility_list_file_retired' => EligibilityListFileRetiredException::class,
+        '404 eligibility_list_not_found' => EligibilityListNotFoundException::class,
         '404 environment_not_found' => BetaEnvironmentNotFoundException::class,
         '404 file_expired' => FileExpiredException::class,
         '404 rbac_group_managed_settings_not_found' => BetaRBACGroupManagedSettingsNotFoundException::class,
@@ -290,6 +382,8 @@ class APIStatusException extends APIException
         '409 concurrent_membership_change' => ConcurrentMembershipChangeException::class,
         '409 external_key_changed' => ExternalKeyChangedException::class,
         '409 gcp_project_controlled_by_another_organization' => BetaGCPProjectControlledByAnotherOrganizationException::class,
+        '409 ip_allowlist_busy' => IPAllowlistBusyException::class,
+        '409 ip_allowlist_version_mismatch' => IPAllowlistVersionMismatchException::class,
         '409 plugin_name_taken' => PluginNameTakenException::class,
         '409 scan_pending' => ScanPendingException::class,
         '409 skill_name_taken' => SkillNameTakenException::class,
@@ -306,6 +400,8 @@ class APIStatusException extends APIException
         '429 enforced_spend_limit_reached' => EnforcedSpendLimitReachedException::class,
         '429 ramp_limit_exceeded' => RampLimitExceededException::class,
         '503 authorization_check_unavailable' => BetaAuthorizationCheckUnavailableException::class,
+        '503 block_not_recorded' => BlockNotRecordedException::class,
+        '503 block_not_removed' => BlockNotRemovedException::class,
         '503 change_outcome_unknown' => ChangeOutcomeUnknownException::class,
         '503 cmek_context_unavailable' => CMEKContextUnavailableException::class,
         '503 cmek_key_unreachable' => CMEKKeyUnreachableException::class,
@@ -344,7 +440,7 @@ class APIStatusException extends APIException
             ),
             'request_id' => self::firstNonEmptyString(
                 $this->getRequestID(),
-                Util::dig($this->body, 'request_id')
+                Util::dig($this->body, 'request_id'),
             ),
             'path' => $request->getUri()->getPath(),
             'type' => self::firstNonEmptyString(
@@ -402,7 +498,7 @@ class APIStatusException extends APIException
             // @phpstan-ignore return.type
             return Conversion::coerce(
                 'string',
-                value: Util::dig(Util::dig($this->body, 'error'), 'message')
+                value: Util::dig(Util::dig($this->body, 'error'), 'message'),
             );
         } catch (\TypeError) {
             return null;
@@ -459,10 +555,15 @@ class APIStatusException extends APIException
 
     private static function decodeBody(ResponseInterface $response): mixed
     {
-        $body = (string) $response->getBody();
+        try {
+            $body = (string) $response->getBody();
+        } catch (\RuntimeException) {
+            // The body was cut off, but the status arrived.
+            $body = '';
+        }
 
         try {
-            return Util::decodeJson($body);
+            return json_decode($body, associative: true, flags: JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
             return '' == $body ? null : $body;
         }

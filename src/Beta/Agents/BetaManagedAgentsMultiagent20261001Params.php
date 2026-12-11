@@ -43,7 +43,7 @@ final class BetaManagedAgentsMultiagent20261001Params implements BaseModel
      */
     #[Optional(
         union: BetaManagedAgentsMultiagentAdvisorParams::class,
-        nullable: true
+        nullable: true,
     )]
     public BetaManagedAgentsMultiagentAdvisorEnabledParams|BetaManagedAgentsMultiagentAdvisorDisabledParams|null $advisor;
 
@@ -54,7 +54,7 @@ final class BetaManagedAgentsMultiagent20261001Params implements BaseModel
      */
     #[Optional(
         union: BetaManagedAgentsMultiagentSubagentsParams::class,
-        nullable: true
+        nullable: true,
     )]
     public BetaManagedAgentsMultiagentSubagentsEnabledParams|BetaManagedAgentsMultiagentSubagentsDisabledParams|null $subagents;
 
@@ -65,7 +65,7 @@ final class BetaManagedAgentsMultiagent20261001Params implements BaseModel
      */
     #[Optional(
         union: BetaManagedAgentsMultiagentWorkflowsParams::class,
-        nullable: true
+        nullable: true,
     )]
     public BetaManagedAgentsMultiagentWorkflowsEnabledParams|BetaManagedAgentsMultiagentWorkflowsDisabledParams|null $workflows;
 

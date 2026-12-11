@@ -74,18 +74,23 @@ final class UserProfilesRawService implements UserProfilesRawContract
             method: 'post',
             path: 'v1/user_profiles',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.create',
-                route: '/v1/user_profiles',
-                createdId: 'anthropic.user_profile.id',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.create',
+                    route: '/v1/user_profiles',
+                    createdId: 'anthropic.user_profile.id',
+                ),
+            ),
             convert: UserProfile::class,
         );
     }
@@ -121,13 +126,15 @@ final class UserProfilesRawService implements UserProfilesRawContract
             path: ['v1/user_profiles/%1$s', $userProfileID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.retrieve',
-                route: '/v1/user_profiles/{user_profile_id}',
-                attributes: ['anthropic.user_profile.id' => $userProfileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.retrieve',
+                    route: '/v1/user_profiles/{user_profile_id}',
+                    attributes: ['anthropic.user_profile.id' => $userProfileID],
+                ),
+            ),
             convert: UserProfile::class,
         );
     }
@@ -169,18 +176,23 @@ final class UserProfilesRawService implements UserProfilesRawContract
             method: 'post',
             path: ['v1/user_profiles/%1$s', $userProfileID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.update',
-                route: '/v1/user_profiles/{user_profile_id}',
-                attributes: ['anthropic.user_profile.id' => $userProfileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.update',
+                    route: '/v1/user_profiles/{user_profile_id}',
+                    attributes: ['anthropic.user_profile.id' => $userProfileID],
+                ),
+            ),
             convert: UserProfile::class,
         );
     }
@@ -227,17 +239,28 @@ final class UserProfilesRawService implements UserProfilesRawContract
             path: 'v1/user_profiles',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
-                ['enforcementStatus' => 'enforcement_status', 'orderBy' => 'order_by'],
+                [
+                    'enforcementStatus' => 'enforcement_status',
+                    'orderBy' => 'order_by',
+                ],
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.list',
-                route: '/v1/user_profiles',
-                query: ['enforcement_status', 'limit', 'order', 'order_by', 'page'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.list',
+                    route: '/v1/user_profiles',
+                    query: [
+                        'enforcement_status',
+                        'limit',
+                        'order',
+                        'order_by',
+                        'page',
+                    ],
+                ),
+            ),
             convert: UserProfile::class,
             page: PageCursor::class,
         );
@@ -274,13 +297,15 @@ final class UserProfilesRawService implements UserProfilesRawContract
             path: ['v1/user_profiles/%1$s', $userProfileID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.user_profiles.delete',
-                route: '/v1/user_profiles/{user_profile_id}',
-                attributes: ['anthropic.user_profile.id' => $userProfileID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.user_profiles.delete',
+                    route: '/v1/user_profiles/{user_profile_id}',
+                    attributes: ['anthropic.user_profile.id' => $userProfileID],
+                ),
+            ),
             convert: DeletedUserProfile::class,
         );
     }

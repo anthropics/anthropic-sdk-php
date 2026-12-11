@@ -57,7 +57,7 @@ final class RBACRolesService implements RBACRolesContract
      */
     public function retrieve(
         string $rbacRoleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): RBACRole {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($rbacRoleID, requestOptions: $requestOptions);

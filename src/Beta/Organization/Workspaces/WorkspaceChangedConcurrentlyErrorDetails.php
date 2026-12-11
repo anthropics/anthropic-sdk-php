@@ -25,7 +25,7 @@ final class WorkspaceChangedConcurrentlyErrorDetails implements BaseModel
     /** @var 'workspace_changed_concurrently' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('workspace_changed_concurrently')
+        type: new ConstantOf('workspace_changed_concurrently'),
     )]
     public string $errorCode = 'workspace_changed_concurrently';
 

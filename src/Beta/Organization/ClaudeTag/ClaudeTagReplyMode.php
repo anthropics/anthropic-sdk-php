@@ -54,12 +54,12 @@ final class ClaudeTagReplyMode implements ConverterSource
     ): ClaudeTagReplyModeAutomatic|ClaudeTagReplyModeMentionOnly|ClaudeTagReplyModeAlwaysAwake|ClaudeTagReplyModeThread {
         return match ($type) {
             Type::AUTOMATIC, 'automatic' => ClaudeTagReplyModeAutomatic::with(),
-            Type::MENTION_ONLY, 'mention_only' => ClaudeTagReplyModeMentionOnly::with(
-            ),
-            Type::ALWAYS_AWAKE, 'always_awake' => ClaudeTagReplyModeAlwaysAwake::with(
-            ),
+            Type::MENTION_ONLY, 'mention_only' => ClaudeTagReplyModeMentionOnly::with(),
+            Type::ALWAYS_AWAKE, 'always_awake' => ClaudeTagReplyModeAlwaysAwake::with(),
             Type::THREAD, 'thread' => ClaudeTagReplyModeThread::with(),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

@@ -24,7 +24,7 @@ final class WorkspaceAPIKeyLimitExceededErrorDetails implements BaseModel
     /** @var 'workspace_api_key_limit_exceeded' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('workspace_api_key_limit_exceeded')
+        type: new ConstantOf('workspace_api_key_limit_exceeded'),
     )]
     public string $errorCode = 'workspace_api_key_limit_exceeded';
 

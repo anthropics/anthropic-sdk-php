@@ -10,6 +10,7 @@ use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 use Anthropic\Messages\ToolResultBlockParam\Content;
+use Anthropic\Messages\ToolResultBlockParam\Status;
 
 /**
  * @phpstan-import-type CacheControlEphemeralShape from \Anthropic\Messages\CacheControlEphemeral
@@ -22,6 +23,7 @@ use Anthropic\Messages\ToolResultBlockParam\Content;
  *   cacheControl?: null|CacheControlEphemeral|CacheControlEphemeralShape,
  *   content?: ContentShape|null,
  *   isError?: bool|null,
+ *   status?: null|Status|value-of<Status>,
  *   toolsetName?: string|null,
  * }
  */
@@ -49,6 +51,14 @@ final class ToolResultBlockParam implements BaseModel
 
     #[Optional('is_error')]
     public ?bool $isError;
+
+    /**
+     * The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+     *
+     * @var value-of<Status>|null $status
+     */
+    #[Optional(enum: Status::class)]
+    public ?string $status;
 
     /**
      * For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -82,12 +92,14 @@ final class ToolResultBlockParam implements BaseModel
      *
      * @param CacheControlEphemeral|CacheControlEphemeralShape|null $cacheControl
      * @param ContentShape|null $content
+     * @param Status|value-of<Status>|null $status
      */
     public static function with(
         string $toolUseID,
         CacheControlEphemeral|array|null $cacheControl = null,
         string|array|null $content = null,
         ?bool $isError = null,
+        Status|string|null $status = null,
         ?string $toolsetName = null,
     ): self {
         $self = new self;
@@ -97,6 +109,7 @@ final class ToolResultBlockParam implements BaseModel
         null !== $cacheControl && $self['cacheControl'] = $cacheControl;
         null !== $content && $self['content'] = $content;
         null !== $isError && $self['isError'] = $isError;
+        null !== $status && $self['status'] = $status;
         null !== $toolsetName && $self['toolsetName'] = $toolsetName;
 
         return $self;
@@ -150,6 +163,19 @@ final class ToolResultBlockParam implements BaseModel
     {
         $self = clone $this;
         $self['isError'] = $isError;
+
+        return $self;
+    }
+
+    /**
+     * The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+     *
+     * @param Status|value-of<Status> $status
+     */
+    public function withStatus(Status|string $status): self
+    {
+        $self = clone $this;
+        $self['status'] = $status;
 
         return $self;
     }

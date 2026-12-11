@@ -40,7 +40,9 @@ final class LinkedOrganizationSpendLimitReachedException extends PaymentRequired
         );
 
         if (!$details instanceof LinkedOrganizationSpendLimitReachedErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

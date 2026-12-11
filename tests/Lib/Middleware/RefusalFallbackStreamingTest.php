@@ -5,6 +5,7 @@ namespace Tests\Lib\Middleware;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Lib\Middleware\BetaFallbackState;
 use Anthropic\Lib\Middleware\RefusalFallbackMiddleware;
@@ -105,6 +106,17 @@ class RefusalFallbackStreamingTest extends TestCase
         $this->assertCount(1, $deltas);
         // B's message_start carries no `input_transformations`, so nothing is forwarded.
         $this->assertArrayNotHasKey('input_transformations', $deltas[0]);
+    }
+
+    public function testDroppedStreamRaisesConnectionException(): void
+    {
+        $whole = self::streamB();
+        $this->serve(self::sseResponse(substr($whole, 0, -20))->withHeader('Content-Length', (string) strlen($whole)));
+        $client = $this->makeClient(new RefusalFallbackMiddleware(self::FALLBACKS));
+
+        $this->expectException(APIConnectionException::class);
+
+        self::collect($this->createStream($client));
     }
 
     public function testUsageIterationsIsTheTwoEntryServerShape(): void
@@ -257,6 +269,25 @@ class RefusalFallbackStreamingTest extends TestCase
         $this->assertSame('assistant', $appended['role']);
         $this->assertSame(['thinking', 'text'], self::types($appended['content']));
         $this->assertArrayHasKey('signature', self::arr(self::items($appended['content'])[0]));
+    }
+
+    public function testAFailedCompactionIsSentBackWithNullContent(): void
+    {
+        $this->serve(
+            self::sseResponse(implode('', [
+                self::messageStart(),
+                self::ev(['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'compaction', 'content' => null]]),
+                self::ev(['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'compaction_delta', 'content' => null]]),
+                self::ev(['type' => 'content_block_stop', 'index' => 0]),
+                self::refusalDelta(),
+                self::ev(['type' => 'message_stop']),
+            ])),
+            self::sseResponse(self::servingStream()),
+        );
+
+        self::collect($this->createStream($this->makeClient(new RefusalFallbackMiddleware(self::FALLBACKS))));
+
+        $this->assertSame([['type' => 'compaction', 'content' => null]], self::at($this->requestBodies(), 1, 'messages', 1, 'content'));
     }
 
     public function testAppendsTheFallbackCreditBetaToBothTheOriginalAndHopRequests(): void

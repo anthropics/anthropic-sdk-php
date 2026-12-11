@@ -2247,8 +2247,8 @@ final class BetaToolRunnerTest extends TestCase
     public function testRequestOptionsKeepTheirExtraHeadersNextToTheHelperHeader(): void
     {
         $forms = [
-            ['extraHeaders' => ['x-custom-header' => 'from-array'], 'timeout' => 30],
-            RequestOptions::with(extraHeaders: ['x-custom-header' => 'from-object'], timeout: 30),
+            ['extraHeaders' => ['x-custom-header' => 'from-array'], 'maxRetries' => 1],
+            RequestOptions::with(extraHeaders: ['x-custom-header' => 'from-object'], maxRetries: 1),
         ];
         foreach ($forms as $i => $requestOptions) {
             $this->transporter->addResponse($this->textResponse('Done.'));

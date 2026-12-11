@@ -45,7 +45,7 @@ final class TunnelsTest extends TestCase
     {
         $result = $this->client->beta->tunnels->retrieve(
             'tunnel_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -73,7 +73,7 @@ final class TunnelsTest extends TestCase
     {
         $result = $this->client->beta->tunnels->archive(
             'tunnel_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -85,7 +85,7 @@ final class TunnelsTest extends TestCase
     {
         $result = $this->client->beta->tunnels->revealToken(
             'tunnel_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -97,7 +97,7 @@ final class TunnelsTest extends TestCase
     {
         $result = $this->client->beta->tunnels->rotateToken(
             'tunnel_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

@@ -68,7 +68,7 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
             path: 'v1/organizations/claude_code/managed_settings/rbac_group_default',
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -77,10 +77,12 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_group_default.retrieve',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_group_default',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_group_default.retrieve',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_group_default',
+                ),
+            ),
             convert: BetaClaudeCodeRBACGroupDefaultManagedSettings::class,
         );
     }
@@ -127,12 +129,15 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
             method: 'post',
             path: 'v1/organizations/claude_code/managed_settings/rbac_group_default',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 [
@@ -141,10 +146,12 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.claude_code.managed_settings.rbac_group_default.update',
-                route: '/v1/organizations/claude_code/managed_settings/rbac_group_default',
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.claude_code.managed_settings.rbac_group_default.update',
+                    route: '/v1/organizations/claude_code/managed_settings/rbac_group_default',
+                ),
+            ),
             convert: BetaClaudeCodeRBACGroupDefaultManagedSettings::class,
         );
     }

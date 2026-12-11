@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Beta\UserProfiles\ActionURLs;
 
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -39,6 +40,7 @@ final class UserProfileActionURL implements BaseModel
      * The URL to give to the person who takes the action. Anyone who holds it can open it until `expires_at`.
      */
     #[Required]
+    #[Sensitive]
     public string $url;
 
     /**
@@ -67,7 +69,7 @@ final class UserProfileActionURL implements BaseModel
      */
     public static function with(
         \DateTimeInterface $expiresAt,
-        string $url
+        string $url,
     ): self {
         $self = new self;
 

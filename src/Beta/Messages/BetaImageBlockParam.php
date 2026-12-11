@@ -96,7 +96,7 @@ final class BetaImageBlockParam implements BaseModel
      * @param SourceShape $source
      */
     public function withSource(
-        BetaBase64ImageSource|array|BetaURLImageSource|BetaFileImageSource $source
+        BetaBase64ImageSource|array|BetaURLImageSource|BetaFileImageSource $source,
     ): self {
         $self = clone $this;
         $self['source'] = $source;

@@ -55,7 +55,10 @@ final class ThinkingTypes implements BaseModel
      * To enforce required parameters use
      * ```
      * ThinkingTypes::with(
-     *   adaptive: ..., betweenTools: ..., disabled: ..., enabled: ...
+     *   adaptive: ...,
+     *   betweenTools: ...,
+     *   disabled: ...,
+     *   enabled: ...,
      * )
      * ```
      *

@@ -61,7 +61,7 @@ final class BetaWorkspaceRateLimitUpdateValue implements BaseModel
      */
     public static function with(
         BetaWorkspaceRateLimitType|string $type,
-        ?int $value
+        ?int $value,
     ): self {
         $self = new self;
 

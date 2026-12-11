@@ -56,7 +56,7 @@ interface ExternalKeysContract
      */
     public function retrieve(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): ExternalKey;
 
     /**
@@ -109,7 +109,7 @@ interface ExternalKeysContract
      */
     public function delete(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): ExternalKeyDeleteResponse;
 
     /**
@@ -123,6 +123,6 @@ interface ExternalKeysContract
      */
     public function validate(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): ExternalKeyValidateResponse;
 }

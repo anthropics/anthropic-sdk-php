@@ -41,7 +41,8 @@ final class BetaManagedAgentsMCPToolsetDefaultConfig implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsMCPToolsetDefaultConfig::with(
-     *   enabled: ..., permissionPolicy: ...
+     *   enabled: ...,
+     *   permissionPolicy: ...,
      * )
      * ```
      *

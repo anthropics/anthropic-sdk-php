@@ -51,7 +51,7 @@ final class TelemetryDestinationWorkspacesParams implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?array $workspaceIDs = null
+        ?array $workspaceIDs = null,
     ): TelemetryDestinationWorkspacesAllParams|TelemetryDestinationWorkspacesIncludeParams|TelemetryDestinationWorkspacesExcludeParams {
         return match ($type) {
             Type::ALL, 'all' => TelemetryDestinationWorkspacesAllParams::with(),
@@ -61,7 +61,9 @@ final class TelemetryDestinationWorkspacesParams implements ConverterSource
             Type::EXCLUDE, 'exclude' => TelemetryDestinationWorkspacesExcludeParams::with(
                 workspaceIDs: $workspaceIDs
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

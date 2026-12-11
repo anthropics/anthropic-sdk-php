@@ -15,7 +15,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * The API stops sending spans to the destination. The spans of the workspaces it covered still go to the other destinations that cover them. A deleted destination can't be read, listed, or restored.
  *
- * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health) to learn more about managing a destination.
+ * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health) to learn more about managing a destination.
  *
  * @see Anthropic\Services\Beta\Organization\TelemetryDestinationsService::delete()
  *

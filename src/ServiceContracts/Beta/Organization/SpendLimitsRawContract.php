@@ -34,7 +34,7 @@ interface SpendLimitsRawContract
      */
     public function retrieve(
         string $spendLimitID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
@@ -67,7 +67,7 @@ interface SpendLimitsRawContract
      */
     public function delete(
         string $spendLimitID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**

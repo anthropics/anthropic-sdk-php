@@ -78,7 +78,7 @@ final class WorkRetrieveParams implements BaseModel
     public static function with(
         string $environmentID,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

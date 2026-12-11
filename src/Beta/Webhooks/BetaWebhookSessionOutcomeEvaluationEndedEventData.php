@@ -44,7 +44,9 @@ final class BetaWebhookSessionOutcomeEvaluationEndedEventData implements BaseMod
      * To enforce required parameters use
      * ```
      * BetaWebhookSessionOutcomeEvaluationEndedEventData::with(
-     *   id: ..., organizationID: ..., workspaceID: ...
+     *   id: ...,
+     *   organizationID: ...,
+     *   workspaceID: ...,
      * )
      * ```
      *
@@ -70,7 +72,7 @@ final class BetaWebhookSessionOutcomeEvaluationEndedEventData implements BaseMod
     public static function with(
         string $id,
         string $organizationID,
-        string $workspaceID
+        string $workspaceID,
     ): self {
         $self = new self;
 

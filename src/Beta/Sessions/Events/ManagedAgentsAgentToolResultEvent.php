@@ -73,7 +73,9 @@ final class ManagedAgentsAgentToolResultEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsAgentToolResultEvent::with(
-     *   id: ..., processedAt: ..., toolUseID: ...
+     *   id: ...,
+     *   processedAt: ...,
+     *   toolUseID: ...,
      * )
      * ```
      *

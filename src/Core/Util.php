@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Core;
 
 use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -166,16 +167,10 @@ final class Util
     }
 
     /**
-     * @param string|int|list<string|int>|callable $key
+     * @param string|int|list<string|int> $key
      */
-    public static function dig(
-        mixed $array,
-        string|int|array|callable $key
-    ): mixed {
-        if (is_callable($key)) {
-            return $key($array);
-        }
-
+    public static function dig(mixed $array, string|int|array $key): mixed
+    {
         if (is_array($array)) {
             if ((is_string($key) || is_int($key)) && array_key_exists($key, array: $array)) {
                 return $array[$key];
@@ -432,8 +427,8 @@ final class Util
                     $chunk .= $stream->read($buffered);
                 }
             } catch (\RuntimeException $e) {
-                // A stream that cannot be read is a connection that dropped. The error needs the request.
-                throw is_null($req) ? $e : new APIConnectionException($req, previous: $e, message: 'Connection dropped while reading the response');
+                // A stream that cannot be read is a connection that dropped or timed out. The error needs the request.
+                throw is_null($req) ? $e : DiscoveredHttpClient::readError($stream, $req, $e);
             }
             $read += strlen($chunk);
 
@@ -444,6 +439,21 @@ final class Util
         if (!is_null($req) && !is_null($length) && $read < $length) {
             throw new APIConnectionException($req, message: "Connection closed after {$read} of {$length} bytes");
         }
+    }
+
+    /**
+     * @return \Iterator<string>
+     */
+    public static function bodyIterator(
+        ResponseInterface $rsp,
+        #[\SensitiveParameter]
+        ?RequestInterface $req = null
+    ): \Iterator {
+        $stream = $rsp->getBody();
+        // PHP's HTTP wrapper takes a connection that closes early for the end of the body. Other clients throw, and a middleware may have replaced their body.
+        $length = 'http' === $stream->getMetadata('wrapper_type') ? self::declaredLength($rsp) : null;
+
+        return self::streamIterator($stream, $req, $length);
     }
 
     /**
@@ -606,13 +616,30 @@ final class Util
 
     public static function decodeJson(string $json): mixed
     {
-        return json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
+        // The fallback reports invalid JSON, and reads keys that start with a NUL byte, which PHP objects can't hold.
+        return self::keepObjects(json_decode($json)) ?? json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public static function keepObjects(mixed $value): mixed
+    {
+        if (!is_array($value) && !$value instanceof \stdClass) {
+            return $value;
+        }
+        $array = array_map(self::keepObjects(...), array: (array) $value);
+
+        return is_object($value) && array_is_list($array) ? new JsonObject($array) : $array;
+    }
+
+    public static function plainArrays(mixed $value): mixed
+    {
+        return is_array($value) || $value instanceof JsonObject ? array_map(self::plainArrays(...), array: (array) $value) : $value;
     }
 
     public static function decodeContent(
         ResponseInterface $rsp,
         #[\SensitiveParameter]
-        ?RequestInterface $req = null
+        ?RequestInterface $req = null,
+        bool $needsValue = false,
     ): mixed {
         if (204 == $rsp->getStatusCode()) {
             return null;
@@ -621,15 +648,19 @@ final class Util
         $content_type = $rsp->getHeaderLine('Content-Type');
         $body = $rsp->getBody();
 
-        if (preg_match(self::JSON_CONTENT_TYPE, subject: $content_type)) {
-            $json = $body->getContents();
+        $json = (bool) preg_match(self::JSON_CONTENT_TYPE, subject: $content_type);
 
-            return self::decodeJson($json);
+        if ($json || ($needsValue && '' === $content_type)) {
+            $content = self::readBody($rsp, $req);
+            // Symfony's client takes a connection that closes inside the headers for an empty response.
+            if ('' === $content && !is_null($req) && '0' !== $rsp->getHeaderLine('Content-Length')) {
+                throw new APIConnectionException($req, message: 'Connection closed before the response body arrived');
+            }
+
+            return $json ? self::decodeJson($content) : new \ArrayIterator([$content]);
         }
 
-        // The declared length counts the bytes on the wire, so it says nothing about a body that was decoded.
-        $declared = $rsp->getHeaderLine('Content-Length');
-        $length = ctype_digit($declared) && !$rsp->hasHeader('Content-Encoding') ? (int) $declared : null;
+        $length = self::declaredLength($rsp);
 
         if (preg_match(self::JSONL_CONTENT_TYPE, subject: $content_type)) {
             $it = self::streamIterator($body, $req, $length);
@@ -711,6 +742,31 @@ final class Util
 
         // "a/b/." and "a/b/.." name directories, so keep the trailing slash.
         return '' !== $result && ('.' === $last || '..' === $last) ? $result.'/' : $result;
+    }
+
+    private static function readBody(
+        ResponseInterface $rsp,
+        #[\SensitiveParameter]
+        ?RequestInterface $req = null
+    ): string {
+        $stream = $rsp->getBody();
+        if ('http' === $stream->getMetadata('wrapper_type')) {
+            return implode('', iterator_to_array(self::bodyIterator($rsp, $req), preserve_keys: false));
+        }
+
+        try {
+            return $stream->getContents();
+        } catch (\RuntimeException $e) {
+            throw is_null($req) ? $e : DiscoveredHttpClient::readError($stream, $req, $e);
+        }
+    }
+
+    private static function declaredLength(ResponseInterface $rsp): ?int
+    {
+        // The declared length counts the bytes on the wire, so it says nothing about a body that was decoded.
+        $declared = $rsp->getHeaderLine('Content-Length');
+
+        return ctype_digit($declared) && !$rsp->hasHeader('Content-Encoding') ? (int) $declared : null;
     }
 
     /**

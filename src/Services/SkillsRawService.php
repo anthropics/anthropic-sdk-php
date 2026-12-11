@@ -74,20 +74,22 @@ final class SkillsRawService implements SkillsRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.create',
-                route: '/v1/skills',
-                createdId: 'anthropic.skill.id',
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.create',
+                    route: '/v1/skills',
+                    createdId: 'anthropic.skill.id',
+                ),
+            ),
             convert: Skill::class,
         );
     }
@@ -125,13 +127,15 @@ final class SkillsRawService implements SkillsRawContract
             path: ['v1/skills/%1$s', $skillID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.retrieve',
-                route: '/v1/skills/{skill_id}',
-                attributes: ['anthropic.skill.id' => $skillID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.retrieve',
+                    route: '/v1/skills/{skill_id}',
+                    attributes: ['anthropic.skill.id' => $skillID],
+                ),
+            ),
             convert: Skill::class,
         );
     }
@@ -172,13 +176,15 @@ final class SkillsRawService implements SkillsRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.list',
-                route: '/v1/skills',
-                query: ['limit', 'page', 'source'],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.list',
+                    route: '/v1/skills',
+                    query: ['limit', 'page', 'source'],
+                ),
+            ),
             convert: Skill::class,
             page: PageCursor::class,
         );
@@ -217,13 +223,15 @@ final class SkillsRawService implements SkillsRawContract
             path: ['v1/skills/%1$s', $skillID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(new ApiCallInfo(
-                name: 'anthropic.skills.delete',
-                route: '/v1/skills/{skill_id}',
-                attributes: ['anthropic.skill.id' => $skillID],
-            )),
+            options: $options->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.skills.delete',
+                    route: '/v1/skills/{skill_id}',
+                    attributes: ['anthropic.skill.id' => $skillID],
+                ),
+            ),
             convert: DeletedSkill::class,
         );
     }

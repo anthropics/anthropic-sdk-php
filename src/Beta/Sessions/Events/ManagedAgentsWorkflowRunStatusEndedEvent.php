@@ -64,7 +64,10 @@ final class ManagedAgentsWorkflowRunStatusEndedEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsWorkflowRunStatusEndedEvent::with(
-     *   id: ..., processedAt: ..., result: ..., workflowRunID: ...
+     *   id: ...,
+     *   processedAt: ...,
+     *   result: ...,
+     *   workflowRunID: ...,
      * )
      * ```
      *

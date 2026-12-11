@@ -52,7 +52,9 @@ final class ManagedAgentsWorkflowRunStatusRunningEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsWorkflowRunStatusRunningEvent::with(
-     *   id: ..., processedAt: ..., workflowRunID: ...
+     *   id: ...,
+     *   processedAt: ...,
+     *   workflowRunID: ...,
      * )
      * ```
      *
@@ -78,7 +80,7 @@ final class ManagedAgentsWorkflowRunStatusRunningEvent implements BaseModel
     public static function with(
         string $id,
         \DateTimeInterface $processedAt,
-        string $workflowRunID
+        string $workflowRunID,
     ): self {
         $self = new self;
 

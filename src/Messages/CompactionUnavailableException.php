@@ -40,7 +40,9 @@ final class CompactionUnavailableException extends OverloadedException
         );
 
         if (!$details instanceof CompactionUnavailableErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;

@@ -51,11 +51,11 @@ final class TelemetryDestinationStateParams implements ConverterSource
         Type|string $type
     ): TelemetryDestinationStateEnabledParams|TelemetryDestinationStateDisabledParams {
         return match ($type) {
-            Type::ENABLED, 'enabled' => TelemetryDestinationStateEnabledParams::with(
+            Type::ENABLED, 'enabled' => TelemetryDestinationStateEnabledParams::with(),
+            Type::DISABLED, 'disabled' => TelemetryDestinationStateDisabledParams::with(),
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
             ),
-            Type::DISABLED, 'disabled' => TelemetryDestinationStateDisabledParams::with(
-            ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
         };
     }
 }

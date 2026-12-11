@@ -103,7 +103,11 @@ final class BedrockMemoriesService implements BedrockMemoriesContract
         RequestOptions|array|null $requestOptions = null,
     ): ManagedAgentsMemory {
         $params = Util::removeNulls(
-            ['memoryStoreID' => $memoryStoreID, 'view' => $view, 'betas' => $betas]
+            [
+                'memoryStoreID' => $memoryStoreID,
+                'view' => $view,
+                'betas' => $betas,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type

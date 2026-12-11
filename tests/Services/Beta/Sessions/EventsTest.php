@@ -54,7 +54,10 @@ final class EventsTest extends TestCase
             events: [
                 [
                     'content' => [
-                        ['text' => 'Where is my order #1234?', 'type' => 'text'],
+                        [
+                            'text' => 'Where is my order #1234?',
+                            'type' => 'text',
+                        ],
                     ],
                     'type' => 'user.message',
                 ],
@@ -74,7 +77,10 @@ final class EventsTest extends TestCase
             events: [
                 [
                     'content' => [
-                        ['text' => 'Where is my order #1234?', 'type' => 'text'],
+                        [
+                            'text' => 'Where is my order #1234?',
+                            'type' => 'text',
+                        ],
                     ],
                     'type' => 'user.message',
                 ],

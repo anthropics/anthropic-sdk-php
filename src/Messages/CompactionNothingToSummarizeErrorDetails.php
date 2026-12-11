@@ -24,7 +24,7 @@ final class CompactionNothingToSummarizeErrorDetails implements BaseModel
     /** @var 'compaction_nothing_to_summarize' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('compaction_nothing_to_summarize')
+        type: new ConstantOf('compaction_nothing_to_summarize'),
     )]
     public string $errorCode = 'compaction_nothing_to_summarize';
 

@@ -51,7 +51,10 @@ final class BetaWebhookVaultCredentialArchivedEventData implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaWebhookVaultCredentialArchivedEventData::with(
-     *   id: ..., organizationID: ..., vaultID: ..., workspaceID: ...
+     *   id: ...,
+     *   organizationID: ...,
+     *   vaultID: ...,
+     *   workspaceID: ...,
      * )
      * ```
      *
@@ -79,7 +82,7 @@ final class BetaWebhookVaultCredentialArchivedEventData implements BaseModel
         string $id,
         string $organizationID,
         string $vaultID,
-        string $workspaceID
+        string $workspaceID,
     ): self {
         $self = new self;
 

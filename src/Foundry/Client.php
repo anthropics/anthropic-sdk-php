@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Foundry;
 
 use Anthropic\Core\BaseClient;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Util;
 use Anthropic\Foundry\Services\MessagesService;
 use Anthropic\RequestOptions;
@@ -68,7 +69,7 @@ final class Client extends BaseClient
                     uriFactory: Psr17FactoryDiscovery::findUriFactory(),
                     streamFactory: Psr17FactoryDiscovery::findStreamFactory(),
                     requestFactory: Psr17FactoryDiscovery::findRequestFactory(),
-                    transporter: Psr18ClientDiscovery::find(),
+                    transporter: DiscoveredHttpClient::wrap(Psr18ClientDiscovery::find()),
                 ),
                 $requestOptions,
             );

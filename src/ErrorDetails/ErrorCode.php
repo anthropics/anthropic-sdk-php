@@ -34,6 +34,12 @@ enum ErrorCode: string
 
     case IMAGE_DIMENSIONS_TOO_LARGE = 'image_dimensions_too_large';
 
+    case INFERENCE_GEO_REQUIRED = 'inference_geo_required';
+
+    case MEDIA_DOWNLOAD_FAILED = 'media_download_failed';
+
+    case MEDIA_PROCESSING_FAILED = 'media_processing_failed';
+
     case ORGANIZATION_ON_HOLD = 'organization_on_hold';
 
     case ORGANIZATION_URL_FETCH_DISABLED = 'organization_url_fetch_disabled';
@@ -41,6 +47,8 @@ enum ErrorCode: string
     case REQUEST_BODY_ENCODING_INVALID = 'request_body_encoding_invalid';
 
     case REQUEST_BODY_ENCODING_UNSUPPORTED = 'request_body_encoding_unsupported';
+
+    case REQUEST_JSON_VALUES_LIMIT_EXCEEDED = 'request_json_values_limit_exceeded';
 
     case THREAD_ALREADY_CONTINUED = 'thread_already_continued';
 
@@ -59,6 +67,8 @@ enum ErrorCode: string
     case LINKED_ORGANIZATION_BILLING_UNAVAILABLE = 'linked_organization_billing_unavailable';
 
     case LINKED_ORGANIZATION_SPEND_LIMIT_REACHED = 'linked_organization_spend_limit_reached';
+
+    case LINKED_BILLING_REQUIRED = 'linked_billing_required';
 
     case USER_PROFILE_BILLING_NOT_AUTHORIZED = 'user_profile_billing_not_authorized';
 
@@ -81,6 +91,8 @@ enum ErrorCode: string
     case STORAGE_NOT_READY = 'storage_not_ready';
 
     case COMPACTION_UNAVAILABLE = 'compaction_unavailable';
+
+    case DOCUMENT_TEXT_LIMIT_EXCEEDED = 'document_text_limit_exceeded';
 
     case WORKSPACE_HUMAN_REVIEW_DISABLED = 'workspace_human_review_disabled';
 
@@ -134,6 +146,8 @@ enum ErrorCode: string
 
     case WORKSPACE_CREATED_INCOMPLETE = 'workspace_created_incomplete';
 
+    case BAA_CONFIRMATION_REQUIRED = 'baa_confirmation_required';
+
     case STORAGE_PROFILE_MISMATCH = 'storage_profile_mismatch';
 
     case USER_PROFILE_CLEARED = 'user_profile_cleared';
@@ -143,6 +157,8 @@ enum ErrorCode: string
     case STORAGE_ATTACHED_DURING_ARCHIVE = 'storage_attached_during_archive';
 
     case WORKSPACE_MEMBER_LIMIT_EXCEEDED = 'workspace_member_limit_exceeded';
+
+    case COMPLIANCE_API_IN_USE = 'compliance_api_in_use';
 
     case ORGANIZATION_TYPE_NOT_SUPPORTED = 'organization_type_not_supported';
 
@@ -162,6 +178,12 @@ enum ErrorCode: string
 
     case INVALID_METADATA = 'invalid_metadata';
 
+    case AUTHORIZATION_CHECK_UNAVAILABLE = 'authorization_check_unavailable';
+
+    case ELIGIBILITY_LIST_NOT_FOUND = 'eligibility_list_not_found';
+
+    case ELIGIBILITY_LIST_FILE_RETIRED = 'eligibility_list_file_retired';
+
     case GRANT_REQUIRED = 'grant_required';
 
     case ORGANIZATION_NOT_ELIGIBLE = 'organization_not_eligible';
@@ -171,8 +193,6 @@ enum ErrorCode: string
     case UNSUPPORTED_REGION = 'unsupported_region';
 
     case STORAGE_ALREADY_REGISTERED = 'storage_already_registered';
-
-    case AUTHORIZATION_CHECK_UNAVAILABLE = 'authorization_check_unavailable';
 
     case INVALID_STORAGE_ARN = 'invalid_storage_arn';
 
@@ -220,6 +240,8 @@ enum ErrorCode: string
 
     case HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE = 'human_review_on_with_external_storage';
 
+    case STORAGE_CAPACITY_REACHED = 'storage_capacity_reached';
+
     case STORAGE_NOT_ATTACHABLE = 'storage_not_attachable';
 
     case TRANSCRIPTS_STORAGE_REQUIRED = 'transcripts_storage_required';
@@ -231,6 +253,26 @@ enum ErrorCode: string
     case STORAGE_CHANGED_CONCURRENTLY = 'storage_changed_concurrently';
 
     case WORKSPACE_CHANGED_CONCURRENTLY = 'workspace_changed_concurrently';
+
+    case IP_NOT_IN_ALLOWED_RANGE = 'ip_not_in_allowed_range';
+
+    case IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE = 'ip_allowlist_cannot_remove_last_range';
+
+    case IP_ALLOWLIST_DUPLICATE_RANGE = 'ip_allowlist_duplicate_range';
+
+    case IP_ALLOWLIST_RANGE_TOO_BROAD = 'ip_allowlist_range_too_broad';
+
+    case IP_ALLOWLIST_TOO_MANY_CHANGES = 'ip_allowlist_too_many_changes';
+
+    case IP_ALLOWLIST_TOO_MANY_RANGES = 'ip_allowlist_too_many_ranges';
+
+    case IP_ALLOWLIST_WOULD_LOCK_OUT = 'ip_allowlist_would_lock_out';
+
+    case IP_ALLOWLIST_CHANGES_DISABLED = 'ip_allowlist_changes_disabled';
+
+    case IP_ALLOWLIST_BUSY = 'ip_allowlist_busy';
+
+    case IP_ALLOWLIST_VERSION_MISMATCH = 'ip_allowlist_version_mismatch';
 
     case REPORT_PAGE_TOO_LARGE = 'report_page_too_large';
 
@@ -249,6 +291,42 @@ enum ErrorCode: string
     case SCAN_FAILED = 'scan_failed';
 
     case SCAN_PENDING = 'scan_pending';
+
+    case TOO_MANY_CONNECTORS = 'too_many_connectors';
+
+    case TOO_MANY_CONNECTOR_REQUESTS = 'too_many_connector_requests';
+
+    case CONNECTOR_PREVIOUSLY_REMOVED = 'connector_previously_removed';
+
+    case CONNECTOR_REQUEST_DENIED = 'connector_request_denied';
+
+    case CONNECTOR_REQUIRES_SETUP = 'connector_requires_setup';
+
+    case CONNECTOR_UNAVAILABLE = 'connector_unavailable';
+
+    case LEGAL_ATTESTATION_REQUIRED = 'legal_attestation_required';
+
+    case BLOCK_NOT_REMOVED = 'block_not_removed';
+
+    case CONNECTOR_REQUEST_APPROVED = 'connector_request_approved';
+
+    case BLOCK_NOT_RECORDED = 'block_not_recorded';
+
+    case TAG_KEY_NOT_LIST = 'tag_key_not_list';
+
+    case INVALID_TAG_VALUE = 'invalid_tag_value';
+
+    case TAG_KEY_ARCHIVED = 'tag_key_archived';
+
+    case TOO_MANY_LISTED_TAG_VALUES = 'too_many_listed_tag_values';
+
+    case TAG_VALUE_ARCHIVED = 'tag_value_archived';
+
+    case TAG_VALUE_NOT_ON_LIST = 'tag_value_not_on_list';
+
+    case TOO_MANY_UNLISTED_TAG_VALUES = 'too_many_unlisted_tag_values';
+
+    case UNKNOWN_TAG_KEY = 'unknown_tag_key';
 
     case REQUEST_BODY_TIMEOUT = 'request_body_timeout';
 
@@ -283,4 +361,22 @@ enum ErrorCode: string
     case BUNDLE_ATTACHMENT_NOT_SUPPORTED = 'bundle_attachment_not_supported';
 
     case BUNDLE_ON_CALL = 'bundle_on_call';
+
+    case CMEK_NOT_RULED_OUT = 'cmek_not_ruled_out';
+
+    case CMEK_OPERATION_UNSUPPORTED = 'cmek_operation_unsupported';
+
+    case PLUGIN_LIMIT_EXCEEDED = 'plugin_limit_exceeded';
+
+    case PLUGIN_NOT_AVAILABLE = 'plugin_not_available';
+
+    case REMOTE_SESSIONS_NOT_ENABLED = 'remote_sessions_not_enabled';
+
+    case REPOSITORY_LIMIT_EXCEEDED = 'repository_limit_exceeded';
+
+    case REPOSITORY_NOT_AVAILABLE = 'repository_not_available';
+
+    case REPOSITORY_READ_ONLY = 'repository_read_only';
+
+    case REPOSITORY_RENAMED = 'repository_renamed';
 }

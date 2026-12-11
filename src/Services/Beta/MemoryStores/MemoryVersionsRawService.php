@@ -77,21 +77,28 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memory_versions.retrieve',
-                route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}',
-                query: ['view'],
-                attributes: [
-                    'gen_ai.memory.store.id' => $memoryStoreID,
-                    'anthropic.memory_store.memory_version.id' => $memoryVersionID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memory_versions.retrieve',
+                    route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}',
+                    query: ['view'],
+                    attributes: [
+                        'gen_ai.memory.store.id' => $memoryStoreID,
+                        'anthropic.memory_store.memory_version.id' => $memoryVersionID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsMemoryVersion::class,
         );
     }
@@ -167,29 +174,36 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memory_versions.list',
-                route: '/v1/memory_stores/{memory_store_id}/memory_versions',
-                query: [
-                    'api_key_id',
-                    'created_at[gte]',
-                    'created_at[lte]',
-                    'limit',
-                    'memory_id',
-                    'operation',
-                    'page',
-                    'service_account_id',
-                    'session_id',
-                    'view',
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
                 ],
-                attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memory_versions.list',
+                    route: '/v1/memory_stores/{memory_store_id}/memory_versions',
+                    query: [
+                        'api_key_id',
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'limit',
+                        'memory_id',
+                        'operation',
+                        'page',
+                        'service_account_id',
+                        'session_id',
+                        'view',
+                    ],
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
+            ),
             convert: ManagedAgentsMemoryVersion::class,
             page: PageCursor::class,
         );
@@ -235,20 +249,27 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.memory_stores.memory_versions.redact',
-                route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact',
-                attributes: [
-                    'gen_ai.memory.store.id' => $memoryStoreID,
-                    'anthropic.memory_store.memory_version.id' => $memoryVersionID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.memory_stores.memory_versions.redact',
+                    route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact',
+                    attributes: [
+                        'gen_ai.memory.store.id' => $memoryStoreID,
+                        'anthropic.memory_store.memory_version.id' => $memoryVersionID,
+                    ],
+                ),
+            ),
             convert: ManagedAgentsMemoryVersion::class,
         );
     }

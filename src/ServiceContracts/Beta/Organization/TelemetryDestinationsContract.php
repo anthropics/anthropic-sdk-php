@@ -95,7 +95,7 @@ interface TelemetryDestinationsContract
      * `null` sets every traces setting to its create default.
      * @param TelemetryDestinationWorkspacesParamsShape $workspaces Body param: The new workspace scope, in the same form as on create. The field can't be `null`.
      *
-     * The API refuses an update that changes the type or sends `workspace_ids` while the destination's list has more than 750 workspaces. Remove workspaces one at a time until 750 or fewer remain, then send the update again.
+     * The API refuses an update that changes the type or sends `workspace_ids` while the destination's list has more than 750 workspaces.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header.
      * @param RequestOpts|null $requestOptions
      *

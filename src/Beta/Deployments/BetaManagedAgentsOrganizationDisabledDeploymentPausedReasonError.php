@@ -6,7 +6,7 @@ namespace Anthropic\Beta\Deployments;
 
 // Loading the class registers this name as its alias.
 class_exists(
-    BetaManagedAgentsOrganizationDisabledDeploymentPausedReasonErrorObject::class
+    BetaManagedAgentsOrganizationDisabledDeploymentPausedReasonErrorObject::class,
 );
 
 // This block never runs. It declares the name for IDEs and static analyzers.

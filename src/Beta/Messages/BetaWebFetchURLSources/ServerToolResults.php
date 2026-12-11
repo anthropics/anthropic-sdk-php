@@ -59,18 +59,24 @@ final class ServerToolResults implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?array $tools = null
+        ?array $tools = null,
     ): BetaWebFetchURLSourceAll|BetaWebFetchURLSourceNone|BetaWebFetchURLSourceOnly|BetaWebFetchURLSourceExcept {
         return match ($type) {
             Type::ALL, 'all' => BetaWebFetchURLSourceAll::with(),
             Type::NONE, 'none' => BetaWebFetchURLSourceNone::with(),
             Type::ONLY, 'only' => BetaWebFetchURLSourceOnly::with(
-                tools: $tools ?? throw new \ArgumentCountError('$tools is required')
+                tools: $tools ?? throw new \ArgumentCountError(
+                    '$tools is required'
+                ),
             ),
             Type::EXCEPT, 'except' => BetaWebFetchURLSourceExcept::with(
-                tools: $tools ?? throw new \ArgumentCountError('$tools is required')
+                tools: $tools ?? throw new \ArgumentCountError(
+                    '$tools is required'
+                ),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

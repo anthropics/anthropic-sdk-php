@@ -58,7 +58,7 @@ final class BetaManagedAgentsSessionAgentUpdate implements BaseModel
      */
     public static function with(
         ?array $mcpServers = null,
-        ?array $tools = null
+        ?array $tools = null,
     ): self {
         $self = new self;
 

@@ -62,21 +62,27 @@ final class BedrockThreadsRawService implements BedrockThreadsRawContract
             path: ['v1/sessions/%1$s/threads/%2$s', $sessionID, $threadID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.threads.retrieve',
-                route: '/v1/sessions/{session_id}/threads/{thread_id}',
-                attributes: [
-                    'anthropic.session.id' => $sessionID,
-                    'anthropic.session.thread.id' => $threadID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.threads.retrieve',
+                    route: '/v1/sessions/{session_id}/threads/{thread_id}',
+                    attributes: [
+                        'anthropic.session.id' => $sessionID,
+                        'anthropic.session.thread.id' => $threadID,
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsBedrockSessionThread::class,
         );
     }
@@ -119,19 +125,25 @@ final class BedrockThreadsRawService implements BedrockThreadsRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.threads.list',
-                route: '/v1/sessions/{session_id}/threads',
-                query: ['limit', 'page'],
-                attributes: ['anthropic.session.id' => $sessionID],
-            )),
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.threads.list',
+                    route: '/v1/sessions/{session_id}/threads',
+                    query: ['limit', 'page'],
+                    attributes: ['anthropic.session.id' => $sessionID],
+                ),
+            ),
             convert: BetaManagedAgentsBedrockSessionThread::class,
             page: PageCursor::class,
         );
@@ -167,24 +179,32 @@ final class BedrockThreadsRawService implements BedrockThreadsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/sessions/%1$s/threads/%2$s/archive', $sessionID, $threadID],
+            path: [
+                'v1/sessions/%1$s/threads/%2$s/archive', $sessionID, $threadID,
+            ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
-                $options,
-            )->withQualifiers([
-                'beta' => 'true', 'bedrock' => 'true',
-            ])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.sessions.threads.archive',
-                route: '/v1/sessions/{session_id}/threads/{thread_id}/archive',
-                attributes: [
-                    'anthropic.session.id' => $sessionID,
-                    'anthropic.session.thread.id' => $threadID,
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
                 ],
-            )),
+                $options,
+            )->withQualifiers(
+                ['beta' => 'true', 'bedrock' => 'true']
+            )->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.sessions.threads.archive',
+                    route: '/v1/sessions/{session_id}/threads/{thread_id}/archive',
+                    attributes: [
+                        'anthropic.session.id' => $sessionID,
+                        'anthropic.session.thread.id' => $threadID,
+                    ],
+                ),
+            ),
             convert: BetaManagedAgentsBedrockSessionThread::class,
         );
     }

@@ -35,7 +35,7 @@ final class MemoryStoresTest extends TestCase
     {
         $result = $this->client->beta->memoryStores->create(
             name: 'x',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -109,7 +109,7 @@ final class MemoryStoresTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(
             BetaManagedAgentsDeletedMemoryStore::class,
-            $result
+            $result,
         );
     }
 

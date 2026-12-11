@@ -24,7 +24,7 @@ final class EnforcedSpendLimitReachedErrorDetails implements BaseModel
     /** @var 'enforced_spend_limit_reached' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('enforced_spend_limit_reached')
+        type: new ConstantOf('enforced_spend_limit_reached'),
     )]
     public string $errorCode = 'enforced_spend_limit_reached';
 

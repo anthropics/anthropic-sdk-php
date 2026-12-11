@@ -37,7 +37,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      *
      * A destination whose `workspaces.type` is `all` doesn't have a list, so its page is empty. The list includes archived workspaces.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
      *
      * @param string $destinationID Path param: ID of the destination (`tdst_...`).
      * @param array{
@@ -75,7 +75,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -84,14 +84,16 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.workspaces.list',
-                route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces',
-                query: ['limit', 'page'],
-                attributes: [
-                    'anthropic.organization.telemetry_destination.id' => $destinationID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.workspaces.list',
+                    route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces',
+                    query: ['limit', 'page'],
+                    attributes: [
+                        'anthropic.organization.telemetry_destination.id' => $destinationID,
+                    ],
+                ),
+            ),
             convert: BetaTelemetryDestinationWorkspace::class,
             page: PageCursor::class,
         );
@@ -106,7 +108,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      *
      * Adding a workspace that is already on the list changes nothing and returns the existing entry. An archived workspace that isn't on the list yet can't be added. A destination whose `workspaces.type` is `all` doesn't have a list, so the API returns 400. To change which workspaces such a destination covers, update its `workspaces`.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
      *
      * @param string $workspaceID Path param: ID of the workspace to add (`wrkspc_...`).
      * @param array{
@@ -141,7 +143,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -150,14 +152,16 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.workspaces.add',
-                route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}',
-                attributes: [
-                    'anthropic.organization.telemetry_destination.id' => $destinationID,
-                    'anthropic.organization.telemetry_destination.workspace.id' => $workspaceID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.workspaces.add',
+                    route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}',
+                    attributes: [
+                        'anthropic.organization.telemetry_destination.id' => $destinationID,
+                        'anthropic.organization.telemetry_destination.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: BetaTelemetryDestinationWorkspace::class,
         );
     }
@@ -171,7 +175,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      *
      * The API returns 404 when the workspace isn't on the list. A destination whose `workspaces.type` is `all` doesn't have a list, so the API returns 400.
      *
-     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
+     * See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination) to learn more about choosing the workspaces of a destination.
      *
      * @param string $workspaceID Path param: ID of the workspace to remove (`wrkspc_...`).
      * @param array{
@@ -206,7 +210,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
@@ -215,14 +219,16 @@ final class WorkspacesRawService implements WorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(new ApiCallInfo(
-                name: 'anthropic.organization.telemetry_destinations.workspaces.remove',
-                route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}',
-                attributes: [
-                    'anthropic.organization.telemetry_destination.id' => $destinationID,
-                    'anthropic.organization.telemetry_destination.workspace.id' => $workspaceID,
-                ],
-            )),
+            )->withQualifiers(['beta' => 'true'])->withApiCall(
+                new ApiCallInfo(
+                    name: 'anthropic.organization.telemetry_destinations.workspaces.remove',
+                    route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}',
+                    attributes: [
+                        'anthropic.organization.telemetry_destination.id' => $destinationID,
+                        'anthropic.organization.telemetry_destination.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: BetaDeletedTelemetryDestinationWorkspace::class,
         );
     }

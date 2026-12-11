@@ -37,7 +37,11 @@ final class UserProfileUpdateParams implements BaseModel
      *
      * @var value-of<UserProfileAccessType>|null $accessType
      */
-    #[Optional('access_type', enum: UserProfileAccessType::class, nullable: true)]
+    #[Optional(
+        'access_type',
+        enum: UserProfileAccessType::class,
+        nullable: true,
+    )]
     public ?string $accessType;
 
     /**

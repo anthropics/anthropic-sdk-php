@@ -24,7 +24,7 @@ final class RequestBodyEncodingUnsupportedErrorDetails implements BaseModel
     /** @var 'request_body_encoding_unsupported' $errorCode */
     #[Required(
         'error_code',
-        type: new ConstantOf('request_body_encoding_unsupported')
+        type: new ConstantOf('request_body_encoding_unsupported'),
     )]
     public string $errorCode = 'request_body_encoding_unsupported';
 

@@ -63,11 +63,17 @@ final class ServiceAccountsTest extends TestCase
     #[Test]
     public function testUpdate(): void
     {
-        $result = $this->client->organization->workspaces->serviceAccounts->update(
-            'service_account_id',
-            workspaceID: 'workspace_id',
-            workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
-        );
+        $result = $this
+            ->client
+            ->organization
+            ->workspaces
+            ->serviceAccounts
+            ->update(
+                'service_account_id',
+                workspaceID: 'workspace_id',
+                workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(ServiceAccountWorkspaceMember::class, $result);
@@ -76,11 +82,17 @@ final class ServiceAccountsTest extends TestCase
     #[Test]
     public function testUpdateWithOptionalParams(): void
     {
-        $result = $this->client->organization->workspaces->serviceAccounts->update(
-            'service_account_id',
-            workspaceID: 'workspace_id',
-            workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
-        );
+        $result = $this
+            ->client
+            ->organization
+            ->workspaces
+            ->serviceAccounts
+            ->update(
+                'service_account_id',
+                workspaceID: 'workspace_id',
+                workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(ServiceAccountWorkspaceMember::class, $result);
@@ -98,7 +110,10 @@ final class ServiceAccountsTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(ServiceAccountWorkspaceMember::class, $item);
+            $this->assertInstanceOf(
+                ServiceAccountWorkspaceMember::class,
+                $item,
+            );
         }
     }
 
@@ -131,10 +146,13 @@ final class ServiceAccountsTest extends TestCase
     #[Test]
     public function testRemove(): void
     {
-        $result = $this->client->organization->workspaces->serviceAccounts->remove(
-            'service_account_id',
-            workspaceID: 'workspace_id'
-        );
+        $result = $this
+            ->client
+            ->organization
+            ->workspaces
+            ->serviceAccounts
+            ->remove('service_account_id', workspaceID: 'workspace_id')
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(ServiceAccountRemoveResponse::class, $result);
@@ -143,10 +161,13 @@ final class ServiceAccountsTest extends TestCase
     #[Test]
     public function testRemoveWithOptionalParams(): void
     {
-        $result = $this->client->organization->workspaces->serviceAccounts->remove(
-            'service_account_id',
-            workspaceID: 'workspace_id'
-        );
+        $result = $this
+            ->client
+            ->organization
+            ->workspaces
+            ->serviceAccounts
+            ->remove('service_account_id', workspaceID: 'workspace_id')
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(ServiceAccountRemoveResponse::class, $result);

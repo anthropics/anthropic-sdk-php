@@ -40,7 +40,9 @@ final class BetaGCPProjectControlledByAnotherOrganizationException extends Confl
         );
 
         if (!$details instanceof BetaGCPProjectControlledByAnotherOrganizationErrorDetails) {
-            throw new AnthropicException('The response body has no `error.details` object.');
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
         }
 
         return $details;
