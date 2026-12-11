@@ -12,6 +12,7 @@ use Anthropic\Core\Util;
 use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\APIKey;
 use Anthropic\Organization\APIKeys\APIKeyListParams;
+use Anthropic\Organization\APIKeys\APIKeyType;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams\Status;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
@@ -121,7 +122,9 @@ final class APIKeysRawService implements APIKeysRawContract
      *   afterID?: string,
      *   beforeID?: string,
      *   createdByUserID?: string|null,
+     *   keyTypes?: list<APIKeyType|value-of<APIKeyType>>,
      *   limit?: int,
+     *   principalIDs?: list<string>,
      *   status?: APIKeyListParams\Status|value-of<APIKeyListParams\Status>|null,
      *   workspaceID?: string|null,
      * }|APIKeyListParams $params
@@ -150,6 +153,8 @@ final class APIKeysRawService implements APIKeysRawContract
                     'afterID' => 'after_id',
                     'beforeID' => 'before_id',
                     'createdByUserID' => 'created_by_user_id',
+                    'keyTypes' => 'key_types',
+                    'principalIDs' => 'principal_ids',
                     'workspaceID' => 'workspace_id',
                 ],
             ),
@@ -161,7 +166,9 @@ final class APIKeysRawService implements APIKeysRawContract
                         'after_id',
                         'before_id',
                         'created_by_user_id',
+                        'key_types',
                         'limit',
+                        'principal_ids',
                         'status',
                         'workspace_id',
                     ],

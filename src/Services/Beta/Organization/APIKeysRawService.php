@@ -6,6 +6,7 @@ namespace Anthropic\Services\Beta\Organization;
 
 use Anthropic\Beta\Organization\APIKeys\APIKey;
 use Anthropic\Beta\Organization\APIKeys\APIKeyListParams;
+use Anthropic\Beta\Organization\APIKeys\APIKeyType;
 use Anthropic\Beta\Organization\APIKeys\APIKeyUpdateParams;
 use Anthropic\Beta\Organization\APIKeys\APIKeyUpdateParams\Status;
 use Anthropic\Client;
@@ -123,7 +124,9 @@ final class APIKeysRawService implements APIKeysRawContract
      *   afterID?: string,
      *   beforeID?: string,
      *   createdByUserID?: string|null,
+     *   keyTypes?: list<APIKeyType|value-of<APIKeyType>>,
      *   limit?: int,
+     *   principalIDs?: list<string>,
      *   status?: APIKeyListParams\Status|value-of<APIKeyListParams\Status>|null,
      *   workspaceID?: string|null,
      * }|APIKeyListParams $params
@@ -152,6 +155,8 @@ final class APIKeysRawService implements APIKeysRawContract
                     'afterID' => 'after_id',
                     'beforeID' => 'before_id',
                     'createdByUserID' => 'created_by_user_id',
+                    'keyTypes' => 'key_types',
+                    'principalIDs' => 'principal_ids',
                     'workspaceID' => 'workspace_id',
                 ],
             ),
@@ -163,7 +168,9 @@ final class APIKeysRawService implements APIKeysRawContract
                         'after_id',
                         'before_id',
                         'created_by_user_id',
+                        'key_types',
                         'limit',
+                        'principal_ids',
                         'status',
                         'workspace_id',
                     ],
