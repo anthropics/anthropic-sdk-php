@@ -11,7 +11,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * @phpstan-type SpendLimitDeleteResponseShape = array{
- *   id: string, type: 'spend_limit_deleted'
+ *   id: string, spendLimitID: string, type: 'spend_limit_deleted'
  * }
  */
 final class SpendLimitDeleteResponse implements BaseModel
@@ -23,21 +23,30 @@ final class SpendLimitDeleteResponse implements BaseModel
     #[Required(type: new ConstantOf('spend_limit_deleted'))]
     public string $type = 'spend_limit_deleted';
 
+    /**
+     * @deprecated Use `spend_limit_id` instead; `id` always has the same value.
+     */
     #[Required]
     public string $id;
+
+    /**
+     * ID of the deleted spend limit.
+     */
+    #[Required('spend_limit_id')]
+    public string $spendLimitID;
 
     /**
      * `new SpendLimitDeleteResponse()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * SpendLimitDeleteResponse::with(id: ...)
+     * SpendLimitDeleteResponse::with(id: ..., spendLimitID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new SpendLimitDeleteResponse())->withID(...)
+     * (new SpendLimitDeleteResponse())->withID(...)->withSpendLimitID(...)
      * ```
      */
     public function __construct()
@@ -50,11 +59,12 @@ final class SpendLimitDeleteResponse implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $spendLimitID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['spendLimitID'] = $spendLimitID;
 
         return $self;
     }
@@ -63,6 +73,17 @@ final class SpendLimitDeleteResponse implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the deleted spend limit.
+     */
+    public function withSpendLimitID(string $spendLimitID): self
+    {
+        $self = clone $this;
+        $self['spendLimitID'] = $spendLimitID;
 
         return $self;
     }

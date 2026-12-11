@@ -13,7 +13,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  * Response after deleting an environment.
  *
  * @phpstan-type BetaEnvironmentDeleteResponseShape = array{
- *   id: string, type: 'environment_deleted'
+ *   id: string, environmentID: string, type: 'environment_deleted'
  * }
  */
 final class BetaEnvironmentDeleteResponse implements BaseModel
@@ -30,23 +30,31 @@ final class BetaEnvironmentDeleteResponse implements BaseModel
     public string $type = 'environment_deleted';
 
     /**
+     * @deprecated Use `environment_id` instead; `id` always has the same value.
+     *
      * Environment identifier
      */
     #[Required]
     public string $id;
 
     /**
+     * Environment identifier
+     */
+    #[Required('environment_id')]
+    public string $environmentID;
+
+    /**
      * `new BetaEnvironmentDeleteResponse()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * BetaEnvironmentDeleteResponse::with(id: ...)
+     * BetaEnvironmentDeleteResponse::with(id: ..., environmentID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new BetaEnvironmentDeleteResponse())->withID(...)
+     * (new BetaEnvironmentDeleteResponse())->withID(...)->withEnvironmentID(...)
      * ```
      */
     public function __construct()
@@ -59,11 +67,12 @@ final class BetaEnvironmentDeleteResponse implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $environmentID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['environmentID'] = $environmentID;
 
         return $self;
     }
@@ -75,6 +84,17 @@ final class BetaEnvironmentDeleteResponse implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * Environment identifier
+     */
+    public function withEnvironmentID(string $environmentID): self
+    {
+        $self = clone $this;
+        $self['environmentID'] = $environmentID;
 
         return $self;
     }
