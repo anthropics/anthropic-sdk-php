@@ -52,7 +52,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
      *   workspaces: TelemetryDestinationWorkspacesParamsShape,
      *   displayName?: string|null,
      *   headers?: array<string,string>,
-     *   traces?: TelemetryDestinationTracesParams|TelemetryDestinationTracesParamsShape,
+     *   traces?: TelemetryDestinationTracesParams|TelemetryDestinationTracesParamsShape|null,
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      * }|TelemetryDestinationCreateParams $params
      * @param RequestOpts|null $requestOptions
