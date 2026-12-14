@@ -80,7 +80,7 @@ final class ManagedAgentsBedrockAgent implements BaseModel
      * @var ManagedAgentsCallerIdentityVariants|null $createdBy
      */
     #[Required('created_by', union: ManagedAgentsCallerIdentity::class)]
-    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|null $createdBy;
+    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $createdBy;
 
     /**
      * Description of what the agent does. Null until set.
@@ -241,7 +241,7 @@ final class ManagedAgentsBedrockAgent implements BaseModel
         string $id,
         ?\DateTimeInterface $archivedAt,
         \DateTimeInterface $createdAt,
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $createdBy,
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $createdBy,
         ?string $description,
         array $mcpServers,
         array $metadata,
@@ -319,7 +319,7 @@ final class ManagedAgentsBedrockAgent implements BaseModel
      * @param ManagedAgentsCallerIdentityShape|null $createdBy
      */
     public function withCreatedBy(
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $createdBy
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $createdBy,
     ): self {
         $self = clone $this;
         $self['createdBy'] = $createdBy;

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Bedrock\Sessions\Events;
 
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsCallerIdentity;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsIAMUserActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsPersonActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRoleActor;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRootUserActor;
 use Anthropic\Beta\Bedrock\Sessions\Events\BetaManagedAgentsBedrockUserDefineOutcomeEvent\Rubric;
 use Anthropic\Beta\Sessions\Events\ManagedAgentsFileRubric;
 use Anthropic\Beta\Sessions\Events\ManagedAgentsTextRubric;
@@ -87,7 +89,7 @@ final class BetaManagedAgentsBedrockUserDefineOutcomeEvent implements BaseModel
      * @var ManagedAgentsCallerIdentityVariants|null $sentBy
      */
     #[Required('sent_by', union: ManagedAgentsCallerIdentity::class)]
-    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|null $sentBy;
+    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy;
 
     /**
      * `new BetaManagedAgentsBedrockUserDefineOutcomeEvent()` is missing required properties by the API.
@@ -138,7 +140,7 @@ final class BetaManagedAgentsBedrockUserDefineOutcomeEvent implements BaseModel
         string $outcomeID,
         \DateTimeInterface $processedAt,
         ManagedAgentsFileRubric|array|ManagedAgentsTextRubric $rubric,
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $sentBy,
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy,
     ): self {
         $self = new self;
 
@@ -228,7 +230,7 @@ final class BetaManagedAgentsBedrockUserDefineOutcomeEvent implements BaseModel
      * @param ManagedAgentsCallerIdentityShape|null $sentBy
      */
     public function withSentBy(
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $sentBy
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy,
     ): self {
         $self = clone $this;
         $self['sentBy'] = $sentBy;

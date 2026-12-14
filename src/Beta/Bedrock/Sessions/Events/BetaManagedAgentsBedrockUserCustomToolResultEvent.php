@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Bedrock\Sessions\Events;
 
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsCallerIdentity;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsIAMUserActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsPersonActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRoleActor;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRootUserActor;
 use Anthropic\Beta\Bedrock\Sessions\Events\BetaManagedAgentsBedrockUserCustomToolResultEvent\Content;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
@@ -60,7 +62,7 @@ final class BetaManagedAgentsBedrockUserCustomToolResultEvent implements BaseMod
      * @var ManagedAgentsCallerIdentityVariants|null $sentBy
      */
     #[Required('sent_by', union: ManagedAgentsCallerIdentity::class)]
-    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|null $sentBy;
+    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy;
 
     /**
      * The result content returned by the tool.
@@ -125,7 +127,7 @@ final class BetaManagedAgentsBedrockUserCustomToolResultEvent implements BaseMod
     public static function with(
         string $id,
         string $customToolUseID,
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $sentBy,
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy,
         ?array $content = null,
         ?bool $isError = null,
         ?\DateTimeInterface $processedAt = null,
@@ -173,7 +175,7 @@ final class BetaManagedAgentsBedrockUserCustomToolResultEvent implements BaseMod
      * @param ManagedAgentsCallerIdentityShape|null $sentBy
      */
     public function withSentBy(
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $sentBy
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy,
     ): self {
         $self = clone $this;
         $self['sentBy'] = $sentBy;

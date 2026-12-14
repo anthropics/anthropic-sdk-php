@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Bedrock\MemoryStores\MemoryVersions;
 
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsIAMUserActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsPersonActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRoleActor;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRootUserActor;
 use Anthropic\Core\Concerns\SdkUnion;
 use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
@@ -16,9 +18,11 @@ use Anthropic\Core\Conversion\Contracts\ConverterSource;
  * @phpstan-import-type BetaManagedAgentsBedrockSessionActorShape from \Anthropic\Beta\Bedrock\MemoryStores\MemoryVersions\BetaManagedAgentsBedrockSessionActor
  * @phpstan-import-type ManagedAgentsPersonActorShape from \Anthropic\Beta\Bedrock\Agents\ManagedAgentsPersonActor
  * @phpstan-import-type ManagedAgentsRoleActorShape from \Anthropic\Beta\Bedrock\Agents\ManagedAgentsRoleActor
+ * @phpstan-import-type ManagedAgentsIAMUserActorShape from \Anthropic\Beta\Bedrock\Agents\ManagedAgentsIAMUserActor
+ * @phpstan-import-type ManagedAgentsRootUserActorShape from \Anthropic\Beta\Bedrock\Agents\ManagedAgentsRootUserActor
  *
- * @phpstan-type BetaManagedAgentsBedrockMemoryActorVariants = BetaManagedAgentsBedrockSessionActor|ManagedAgentsPersonActor|ManagedAgentsRoleActor
- * @phpstan-type BetaManagedAgentsBedrockMemoryActorShape = BetaManagedAgentsBedrockMemoryActorVariants|BetaManagedAgentsBedrockSessionActorShape|ManagedAgentsPersonActorShape|ManagedAgentsRoleActorShape
+ * @phpstan-type BetaManagedAgentsBedrockMemoryActorVariants = BetaManagedAgentsBedrockSessionActor|ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor
+ * @phpstan-type BetaManagedAgentsBedrockMemoryActorShape = BetaManagedAgentsBedrockMemoryActorVariants|BetaManagedAgentsBedrockSessionActorShape|ManagedAgentsPersonActorShape|ManagedAgentsRoleActorShape|ManagedAgentsIAMUserActorShape|ManagedAgentsRootUserActorShape
  */
 final class BetaManagedAgentsBedrockMemoryActor implements ConverterSource
 {
@@ -38,6 +42,8 @@ final class BetaManagedAgentsBedrockMemoryActor implements ConverterSource
             'session_actor' => BetaManagedAgentsBedrockSessionActor::class,
             'person_actor' => ManagedAgentsPersonActor::class,
             'role_actor' => ManagedAgentsRoleActor::class,
+            'iam_user_actor' => ManagedAgentsIAMUserActor::class,
+            'root_user_actor' => ManagedAgentsRootUserActor::class,
         ];
     }
 }

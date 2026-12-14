@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Bedrock\Sessions\Events;
 
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsCallerIdentity;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsIAMUserActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsPersonActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRoleActor;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRootUserActor;
 use Anthropic\Beta\Bedrock\Sessions\Events\BetaManagedAgentsBedrockUserToolConfirmationEvent\Result;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
@@ -60,7 +62,7 @@ final class BetaManagedAgentsBedrockUserToolConfirmationEvent implements BaseMod
      * @var ManagedAgentsCallerIdentityVariants|null $sentBy
      */
     #[Required('sent_by', union: ManagedAgentsCallerIdentity::class)]
-    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|null $sentBy;
+    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy;
 
     /**
      * The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
@@ -125,7 +127,7 @@ final class BetaManagedAgentsBedrockUserToolConfirmationEvent implements BaseMod
     public static function with(
         string $id,
         Result|string $result,
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $sentBy,
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy,
         string $toolUseID,
         ?string $denyMessage = null,
         ?\DateTimeInterface $processedAt = null,
@@ -175,7 +177,7 @@ final class BetaManagedAgentsBedrockUserToolConfirmationEvent implements BaseMod
      * @param ManagedAgentsCallerIdentityShape|null $sentBy
      */
     public function withSentBy(
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $sentBy
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy,
     ): self {
         $self = clone $this;
         $self['sentBy'] = $sentBy;
