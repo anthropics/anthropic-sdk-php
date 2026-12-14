@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Organization\PluginMarketplaces;
 
 use Anthropic\Beta\AnthropicBeta;
-use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceUpdateParams\DefaultInstallationPreference;
+use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
@@ -22,12 +22,12 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
  *
  * @see Anthropic\Services\Beta\Organization\PluginMarketplacesService::update()
  *
  * @phpstan-type PluginMarketplaceUpdateParamsShape = array{
- *   defaultInstallationPreference: DefaultInstallationPreference|value-of<DefaultInstallationPreference>,
+ *   defaultInstallationPreference: PluginInstallationPreference|value-of<PluginInstallationPreference>,
  *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>|null,
  * }
  */
@@ -40,16 +40,16 @@ final class PluginMarketplaceUpdateParams implements BaseModel
     /**
      * The organization-wide installation setting every Plugin in the marketplace without one of its own gets: one of `required`, `auto_install`, `available`, `not_available`. Once set it can be changed but not removed.
      *
-     * @var value-of<DefaultInstallationPreference> $defaultInstallationPreference
+     * @var value-of<PluginInstallationPreference> $defaultInstallationPreference
      */
     #[Required(
         'default_installation_preference',
-        enum: DefaultInstallationPreference::class,
+        enum: PluginInstallationPreference::class,
     )]
     public string $defaultInstallationPreference;
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -80,11 +80,11 @@ final class PluginMarketplaceUpdateParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param DefaultInstallationPreference|value-of<DefaultInstallationPreference> $defaultInstallationPreference
+     * @param PluginInstallationPreference|value-of<PluginInstallationPreference> $defaultInstallationPreference
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
      */
     public static function with(
-        DefaultInstallationPreference|string $defaultInstallationPreference,
+        PluginInstallationPreference|string $defaultInstallationPreference,
         ?array $betas = null,
     ): self {
         $self = new self;
@@ -99,10 +99,10 @@ final class PluginMarketplaceUpdateParams implements BaseModel
     /**
      * The organization-wide installation setting every Plugin in the marketplace without one of its own gets: one of `required`, `auto_install`, `available`, `not_available`. Once set it can be changed but not removed.
      *
-     * @param DefaultInstallationPreference|value-of<DefaultInstallationPreference> $defaultInstallationPreference
+     * @param PluginInstallationPreference|value-of<PluginInstallationPreference> $defaultInstallationPreference
      */
     public function withDefaultInstallationPreference(
-        DefaultInstallationPreference|string $defaultInstallationPreference
+        PluginInstallationPreference|string $defaultInstallationPreference
     ): self {
         $self = clone $this;
         $self['defaultInstallationPreference'] = $defaultInstallationPreference;
@@ -111,7 +111,7 @@ final class PluginMarketplaceUpdateParams implements BaseModel
     }
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

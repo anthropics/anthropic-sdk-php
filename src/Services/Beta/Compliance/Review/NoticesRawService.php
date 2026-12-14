@@ -11,7 +11,7 @@ use Anthropic\Beta\Compliance\Review\Notices\NoticeListParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -96,8 +96,8 @@ final class NoticesRawService implements NoticesRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.compliance.review.notices.list',
                     route: '/v1/compliance/review/notices',
                     query: [

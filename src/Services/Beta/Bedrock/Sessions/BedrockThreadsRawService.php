@@ -12,7 +12,7 @@ use Anthropic\Beta\Bedrock\Sessions\Threads\BetaManagedAgentsBedrockSessionThrea
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -73,8 +73,8 @@ final class BedrockThreadsRawService implements BedrockThreadsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.threads.retrieve',
                     route: '/v1/sessions/{session_id}/threads/{thread_id}',
                     attributes: [
@@ -136,8 +136,8 @@ final class BedrockThreadsRawService implements BedrockThreadsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.threads.list',
                     route: '/v1/sessions/{session_id}/threads',
                     query: ['limit', 'page'],
@@ -195,8 +195,8 @@ final class BedrockThreadsRawService implements BedrockThreadsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.threads.archive',
                     route: '/v1/sessions/{session_id}/threads/{thread_id}/archive',
                     attributes: [

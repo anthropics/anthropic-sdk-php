@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization\RBACRoles;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Organization\RBACRoleNotFoundException;
 use Anthropic\Organization\RBACRoles\Permissions\PermissionListParams;
 use Anthropic\Organization\RBACRoles\Permissions\RBACRolePermission;
@@ -61,8 +61,8 @@ final class PermissionsRawService implements PermissionsRawContract
             method: 'get',
             path: ['v1/organizations/rbac_roles/%1$s/permissions', $rbacRoleID],
             query: $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rbac_roles.permissions.list',
                     route: '/v1/organizations/rbac_roles/{rbac_role_id}/permissions',
                     query: ['limit', 'page'],

@@ -26,7 +26,7 @@ use Anthropic\Beta\Organization\ExternalStorage\UnsupportedRegionException;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -100,8 +100,8 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.external_storage.create',
                     route: '/v1/organizations/external_storage',
                     createdId: 'anthropic.organization.external_storage.id',
@@ -150,8 +150,8 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.external_storage.retrieve',
                     route: '/v1/organizations/external_storage/{external_storage_id}',
                     attributes: [
@@ -212,8 +212,8 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.external_storage.update',
                     route: '/v1/organizations/external_storage/{external_storage_id}',
                     attributes: [
@@ -270,8 +270,8 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.external_storage.list',
                     route: '/v1/organizations/external_storage',
                     query: ['limit', 'page', 'user_profile_ids'],
@@ -328,8 +328,8 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.external_storage.delete',
                     route: '/v1/organizations/external_storage/{external_storage_id}',
                     attributes: [
@@ -390,8 +390,8 @@ final class ExternalStorageRawService implements ExternalStorageRawContract
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'efs-2026-10-01']],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.external_storage.activate',
                     route: '/v1/organizations/external_storage/{external_storage_id}/activate',
                     attributes: [

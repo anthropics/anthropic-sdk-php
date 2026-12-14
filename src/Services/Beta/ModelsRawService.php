@@ -13,7 +13,7 @@ use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\Page;
@@ -72,8 +72,8 @@ final class ModelsRawService implements ModelsRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.models.retrieve',
                     route: '/v1/models/{model_id}',
                     attributes: ['anthropic.model.id' => $modelID],
@@ -136,8 +136,8 @@ final class ModelsRawService implements ModelsRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.models.list',
                     route: '/v1/models',
                     query: ['after_id', 'before_id', 'lifecycle', 'limit'],

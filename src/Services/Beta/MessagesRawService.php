@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Services\Beta;
 
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Beta\BetaMCPServerNameInvalidException;
 use Anthropic\Beta\Messages\BetaBillingPolicy;
 use Anthropic\Beta\Messages\BetaCacheControlEphemeral;
 use Anthropic\Beta\Messages\BetaCompactionConfig;
@@ -37,7 +38,7 @@ use Anthropic\ContractSpendLimitReachedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Implementation\RawResponse;
 use Anthropic\Core\Util;
 use Anthropic\EnforcedSpendLimitReachedException;
@@ -172,6 +173,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws InferenceGeoRequiredException
+     * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
@@ -235,7 +237,7 @@ final class MessagesRawService implements MessagesRawContract
             ),
             options: $options->withQualifiers([
                 'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
+            ])->withAPICall(new APICall(
                 name: $callSpan?->name,
                 span: $callSpan?->span,
             )),
@@ -298,6 +300,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionToolChangesMismatchException
      * @throws ImageDimensionsTooLargeException
      * @throws InferenceGeoRequiredException
+     * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
@@ -366,7 +369,7 @@ final class MessagesRawService implements MessagesRawContract
             ),
             options: $options->withQualifiers([
                 'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
+            ])->withAPICall(new APICall(
                 name: $callSpan?->name,
                 span: $callSpan?->span,
             )),
@@ -416,6 +419,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionSignatureInvalidException
      * @throws CompactionToolChangesMismatchException
      * @throws DocumentTextLimitExceededException
+     * @throws BetaMCPServerNameInvalidException
      * @throws MediaProcessingFailedException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
@@ -462,7 +466,7 @@ final class MessagesRawService implements MessagesRawContract
             ),
             options: $options->withQualifiers([
                 'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
+            ])->withAPICall(new APICall(
                 name: $callSpan?->name,
                 span: $callSpan?->span,
             )),

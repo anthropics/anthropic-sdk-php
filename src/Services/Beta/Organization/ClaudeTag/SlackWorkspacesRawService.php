@@ -20,7 +20,7 @@ use Anthropic\Beta\Organization\ClaudeTag\SlackWorkspaces\SlackWorkspaceUpdatePa
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -91,8 +91,8 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.slack_workspaces.retrieve',
                     route: '/v1/organizations/claude_tag/slack_workspaces/{id}',
                     query: ['include_inherited'],
@@ -161,8 +161,8 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.slack_workspaces.update',
                     route: '/v1/organizations/claude_tag/slack_workspaces/{id}',
                     attributes: [
@@ -233,8 +233,8 @@ final class SlackWorkspacesRawService implements SlackWorkspacesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.slack_workspaces.list',
                     route: '/v1/organizations/claude_tag/slack_workspaces',
                     query: [

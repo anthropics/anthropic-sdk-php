@@ -14,7 +14,7 @@ use Anthropic\Beta\MemoryStores\MemoryVersions\MemoryVersionRetrieveParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -88,8 +88,8 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.memory_stores.memory_versions.retrieve',
                     route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}',
                     query: ['view'],
@@ -185,8 +185,8 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.memory_stores.memory_versions.list',
                     route: '/v1/memory_stores/{memory_store_id}/memory_versions',
                     query: [
@@ -260,8 +260,8 @@ final class MemoryVersionsRawService implements MemoryVersionsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.memory_stores.memory_versions.redact',
                     route: '/v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact',
                     attributes: [

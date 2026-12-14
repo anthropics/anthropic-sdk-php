@@ -15,6 +15,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  * @phpstan-type BetaProjectTagKeyShape = array{
  *   id: string,
  *   allowAnyValue: bool,
+ *   allowOnChatsAndSessions: bool,
  *   archivedAt: \DateTimeInterface|null,
  *   createdAt: \DateTimeInterface,
  *   key: string,
@@ -47,6 +48,12 @@ final class BetaProjectTagKey implements BaseModel
     public bool $allowAnyValue;
 
     /**
+     * Whether the tag key is also allowed on chats and sessions. Always `false` while the key is archived.
+     */
+    #[Required('allow_on_chats_and_sessions')]
+    public bool $allowOnChatsAndSessions;
+
+    /**
      * RFC 3339 datetime at which the tag key was archived, or `null` while it is active.
      */
     #[Required('archived_at')]
@@ -72,6 +79,7 @@ final class BetaProjectTagKey implements BaseModel
      * BetaProjectTagKey::with(
      *   id: ...,
      *   allowAnyValue: ...,
+     *   allowOnChatsAndSessions: ...,
      *   archivedAt: ...,
      *   createdAt: ...,
      *   key: ...,
@@ -84,6 +92,7 @@ final class BetaProjectTagKey implements BaseModel
      * (new BetaProjectTagKey())
      *   ->withID(...)
      *   ->withAllowAnyValue(...)
+     *   ->withAllowOnChatsAndSessions(...)
      *   ->withArchivedAt(...)
      *   ->withCreatedAt(...)
      *   ->withKey(...)
@@ -102,6 +111,7 @@ final class BetaProjectTagKey implements BaseModel
     public static function with(
         string $id,
         bool $allowAnyValue,
+        bool $allowOnChatsAndSessions,
         ?\DateTimeInterface $archivedAt,
         \DateTimeInterface $createdAt,
         string $key,
@@ -110,6 +120,7 @@ final class BetaProjectTagKey implements BaseModel
 
         $self['id'] = $id;
         $self['allowAnyValue'] = $allowAnyValue;
+        $self['allowOnChatsAndSessions'] = $allowOnChatsAndSessions;
         $self['archivedAt'] = $archivedAt;
         $self['createdAt'] = $createdAt;
         $self['key'] = $key;
@@ -135,6 +146,18 @@ final class BetaProjectTagKey implements BaseModel
     {
         $self = clone $this;
         $self['allowAnyValue'] = $allowAnyValue;
+
+        return $self;
+    }
+
+    /**
+     * Whether the tag key is also allowed on chats and sessions. Always `false` while the key is archived.
+     */
+    public function withAllowOnChatsAndSessions(
+        bool $allowOnChatsAndSessions
+    ): self {
+        $self = clone $this;
+        $self['allowOnChatsAndSessions'] = $allowOnChatsAndSessions;
 
         return $self;
     }

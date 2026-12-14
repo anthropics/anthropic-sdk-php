@@ -25,7 +25,7 @@ class APIException extends AnthropicException
     /**
      * @internal
      *
-     * `print_r()` and `var_dump()` show `REDACTED` in place of the value of each header of `$request` that holds a credential.
+     * `print_r()` and `var_dump()` show `REDACTED` in place of the value of each header of `$request` that holds a credential, and the class name in place of the previous exception, which can hold the request as it was sent. `getPrevious()` returns it.
      *
      * @return array<int|string,mixed>
      */
@@ -38,7 +38,7 @@ class APIException extends AnthropicException
             }
         }
 
-        return [...(array) $this, 'request' => $request];
+        return [...(array) $this, 'request' => $request, "\0Exception\0previous" => ($previous = $this->getPrevious()) ? $previous::class : null];
     }
 
     public function getRequestID(): ?string

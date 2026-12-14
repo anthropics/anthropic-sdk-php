@@ -23,7 +23,7 @@ use Anthropic\Client;
 use Anthropic\CMEKKeyDisabledException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -91,8 +91,8 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.retrieve',
                     route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
                     attributes: [
@@ -155,8 +155,8 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.list',
                     route: '/v1/organizations/claude_code/managed_settings/rbac_groups',
                     query: ['limit', 'page'],
@@ -222,8 +222,8 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.delete',
                     route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
                     attributes: [
@@ -305,8 +305,8 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_code.managed_settings.rbac_groups.set',
                     route: '/v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}',
                     attributes: [

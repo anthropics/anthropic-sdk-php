@@ -18,7 +18,7 @@ use Anthropic\Beta\Organization\TelemetryDestinations\TelemetryDestinationUpdate
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -52,7 +52,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
      *   workspaces: TelemetryDestinationWorkspacesParamsShape,
      *   displayName?: string|null,
      *   headers?: array<string,string>,
-     *   traces?: TelemetryDestinationTracesParams|TelemetryDestinationTracesParamsShape,
+     *   traces?: TelemetryDestinationTracesParams|TelemetryDestinationTracesParamsShape|null,
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      * }|TelemetryDestinationCreateParams $params
      * @param RequestOpts|null $requestOptions
@@ -93,8 +93,8 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.telemetry_destinations.create',
                     route: '/v1/organizations/telemetry_destinations',
                     createdId: 'anthropic.organization.telemetry_destination.id',
@@ -148,8 +148,8 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.telemetry_destinations.retrieve',
                     route: '/v1/organizations/telemetry_destinations/{destination_id}',
                     attributes: [
@@ -223,8 +223,8 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.telemetry_destinations.update',
                     route: '/v1/organizations/telemetry_destinations/{destination_id}',
                     attributes: [
@@ -287,8 +287,8 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.telemetry_destinations.list',
                     route: '/v1/organizations/telemetry_destinations',
                     query: ['limit', 'page', 'workspace_ids'],
@@ -345,8 +345,8 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.telemetry_destinations.delete',
                     route: '/v1/organizations/telemetry_destinations/{destination_id}',
                     attributes: [
@@ -401,8 +401,8 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.telemetry_destinations.test',
                     route: '/v1/organizations/telemetry_destinations/{destination_id}/test',
                     attributes: [

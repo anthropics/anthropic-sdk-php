@@ -7,7 +7,7 @@ namespace Anthropic\Services;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -84,8 +84,8 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.create',
                     route: '/v1/user_profiles',
                     createdId: 'anthropic.user_profile.id',
@@ -128,8 +128,8 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.retrieve',
                     route: '/v1/user_profiles/{user_profile_id}',
                     attributes: ['anthropic.user_profile.id' => $userProfileID],
@@ -186,8 +186,8 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.update',
                     route: '/v1/user_profiles/{user_profile_id}',
                     attributes: ['anthropic.user_profile.id' => $userProfileID],
@@ -248,8 +248,8 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $header_params,
                 ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.list',
                     route: '/v1/user_profiles',
                     query: [
@@ -299,8 +299,8 @@ final class UserProfilesRawService implements UserProfilesRawContract
                 $parsed,
                 ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.user_profiles.delete',
                     route: '/v1/user_profiles/{user_profile_id}',
                     attributes: ['anthropic.user_profile.id' => $userProfileID],

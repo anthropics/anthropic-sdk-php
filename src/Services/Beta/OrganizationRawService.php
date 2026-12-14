@@ -8,7 +8,7 @@ use Anthropic\Beta\Organization\BetaOrganization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\OrganizationRawContract;
 
@@ -43,8 +43,8 @@ final class OrganizationRawService implements OrganizationRawContract
             path: 'v1/organizations/me',
             options: RequestOptions::parse($requestOptions)->withQualifiers(
                 ['beta' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.retrieve',
                     route: '/v1/organizations/me',
                 ),

@@ -65,7 +65,7 @@ class RawResponse implements BaseResponse
     public function __destruct()
     {
         if (!is_null($this->span)) {
-            Tracing::endApiCallSpan($this->client, $this->span, ['request' => $this->requestInfo, 'options' => $this->options, 'startTime' => $this->startTime, 'response' => $this->response, 'cancelled' => !is_null($this->stream)]);
+            Tracing::endAPICallSpan($this->client, $this->span, ['request' => $this->requestInfo, 'options' => $this->options, 'startTime' => $this->startTime, 'response' => $this->response, 'cancelled' => !is_null($this->stream)]);
         }
     }
 
@@ -132,12 +132,12 @@ class RawResponse implements BaseResponse
         try {
             $data = $this->coerceAndTransform();
         } catch (\Throwable $e) {
-            Tracing::endApiCallSpan($this->client, $span, [...$result, 'error' => $e]);
+            Tracing::endAPICallSpan($this->client, $span, [...$result, 'error' => $e]);
 
             throw $e;
         }
 
-        return Tracing::endApiCallSpan($this->client, $span, [...$result, 'data' => $data, 'decoded' => $this->getDecoded()]);
+        return Tracing::endAPICallSpan($this->client, $span, [...$result, 'data' => $data, 'decoded' => $this->getDecoded()]);
     }
 
     private function getDecoded(): mixed

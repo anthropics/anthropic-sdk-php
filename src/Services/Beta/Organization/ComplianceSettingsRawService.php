@@ -11,7 +11,7 @@ use Anthropic\Beta\Organization\ComplianceSettings\ComplianceSettingUpdateParams
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseException;
 use Anthropic\RequestOptions;
@@ -66,8 +66,8 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.compliance_settings.retrieve',
                     route: '/v1/organizations/compliance_settings',
                 ),
@@ -133,8 +133,8 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.compliance_settings.update',
                     route: '/v1/organizations/compliance_settings',
                 ),

@@ -20,7 +20,7 @@ use Anthropic\Beta\Organization\ClaudeTag\OrganizationLevelScopedAPIKeyRequiredE
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -86,8 +86,8 @@ final class TargetsRawService implements TargetsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.bundles.targets.create',
                     route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets',
                     attributes: [
@@ -150,8 +150,8 @@ final class TargetsRawService implements TargetsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.bundles.targets.retrieve',
                     route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets/{target_id}',
                     attributes: [
@@ -217,8 +217,8 @@ final class TargetsRawService implements TargetsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.bundles.targets.list',
                     route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets',
                     query: ['limit', 'page'],
@@ -282,8 +282,8 @@ final class TargetsRawService implements TargetsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.bundles.targets.delete',
                     route: '/v1/organizations/claude_tag/bundles/{bundle_id}/targets/{target_id}',
                     attributes: [

@@ -34,7 +34,7 @@ use Anthropic\Beta\Organization\Workspaces\WorkspaceUpdateParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\ChangeOutcomeUnknownException;
 use Anthropic\Organization\ExternalKeys\ExternalKeyChangedException;
@@ -136,8 +136,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.create',
                     route: '/v1/organizations/workspaces',
                     createdId: 'anthropic.organization.workspace.id',
@@ -180,8 +180,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.retrieve',
                     route: '/v1/organizations/workspaces/{workspace_id}',
                     attributes: [
@@ -268,8 +268,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.update',
                     route: '/v1/organizations/workspaces/{workspace_id}',
                     attributes: [
@@ -343,8 +343,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.list',
                     route: '/v1/organizations/workspaces',
                     query: [
@@ -397,8 +397,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.archive',
                     route: '/v1/organizations/workspaces/{workspace_id}/archive',
                     attributes: [

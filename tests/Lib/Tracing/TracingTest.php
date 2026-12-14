@@ -19,7 +19,7 @@ use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Exceptions\NotFoundException;
 use Anthropic\Core\Exceptions\RateLimitException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Foundry;
 use Anthropic\GoogleCloud;
 use Anthropic\Lib\Tools\BetaMcp;
@@ -383,6 +383,7 @@ final class TracingTest extends TestCase
     public function testStreamThatEndsAfterMessageDeltaAndBeforeMessageStopKeepsTheStopReasonAndTheOutputTokens(): void
     {
         $events = array_slice(self::streamEvents(), 0, 5);
+        $events[4]['delta'] = ['stop_reason' => 'refusal', 'stop_sequence' => null, 'stop_details' => ['type' => 'refusal', 'category' => 'cyber', 'explanation' => null]];
         $events[4]['usage'] = ['output_tokens' => 7, 'output_tokens_details' => ['thinking_tokens' => 4]];
         $this->assertSame('message_delta', $events[4]['type']);
         $create = fn () => $this->client()->messages->createStream(maxTokens: 16, messages: [['role' => 'user', 'content' => 'Hello']], model: 'claude-test');
@@ -408,7 +409,8 @@ final class TracingTest extends TestCase
         $this->assertNull($closed->getAttributes()->get('error.type'));
         foreach ([$ended, $closed] as $span) {
             $attributes = $span->getAttributes()->toArray();
-            $this->assertSame('end_turn', $attributes['anthropic.message.stop_reason']);
+            $this->assertSame('refusal', $attributes['anthropic.message.stop_reason']);
+            $this->assertSame('cyber', $attributes['anthropic.message.stop_details.category']);
             $this->assertSame(7, $attributes['gen_ai.usage.output_tokens']);
             $this->assertSame(4, $attributes['gen_ai.usage.reasoning.output_tokens']);
             $this->assertSame(15, $attributes['gen_ai.usage.input_tokens']);
@@ -1196,7 +1198,7 @@ final class TracingTest extends TestCase
     {
         $lists = ['strings' => ['a', 'b'], 'integers' => [1, 2], 'floats' => [0.5], 'booleans' => [true, false]];
 
-        $span = Tracing::startApiCallSpan($this->tracerProvider->getTracer('test'), 'anthropic.test', [...$lists, 'nested' => [[1]], 'map' => ['a' => 1], 'null' => null]);
+        $span = Tracing::startAPICallSpan($this->tracerProvider->getTracer('test'), 'anthropic.test', [...$lists, 'nested' => [[1]], 'map' => ['a' => 1], 'null' => null]);
         $span?->end();
 
         $this->assertSame(['gen_ai.provider.name' => 'anthropic', ...$lists], $this->onlySpan()->getAttributes()->toArray());
@@ -4352,7 +4354,7 @@ final class TracingTest extends TestCase
         // What an SDK method says of its call is no request option: an array of request options has no key for it.
         try {
             // @phpstan-ignore-next-line argument.type
-            RequestOptions::parse(['apiCall' => new ApiCallInfo(name: 'anthropic.messages.create')]);
+            RequestOptions::parse(['apiCall' => new APICall(name: 'anthropic.messages.create')]);
             $this->fail('expected the key to be refused');
         } catch (\Error $e) {
             $this->assertStringContainsString('apiCall', $e->getMessage());

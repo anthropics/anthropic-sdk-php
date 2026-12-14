@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Organization\Plugins;
 
-use Anthropic\Beta\Organization\Plugins\Plugin\CreatedBy;
-use Anthropic\Beta\Organization\Plugins\Plugin\OrganizationInstallationPreference;
-use Anthropic\Beta\Organization\Plugins\Plugin\Owner;
-use Anthropic\Beta\Organization\Plugins\Plugin\Reach;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
@@ -16,27 +12,27 @@ use Anthropic\Core\Conversion\ConstantOf;
 /**
  * @phpstan-import-type PluginComponentShape from \Anthropic\Beta\Organization\Plugins\PluginComponent
  * @phpstan-import-type PluginContentScanShape from \Anthropic\Beta\Organization\Plugins\PluginContentScan
- * @phpstan-import-type CreatedByShape from \Anthropic\Beta\Organization\Plugins\Plugin\CreatedBy
- * @phpstan-import-type OwnerShape from \Anthropic\Beta\Organization\Plugins\Plugin\Owner
- * @phpstan-import-type CreatedByVariants from \Anthropic\Beta\Organization\Plugins\Plugin\CreatedBy
- * @phpstan-import-type OwnerVariants from \Anthropic\Beta\Organization\Plugins\Plugin\Owner
+ * @phpstan-import-type PluginActorShape from \Anthropic\Beta\Organization\Plugins\PluginActor
+ * @phpstan-import-type PluginOwnerShape from \Anthropic\Beta\Organization\Plugins\PluginOwner
+ * @phpstan-import-type PluginActorVariants from \Anthropic\Beta\Organization\Plugins\PluginActor
+ * @phpstan-import-type PluginOwnerVariants from \Anthropic\Beta\Organization\Plugins\PluginOwner
  *
  * @phpstan-type PluginShape = array{
  *   id: string,
  *   components: list<PluginComponent|PluginComponentShape>|null,
  *   contentScan: null|PluginContentScan|PluginContentScanShape,
  *   createdAt: \DateTimeInterface,
- *   createdBy: CreatedByShape|null,
+ *   createdBy: PluginActorShape|null,
  *   description: string|null,
  *   displayName: string|null,
  *   latestVersionID: string,
  *   manifestVersion: string|null,
  *   marketplaceID: string,
  *   name: string,
- *   organizationInstallationPreference: null|OrganizationInstallationPreference|value-of<OrganizationInstallationPreference>,
+ *   organizationInstallationPreference: null|PluginInstallationPreference|value-of<PluginInstallationPreference>,
  *   organizationInstallationPreferenceInherited: bool|null,
- *   owner: OwnerShape,
- *   reach: null|Reach|value-of<Reach>,
+ *   owner: PluginOwnerShape,
+ *   reach: null|PluginReach|value-of<PluginReach>,
  *   servedVersionID: string,
  *   servedVersionPinned: bool,
  *   type: 'plugin',
@@ -85,9 +81,9 @@ final class Plugin implements BaseModel
     /**
      * Who created the Plugin; null when no creator is recorded.
      *
-     * @var CreatedByVariants|null $createdBy
+     * @var PluginActorVariants|null $createdBy
      */
-    #[Required('created_by', union: CreatedBy::class)]
+    #[Required('created_by', union: PluginActor::class)]
     public PluginUserActor|PluginAPIActor|null $createdBy;
 
     /**
@@ -129,11 +125,11 @@ final class Plugin implements BaseModel
     /**
      * Organization-owned Plugin: the organization-wide installation setting every member gets unless an RBAC Group they belong to holds its own — the Plugin's own setting, or its plugin marketplace's default. Null for a member-owned Plugin, which has shares instead. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
      *
-     * @var value-of<OrganizationInstallationPreference>|null $organizationInstallationPreference
+     * @var value-of<PluginInstallationPreference>|null $organizationInstallationPreference
      */
     #[Required(
         'organization_installation_preference',
-        enum: OrganizationInstallationPreference::class,
+        enum: PluginInstallationPreference::class,
     )]
     public ?string $organizationInstallationPreference;
 
@@ -146,9 +142,9 @@ final class Plugin implements BaseModel
     /**
      * Who owns the Plugin: the organization, or the member whose personal plugin marketplace it lives in.
      *
-     * @var OwnerVariants $owner
+     * @var PluginOwnerVariants $owner
      */
-    #[Required(union: Owner::class)]
+    #[Required(union: PluginOwner::class)]
     public PluginOwnerOrganization|PluginOwnerUser $owner;
 
     /**
@@ -158,9 +154,9 @@ final class Plugin implements BaseModel
      *
      * If the frontmatter or text of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `contained` or `remote`.
      *
-     * @var value-of<Reach>|null $reach
+     * @var value-of<PluginReach>|null $reach
      */
-    #[Required(enum: Reach::class)]
+    #[Required(enum: PluginReach::class)]
     public ?string $reach;
 
     /**
@@ -244,10 +240,10 @@ final class Plugin implements BaseModel
      *
      * @param list<PluginComponent|PluginComponentShape>|null $components
      * @param PluginContentScan|PluginContentScanShape|null $contentScan
-     * @param CreatedByShape|null $createdBy
-     * @param OrganizationInstallationPreference|value-of<OrganizationInstallationPreference>|null $organizationInstallationPreference
-     * @param OwnerShape $owner
-     * @param Reach|value-of<Reach>|null $reach
+     * @param PluginActorShape|null $createdBy
+     * @param PluginInstallationPreference|value-of<PluginInstallationPreference>|null $organizationInstallationPreference
+     * @param PluginOwnerShape $owner
+     * @param PluginReach|value-of<PluginReach>|null $reach
      */
     public static function with(
         string $id,
@@ -261,10 +257,10 @@ final class Plugin implements BaseModel
         ?string $manifestVersion,
         string $marketplaceID,
         string $name,
-        OrganizationInstallationPreference|string|null $organizationInstallationPreference,
+        PluginInstallationPreference|string|null $organizationInstallationPreference,
         ?bool $organizationInstallationPreferenceInherited,
         PluginOwnerOrganization|array|PluginOwnerUser $owner,
-        Reach|string|null $reach,
+        PluginReach|string|null $reach,
         string $servedVersionID,
         bool $servedVersionPinned,
         \DateTimeInterface $updatedAt,
@@ -345,7 +341,7 @@ final class Plugin implements BaseModel
     /**
      * Who created the Plugin; null when no creator is recorded.
      *
-     * @param CreatedByShape|null $createdBy
+     * @param PluginActorShape|null $createdBy
      */
     public function withCreatedBy(
         PluginUserActor|array|PluginAPIActor|null $createdBy
@@ -425,10 +421,10 @@ final class Plugin implements BaseModel
     /**
      * Organization-owned Plugin: the organization-wide installation setting every member gets unless an RBAC Group they belong to holds its own — the Plugin's own setting, or its plugin marketplace's default. Null for a member-owned Plugin, which has shares instead. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
      *
-     * @param OrganizationInstallationPreference|value-of<OrganizationInstallationPreference>|null $organizationInstallationPreference
+     * @param PluginInstallationPreference|value-of<PluginInstallationPreference>|null $organizationInstallationPreference
      */
     public function withOrganizationInstallationPreference(
-        OrganizationInstallationPreference|string|null $organizationInstallationPreference,
+        PluginInstallationPreference|string|null $organizationInstallationPreference,
     ): self {
         $self = clone $this;
         $self['organizationInstallationPreference'] = $organizationInstallationPreference;
@@ -451,7 +447,7 @@ final class Plugin implements BaseModel
     /**
      * Who owns the Plugin: the organization, or the member whose personal plugin marketplace it lives in.
      *
-     * @param OwnerShape $owner
+     * @param PluginOwnerShape $owner
      */
     public function withOwner(
         PluginOwnerOrganization|array|PluginOwnerUser $owner
@@ -469,9 +465,9 @@ final class Plugin implements BaseModel
      *
      * If the frontmatter or text of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `contained` or `remote`.
      *
-     * @param Reach|value-of<Reach>|null $reach
+     * @param PluginReach|value-of<PluginReach>|null $reach
      */
-    public function withReach(Reach|string|null $reach): self
+    public function withReach(PluginReach|string|null $reach): self
     {
         $self = clone $this;
         $self['reach'] = $reach;

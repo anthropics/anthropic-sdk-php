@@ -19,7 +19,7 @@ use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Files\FileExpiredException;
 use Anthropic\Files\FileNotDownloadableException;
@@ -91,8 +91,8 @@ final class FilesRawService implements FilesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.files.list',
                     route: '/v1/files',
                     query: ['ids', 'limit', 'page', 'scope_id'],
@@ -144,8 +144,8 @@ final class FilesRawService implements FilesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.files.delete',
                     route: '/v1/files/{file_id}',
                     attributes: ['anthropic.file.id' => $fileID],
@@ -198,8 +198,8 @@ final class FilesRawService implements FilesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.files.download',
                     route: '/v1/files/{file_id}/content',
                     attributes: ['anthropic.file.id' => $fileID],
@@ -250,8 +250,8 @@ final class FilesRawService implements FilesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.files.retrieve_metadata',
                     route: '/v1/files/{file_id}',
                     attributes: ['anthropic.file.id' => $fileID],
@@ -314,8 +314,8 @@ final class FilesRawService implements FilesRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.files.upload',
                     route: '/v1/files',
                     createdId: 'anthropic.file.id',

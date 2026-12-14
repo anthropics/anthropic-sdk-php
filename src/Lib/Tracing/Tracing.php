@@ -34,7 +34,7 @@ use Psr\Http\Message\RequestInterface;
  *
  * @internal
  *
- * @phpstan-import-type ApiCallResult from \Anthropic\Core\Tracing
+ * @phpstan-import-type APICallResult from \Anthropic\Core\Tracing
  * @phpstan-import-type OpenTelemetryOptions from \Anthropic\Core\BaseClient
  */
 final class Tracing extends \Anthropic\Core\Tracing
@@ -52,48 +52,49 @@ final class Tracing extends \Anthropic\Core\Tracing
      */
     private const FINAL_FROM_MESSAGE_DELTA = [
         ['stop_reason'],
+        ['stop_details', 'category'],
         ['usage', 'output_tokens'],
         ['usage', 'output_tokens_details', 'thinking_tokens'],
     ];
 
     /**
-     * Ends the call span of an API call as the generated `endApiCallSpan` does, after setting the span's `gen_ai.*`
+     * Ends the call span of an API call as the generated `endAPICallSpan` does, after setting the span's `gen_ai.*`
      * and `anthropic.*` attributes that come from the call's result. A streamed Message is recorded as the
      * application reads it.
      *
-     * @param ApiCallResult $result
+     * @param APICallResult $result
      *
      * @return mixed what to hand to the application: `$result['data']`, or the `TracedStream` that reads it
      */
-    public static function endApiCallSpan(BaseClient $client, SpanInterface $span, array $result): mixed
+    public static function endAPICallSpan(BaseClient $client, SpanInterface $span, array $result): mixed
     {
         if ($span->isRecording()) {
             try {
-                $result = self::recordApiCall($client, $span, $result);
+                $result = self::recordAPICall($client, $span, $result);
             } catch (\Throwable $problem) {
                 // A failure to record telemetry must not fail the API call.
                 self::logDebug('could not record the API call on its span', ['exception' => $problem]);
             }
         }
 
-        return parent::endApiCallSpan($client, $span, $result);
+        return parent::endAPICallSpan($client, $span, $result);
     }
 
     /**
-     * Starts the call span of an API call as the generated `startApiCallSpan` does. A call to a Session thread's path
+     * Starts the call span of an API call as the generated `startAPICallSpan` does. A call to a Session thread's path
      * that names no conversation is in the conversation of that thread: its span starts with the thread's ID as
      * `gen_ai.conversation.id` too. A conversation ID in `$attributes`, which the application set, stays as it is.
      *
      * @param array<non-empty-string,mixed> $attributes
      */
-    public static function startApiCallSpan(TracerInterface $tracer, ?string $name, array $attributes = [], bool $propagates = true): ?SpanInterface
+    public static function startAPICallSpan(TracerInterface $tracer, ?string $name, array $attributes = [], bool $propagates = true): ?SpanInterface
     {
         $thread = $attributes[TraceAttributes::ANTHROPIC_SESSION_THREAD_ID] ?? null;
         if (is_string($thread) && !isset($attributes[TraceAttributes::GEN_AI_CONVERSATION_ID])) {
             $attributes[TraceAttributes::GEN_AI_CONVERSATION_ID] = $thread;
         }
 
-        return parent::startApiCallSpan($tracer, $name, $attributes, $propagates);
+        return parent::startAPICallSpan($tracer, $name, $attributes, $propagates);
     }
 
     /**
@@ -250,7 +251,7 @@ final class Tracing extends \Anthropic\Core\Tracing
      * @param array<string, mixed> $body the request's parameters, in the API's shape
      * @param array<string, string> $headerParams the parameters of `$body` that the method sends as headers, each with its header
      */
-    public static function startCallSpan(BaseClient $client, string $name, string $route, array $body, RequestOptions $options, array $headerParams = []): ?ApiCallSpan
+    public static function startCallSpan(BaseClient $client, string $name, string $route, array $body, RequestOptions $options, array $headerParams = []): ?CallSpan
     {
         $tracer = $client->tracer();
         if (null === $tracer) {
@@ -259,9 +260,9 @@ final class Tracing extends \Anthropic\Core\Tracing
         // No tracer provider is registered: the span records nothing, so what it would start with is not read. It
         // can still carry the trace context of a span above it.
         if ($tracer instanceof NoopTracer) {
-            $span = self::startApiCallSpan($tracer, $name, propagates: $client->propagates());
+            $span = self::startAPICallSpan($tracer, $name, propagates: $client->propagates());
 
-            return null === $span ? null : new ApiCallSpan($span, $name);
+            return null === $span ? null : new CallSpan($span, $name);
         }
         $attributes = [
             ...self::requestAttributes('POST', $route),
@@ -282,10 +283,10 @@ final class Tracing extends \Anthropic\Core\Tracing
             self::logDebug('could not record the request on its span', ['exception' => $problem]);
         }
         $attributes += self::spanRequestAttributes($name, $body, $headers, true === ($body['stream'] ?? null));
-        // An empty string or an empty list says nothing. `startApiCallSpan` leaves out what no attribute can hold.
-        $span = self::startApiCallSpan($tracer, $name, array_filter($attributes, static fn (mixed $value): bool => '' !== $value && [] !== $value), $client->propagates());
+        // An empty string or an empty list says nothing. `startAPICallSpan` leaves out what no attribute can hold.
+        $span = self::startAPICallSpan($tracer, $name, array_filter($attributes, static fn (mixed $value): bool => '' !== $value && [] !== $value), $client->propagates());
 
-        return null === $span ? null : new ApiCallSpan($span, $name);
+        return null === $span ? null : new CallSpan($span, $name);
     }
 
     /**
@@ -295,7 +296,7 @@ final class Tracing extends \Anthropic\Core\Tracing
      *
      * @param array<string, mixed> $body the request's parameters, in the API's shape
      */
-    public static function recordMessagesCreateRequest(BaseClient $client, ?ApiCallSpan $callSpan, array $body): void
+    public static function recordMessagesCreateRequest(BaseClient $client, ?CallSpan $callSpan, array $body): void
     {
         $span = $callSpan?->span;
         if (null === $span || !$span->isRecording()) {
@@ -317,7 +318,7 @@ final class Tracing extends \Anthropic\Core\Tracing
     /**
      * Sets on the call span that a `messages.create` method started what the SDK works out from `$message`, the parsed
      * response to the request `$body`: the token sums and, in content mode, the response's content.
-     * {@see self::endApiCallSpan()} sets the attributes that are fields of the response. The content is written together
+     * {@see self::endAPICallSpan()} sets the attributes that are fields of the response. The content is written together
      * with the request's, so that the size limit counts both. Returns `$message`, and records nothing of a body that did
      * not parse to a Message.
      *
@@ -329,7 +330,7 @@ final class Tracing extends \Anthropic\Core\Tracing
      *
      * @return TParsed
      */
-    public static function recordMessagesCreateResponse(BaseClient $client, ?ApiCallSpan $callSpan, array $body, mixed $message, mixed $decoded): mixed
+    public static function recordMessagesCreateResponse(BaseClient $client, ?CallSpan $callSpan, array $body, mixed $message, mixed $decoded): mixed
     {
         $span = $callSpan?->span;
         if (null === $span || !$span->isRecording() || !($message instanceof Message || $message instanceof BetaMessage) || !is_array($decoded)) {
@@ -496,11 +497,11 @@ final class Tracing extends \Anthropic\Core\Tracing
      * `message_stop` was among its events, and whose `beforeEnd` records the Message of a stream that ends before
      * `message_stop`.
      *
-     * @param ApiCallResult $result
+     * @param APICallResult $result
      *
-     * @return ApiCallResult
+     * @return APICallResult
      */
-    private static function recordApiCall(BaseClient $client, SpanInterface $span, array $result): array
+    private static function recordAPICall(BaseClient $client, SpanInterface $span, array $result): array
     {
         $request = $result['request'];
         $name = $result['options']->apiCall()?->name;

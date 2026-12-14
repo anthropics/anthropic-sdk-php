@@ -22,7 +22,7 @@ use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\PageCursor;
@@ -91,8 +91,8 @@ final class WorkRawService implements WorkRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.work.retrieve',
                     route: '/v1/environments/{environment_id}/work/{work_id}',
                     attributes: [
@@ -166,8 +166,8 @@ final class WorkRawService implements WorkRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.work.update',
                     route: '/v1/environments/{environment_id}/work/{work_id}',
                     attributes: [
@@ -229,8 +229,8 @@ final class WorkRawService implements WorkRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.work.list',
                     route: '/v1/environments/{environment_id}/work',
                     query: ['limit', 'page'],
@@ -289,8 +289,8 @@ final class WorkRawService implements WorkRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.work.ack',
                     route: '/v1/environments/{environment_id}/work/{work_id}/ack',
                     attributes: [
@@ -368,8 +368,8 @@ final class WorkRawService implements WorkRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.work.heartbeat',
                     route: '/v1/environments/{environment_id}/work/{work_id}/heartbeat',
                     query: ['desired_ttl_seconds', 'expected_last_heartbeat'],
@@ -442,8 +442,8 @@ final class WorkRawService implements WorkRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.work.poll',
                     route: '/v1/environments/{environment_id}/work/poll',
                     query: ['block_ms', 'reclaim_older_than_ms'],
@@ -499,8 +499,8 @@ final class WorkRawService implements WorkRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.work.stats',
                     route: '/v1/environments/{environment_id}/work/stats',
                     attributes: ['anthropic.environment.id' => $environmentID],
@@ -570,8 +570,8 @@ final class WorkRawService implements WorkRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.environments.work.stop',
                     route: '/v1/environments/{environment_id}/work/{work_id}/stop',
                     attributes: [

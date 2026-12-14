@@ -10,13 +10,13 @@ use Anthropic\Beta\BetaExternalKeyProviderMismatchException;
 use Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationException;
 use Anthropic\Beta\BetaGCPProjectNotVerifiedException;
 use Anthropic\Beta\BetaIPNotInAllowedRangeException;
+use Anthropic\Beta\BetaMCPServerNameInvalidException;
 use Anthropic\Beta\BetaOrganizationNotEnrolledInBetaException;
 use Anthropic\Beta\BetaRegionNotSupportedException;
 use Anthropic\Beta\BetaRemoteSessionsNotEnabledException;
 use Anthropic\Beta\BetaRequestBodyTimeoutException;
 use Anthropic\Beta\BetaStorageInUseException;
 use Anthropic\Beta\BetaStorageNotApprovedException;
-use Anthropic\Beta\BetaUnsupportedCharsetException;
 use Anthropic\Beta\Environments\BetaEnvironmentArchivedException;
 use Anthropic\Beta\Environments\BetaEnvironmentCreateDisabledException;
 use Anthropic\Beta\Environments\BetaEnvironmentNotFoundException;
@@ -56,6 +56,7 @@ use Anthropic\Beta\Organization\ClaudeTag\RepositoryLimitExceededException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryNotAvailableException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryReadOnlyException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryRenamedException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryWritableException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpEnvironmentNotFoundException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsConflictException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsRefusedException;
@@ -91,11 +92,6 @@ use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyChangesException;
 use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyRangesException;
 use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistVersionMismatchException;
 use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistWouldLockOutException;
-use Anthropic\Beta\Organization\Plugins\PluginNameTakenException;
-use Anthropic\Beta\Organization\Plugins\RegistrationPendingException;
-use Anthropic\Beta\Organization\Plugins\ScanFailedException;
-use Anthropic\Beta\Organization\Plugins\ScanPendingException;
-use Anthropic\Beta\Organization\Plugins\SkillNameTakenException;
 use Anthropic\Beta\Organization\RBACGroups\RBACGroupNotFoundException;
 use Anthropic\Beta\Organization\SpendLimits\SpendLimitsAdminAPIWritesNotEnabledException;
 use Anthropic\Beta\Organization\Users\CannotSignOutManagedMemberException;
@@ -164,6 +160,10 @@ use Anthropic\Organization\Invites\CannotInviteEmailsWithUnverifiedDomainsExcept
 use Anthropic\Organization\Invites\EmailDomainNotAllowedException;
 use Anthropic\Organization\Invites\InviteAlreadyExistsException;
 use Anthropic\Organization\OrgMemberLimitExceededException;
+use Anthropic\Organization\Plugins\PluginNameTakenException;
+use Anthropic\Organization\Plugins\RegistrationPendingException;
+use Anthropic\Organization\Plugins\ScanFailedException;
+use Anthropic\Organization\Plugins\ScanPendingException;
 use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
 use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\Organization\RBACRoleNotFoundException;
@@ -186,8 +186,10 @@ use Anthropic\RequestBodyEncodingUnsupportedException;
 use Anthropic\RequestBodyTooLargeAfterDecodingException;
 use Anthropic\RequestJSONValuesLimitExceededException;
 use Anthropic\SandboxEgressRestrictedException;
+use Anthropic\SkillNameTakenException;
 use Anthropic\Skills\SkillReadBlockedUndecryptableException;
 use Anthropic\StorageNotReadyException;
+use Anthropic\UnsupportedCharsetException;
 use Anthropic\UserProfiles\UserProfileBillingNotAuthorizedException;
 use Anthropic\UserProfiles\UserProfileNotBillableException;
 use Anthropic\UserProfiles\UserProfileNotFoundException;
@@ -285,6 +287,7 @@ class APIStatusException extends APIException
         '400 ip_allowlist_would_lock_out' => IPAllowlistWouldLockOutException::class,
         '400 key_profile_mismatch' => KeyProfileMismatchException::class,
         '400 legal_attestation_required' => BetaLegalAttestationRequiredException::class,
+        '400 mcp_server_name_invalid' => BetaMCPServerNameInvalidException::class,
         '400 media_download_failed' => MediaDownloadFailedException::class,
         '400 media_processing_failed' => MediaProcessingFailedException::class,
         '400 org_api_key_limit_exceeded' => OrgAPIKeyLimitExceededException::class,
@@ -307,6 +310,7 @@ class APIStatusException extends APIException
         '400 repository_not_available' => RepositoryNotAvailableException::class,
         '400 repository_read_only' => RepositoryReadOnlyException::class,
         '400 repository_renamed' => RepositoryRenamedException::class,
+        '400 repository_writable' => RepositoryWritableException::class,
         '400 request_body_encoding_invalid' => RequestBodyEncodingInvalidException::class,
         '400 request_body_encoding_unsupported' => RequestBodyEncodingUnsupportedException::class,
         '400 request_body_timeout' => BetaRequestBodyTimeoutException::class,
@@ -340,7 +344,7 @@ class APIStatusException extends APIException
         '400 tool_reference_unresolved' => ToolReferenceUnresolvedException::class,
         '400 transcripts_storage_required' => TranscriptsStorageRequiredException::class,
         '400 unknown_tag_key' => BetaUnknownTagKeyException::class,
-        '400 unsupported_charset' => BetaUnsupportedCharsetException::class,
+        '400 unsupported_charset' => UnsupportedCharsetException::class,
         '400 unsupported_region' => UnsupportedRegionException::class,
         '400 user_profile_cleared' => UserProfileClearedException::class,
         '400 user_profile_not_found' => UserProfileNotFoundException::class,

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Organization\Plugins;
 
 use Anthropic\Beta\AnthropicBeta;
-use Anthropic\Beta\Organization\Plugins\PluginListParams\OwnerType;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Concerns\SdkParams;
@@ -23,7 +22,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
  *
  * @see Anthropic\Services\Beta\Organization\PluginsService::list()
  *
@@ -35,7 +34,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   limit?: int|null,
  *   marketplaceID?: string|null,
  *   organizationID?: string|null,
- *   ownerType?: null|OwnerType|value-of<OwnerType>,
+ *   ownerType?: null|PluginOwnerType|value-of<PluginOwnerType>,
  *   ownerUserID?: string|null,
  *   page?: string|null,
  *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>|null,
@@ -94,9 +93,9 @@ final class PluginListParams implements BaseModel
     /**
      * `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins in members' personal plugin marketplaces.
      *
-     * @var value-of<OwnerType>|null $ownerType
+     * @var value-of<PluginOwnerType>|null $ownerType
      */
-    #[Optional(enum: OwnerType::class, nullable: true)]
+    #[Optional(enum: PluginOwnerType::class, nullable: true)]
     public ?string $ownerType;
 
     /**
@@ -112,7 +111,7 @@ final class PluginListParams implements BaseModel
     public ?string $page;
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -129,7 +128,7 @@ final class PluginListParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param OwnerType|value-of<OwnerType>|null $ownerType
+     * @param PluginOwnerType|value-of<PluginOwnerType>|null $ownerType
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
      */
     public static function with(
@@ -140,7 +139,7 @@ final class PluginListParams implements BaseModel
         ?int $limit = null,
         ?string $marketplaceID = null,
         ?string $organizationID = null,
-        OwnerType|string|null $ownerType = null,
+        PluginOwnerType|string|null $ownerType = null,
         ?string $ownerUserID = null,
         ?string $page = null,
         ?array $betas = null,
@@ -244,9 +243,9 @@ final class PluginListParams implements BaseModel
     /**
      * `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins in members' personal plugin marketplaces.
      *
-     * @param OwnerType|value-of<OwnerType>|null $ownerType
+     * @param PluginOwnerType|value-of<PluginOwnerType>|null $ownerType
      */
-    public function withOwnerType(OwnerType|string|null $ownerType): self
+    public function withOwnerType(PluginOwnerType|string|null $ownerType): self
     {
         $self = clone $this;
         $self['ownerType'] = $ownerType;
@@ -277,7 +276,7 @@ final class PluginListParams implements BaseModel
     }
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

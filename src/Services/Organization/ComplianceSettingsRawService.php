@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseException;
 use Anthropic\Organization\ComplianceSettings\ComplianceSettingUpdateParams;
 use Anthropic\Organization\ComplianceSettings\OrganizationComplianceSettings;
@@ -50,8 +50,8 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
         return $this->client->request(
             method: 'get',
             path: 'v1/organizations/compliance_settings',
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.compliance_settings.retrieve',
                     route: '/v1/organizations/compliance_settings',
                 ),
@@ -105,8 +105,8 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
             method: 'post',
             path: 'v1/organizations/compliance_settings',
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.compliance_settings.update',
                     route: '/v1/organizations/compliance_settings',
                 ),

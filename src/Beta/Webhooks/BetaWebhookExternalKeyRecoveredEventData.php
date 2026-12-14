@@ -11,7 +11,10 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * @phpstan-type BetaWebhookExternalKeyRecoveredEventDataShape = array{
- *   id: string, organizationID: string, type: 'external_key.recovered'
+ *   id: string,
+ *   externalKeyID: string,
+ *   organizationID: string,
+ *   type: 'external_key.recovered',
  * }
  */
 final class BetaWebhookExternalKeyRecoveredEventData implements BaseModel
@@ -24,10 +27,18 @@ final class BetaWebhookExternalKeyRecoveredEventData implements BaseModel
     public string $type = 'external_key.recovered';
 
     /**
-     * ID (`ekey_...`) of the external key that stopped working or works again.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
+
+    /**
+     * ID (`ekey_...`) of the external key that stopped working or works again.
+     */
+    #[Required('external_key_id')]
+    public string $externalKeyID;
 
     #[Required('organization_id')]
     public string $organizationID;
@@ -37,7 +48,11 @@ final class BetaWebhookExternalKeyRecoveredEventData implements BaseModel
      *
      * To enforce required parameters use
      * ```
-     * BetaWebhookExternalKeyRecoveredEventData::with(id: ..., organizationID: ...)
+     * BetaWebhookExternalKeyRecoveredEventData::with(
+     *   id: ...,
+     *   externalKeyID: ...,
+     *   organizationID: ...,
+     * )
      * ```
      *
      * Otherwise ensure the following setters are called
@@ -45,6 +60,7 @@ final class BetaWebhookExternalKeyRecoveredEventData implements BaseModel
      * ```
      * (new BetaWebhookExternalKeyRecoveredEventData())
      *   ->withID(...)
+     *   ->withExternalKeyID(...)
      *   ->withOrganizationID(...)
      * ```
      */
@@ -58,12 +74,27 @@ final class BetaWebhookExternalKeyRecoveredEventData implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id, string $organizationID): self
-    {
+    public static function with(
+        string $id,
+        string $externalKeyID,
+        string $organizationID,
+    ): self {
         $self = new self;
 
         $self['id'] = $id;
+        $self['externalKeyID'] = $externalKeyID;
         $self['organizationID'] = $organizationID;
+
+        return $self;
+    }
+
+    /**
+     * ID of the resource named by the prefix of `type`.
+     */
+    public function withID(string $id): self
+    {
+        $self = clone $this;
+        $self['id'] = $id;
 
         return $self;
     }
@@ -71,10 +102,10 @@ final class BetaWebhookExternalKeyRecoveredEventData implements BaseModel
     /**
      * ID (`ekey_...`) of the external key that stopped working or works again.
      */
-    public function withID(string $id): self
+    public function withExternalKeyID(string $externalKeyID): self
     {
         $self = clone $this;
-        $self['id'] = $id;
+        $self['externalKeyID'] = $externalKeyID;
 
         return $self;
     }

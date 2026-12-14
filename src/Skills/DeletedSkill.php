@@ -10,7 +10,9 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * @phpstan-type DeletedSkillShape = array{id: string, type: 'skill_deleted'}
+ * @phpstan-type DeletedSkillShape = array{
+ *   id: string, skillID: string, type: 'skill_deleted'
+ * }
  */
 final class DeletedSkill implements BaseModel
 {
@@ -28,6 +30,8 @@ final class DeletedSkill implements BaseModel
     public string $type = 'skill_deleted';
 
     /**
+     * @deprecated Use `skill_id` instead; `id` always has the same value.
+     *
      * Unique identifier for the skill.
      *
      * The format and length of IDs may change over time.
@@ -36,17 +40,23 @@ final class DeletedSkill implements BaseModel
     public string $id;
 
     /**
+     * ID of the deleted Skill.
+     */
+    #[Required('skill_id')]
+    public string $skillID;
+
+    /**
      * `new DeletedSkill()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * DeletedSkill::with(id: ...)
+     * DeletedSkill::with(id: ..., skillID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new DeletedSkill())->withID(...)
+     * (new DeletedSkill())->withID(...)->withSkillID(...)
      * ```
      */
     public function __construct()
@@ -59,11 +69,12 @@ final class DeletedSkill implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $skillID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['skillID'] = $skillID;
 
         return $self;
     }
@@ -77,6 +88,17 @@ final class DeletedSkill implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the deleted Skill.
+     */
+    public function withSkillID(string $skillID): self
+    {
+        $self = clone $this;
+        $self['skillID'] = $skillID;
 
         return $self;
     }

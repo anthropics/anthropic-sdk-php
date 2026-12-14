@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization\Federation;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Federation\Issuers\FederationIssuer;
 use Anthropic\Organization\Federation\Issuers\IssuerCreateParams;
@@ -76,8 +76,8 @@ final class IssuersRawService implements IssuersRawContract
             method: 'post',
             path: 'v1/organizations/federation_issuers',
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.issuers.create',
                     route: '/v1/organizations/federation_issuers',
                     createdId: 'anthropic.organization.federation_issuer.id',
@@ -111,8 +111,8 @@ final class IssuersRawService implements IssuersRawContract
             path: [
                 'v1/organizations/federation_issuers/%1$s', $federationIssuerID,
             ],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.issuers.retrieve',
                     route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
                     attributes: [
@@ -171,8 +171,8 @@ final class IssuersRawService implements IssuersRawContract
                 'v1/organizations/federation_issuers/%1$s', $federationIssuerID,
             ],
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.issuers.update',
                     route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
                     attributes: [
@@ -219,8 +219,8 @@ final class IssuersRawService implements IssuersRawContract
                 $parsed,
                 ['includeArchived' => 'include_archived'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.issuers.list',
                     route: '/v1/organizations/federation_issuers',
                     query: ['include_archived', 'limit', 'page'],
@@ -262,8 +262,8 @@ final class IssuersRawService implements IssuersRawContract
                 'v1/organizations/federation_issuers/%1$s/archive',
                 $federationIssuerID,
             ],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.issuers.archive',
                     route: '/v1/organizations/federation_issuers/{federation_issuer_id}/archive',
                     attributes: [

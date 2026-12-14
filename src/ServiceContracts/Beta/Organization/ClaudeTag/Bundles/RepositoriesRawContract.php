@@ -20,6 +20,7 @@ use Anthropic\Beta\Organization\ClaudeTag\RepositoryLimitExceededException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryNotAvailableException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryReadOnlyException;
 use Anthropic\Beta\Organization\ClaudeTag\RepositoryRenamedException;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryWritableException;
 use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsConflictException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
@@ -68,6 +69,7 @@ interface RepositoriesRawContract
      * @throws RepositoryNotAvailableException
      * @throws RepositoryReadOnlyException
      * @throws RepositoryRenamedException
+     * @throws RepositoryWritableException
      * @throws APIKeyScopeMissingException
      * @throws ClaudeTagWritesNotEnabledException
      * @throws ComplianceConfigurationRestrictedException

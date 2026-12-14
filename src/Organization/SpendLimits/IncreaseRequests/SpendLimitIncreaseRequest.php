@@ -15,9 +15,11 @@ use Anthropic\Organization\SpendLimits\SpendSummary;
 
 /**
  * @phpstan-import-type SpendLimitIncreaseRequestActorShape from \Anthropic\Organization\SpendLimits\IncreaseRequests\SpendLimitIncreaseRequestActor
+ * @phpstan-import-type SpendLimitIncreaseRequestResolutionShape from \Anthropic\Organization\SpendLimits\IncreaseRequests\SpendLimitIncreaseRequestResolution
  * @phpstan-import-type SpendLimitIncreaseRequestResolvedByShape from \Anthropic\Organization\SpendLimits\IncreaseRequests\SpendLimitIncreaseRequestResolvedBy
  * @phpstan-import-type SpendSummaryShape from \Anthropic\Organization\SpendLimits\SpendSummary
  * @phpstan-import-type SpendLimitIncreaseRequestActorVariants from \Anthropic\Organization\SpendLimits\IncreaseRequests\SpendLimitIncreaseRequestActor
+ * @phpstan-import-type SpendLimitIncreaseRequestResolutionVariants from \Anthropic\Organization\SpendLimits\IncreaseRequests\SpendLimitIncreaseRequestResolution
  * @phpstan-import-type SpendLimitIncreaseRequestResolvedByVariants from \Anthropic\Organization\SpendLimits\IncreaseRequests\SpendLimitIncreaseRequestResolvedBy
  *
  * @phpstan-type SpendLimitIncreaseRequestShape = array{
@@ -25,6 +27,7 @@ use Anthropic\Organization\SpendLimits\SpendSummary;
  *   actor: SpendLimitIncreaseRequestActorShape,
  *   createdAt: \DateTimeInterface,
  *   period: SpendLimitPeriod|value-of<SpendLimitPeriod>,
+ *   resolution: SpendLimitIncreaseRequestResolutionShape|null,
  *   resolvedAt: \DateTimeInterface|null,
  *   resolvedBy: SpendLimitIncreaseRequestResolvedByShape|null,
  *   spendSummary: null|SpendSummary|SpendSummaryShape,
@@ -58,6 +61,14 @@ final class SpendLimitIncreaseRequest implements BaseModel
     /** @var value-of<SpendLimitPeriod> $period */
     #[Required(enum: SpendLimitPeriod::class)]
     public string $period;
+
+    /**
+     * How the request was resolved, or `null` while it is pending.
+     *
+     * @var SpendLimitIncreaseRequestResolutionVariants|null $resolution
+     */
+    #[Required(union: SpendLimitIncreaseRequestResolution::class)]
+    public SpendLimitIncreaseRequestDecisionResolution|SpendLimitIncreaseRequestAutoApprovalResolution|null $resolution;
 
     #[Required('resolved_at')]
     public ?\DateTimeInterface $resolvedAt;
@@ -93,6 +104,7 @@ final class SpendLimitIncreaseRequest implements BaseModel
      *   actor: ...,
      *   createdAt: ...,
      *   period: ...,
+     *   resolution: ...,
      *   resolvedAt: ...,
      *   resolvedBy: ...,
      *   spendSummary: ...,
@@ -108,6 +120,7 @@ final class SpendLimitIncreaseRequest implements BaseModel
      *   ->withActor(...)
      *   ->withCreatedAt(...)
      *   ->withPeriod(...)
+     *   ->withResolution(...)
      *   ->withResolvedAt(...)
      *   ->withResolvedBy(...)
      *   ->withSpendSummary(...)
@@ -126,6 +139,7 @@ final class SpendLimitIncreaseRequest implements BaseModel
      *
      * @param SpendLimitIncreaseRequestActorShape $actor
      * @param SpendLimitPeriod|value-of<SpendLimitPeriod> $period
+     * @param SpendLimitIncreaseRequestResolutionShape|null $resolution
      * @param SpendLimitIncreaseRequestResolvedByShape|null $resolvedBy
      * @param SpendSummary|SpendSummaryShape|null $spendSummary
      * @param SpendLimitIncreaseRequestStatus|value-of<SpendLimitIncreaseRequestStatus> $status
@@ -135,6 +149,7 @@ final class SpendLimitIncreaseRequest implements BaseModel
         SpendLimitUserActor|array|SpendLimitScopedAPIKeyActor $actor,
         \DateTimeInterface $createdAt,
         SpendLimitPeriod|string $period,
+        SpendLimitIncreaseRequestDecisionResolution|array|SpendLimitIncreaseRequestAutoApprovalResolution|null $resolution,
         ?\DateTimeInterface $resolvedAt,
         SpendLimitUserActor|array|SpendLimitScopedAPIKeyActor|null $resolvedBy,
         SpendSummary|array|null $spendSummary,
@@ -146,6 +161,7 @@ final class SpendLimitIncreaseRequest implements BaseModel
         $self['actor'] = $actor;
         $self['createdAt'] = $createdAt;
         $self['period'] = $period;
+        $self['resolution'] = $resolution;
         $self['resolvedAt'] = $resolvedAt;
         $self['resolvedBy'] = $resolvedBy;
         $self['spendSummary'] = $spendSummary;
@@ -191,6 +207,20 @@ final class SpendLimitIncreaseRequest implements BaseModel
     {
         $self = clone $this;
         $self['period'] = $period;
+
+        return $self;
+    }
+
+    /**
+     * How the request was resolved, or `null` while it is pending.
+     *
+     * @param SpendLimitIncreaseRequestResolutionShape|null $resolution
+     */
+    public function withResolution(
+        SpendLimitIncreaseRequestDecisionResolution|array|SpendLimitIncreaseRequestAutoApprovalResolution|null $resolution,
+    ): self {
+        $self = clone $this;
+        $self['resolution'] = $resolution;
 
         return $self;
     }

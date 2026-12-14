@@ -13,6 +13,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  * @phpstan-type BetaWebhookSessionRunningEventDataShape = array{
  *   id: string,
  *   organizationID: string,
+ *   sessionID: string,
  *   type: 'session.running',
  *   workspaceID: string,
  * }
@@ -27,13 +28,21 @@ final class BetaWebhookSessionRunningEventData implements BaseModel
     public string $type = 'session.running';
 
     /**
-     * ID of the session that triggered the event.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
 
     #[Required('organization_id')]
     public string $organizationID;
+
+    /**
+     * ID of the session that triggered the event.
+     */
+    #[Required('session_id')]
+    public string $sessionID;
 
     #[Required('workspace_id')]
     public string $workspaceID;
@@ -46,6 +55,7 @@ final class BetaWebhookSessionRunningEventData implements BaseModel
      * BetaWebhookSessionRunningEventData::with(
      *   id: ...,
      *   organizationID: ...,
+     *   sessionID: ...,
      *   workspaceID: ...,
      * )
      * ```
@@ -56,6 +66,7 @@ final class BetaWebhookSessionRunningEventData implements BaseModel
      * (new BetaWebhookSessionRunningEventData())
      *   ->withID(...)
      *   ->withOrganizationID(...)
+     *   ->withSessionID(...)
      *   ->withWorkspaceID(...)
      * ```
      */
@@ -72,19 +83,21 @@ final class BetaWebhookSessionRunningEventData implements BaseModel
     public static function with(
         string $id,
         string $organizationID,
+        string $sessionID,
         string $workspaceID,
     ): self {
         $self = new self;
 
         $self['id'] = $id;
         $self['organizationID'] = $organizationID;
+        $self['sessionID'] = $sessionID;
         $self['workspaceID'] = $workspaceID;
 
         return $self;
     }
 
     /**
-     * ID of the session that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      */
     public function withID(string $id): self
     {
@@ -98,6 +111,17 @@ final class BetaWebhookSessionRunningEventData implements BaseModel
     {
         $self = clone $this;
         $self['organizationID'] = $organizationID;
+
+        return $self;
+    }
+
+    /**
+     * ID of the session that triggered the event.
+     */
+    public function withSessionID(string $sessionID): self
+    {
+        $self = clone $this;
+        $self['sessionID'] = $sessionID;
 
         return $self;
     }

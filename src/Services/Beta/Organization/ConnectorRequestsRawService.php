@@ -24,7 +24,7 @@ use Anthropic\Client;
 use Anthropic\CMEKKeyDisabledException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -101,8 +101,8 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.connector_requests.retrieve',
                     route: '/v1/organizations/connector_requests/{directory_connector_id}',
                     query: ['organization_id'],
@@ -200,8 +200,8 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.connector_requests.list',
                     route: '/v1/organizations/connector_requests',
                     query: [
@@ -309,8 +309,8 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.connector_requests.approve',
                     route: '/v1/organizations/connector_requests/{directory_connector_id}/approve',
                     attributes: [
@@ -395,8 +395,8 @@ final class ConnectorRequestsRawService implements ConnectorRequestsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.connector_requests.deny',
                     route: '/v1/organizations/connector_requests/{directory_connector_id}/deny',
                     attributes: [

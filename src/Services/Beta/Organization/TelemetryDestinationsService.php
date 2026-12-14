@@ -72,7 +72,7 @@ final class TelemetryDestinationsService implements TelemetryDestinationsContrac
      * At most 20 headers. Names are at most 128 characters. Two names can't differ only in case. Values are printable ASCII, at most 4,096 characters, and can't begin or end with a space. Names and values together are at most 16,384 bytes.
      *
      * Reserved names are rejected, for example `host`, `cookie`, `user-agent`, and names that start with `content-`, `proxy-`, `x-forwarded-`, or `anthropic-`. For this check, `_` in a name counts as `-`.
-     * @param TelemetryDestinationTracesParams|TelemetryDestinationTracesParamsShape $traces Body param: The settings for the traces that the destination receives. If you leave it out, every setting takes its default.
+     * @param TelemetryDestinationTracesParams|TelemetryDestinationTracesParamsShape|null $traces Body param: The settings for the traces that the destination receives. If you leave it out, every setting takes its default.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header.
      * @param RequestOpts|null $requestOptions
      *

@@ -14,6 +14,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  *   id: string,
  *   organizationID: string,
  *   type: 'user_profile.program_status_updated',
+ *   userProfileID: string,
  * }
  */
 final class BetaWebhookUserProfileProgramStatusUpdatedEventData implements BaseModel
@@ -26,13 +27,21 @@ final class BetaWebhookUserProfileProgramStatusUpdatedEventData implements BaseM
     public string $type = 'user_profile.program_status_updated';
 
     /**
-     * ID of the user profile that triggered the event.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
 
     #[Required('organization_id')]
     public string $organizationID;
+
+    /**
+     * ID of the user profile that triggered the event.
+     */
+    #[Required('user_profile_id')]
+    public string $userProfileID;
 
     /**
      * `new BetaWebhookUserProfileProgramStatusUpdatedEventData()` is missing required properties by the API.
@@ -42,6 +51,7 @@ final class BetaWebhookUserProfileProgramStatusUpdatedEventData implements BaseM
      * BetaWebhookUserProfileProgramStatusUpdatedEventData::with(
      *   id: ...,
      *   organizationID: ...,
+     *   userProfileID: ...,
      * )
      * ```
      *
@@ -51,6 +61,7 @@ final class BetaWebhookUserProfileProgramStatusUpdatedEventData implements BaseM
      * (new BetaWebhookUserProfileProgramStatusUpdatedEventData())
      *   ->withID(...)
      *   ->withOrganizationID(...)
+     *   ->withUserProfileID(...)
      * ```
      */
     public function __construct()
@@ -63,18 +74,22 @@ final class BetaWebhookUserProfileProgramStatusUpdatedEventData implements BaseM
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id, string $organizationID): self
-    {
+    public static function with(
+        string $id,
+        string $organizationID,
+        string $userProfileID,
+    ): self {
         $self = new self;
 
         $self['id'] = $id;
         $self['organizationID'] = $organizationID;
+        $self['userProfileID'] = $userProfileID;
 
         return $self;
     }
 
     /**
-     * ID of the user profile that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      */
     public function withID(string $id): self
     {
@@ -99,6 +114,17 @@ final class BetaWebhookUserProfileProgramStatusUpdatedEventData implements BaseM
     {
         $self = clone $this;
         $self['type'] = $type;
+
+        return $self;
+    }
+
+    /**
+     * ID of the user profile that triggered the event.
+     */
+    public function withUserProfileID(string $userProfileID): self
+    {
+        $self = clone $this;
+        $self['userProfileID'] = $userProfileID;
 
         return $self;
     }

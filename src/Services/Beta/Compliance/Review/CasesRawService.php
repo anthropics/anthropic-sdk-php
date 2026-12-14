@@ -18,7 +18,7 @@ use Anthropic\Beta\Compliance\Review\ComplianceReviewOrder;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -73,8 +73,8 @@ final class CasesRawService implements CasesRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.compliance.review.cases.retrieve',
                     route: '/v1/compliance/review/cases/{case_id}',
                     attributes: [
@@ -173,8 +173,8 @@ final class CasesRawService implements CasesRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.compliance.review.cases.list',
                     route: '/v1/compliance/review/cases',
                     query: [
@@ -250,8 +250,8 @@ final class CasesRawService implements CasesRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.compliance.review.cases.respond',
                     route: '/v1/compliance/review/cases/{case_id}/respond',
                     attributes: [

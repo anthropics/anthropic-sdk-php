@@ -234,7 +234,7 @@ abstract class BaseClient
             );
             ['method' => $method, 'headers' => $headers, 'body' => $data] = $req;
             if (!is_null($span)) {
-                $opts = $opts->withApiCall($call);
+                $opts = $opts->withAPICall($call);
             }
             assert(!is_null($opts->requestFactory));
             $request = $opts->requestFactory->createRequest($method, uri: $uri);
@@ -246,7 +246,7 @@ abstract class BaseClient
 
             if (is_null($span)) {
                 $tracer = $this->tracer();
-                $span = is_null($tracer) ? null : Tracing::startApiCallSpan($tracer, $call?->name, [...Tracing::requestAttributes($method, $call?->route), ...($call->attributes ?? []), ...Tracing::apiCallSpanAttributes($this, $opts), ...Tracing::spanRequestAttributes($call?->name, $data, $headers, stream: !is_null($stream))], $this->propagates);
+                $span = is_null($tracer) ? null : Tracing::startAPICallSpan($tracer, $call?->name, [...Tracing::requestAttributes($method, $call?->route), ...($call->attributes ?? []), ...Tracing::apiCallSpanAttributes($this, $opts), ...Tracing::spanRequestAttributes($call?->name, $data, $headers, stream: !is_null($stream))], $this->propagates);
             }
 
             // The call span is the current span while the attempts run, so that the application's HTTP instrumentation parents their spans to it.
@@ -262,7 +262,7 @@ abstract class BaseClient
             if (!is_null($span)) {
                 // A request that could not be built is recorded with what the method passed in.
                 $req ??= ['method' => $method, 'path' => '', 'query' => $query, 'headers' => [], 'body' => $body];
-                Tracing::endApiCallSpan($this, $span, ['request' => $req, 'options' => ($opts ?? $this->options)->withApiCall($call), 'startTime' => $startTime, 'error' => $e]);
+                Tracing::endAPICallSpan($this, $span, ['request' => $req, 'options' => ($opts ?? $this->options)->withAPICall($call), 'startTime' => $startTime, 'error' => $e]);
             }
 
             throw $e;

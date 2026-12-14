@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Anthropic\ServiceContracts\Beta\Organization;
 
-use Anthropic\Beta\BetaUnsupportedCharsetException;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplace;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceListParams;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceRetrieveParams;
@@ -17,6 +16,7 @@ use Anthropic\Core\Exceptions\APIException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\SandboxEgressRestrictedException;
+use Anthropic\UnsupportedCharsetException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -81,7 +81,7 @@ interface PluginMarketplacesRawContract
      *
      * @return BaseResponse<PluginMarketplaceValidationReport>
      *
-     * @throws BetaUnsupportedCharsetException
+     * @throws UnsupportedCharsetException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */

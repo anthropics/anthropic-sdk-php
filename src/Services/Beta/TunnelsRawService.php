@@ -16,7 +16,7 @@ use Anthropic\Beta\Tunnels\TunnelRotateTokenParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -86,8 +86,8 @@ final class TunnelsRawService implements TunnelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.tunnels.create',
                     route: '/v1/tunnels',
                     createdId: 'anthropic.tunnel.id',
@@ -143,8 +143,8 @@ final class TunnelsRawService implements TunnelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.tunnels.retrieve',
                     route: '/v1/tunnels/{tunnel_id}',
                     attributes: ['anthropic.tunnel.id' => $tunnelID],
@@ -209,8 +209,8 @@ final class TunnelsRawService implements TunnelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.tunnels.list',
                     route: '/v1/tunnels',
                     query: ['include_archived', 'limit', 'page'],
@@ -267,8 +267,8 @@ final class TunnelsRawService implements TunnelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.tunnels.archive',
                     route: '/v1/tunnels/{tunnel_id}/archive',
                     attributes: ['anthropic.tunnel.id' => $tunnelID],
@@ -324,8 +324,8 @@ final class TunnelsRawService implements TunnelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.tunnels.reveal_token',
                     route: '/v1/tunnels/{tunnel_id}/reveal_token',
                     attributes: ['anthropic.tunnel.id' => $tunnelID],
@@ -390,8 +390,8 @@ final class TunnelsRawService implements TunnelsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.tunnels.rotate_token',
                     route: '/v1/tunnels/{tunnel_id}/rotate_token',
                     attributes: ['anthropic.tunnel.id' => $tunnelID],

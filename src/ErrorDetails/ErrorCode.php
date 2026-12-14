@@ -166,6 +166,20 @@ enum ErrorCode: string
 
     case RBAC_ROLE_NOT_FOUND = 'rbac_role_not_found';
 
+    case UNSUPPORTED_CHARSET = 'unsupported_charset';
+
+    case PLUGIN_NAME_TAKEN = 'plugin_name_taken';
+
+    case SKILL_NAME_TAKEN = 'skill_name_taken';
+
+    case REGISTRATION_PENDING = 'registration_pending';
+
+    case SCAN_FAILED = 'scan_failed';
+
+    case SCAN_PENDING = 'scan_pending';
+
+    case MCP_SERVER_NAME_INVALID = 'mcp_server_name_invalid';
+
     case ENVIRONMENT_CREATE_DISABLED = 'environment_create_disabled';
 
     case ENVIRONMENT_ARCHIVED = 'environment_archived';
@@ -280,18 +294,6 @@ enum ErrorCode: string
 
     case SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED = 'spend_limits_admin_api_writes_not_enabled';
 
-    case UNSUPPORTED_CHARSET = 'unsupported_charset';
-
-    case PLUGIN_NAME_TAKEN = 'plugin_name_taken';
-
-    case SKILL_NAME_TAKEN = 'skill_name_taken';
-
-    case REGISTRATION_PENDING = 'registration_pending';
-
-    case SCAN_FAILED = 'scan_failed';
-
-    case SCAN_PENDING = 'scan_pending';
-
     case TOO_MANY_CONNECTORS = 'too_many_connectors';
 
     case TOO_MANY_CONNECTOR_REQUESTS = 'too_many_connector_requests';
@@ -379,4 +381,6 @@ enum ErrorCode: string
     case REPOSITORY_READ_ONLY = 'repository_read_only';
 
     case REPOSITORY_RENAMED = 'repository_renamed';
+
+    case REPOSITORY_WRITABLE = 'repository_writable';
 }

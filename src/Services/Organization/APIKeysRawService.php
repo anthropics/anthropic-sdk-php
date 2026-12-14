@@ -7,13 +7,15 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\APIKey;
 use Anthropic\Organization\APIKeys\APIKeyListParams;
+use Anthropic\Organization\APIKeys\APIKeyType;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams\Status;
+use Anthropic\Organization\APIKeys\DeletedAPIKey;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
 use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededException;
 use Anthropic\Page;
@@ -52,8 +54,8 @@ final class APIKeysRawService implements APIKeysRawContract
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/api_keys/%1$s', $apiKeyID],
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.api_keys.retrieve',
                     route: '/v1/organizations/api_keys/{api_key_id}',
                     attributes: [
@@ -99,8 +101,8 @@ final class APIKeysRawService implements APIKeysRawContract
             method: 'post',
             path: ['v1/organizations/api_keys/%1$s', $apiKeyID],
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.api_keys.update',
                     route: '/v1/organizations/api_keys/{api_key_id}',
                     attributes: [
@@ -121,7 +123,9 @@ final class APIKeysRawService implements APIKeysRawContract
      *   afterID?: string,
      *   beforeID?: string,
      *   createdByUserID?: string|null,
+     *   keyTypes?: list<APIKeyType|value-of<APIKeyType>>,
      *   limit?: int,
+     *   principalIDs?: list<string>,
      *   status?: APIKeyListParams\Status|value-of<APIKeyListParams\Status>|null,
      *   workspaceID?: string|null,
      * }|APIKeyListParams $params
@@ -150,18 +154,22 @@ final class APIKeysRawService implements APIKeysRawContract
                     'afterID' => 'after_id',
                     'beforeID' => 'before_id',
                     'createdByUserID' => 'created_by_user_id',
+                    'keyTypes' => 'key_types',
+                    'principalIDs' => 'principal_ids',
                     'workspaceID' => 'workspace_id',
                 ],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.api_keys.list',
                     route: '/v1/organizations/api_keys',
                     query: [
                         'after_id',
                         'before_id',
                         'created_by_user_id',
+                        'key_types',
                         'limit',
+                        'principal_ids',
                         'status',
                         'workspace_id',
                     ],
@@ -169,6 +177,42 @@ final class APIKeysRawService implements APIKeysRawContract
             ),
             convert: APIKey::class,
             page: Page::class,
+        );
+    }
+
+    /**
+     * @api
+     *
+     * Only an Admin API key can be deleted. Archive any other API key instead.
+     *
+     * Requires an API key that acts as a user or service account.
+     *
+     * @param string $apiKeyID ID of the API key.
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<DeletedAPIKey>
+     *
+     * @throws SandboxEgressRestrictedException
+     * @throws APIException
+     */
+    public function delete(
+        string $apiKeyID,
+        RequestOptions|array|null $requestOptions = null,
+    ): BaseResponse {
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'delete',
+            path: ['v1/organizations/api_keys/%1$s', $apiKeyID],
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.api_keys.delete',
+                    route: '/v1/organizations/api_keys/{api_key_id}',
+                    attributes: [
+                        'anthropic.organization.api_key.id' => $apiKeyID,
+                    ],
+                ),
+            ),
+            convert: DeletedAPIKey::class,
         );
     }
 }

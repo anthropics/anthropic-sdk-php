@@ -17,7 +17,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  * @phpstan-import-type PluginMarketplaceValidationPluginWarningsShape from \Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceValidationPluginWarnings
  *
  * @phpstan-type PluginMarketplaceValidationReportShape = array{
- *   commitSha: string|null,
+ *   commitSHA: string|null,
  *   manifestError: string|null,
  *   manifestErrorCode: string|null,
  *   pluginErrors: list<PluginMarketplaceValidationPluginErrorObject|PluginMarketplaceValidationPluginErrorObjectShape>,
@@ -45,7 +45,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
      * The full SHA of the commit that was validated: for a repository, the commit that was read; for an uploaded archive, the commit recorded in the archive's comment (as a Git host's download writes it; not verified), else null.
      */
     #[Required('commit_sha')]
-    public ?string $commitSha;
+    public ?string $commitSHA;
 
     /**
      * Set when nothing could be validated: the repository or archive could not be read, or marketplace.json is missing, malformed or over a limit. Null otherwise.
@@ -105,7 +105,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
      * To enforce required parameters use
      * ```
      * PluginMarketplaceValidationReport::with(
-     *   commitSha: ...,
+     *   commitSHA: ...,
      *   manifestError: ...,
      *   manifestErrorCode: ...,
      *   pluginErrors: ...,
@@ -120,7 +120,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
      *
      * ```
      * (new PluginMarketplaceValidationReport())
-     *   ->withCommitSha(...)
+     *   ->withCommitSHA(...)
      *   ->withManifestError(...)
      *   ->withManifestErrorCode(...)
      *   ->withPluginErrors(...)
@@ -144,7 +144,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
      * @param list<PluginMarketplaceValidationPluginWarnings|PluginMarketplaceValidationPluginWarningsShape> $pluginWarnings
      */
     public static function with(
-        ?string $commitSha,
+        ?string $commitSHA,
         ?string $manifestError,
         ?string $manifestErrorCode,
         array $pluginErrors,
@@ -155,7 +155,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
     ): self {
         $self = new self;
 
-        $self['commitSha'] = $commitSha;
+        $self['commitSHA'] = $commitSHA;
         $self['manifestError'] = $manifestError;
         $self['manifestErrorCode'] = $manifestErrorCode;
         $self['pluginErrors'] = $pluginErrors;
@@ -170,10 +170,10 @@ final class PluginMarketplaceValidationReport implements BaseModel
     /**
      * The full SHA of the commit that was validated: for a repository, the commit that was read; for an uploaded archive, the commit recorded in the archive's comment (as a Git host's download writes it; not verified), else null.
      */
-    public function withCommitSha(?string $commitSha): self
+    public function withCommitSHA(?string $commitSHA): self
     {
         $self = clone $this;
-        $self['commitSha'] = $commitSha;
+        $self['commitSHA'] = $commitSHA;
 
         return $self;
     }

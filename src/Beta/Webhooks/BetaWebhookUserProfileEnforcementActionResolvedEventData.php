@@ -15,6 +15,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  *   enforcementActionID: string,
  *   organizationID: string,
  *   type: 'user_profile.enforcement_action_resolved',
+ *   userProfileID: string,
  * }
  */
 final class BetaWebhookUserProfileEnforcementActionResolvedEventData implements BaseModel
@@ -29,7 +30,9 @@ final class BetaWebhookUserProfileEnforcementActionResolvedEventData implements 
     public string $type = 'user_profile.enforcement_action_resolved';
 
     /**
-     * ID of the user profile the enforcement action is on.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
@@ -44,6 +47,12 @@ final class BetaWebhookUserProfileEnforcementActionResolvedEventData implements 
     public string $organizationID;
 
     /**
+     * ID of the user profile the enforcement action is on.
+     */
+    #[Required('user_profile_id')]
+    public string $userProfileID;
+
+    /**
      * `new BetaWebhookUserProfileEnforcementActionResolvedEventData()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -52,6 +61,7 @@ final class BetaWebhookUserProfileEnforcementActionResolvedEventData implements 
      *   id: ...,
      *   enforcementActionID: ...,
      *   organizationID: ...,
+     *   userProfileID: ...,
      * )
      * ```
      *
@@ -62,6 +72,7 @@ final class BetaWebhookUserProfileEnforcementActionResolvedEventData implements 
      *   ->withID(...)
      *   ->withEnforcementActionID(...)
      *   ->withOrganizationID(...)
+     *   ->withUserProfileID(...)
      * ```
      */
     public function __construct()
@@ -78,18 +89,20 @@ final class BetaWebhookUserProfileEnforcementActionResolvedEventData implements 
         string $id,
         string $enforcementActionID,
         string $organizationID,
+        string $userProfileID,
     ): self {
         $self = new self;
 
         $self['id'] = $id;
         $self['enforcementActionID'] = $enforcementActionID;
         $self['organizationID'] = $organizationID;
+        $self['userProfileID'] = $userProfileID;
 
         return $self;
     }
 
     /**
-     * ID of the user profile the enforcement action is on.
+     * ID of the resource named by the prefix of `type`.
      */
     public function withID(string $id): self
     {
@@ -125,6 +138,17 @@ final class BetaWebhookUserProfileEnforcementActionResolvedEventData implements 
     {
         $self = clone $this;
         $self['type'] = $type;
+
+        return $self;
+    }
+
+    /**
+     * ID of the user profile the enforcement action is on.
+     */
+    public function withUserProfileID(string $userProfileID): self
+    {
+        $self = clone $this;
+        $self['userProfileID'] = $userProfileID;
 
         return $self;
     }

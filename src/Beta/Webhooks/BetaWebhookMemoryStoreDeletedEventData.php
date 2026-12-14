@@ -12,6 +12,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 /**
  * @phpstan-type BetaWebhookMemoryStoreDeletedEventDataShape = array{
  *   id: string,
+ *   memoryStoreID: string,
  *   organizationID: string,
  *   type: 'memory_store.deleted',
  *   workspaceID: string,
@@ -27,10 +28,18 @@ final class BetaWebhookMemoryStoreDeletedEventData implements BaseModel
     public string $type = 'memory_store.deleted';
 
     /**
-     * ID of the memory store that triggered the event.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
+
+    /**
+     * ID of the memory store that triggered the event.
+     */
+    #[Required('memory_store_id')]
+    public string $memoryStoreID;
 
     #[Required('organization_id')]
     public string $organizationID;
@@ -45,6 +54,7 @@ final class BetaWebhookMemoryStoreDeletedEventData implements BaseModel
      * ```
      * BetaWebhookMemoryStoreDeletedEventData::with(
      *   id: ...,
+     *   memoryStoreID: ...,
      *   organizationID: ...,
      *   workspaceID: ...,
      * )
@@ -55,6 +65,7 @@ final class BetaWebhookMemoryStoreDeletedEventData implements BaseModel
      * ```
      * (new BetaWebhookMemoryStoreDeletedEventData())
      *   ->withID(...)
+     *   ->withMemoryStoreID(...)
      *   ->withOrganizationID(...)
      *   ->withWorkspaceID(...)
      * ```
@@ -71,12 +82,14 @@ final class BetaWebhookMemoryStoreDeletedEventData implements BaseModel
      */
     public static function with(
         string $id,
+        string $memoryStoreID,
         string $organizationID,
         string $workspaceID,
     ): self {
         $self = new self;
 
         $self['id'] = $id;
+        $self['memoryStoreID'] = $memoryStoreID;
         $self['organizationID'] = $organizationID;
         $self['workspaceID'] = $workspaceID;
 
@@ -84,12 +97,23 @@ final class BetaWebhookMemoryStoreDeletedEventData implements BaseModel
     }
 
     /**
-     * ID of the memory store that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      */
     public function withID(string $id): self
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the memory store that triggered the event.
+     */
+    public function withMemoryStoreID(string $memoryStoreID): self
+    {
+        $self = clone $this;
+        $self['memoryStoreID'] = $memoryStoreID;
 
         return $self;
     }

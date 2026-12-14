@@ -11,7 +11,10 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * @phpstan-type BetaWebhookExternalStorageFailedEventDataShape = array{
- *   id: string, organizationID: string, type: 'external_storage.failed'
+ *   id: string,
+ *   externalStorageID: string,
+ *   organizationID: string,
+ *   type: 'external_storage.failed',
  * }
  */
 final class BetaWebhookExternalStorageFailedEventData implements BaseModel
@@ -24,10 +27,18 @@ final class BetaWebhookExternalStorageFailedEventData implements BaseModel
     public string $type = 'external_storage.failed';
 
     /**
-     * ID (`estrg_...`) of the External Storage whose bucket failed Anthropic's check or passes it again.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
+
+    /**
+     * ID (`estrg_...`) of the External Storage whose bucket failed Anthropic's check or passes it again.
+     */
+    #[Required('external_storage_id')]
+    public string $externalStorageID;
 
     #[Required('organization_id')]
     public string $organizationID;
@@ -37,7 +48,11 @@ final class BetaWebhookExternalStorageFailedEventData implements BaseModel
      *
      * To enforce required parameters use
      * ```
-     * BetaWebhookExternalStorageFailedEventData::with(id: ..., organizationID: ...)
+     * BetaWebhookExternalStorageFailedEventData::with(
+     *   id: ...,
+     *   externalStorageID: ...,
+     *   organizationID: ...,
+     * )
      * ```
      *
      * Otherwise ensure the following setters are called
@@ -45,6 +60,7 @@ final class BetaWebhookExternalStorageFailedEventData implements BaseModel
      * ```
      * (new BetaWebhookExternalStorageFailedEventData())
      *   ->withID(...)
+     *   ->withExternalStorageID(...)
      *   ->withOrganizationID(...)
      * ```
      */
@@ -58,12 +74,27 @@ final class BetaWebhookExternalStorageFailedEventData implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id, string $organizationID): self
-    {
+    public static function with(
+        string $id,
+        string $externalStorageID,
+        string $organizationID,
+    ): self {
         $self = new self;
 
         $self['id'] = $id;
+        $self['externalStorageID'] = $externalStorageID;
         $self['organizationID'] = $organizationID;
+
+        return $self;
+    }
+
+    /**
+     * ID of the resource named by the prefix of `type`.
+     */
+    public function withID(string $id): self
+    {
+        $self = clone $this;
+        $self['id'] = $id;
 
         return $self;
     }
@@ -71,10 +102,10 @@ final class BetaWebhookExternalStorageFailedEventData implements BaseModel
     /**
      * ID (`estrg_...`) of the External Storage whose bucket failed Anthropic's check or passes it again.
      */
-    public function withID(string $id): self
+    public function withExternalStorageID(string $externalStorageID): self
     {
         $self = clone $this;
-        $self['id'] = $id;
+        $self['externalStorageID'] = $externalStorageID;
 
         return $self;
     }

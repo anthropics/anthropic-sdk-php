@@ -14,6 +14,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  *   id: string,
  *   organizationID: string,
  *   type: 'vault.archived',
+ *   vaultID: string,
  *   workspaceID: string,
  * }
  */
@@ -27,13 +28,21 @@ final class BetaWebhookVaultArchivedEventData implements BaseModel
     public string $type = 'vault.archived';
 
     /**
-     * ID of the vault that triggered the event.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
 
     #[Required('organization_id')]
     public string $organizationID;
+
+    /**
+     * ID of the vault that triggered the event.
+     */
+    #[Required('vault_id')]
+    public string $vaultID;
 
     #[Required('workspace_id')]
     public string $workspaceID;
@@ -46,6 +55,7 @@ final class BetaWebhookVaultArchivedEventData implements BaseModel
      * BetaWebhookVaultArchivedEventData::with(
      *   id: ...,
      *   organizationID: ...,
+     *   vaultID: ...,
      *   workspaceID: ...,
      * )
      * ```
@@ -56,6 +66,7 @@ final class BetaWebhookVaultArchivedEventData implements BaseModel
      * (new BetaWebhookVaultArchivedEventData())
      *   ->withID(...)
      *   ->withOrganizationID(...)
+     *   ->withVaultID(...)
      *   ->withWorkspaceID(...)
      * ```
      */
@@ -72,19 +83,21 @@ final class BetaWebhookVaultArchivedEventData implements BaseModel
     public static function with(
         string $id,
         string $organizationID,
+        string $vaultID,
         string $workspaceID,
     ): self {
         $self = new self;
 
         $self['id'] = $id;
         $self['organizationID'] = $organizationID;
+        $self['vaultID'] = $vaultID;
         $self['workspaceID'] = $workspaceID;
 
         return $self;
     }
 
     /**
-     * ID of the vault that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      */
     public function withID(string $id): self
     {
@@ -109,6 +122,17 @@ final class BetaWebhookVaultArchivedEventData implements BaseModel
     {
         $self = clone $this;
         $self['type'] = $type;
+
+        return $self;
+    }
+
+    /**
+     * ID of the vault that triggered the event.
+     */
+    public function withVaultID(string $vaultID): self
+    {
+        $self = clone $this;
+        $self['vaultID'] = $vaultID;
 
         return $self;
     }

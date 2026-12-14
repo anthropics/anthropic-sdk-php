@@ -33,14 +33,14 @@ use Psr\Http\Message\UriInterface;
  * - An "API call" is one invocation of an SDK method that sends a request to the API. It includes every retry, and reading the stream that the method returns. Its span, a `CLIENT` span named after the method, is the "call span".
  * - An "attempt" is one HTTP request within an API call, with its response when it receives one. An API call that the SDK retries makes several attempts. This SDK emits no span per attempt. The application's HTTP instrumentation, when it has one, emits each "attempt span" as a child of the call span.
  *
- * The client starts the call span before the first attempt (`startApiCallSpan`), sends each attempt with its trace context (`traceAttempt`), records the URL of the first request (`traceRequest`), and ends it with the call's result (`endApiCallSpan`): when the call fails, when the response body has been parsed, or, for a streamed body, when the application has read or closed the stream. An SDK that records more on the call span extends this class and `endApiCallSpan`.
+ * The client starts the call span before the first attempt (`startAPICallSpan`), sends each attempt with its trace context (`traceAttempt`), records the URL of the first request (`traceRequest`), and ends it with the call's result (`endAPICallSpan`): when the call fails, when the response body has been parsed, or, for a streamed body, when the application has read or closed the stream. An SDK that records more on the call span extends this class and `endAPICallSpan`.
  *
  * @internal
  *
  * @phpstan-import-type NormalizedRequest from \Anthropic\Core\BaseClient
  * @phpstan-import-type OpenTelemetryOptions from \Anthropic\Core\BaseClient
  *
- * @phpstan-type ApiCallResult = array{
+ * @phpstan-type APICallResult = array{
  *   request: NormalizedRequest,
  *   options: RequestOptions,
  *   startTime: int|float,
@@ -165,6 +165,9 @@ class Tracing
                     'integer',
                 ],
                 'anthropic.message.stop_reason' => [['stop_reason'], 'string'],
+                'anthropic.message.stop_details.category' => [
+                    ['stop_details', 'category'], 'string',
+                ],
             ],
         ],
         'anthropic.messages.count_tokens' => [
@@ -332,7 +335,7 @@ class Tracing
      *
      * @param array<non-empty-string,mixed> $attributes
      */
-    public static function startApiCallSpan(TracerInterface $tracer, ?string $name, array $attributes = [], bool $propagates = true): ?SpanInterface
+    public static function startAPICallSpan(TracerInterface $tracer, ?string $name, array $attributes = [], bool $propagates = true): ?SpanInterface
     {
         if (is_null($name) || '' === $name) {
             return null;
@@ -542,7 +545,7 @@ class Tracing
     }
 
     /**
-     * Ends `$span`, the call span of an API call that `$client` made as `$result['request']` with `$result['options']`, now that the call has a result: it failed with `$result['error']`, or `$result['response']` arrived and its body, if it was read, parsed to `$result['data']`. `$result['cancelled']` says that the application dropped the response of a streaming call without reading its stream: a cancellation, which has no status. `$client` made the call; an SDK's own `endApiCallSpan` reads its settings.
+     * Ends `$span`, the call span of an API call that `$client` made as `$result['request']` with `$result['options']`, now that the call has a result: it failed with `$result['error']`, or `$result['response']` arrived and its body, if it was read, parsed to `$result['data']`. `$result['cancelled']` says that the application dropped the response of a streaming call without reading its stream: a cancellation, which has no status. `$client` made the call; an SDK's own `endAPICallSpan` reads its settings.
      *
      * A stream in `$result['data']` is yet to be read, so what comes back in its place is a stream that reads through to its events, or to `$result['events']` when an SDK has put a generator of its own in front of them. Reading that stream ends the span later: with status OK once the application has read the stream to the end, with an error when reading fails, and with no status when the application closes or drops it early. `$result['isComplete']`, for a stream that has an end event, says whether the events read so far include that event: then a stream the server ends before it is an `api_error`, and one that the application closes before the server ends it was cancelled, even after its last event. Without it, an event stream (a `text/event-stream` body) has no end of its own, so one the server ends keeps no status either: such a span is never OK. `$result['beforeEnd']` runs just before the span of a stream ends, however it ends: an SDK sets there what it records of a stream once reading is over. It must not throw.
      *
@@ -552,11 +555,11 @@ class Tracing
      *
      * Does nothing to a span that is not recording, such as one that already ended. Never throws, so that it can run just before the API call returns or throws, or while PHP frees a response.
      *
-     * @param ApiCallResult $result
+     * @param APICallResult $result
      *
      * @return mixed what to hand to the application: `$result['data']`, or the `TracedStream` that reads it
      */
-    public static function endApiCallSpan(BaseClient $client, SpanInterface $span, array $result): mixed
+    public static function endAPICallSpan(BaseClient $client, SpanInterface $span, array $result): mixed
     {
         $data = $result['data'] ?? null;
 
@@ -639,7 +642,7 @@ class Tracing
     }
 
     /**
-     * A generator that reads through `$events`, the events of a stream, so that reading them ends `$span` as {@see self::endApiCallSpan()} describes.
+     * A generator that reads through `$events`, the events of a stream, so that reading them ends `$span` as {@see self::endAPICallSpan()} describes.
      *
      * @template TKey
      * @template TEvent

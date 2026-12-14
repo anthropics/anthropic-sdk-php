@@ -82,7 +82,7 @@ final class TelemetryDestinationCreateParams implements BaseModel
     /**
      * The settings for the traces that the destination receives. If you leave it out, every setting takes its default.
      */
-    #[Optional]
+    #[Optional(nullable: true)]
     public ?TelemetryDestinationTracesParams $traces;
 
     /**
@@ -207,10 +207,10 @@ final class TelemetryDestinationCreateParams implements BaseModel
     /**
      * The settings for the traces that the destination receives. If you leave it out, every setting takes its default.
      *
-     * @param TelemetryDestinationTracesParams|TelemetryDestinationTracesParamsShape $traces
+     * @param TelemetryDestinationTracesParams|TelemetryDestinationTracesParamsShape|null $traces
      */
     public function withTraces(
-        TelemetryDestinationTracesParams|array $traces
+        TelemetryDestinationTracesParams|array|null $traces
     ): self {
         $self = clone $this;
         $self['traces'] = $traces;

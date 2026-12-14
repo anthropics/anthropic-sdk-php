@@ -11,7 +11,7 @@ use Anthropic\Beta\Organization\Apps\ProjectTagKeys\ProjectTagKeyRetrieveParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -76,8 +76,8 @@ final class ProjectTagKeysRawService implements ProjectTagKeysRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.apps.project_tag_keys.retrieve',
                     route: '/v1/organizations/apps/project_tag_keys/{project_tag_key_id}',
                     attributes: [
@@ -143,8 +143,8 @@ final class ProjectTagKeysRawService implements ProjectTagKeysRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.apps.project_tag_keys.list',
                     route: '/v1/organizations/apps/project_tag_keys',
                     query: ['include_archived', 'limit', 'page'],

@@ -10,12 +10,12 @@ use Anthropic\Beta\Organization\Plugins\InstallationSettings\BetaPluginInstallat
 use Anthropic\Beta\Organization\Plugins\InstallationSettings\InstallationSettingListParams;
 use Anthropic\Beta\Organization\Plugins\InstallationSettings\InstallationSettingListParams\TargetType;
 use Anthropic\Beta\Organization\Plugins\InstallationSettings\InstallationSettingRemoveParams;
-use Anthropic\Beta\Organization\Plugins\InstallationSettings\InstallationSettingSetParams;
-use Anthropic\Beta\Organization\Plugins\InstallationSettings\InstallationSettingSetParams\InstallationPreference;
+use Anthropic\Beta\Organization\Plugins\InstallationSettings\InstallationSettingUpdateParams;
+use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -36,6 +36,86 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
     /**
      * @api
      *
+     * Set or change an organization-owned Plugin's installation setting for the whole
+     * organization or for one RBAC Group.
+     *
+     * Writing the value a target already holds of its own changes nothing.
+     *
+     * A member-owned Plugin has shares instead of installation settings, so this path
+     * returns 404 for one.
+     *
+     * Send a Plugin's installation-setting writes one at a time. If several writes for the
+     * same Plugin arrive at the same time, the server handles them one after another and
+     * can answer some of them with `503` instead of applying them. That `503` carries
+     * `x-should-retry: true`, and the write is safe to repeat: wait a second or two, then
+     * send it again.
+     *
+     * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
+     *
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     *
+     * @param string $target Path param: The target whose setting is written: the literal `organization` for the Plugin's organization-wide setting, or an RBAC Group's ID (prefixed `rbac_group_`) for that group's own setting. Writing the `organization` target stops the Plugin from inheriting its marketplace's default, even when the value written equals that default.
+     * @param array{
+     *   pluginID: string,
+     *   installationPreference: PluginInstallationPreference|value-of<PluginInstallationPreference>,
+     *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
+     * }|InstallationSettingUpdateParams $params
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<BetaPluginInstallationSetting>
+     *
+     * @throws SandboxEgressRestrictedException
+     * @throws APIException
+     */
+    public function update(
+        string $target,
+        array|InstallationSettingUpdateParams $params,
+        RequestOptions|array|null $requestOptions = null,
+    ): BaseResponse {
+        [$parsed, $options] = InstallationSettingUpdateParams::parseRequest(
+            $params,
+            $requestOptions,
+        );
+        $pluginID = $parsed['pluginID'];
+        unset($parsed['pluginID']);
+        $header_params = ['betas' => 'anthropic-beta'];
+
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'post',
+            path: [
+                'v1/organizations/plugins/%1$s/installation_settings/%2$s',
+                $pluginID,
+                $target,
+            ],
+            headers: Util::array_transform_keys(
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
+                $header_params,
+            ),
+            body: (object) array_diff_key(
+                array_diff_key($parsed, array_flip(array_keys($header_params))),
+                array_flip(['pluginID']),
+            ),
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.plugins.installation_settings.update',
+                    route: '/v1/organizations/plugins/{plugin_id}/installation_settings/{target}',
+                    attributes: [
+                        'anthropic.organization.plugin.id' => $pluginID,
+                        'anthropic.organization.plugin.installation_setting.id' => $target,
+                    ],
+                ),
+            ),
+            convert: BetaPluginInstallationSetting::class,
+        );
+    }
+
+    /**
+     * @api
+     *
      * List an organization-owned Plugin's installation settings, which say which
      * members it is for, most recently created first.
      *
@@ -45,7 +125,7 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param string $pluginID Path param: ID of the Plugin (prefixed `plugin_`).
      * @param array{
@@ -95,15 +175,8 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.installation_settings.list',
                     route: '/v1/organizations/plugins/{plugin_id}/installation_settings',
                     query: ['limit', 'organization_id', 'page', 'target_type'],
@@ -140,7 +213,7 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param string $target Path param: The target whose own setting is removed: the literal `organization` for the Plugin's organization-wide setting, or an RBAC Group's ID (prefixed `rbac_group_`) for that group's own setting. Removing the `organization` setting returns the Plugin to its marketplace's default.
      * @param array{
@@ -177,15 +250,8 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.plugins.installation_settings.remove',
                     route: '/v1/organizations/plugins/{plugin_id}/installation_settings/{target}',
                     attributes: [
@@ -195,93 +261,6 @@ final class InstallationSettingsRawService implements InstallationSettingsRawCon
                 ),
             ),
             convert: BetaDeletedPluginInstallationSetting::class,
-        );
-    }
-
-    /**
-     * @api
-     *
-     * Set or change an organization-owned Plugin's installation setting for the whole
-     * organization or for one RBAC Group.
-     *
-     * Writing the value a target already holds of its own changes nothing.
-     *
-     * A member-owned Plugin has shares instead of installation settings, so this path
-     * returns 404 for one.
-     *
-     * Send a Plugin's installation-setting writes one at a time. If several writes for the
-     * same Plugin arrive at the same time, the server handles them one after another and
-     * can answer some of them with `503` instead of applying them. That `503` carries
-     * `x-should-retry: true`, and the write is safe to repeat: wait a second or two, then
-     * send it again.
-     *
-     * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
-     *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
-     *
-     * @param string $target Path param: The target whose setting is written: the literal `organization` for the Plugin's organization-wide setting, or an RBAC Group's ID (prefixed `rbac_group_`) for that group's own setting. Writing the `organization` target stops the Plugin from inheriting its marketplace's default, even when the value written equals that default.
-     * @param array{
-     *   pluginID: string,
-     *   installationPreference: InstallationPreference|value-of<InstallationPreference>,
-     *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
-     * }|InstallationSettingSetParams $params
-     * @param RequestOpts|null $requestOptions
-     *
-     * @return BaseResponse<BetaPluginInstallationSetting>
-     *
-     * @throws SandboxEgressRestrictedException
-     * @throws APIException
-     */
-    public function set(
-        string $target,
-        array|InstallationSettingSetParams $params,
-        RequestOptions|array|null $requestOptions = null,
-    ): BaseResponse {
-        [$parsed, $options] = InstallationSettingSetParams::parseRequest(
-            $params,
-            $requestOptions,
-        );
-        $pluginID = $parsed['pluginID'];
-        unset($parsed['pluginID']);
-        $header_params = ['betas' => 'anthropic-beta'];
-
-        // @phpstan-ignore-next-line return.type
-        return $this->client->request(
-            method: 'post',
-            path: [
-                'v1/organizations/plugins/%1$s/installation_settings/%2$s',
-                $pluginID,
-                $target,
-            ],
-            headers: Util::array_transform_keys(
-                array_intersect_key(
-                    $parsed,
-                    array_flip(array_keys($header_params)),
-                ),
-                $header_params,
-            ),
-            body: (object) array_diff_key(
-                array_diff_key($parsed, array_flip(array_keys($header_params))),
-                array_flip(['pluginID']),
-            ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
-                    name: 'anthropic.organization.plugins.installation_settings.set',
-                    route: '/v1/organizations/plugins/{plugin_id}/installation_settings/{target}',
-                    attributes: [
-                        'anthropic.organization.plugin.id' => $pluginID,
-                        'anthropic.organization.plugin.installation_setting.id' => $target,
-                    ],
-                ),
-            ),
-            convert: BetaPluginInstallationSetting::class,
         );
     }
 }

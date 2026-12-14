@@ -5,7 +5,7 @@ namespace Tests\Core;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Contracts\BaseStream;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\RequestOptions;
 use Anthropic\SSEStream;
 use Nyholm\Psr7\Response;
@@ -389,7 +389,7 @@ class TracingTest extends TestCase
      */
     private static function call(Client $client, ?string $stream = null): BaseResponse
     {
-        return $client->request(method: 'get', path: 'things/thing', stream: $stream, options: RequestOptions::parse()->withApiCall(new ApiCallInfo(name: 'things.retrieve')));
+        return $client->request(method: 'get', path: 'things/thing', stream: $stream, options: RequestOptions::parse()->withAPICall(new APICall(name: 'things.retrieve')));
     }
 
     private static function thing(): ResponseInterface

@@ -19,7 +19,7 @@ use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsConflictExcep
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -80,8 +80,8 @@ final class BundlesRawService implements BundlesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.bundles.retrieve',
                     route: '/v1/organizations/claude_tag/bundles/{bundle_id}',
                     attributes: [
@@ -149,8 +149,8 @@ final class BundlesRawService implements BundlesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.bundles.update',
                     route: '/v1/organizations/claude_tag/bundles/{bundle_id}',
                     attributes: [
@@ -211,8 +211,8 @@ final class BundlesRawService implements BundlesRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_tag.bundles.list',
                     route: '/v1/organizations/claude_tag/bundles',
                     query: ['limit', 'page'],

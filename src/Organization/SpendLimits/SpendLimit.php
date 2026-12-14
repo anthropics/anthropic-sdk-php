@@ -13,12 +13,14 @@ use Anthropic\Organization\SpendLimits\SpendLimit\Scope;
 /**
  * A configured spend limit: a cap on metered spend for one scope and period.
  *
+ * @phpstan-import-type SpendLimitAutoRaiseShape from \Anthropic\Organization\SpendLimits\SpendLimitAutoRaise
  * @phpstan-import-type ScopeShape from \Anthropic\Organization\SpendLimits\SpendLimit\Scope
  * @phpstan-import-type ScopeVariants from \Anthropic\Organization\SpendLimits\SpendLimit\Scope
  *
  * @phpstan-type SpendLimitShape = array{
  *   id: string,
  *   amount: string|null,
+ *   autoRaise: null|SpendLimitAutoRaise|SpendLimitAutoRaiseShape,
  *   createdAt: \DateTimeInterface,
  *   currency: string,
  *   isEnabled: bool,
@@ -52,6 +54,12 @@ final class SpendLimit implements BaseModel
      */
     #[Required]
     public ?string $amount;
+
+    /**
+     * Read-only. The automatic raise on this limit, or `null` if it has none. Only a Claude Enterprise member's per-user limit can have one. The raise is set when the member's spend-limit increase request is approved automatically, and Anthropic reverts the limit some time after the raise's `expires_at`. Setting the limit to a different amount before the revert, through this API or in claude.ai, ends the raise for good: this field becomes `null` and the limit is not reverted, even if a later write sets the raised amount again. Setting the same amount leaves the raise in place, and the limit still reverts. A later period's automatic approval can start a new raise on the same limit.
+     */
+    #[Required('auto_raise')]
+    public ?SpendLimitAutoRaise $autoRaise;
 
     /**
      * RFC 3339 datetime at which the spend limit was created.
@@ -101,6 +109,7 @@ final class SpendLimit implements BaseModel
      * SpendLimit::with(
      *   id: ...,
      *   amount: ...,
+     *   autoRaise: ...,
      *   createdAt: ...,
      *   currency: ...,
      *   isEnabled: ...,
@@ -116,6 +125,7 @@ final class SpendLimit implements BaseModel
      * (new SpendLimit())
      *   ->withID(...)
      *   ->withAmount(...)
+     *   ->withAutoRaise(...)
      *   ->withCreatedAt(...)
      *   ->withCurrency(...)
      *   ->withIsEnabled(...)
@@ -134,12 +144,14 @@ final class SpendLimit implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param SpendLimitAutoRaise|SpendLimitAutoRaiseShape|null $autoRaise
      * @param SpendLimitPeriod|value-of<SpendLimitPeriod> $period
      * @param ScopeShape $scope
      */
     public static function with(
         string $id,
         ?string $amount,
+        SpendLimitAutoRaise|array|null $autoRaise,
         \DateTimeInterface $createdAt,
         string $currency,
         bool $isEnabled,
@@ -151,6 +163,7 @@ final class SpendLimit implements BaseModel
 
         $self['id'] = $id;
         $self['amount'] = $amount;
+        $self['autoRaise'] = $autoRaise;
         $self['createdAt'] = $createdAt;
         $self['currency'] = $currency;
         $self['isEnabled'] = $isEnabled;
@@ -179,6 +192,20 @@ final class SpendLimit implements BaseModel
     {
         $self = clone $this;
         $self['amount'] = $amount;
+
+        return $self;
+    }
+
+    /**
+     * Read-only. The automatic raise on this limit, or `null` if it has none. Only a Claude Enterprise member's per-user limit can have one. The raise is set when the member's spend-limit increase request is approved automatically, and Anthropic reverts the limit some time after the raise's `expires_at`. Setting the limit to a different amount before the revert, through this API or in claude.ai, ends the raise for good: this field becomes `null` and the limit is not reverted, even if a later write sets the raised amount again. Setting the same amount leaves the raise in place, and the limit still reverts. A later period's automatic approval can start a new raise on the same limit.
+     *
+     * @param SpendLimitAutoRaise|SpendLimitAutoRaiseShape|null $autoRaise
+     */
+    public function withAutoRaise(
+        SpendLimitAutoRaise|array|null $autoRaise
+    ): self {
+        $self = clone $this;
+        $self['autoRaise'] = $autoRaise;
 
         return $self;
     }

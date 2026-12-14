@@ -11,7 +11,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * @phpstan-type DeletedRBACGroupShape = array{
- *   id: string, type: 'rbac_group_deleted'
+ *   id: string, rbacGroupID: string, type: 'rbac_group_deleted'
  * }
  */
 final class DeletedRBACGroup implements BaseModel
@@ -30,23 +30,31 @@ final class DeletedRBACGroup implements BaseModel
     public string $type = 'rbac_group_deleted';
 
     /**
+     * @deprecated Use `rbac_group_id` instead; `id` always has the same value.
+     *
      * ID of the RBAC Group.
      */
     #[Required]
     public string $id;
 
     /**
+     * ID of the RBAC Group.
+     */
+    #[Required('rbac_group_id')]
+    public string $rbacGroupID;
+
+    /**
      * `new DeletedRBACGroup()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * DeletedRBACGroup::with(id: ...)
+     * DeletedRBACGroup::with(id: ..., rbacGroupID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new DeletedRBACGroup())->withID(...)
+     * (new DeletedRBACGroup())->withID(...)->withRBACGroupID(...)
      * ```
      */
     public function __construct()
@@ -59,11 +67,12 @@ final class DeletedRBACGroup implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $rbacGroupID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['rbacGroupID'] = $rbacGroupID;
 
         return $self;
     }
@@ -75,6 +84,17 @@ final class DeletedRBACGroup implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the RBAC Group.
+     */
+    public function withRBACGroupID(string $rbacGroupID): self
+    {
+        $self = clone $this;
+        $self['rbacGroupID'] = $rbacGroupID;
 
         return $self;
     }

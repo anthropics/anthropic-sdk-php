@@ -62,7 +62,7 @@ use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -157,8 +157,8 @@ final class EventsRawService implements EventsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.events.list',
                     route: '/v1/sessions/{session_id}/events',
                     query: [
@@ -232,8 +232,8 @@ final class EventsRawService implements EventsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.events.send',
                     route: '/v1/sessions/{session_id}/events',
                     attributes: ['anthropic.session.id' => $sessionID],
@@ -294,8 +294,8 @@ final class EventsRawService implements EventsRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.events.stream',
                     route: '/v1/sessions/{session_id}/events/stream',
                     query: ['event_deltas'],

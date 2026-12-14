@@ -19,7 +19,7 @@ use Anthropic\Beta\MemoryStores\Memories\ManagedAgentsPrecondition;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -92,8 +92,8 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.memory_stores.memories.create',
                     route: '/v1/memory_stores/{memory_store_id}/memories',
                     query: ['view'],
@@ -160,8 +160,8 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.memory_stores.memories.retrieve',
                     route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',
                     query: ['view'],
@@ -243,8 +243,8 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.memory_stores.memories.update',
                     route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',
                     query: ['view'],
@@ -315,8 +315,8 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.memory_stores.memories.list',
                     route: '/v1/memory_stores/{memory_store_id}/memories',
                     query: ['depth', 'limit', 'page', 'path_prefix', 'view'],
@@ -387,8 +387,8 @@ final class BedrockMemoriesRawService implements BedrockMemoriesRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.memory_stores.memories.delete',
                     route: '/v1/memory_stores/{memory_store_id}/memories/{memory_id}',
                     query: ['expected_content_sha256'],

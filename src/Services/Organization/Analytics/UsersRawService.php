@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization\Analytics;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Analytics\AnalyticsOrder;
 use Anthropic\Organization\Analytics\AnalyticsUserActivity;
@@ -78,8 +78,8 @@ final class UsersRawService implements UsersRawContract
                     'startingDate' => 'starting_date',
                 ],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.analytics.users.list',
                     route: '/v1/organizations/analytics/users',
                     query: [

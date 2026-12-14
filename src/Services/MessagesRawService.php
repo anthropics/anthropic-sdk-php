@@ -14,7 +14,7 @@ use Anthropic\ContractSpendLimitReachedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Implementation\RawResponse;
 use Anthropic\Core\Util;
 use Anthropic\EnforcedSpendLimitReachedException;
@@ -209,7 +209,7 @@ final class MessagesRawService implements MessagesRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withApiCall(new ApiCallInfo(
+            options: $options->withAPICall(new APICall(
                 name: $callSpan?->name,
                 span: $callSpan?->span,
             )),
@@ -328,7 +328,7 @@ final class MessagesRawService implements MessagesRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withApiCall(new ApiCallInfo(
+            options: $options->withAPICall(new APICall(
                 name: $callSpan?->name,
                 span: $callSpan?->span,
             )),
@@ -415,7 +415,7 @@ final class MessagesRawService implements MessagesRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: $options->withApiCall(new ApiCallInfo(
+            options: $options->withAPICall(new APICall(
                 name: $callSpan?->name,
                 span: $callSpan?->span,
             )),

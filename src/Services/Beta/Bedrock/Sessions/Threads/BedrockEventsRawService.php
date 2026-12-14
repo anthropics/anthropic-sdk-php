@@ -53,7 +53,7 @@ use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -125,8 +125,8 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.threads.events.list',
                     route: '/v1/sessions/{session_id}/threads/{thread_id}/events',
                     query: ['limit', 'page'],
@@ -195,8 +195,8 @@ final class BedrockEventsRawService implements BedrockEventsRawContract
                 $options,
             )->withQualifiers(
                 ['beta' => 'true', 'bedrock' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.sessions.threads.events.stream',
                     route: '/v1/sessions/{session_id}/threads/{thread_id}/stream',
                     query: ['event_deltas'],

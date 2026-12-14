@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization\SpendLimits;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\SpendLimits\Effective\EffectiveListParams;
 use Anthropic\Organization\SpendLimits\SpendLimitPeriod;
@@ -69,8 +69,8 @@ final class EffectiveRawService implements EffectiveRawContract
                 $parsed,
                 ['userIDs' => 'user_ids'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.spend_limits.effective.list',
                     route: '/v1/organizations/spend_limits/effective',
                     query: ['limit', 'page', 'period', 'user_ids'],

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Organization\Plugins\InstallationSettings;
 
-use Anthropic\Beta\Organization\Plugins\InstallationSettings\BetaPluginInstallationSetting\InstallationPreference;
-use Anthropic\Beta\Organization\Plugins\InstallationSettings\BetaPluginInstallationSetting\Target;
+use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
+use Anthropic\Beta\Organization\Plugins\PluginInstallationTarget;
 use Anthropic\Beta\Organization\Plugins\PluginTargetOrganization;
-use Anthropic\Beta\Organization\Plugins\PluginTargetOrganizationMember;
 use Anthropic\Beta\Organization\Plugins\PluginTargetRBACGroup;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
@@ -19,14 +18,14 @@ use Anthropic\Core\Conversion\ConstantOf;
  * target. It has no ID of its own: it is addressed by the Plugin's ID and the
  * target.
  *
- * @phpstan-import-type TargetShape from \Anthropic\Beta\Organization\Plugins\InstallationSettings\BetaPluginInstallationSetting\Target
- * @phpstan-import-type TargetVariants from \Anthropic\Beta\Organization\Plugins\InstallationSettings\BetaPluginInstallationSetting\Target
+ * @phpstan-import-type PluginInstallationTargetShape from \Anthropic\Beta\Organization\Plugins\PluginInstallationTarget
+ * @phpstan-import-type PluginInstallationTargetVariants from \Anthropic\Beta\Organization\Plugins\PluginInstallationTarget
  *
  * @phpstan-type BetaPluginInstallationSettingShape = array{
  *   createdAt: \DateTimeInterface,
- *   installationPreference: InstallationPreference|value-of<InstallationPreference>,
+ *   installationPreference: PluginInstallationPreference|value-of<PluginInstallationPreference>,
  *   pluginID: string,
- *   target: TargetShape,
+ *   target: PluginInstallationTargetShape,
  *   type: 'plugin_installation_setting',
  *   updatedAt: \DateTimeInterface,
  * }
@@ -53,9 +52,12 @@ final class BetaPluginInstallationSetting implements BaseModel
     /**
      * The setting the target holds for this Plugin. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
      *
-     * @var value-of<InstallationPreference> $installationPreference
+     * @var value-of<PluginInstallationPreference> $installationPreference
      */
-    #[Required('installation_preference', enum: InstallationPreference::class)]
+    #[Required(
+        'installation_preference',
+        enum: PluginInstallationPreference::class,
+    )]
     public string $installationPreference;
 
     /**
@@ -65,12 +67,12 @@ final class BetaPluginInstallationSetting implements BaseModel
     public string $pluginID;
 
     /**
-     * Whose setting this is: `organization` (the Plugin's own organization-wide setting) or `rbac_group` (one RBAC Group's own setting); `organization_member` does not occur here.
+     * Whose setting this is: `organization` (the Plugin's own organization-wide setting) or `rbac_group` (one RBAC Group's own setting).
      *
-     * @var TargetVariants $target
+     * @var PluginInstallationTargetVariants $target
      */
-    #[Required(union: Target::class)]
-    public PluginTargetOrganization|PluginTargetRBACGroup|PluginTargetOrganizationMember $target;
+    #[Required(union: PluginInstallationTarget::class)]
+    public PluginTargetOrganization|PluginTargetRBACGroup $target;
 
     /**
      * When its setting last changed.
@@ -113,14 +115,14 @@ final class BetaPluginInstallationSetting implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param InstallationPreference|value-of<InstallationPreference> $installationPreference
-     * @param TargetShape $target
+     * @param PluginInstallationPreference|value-of<PluginInstallationPreference> $installationPreference
+     * @param PluginInstallationTargetShape $target
      */
     public static function with(
         \DateTimeInterface $createdAt,
-        InstallationPreference|string $installationPreference,
+        PluginInstallationPreference|string $installationPreference,
         string $pluginID,
-        PluginTargetOrganization|array|PluginTargetRBACGroup|PluginTargetOrganizationMember $target,
+        PluginTargetOrganization|array|PluginTargetRBACGroup $target,
         \DateTimeInterface $updatedAt,
     ): self {
         $self = new self;
@@ -148,10 +150,10 @@ final class BetaPluginInstallationSetting implements BaseModel
     /**
      * The setting the target holds for this Plugin. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
      *
-     * @param InstallationPreference|value-of<InstallationPreference> $installationPreference
+     * @param PluginInstallationPreference|value-of<PluginInstallationPreference> $installationPreference
      */
     public function withInstallationPreference(
-        InstallationPreference|string $installationPreference
+        PluginInstallationPreference|string $installationPreference
     ): self {
         $self = clone $this;
         $self['installationPreference'] = $installationPreference;
@@ -171,12 +173,12 @@ final class BetaPluginInstallationSetting implements BaseModel
     }
 
     /**
-     * Whose setting this is: `organization` (the Plugin's own organization-wide setting) or `rbac_group` (one RBAC Group's own setting); `organization_member` does not occur here.
+     * Whose setting this is: `organization` (the Plugin's own organization-wide setting) or `rbac_group` (one RBAC Group's own setting).
      *
-     * @param TargetShape $target
+     * @param PluginInstallationTargetShape $target
      */
     public function withTarget(
-        PluginTargetOrganization|array|PluginTargetRBACGroup|PluginTargetOrganizationMember $target,
+        PluginTargetOrganization|array|PluginTargetRBACGroup $target
     ): self {
         $self = clone $this;
         $self['target'] = $target;

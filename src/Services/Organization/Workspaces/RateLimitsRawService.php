@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization\Workspaces;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Workspaces\RateLimits\RateLimitListParams;
 use Anthropic\Organization\Workspaces\RateLimits\RateLimitListParams\GroupType;
@@ -79,8 +79,8 @@ final class RateLimitsRawService implements RateLimitsRawContract
                 $rateLimitID,
             ],
             body: (object) array_diff_key($parsed, array_flip(['workspaceID'])),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.rate_limits.update',
                     route: '/v1/organizations/workspaces/{workspace_id}/rate_limits/{rate_limit_id}',
                     attributes: [
@@ -144,8 +144,8 @@ final class RateLimitsRawService implements RateLimitsRawContract
                     'includeInherited' => 'include_inherited',
                 ],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.workspaces.rate_limits.list',
                     route: '/v1/organizations/workspaces/{workspace_id}/rate_limits',
                     query: ['group_type', 'include_inherited', 'limit', 'page'],

@@ -12,6 +12,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 /**
  * @phpstan-type BetaWebhookAgentArchivedEventDataShape = array{
  *   id: string,
+ *   agentID: string,
  *   organizationID: string,
  *   type: 'agent.archived',
  *   workspaceID: string,
@@ -27,10 +28,18 @@ final class BetaWebhookAgentArchivedEventData implements BaseModel
     public string $type = 'agent.archived';
 
     /**
-     * ID of the agent that triggered the event.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
+
+    /**
+     * ID of the agent that triggered the event.
+     */
+    #[Required('agent_id')]
+    public string $agentID;
 
     #[Required('organization_id')]
     public string $organizationID;
@@ -45,6 +54,7 @@ final class BetaWebhookAgentArchivedEventData implements BaseModel
      * ```
      * BetaWebhookAgentArchivedEventData::with(
      *   id: ...,
+     *   agentID: ...,
      *   organizationID: ...,
      *   workspaceID: ...,
      * )
@@ -55,6 +65,7 @@ final class BetaWebhookAgentArchivedEventData implements BaseModel
      * ```
      * (new BetaWebhookAgentArchivedEventData())
      *   ->withID(...)
+     *   ->withAgentID(...)
      *   ->withOrganizationID(...)
      *   ->withWorkspaceID(...)
      * ```
@@ -71,12 +82,14 @@ final class BetaWebhookAgentArchivedEventData implements BaseModel
      */
     public static function with(
         string $id,
+        string $agentID,
         string $organizationID,
         string $workspaceID,
     ): self {
         $self = new self;
 
         $self['id'] = $id;
+        $self['agentID'] = $agentID;
         $self['organizationID'] = $organizationID;
         $self['workspaceID'] = $workspaceID;
 
@@ -84,12 +97,23 @@ final class BetaWebhookAgentArchivedEventData implements BaseModel
     }
 
     /**
-     * ID of the agent that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      */
     public function withID(string $id): self
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the agent that triggered the event.
+     */
+    public function withAgentID(string $agentID): self
+    {
+        $self = clone $this;
+        $self['agentID'] = $agentID;
 
         return $self;
     }

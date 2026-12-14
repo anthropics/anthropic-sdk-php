@@ -16,7 +16,7 @@ use Anthropic\Client;
 use Anthropic\CMEKKeyDisabledException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use Anthropic\SandboxEgressRestrictedException;
@@ -77,8 +77,8 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_code.managed_settings.rbac_group_default.retrieve',
                     route: '/v1/organizations/claude_code/managed_settings/rbac_group_default',
                 ),
@@ -146,8 +146,8 @@ final class RBACGroupDefaultRawService implements RBACGroupDefaultRawContract
                     ],
                 ],
                 $options,
-            )->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.claude_code.managed_settings.rbac_group_default.update',
                     route: '/v1/organizations/claude_code/managed_settings/rbac_group_default',
                 ),

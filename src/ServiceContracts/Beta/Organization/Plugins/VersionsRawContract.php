@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Anthropic\ServiceContracts\Beta\Organization\Plugins;
 
-use Anthropic\Beta\BetaUnsupportedCharsetException;
-use Anthropic\Beta\Organization\Plugins\RegistrationPendingException;
-use Anthropic\Beta\Organization\Plugins\SkillNameTakenException;
 use Anthropic\Beta\Organization\Plugins\Versions\BetaPluginVersion;
 use Anthropic\Beta\Organization\Plugins\Versions\VersionCreateParams;
 use Anthropic\Beta\Organization\Plugins\Versions\VersionDownloadParams;
@@ -16,9 +13,12 @@ use Anthropic\CMEKKeyDisabledException;
 use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\Plugins\RegistrationPendingException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\SandboxEgressRestrictedException;
+use Anthropic\SkillNameTakenException;
+use Anthropic\UnsupportedCharsetException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -36,7 +36,7 @@ interface VersionsRawContract
      *
      * @throws CMEKKeyDisabledException
      * @throws CMEKKeyNetworkBlockedException
-     * @throws BetaUnsupportedCharsetException
+     * @throws UnsupportedCharsetException
      * @throws SandboxEgressRestrictedException
      * @throws SkillNameTakenException
      * @throws RegistrationPendingException

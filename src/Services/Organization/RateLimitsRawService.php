@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\RateLimits\OrganizationRateLimit;
 use Anthropic\Organization\RateLimits\RateLimitListParams;
@@ -69,8 +69,8 @@ final class RateLimitsRawService implements RateLimitsRawContract
                 $parsed,
                 ['groupType' => 'group_type'],
             ),
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rate_limits.list',
                     route: '/v1/organizations/rate_limits',
                     query: ['group_type', 'limit', 'model', 'page'],

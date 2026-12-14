@@ -7,7 +7,7 @@ namespace Anthropic\Services\Organization\Federation\Rules;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Organization\Federation\Rules\FederationRuleWorkspace;
 use Anthropic\Organization\Federation\Rules\Workspaces\WorkspaceAddParams;
 use Anthropic\Organization\Federation\Rules\Workspaces\WorkspaceListParams;
@@ -68,8 +68,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $federationRuleID,
             ],
             query: $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.rules.workspaces.list',
                     route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces',
                     query: ['limit', 'page'],
@@ -126,8 +126,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $federationRuleID,
             ],
             body: (object) $parsed,
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.rules.workspaces.add',
                     route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces',
                     attributes: [
@@ -183,8 +183,8 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $federationRuleID,
                 $workspaceID,
             ],
-            options: $options->withApiCall(
-                new ApiCallInfo(
+            options: $options->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.federation.rules.workspaces.remove',
                     route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces/{workspace_id}',
                     attributes: [

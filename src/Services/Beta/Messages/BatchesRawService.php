@@ -21,7 +21,7 @@ use Anthropic\CMEKKeyDisabledException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\EnforcedSpendLimitReachedException;
 use Anthropic\JsonLStream;
@@ -103,7 +103,7 @@ final class BatchesRawService implements BatchesRawContract
             ),
             options: $options->withQualifiers([
                 'beta' => 'true',
-            ])->withApiCall(new ApiCallInfo(
+            ])->withAPICall(new APICall(
                 name: 'anthropic.messages.batches.create',
                 route: '/v1/messages/batches',
                 attributes: ['anthropic.message.batch.request_count' => is_array($requests) ? count($requests) : null],
@@ -154,8 +154,8 @@ final class BatchesRawService implements BatchesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.messages.batches.retrieve',
                     route: '/v1/messages/batches/{message_batch_id}',
                     attributes: [
@@ -217,8 +217,8 @@ final class BatchesRawService implements BatchesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.messages.batches.list',
                     route: '/v1/messages/batches',
                     query: ['after_id', 'before_id', 'limit'],
@@ -272,8 +272,8 @@ final class BatchesRawService implements BatchesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.messages.batches.delete',
                     route: '/v1/messages/batches/{message_batch_id}',
                     attributes: [
@@ -328,8 +328,8 @@ final class BatchesRawService implements BatchesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.messages.batches.cancel',
                     route: '/v1/messages/batches/{message_batch_id}/cancel',
                     attributes: [
@@ -379,8 +379,8 @@ final class BatchesRawService implements BatchesRawContract
                     'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.messages.batches.results',
                     route: '/v1/messages/batches/{message_batch_id}/results',
                     attributes: [

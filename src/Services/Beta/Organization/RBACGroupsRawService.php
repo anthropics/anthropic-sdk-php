@@ -12,7 +12,7 @@ use Anthropic\Beta\Organization\RBACGroups\RBACGroupUpdateParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
 use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\PageCursor;
@@ -60,8 +60,8 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             method: 'post',
             path: 'v1/organizations/rbac_groups',
             body: (object) $parsed,
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rbac_groups.create',
                     route: '/v1/organizations/rbac_groups',
                     createdId: 'anthropic.organization.rbac_group.id',
@@ -95,8 +95,8 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             path: ['v1/organizations/rbac_groups/%1$s', $rbacGroupID],
             options: RequestOptions::parse($requestOptions)->withQualifiers(
                 ['beta' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rbac_groups.retrieve',
                     route: '/v1/organizations/rbac_groups/{rbac_group_id}',
                     attributes: [
@@ -139,8 +139,8 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             method: 'post',
             path: ['v1/organizations/rbac_groups/%1$s', $rbacGroupID],
             body: (object) $parsed,
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rbac_groups.update',
                     route: '/v1/organizations/rbac_groups/{rbac_group_id}',
                     attributes: [
@@ -180,8 +180,8 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             method: 'get',
             path: 'v1/organizations/rbac_groups',
             query: $parsed,
-            options: $options->withQualifiers(['beta' => 'true'])->withApiCall(
-                new ApiCallInfo(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rbac_groups.list',
                     route: '/v1/organizations/rbac_groups',
                     query: ['limit', 'page'],
@@ -219,8 +219,8 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
             path: ['v1/organizations/rbac_groups/%1$s', $rbacGroupID],
             options: RequestOptions::parse($requestOptions)->withQualifiers(
                 ['beta' => 'true']
-            )->withApiCall(
-                new ApiCallInfo(
+            )->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.rbac_groups.delete',
                     route: '/v1/organizations/rbac_groups/{rbac_group_id}',
                     attributes: [

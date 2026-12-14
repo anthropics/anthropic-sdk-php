@@ -30,7 +30,7 @@ final class TelemetryDestinationDeliveryHealth implements BaseModel
     use SdkModel;
 
     /**
-     * Deprecated: read `delivery_health.traces.last_error` instead.
+     * @deprecated Read `delivery_health.traces.last_error` instead.
      *
      * A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
      *
@@ -44,7 +44,7 @@ final class TelemetryDestinationDeliveryHealth implements BaseModel
     public ?string $lastError;
 
     /**
-     * Deprecated: read `delivery_health.traces.last_error_at` instead.
+     * @deprecated Read `delivery_health.traces.last_error_at` instead.
      *
      * Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
      */
@@ -52,7 +52,7 @@ final class TelemetryDestinationDeliveryHealth implements BaseModel
     public ?\DateTimeInterface $lastErrorAt;
 
     /**
-     * Deprecated: read `delivery_health.traces.last_success_at` instead.
+     * @deprecated Read `delivery_health.traces.last_success_at` instead.
      *
      * Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
      */
@@ -117,8 +117,6 @@ final class TelemetryDestinationDeliveryHealth implements BaseModel
     }
 
     /**
-     * Deprecated: read `delivery_health.traces.last_error` instead.
-     *
      * A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
      *
      * Examples are `temporary DNS failure`, `TLS failure`, `timeout`, `connection failure`, `invalid address`, `HTTP error (status 503)`, and `redirect (status 301)`. The message is `invalid address` both for a hostname that doesn't exist and for an address that isn't publicly routable. It never contains the endpoint's response body, a header value, a network address, or TLS details.
@@ -136,8 +134,6 @@ final class TelemetryDestinationDeliveryHealth implements BaseModel
     }
 
     /**
-     * Deprecated: read `delivery_health.traces.last_error_at` instead.
-     *
      * Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
      */
     public function withLastErrorAt(?\DateTimeInterface $lastErrorAt): self
@@ -149,8 +145,6 @@ final class TelemetryDestinationDeliveryHealth implements BaseModel
     }
 
     /**
-     * Deprecated: read `delivery_health.traces.last_success_at` instead.
-     *
      * Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
      */
     public function withLastSuccessAt(?\DateTimeInterface $lastSuccessAt): self

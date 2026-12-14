@@ -7,7 +7,7 @@ namespace Anthropic\Services;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Core\Implementation\ApiCallInfo;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Organization\OrganizationInfo;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\OrganizationRawContract;
@@ -41,8 +41,8 @@ final class OrganizationRawService implements OrganizationRawContract
         return $this->client->request(
             method: 'get',
             path: 'v1/organizations/me',
-            options: RequestOptions::parse($requestOptions)->withApiCall(
-                new ApiCallInfo(
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
                     name: 'anthropic.organization.retrieve',
                     route: '/v1/organizations/me',
                 ),
