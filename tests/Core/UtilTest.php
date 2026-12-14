@@ -9,6 +9,7 @@ use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use GuzzleHttp\Psr7\FnStream;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Utils;
 use Http\Discovery\Psr17FactoryDiscovery;
@@ -299,6 +300,38 @@ class UtilTest extends TestCase
             Util::getenv(__FUNCTION__);
         } finally {
             unset($_ENV[__FUNCTION__]);
+        }
+    }
+
+    #[Test]
+    public function testWithSetHeadersTrimsACredential(): void
+    {
+        $cases = [
+            ["Bearer made-up-secret\n", 'Bearer made-up-secret'],
+            ["Bearer made-up-secret\r", 'Bearer made-up-secret'],
+            ["Bearer made-up-secret\r\n", 'Bearer made-up-secret'],
+            ["Bearer \r\n    made-up-secret\r\n  ", 'Bearer made-up-secret'],
+            ['Bearer  made-up  secret', 'Bearer  made-up  secret'],
+        ];
+
+        foreach ($cases as [$value, $sent]) {
+            $request = Util::withSetHeaders(new Request('GET', 'http://localhost'), headers: ['Authorization' => $value]);
+
+            $this->assertSame($sent, $request->getHeaderLine('Authorization'));
+        }
+    }
+
+    #[Test]
+    public function testWithSetHeadersLeavesAnInvalidCredentialOutOfTheException(): void
+    {
+        foreach (["\n", "\r", "\0"] as $character) {
+            try {
+                Util::withSetHeaders(new Request('GET', 'http://localhost'), headers: ['Authorization' => "Bearer made-up-secret{$character}more"]);
+                $this->fail('Expected the credential to be rejected: '.json_encode($character));
+            } catch (\InvalidArgumentException $e) {
+                $this->assertStringNotContainsString('made-up', (string) $e);
+                $this->assertStringContainsString('`Authorization` header', $e->getMessage());
+            }
         }
     }
 

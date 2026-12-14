@@ -378,6 +378,16 @@ final class Util
             } elseif ([] !== $value) {
                 $value = is_array($value) ? implode(',', array_map(static fn ($v) => self::strVal($v), array: $value)) : self::strVal($value);
 
+                if (in_array(strtolower($name), self::SENSITIVE_HEADERS, strict: true)) {
+                    // A credential that is read from a file often ends in a line break. One that starts with a line break has it after a scheme such as `Bearer`.
+                    $value = preg_replace('/^([A-Za-z]+ )\s*[\r\n]\s*/', replacement: '$1', subject: array_map(trim(...), array: (array) $value));
+
+                    // PSR-7 libraries reject these too, but their exceptions can hold the value.
+                    if (preg_grep('/[\x00-\x08\x0a-\x1f\x7f]/', array: $value)) {
+                        throw new \InvalidArgumentException("The credential for the `{$name}` header contains a line break or control character.");
+                    }
+                }
+
                 /** @var RequestInterface */
                 $req = $req->withHeader($name, $value);
             }
