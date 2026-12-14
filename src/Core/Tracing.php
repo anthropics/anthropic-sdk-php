@@ -165,6 +165,9 @@ class Tracing
                     'integer',
                 ],
                 'anthropic.message.stop_reason' => [['stop_reason'], 'string'],
+                'anthropic.message.stop_details.category' => [
+                    ['stop_details', 'category'], 'string',
+                ],
             ],
         ],
         'anthropic.messages.count_tokens' => [

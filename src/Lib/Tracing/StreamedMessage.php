@@ -8,7 +8,7 @@ use Anthropic\Lib\Streaming\MessageAccumulator;
 
 /**
  * What the events of a streamed response say about the Message, as far as they have been read, kept for the span's
- * response attributes: the `message_start` Message with the usage and stop reason that `message_delta` updates and the
+ * response attributes: the `message_start` Message with the usage, stop reason and stop details that `message_delta` updates and the
  * model that a `fallback` content block names, whether `message_delta` and `message_stop` were read, and whether the
  * stream was read to its end. The content blocks are kept only in content mode, by `$accumulator`.
  *
@@ -84,8 +84,10 @@ final class StreamedMessage
                     }
                 }
                 $delta = self::wire($event['delta'] ?? null);
-                if (is_array($delta) && null !== ($delta['stop_reason'] ?? null)) {
-                    $this->message['stop_reason'] = $delta['stop_reason'];
+                foreach (['stop_reason', 'stop_details'] as $key) {
+                    if (is_array($delta) && null !== ($delta[$key] ?? null)) {
+                        $this->message[$key] = $delta[$key];
+                    }
                 }
                 $this->finalized = true;
 

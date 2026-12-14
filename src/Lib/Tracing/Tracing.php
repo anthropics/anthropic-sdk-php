@@ -52,6 +52,7 @@ final class Tracing extends \Anthropic\Core\Tracing
      */
     private const FINAL_FROM_MESSAGE_DELTA = [
         ['stop_reason'],
+        ['stop_details', 'category'],
         ['usage', 'output_tokens'],
         ['usage', 'output_tokens_details', 'thinking_tokens'],
     ];
