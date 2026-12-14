@@ -11,6 +11,7 @@ use Anthropic\Lib\Credentials\IdentityTokenFile;
 use Anthropic\Lib\Credentials\StaticToken;
 use Anthropic\Lib\Credentials\TokenCache;
 use Anthropic\Lib\Credentials\WorkloadIdentityCredentials;
+use Anthropic\Messages\TextBlock;
 
 // -------------------------------------------------------------------
 // Option 1: Explicit workload identity credentials
@@ -70,7 +71,10 @@ $message = $client->messages->create(
     model: 'claude-sonnet-5-5',
 );
 
-echo $message->content[0]->text ?? '';
-echo "\n";
+foreach ($message->content as $block) {
+    if ($block instanceof TextBlock) {
+        echo $block->text."\n";
+    }
+}
 
 $client->close();
