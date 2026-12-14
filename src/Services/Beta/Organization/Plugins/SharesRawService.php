@@ -40,7 +40,7 @@ final class SharesRawService implements SharesRawContract
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param string $pluginID Path param: ID of the Plugin (prefixed `plugin_`).
      * @param array{
@@ -87,14 +87,7 @@ final class SharesRawService implements SharesRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.plugins.shares.list',
                     route: '/v1/organizations/plugins/{plugin_id}/shares',

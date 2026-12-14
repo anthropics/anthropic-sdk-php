@@ -5,17 +5,16 @@ declare(strict_types=1);
 namespace Anthropic\Services\Beta\Organization;
 
 use Anthropic\Beta\AnthropicBeta;
-use Anthropic\Beta\BetaUnsupportedCharsetException;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplace;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceListParams;
-use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceListParams\OwnerType;
-use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceListParams\Source;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceRetrieveParams;
+use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceSource;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceUpdateParams;
-use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceUpdateParams\DefaultInstallationPreference;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceValidateArchiveParams;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceValidateRepositoryParams;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceValidationReport;
+use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
+use Anthropic\Beta\Organization\Plugins\PluginOwnerType;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
@@ -26,6 +25,7 @@ use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\PluginMarketplacesRawContract;
+use Anthropic\UnsupportedCharsetException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -45,7 +45,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param string $marketplaceID Path param: ID of the plugin marketplace (prefixed `marketplace_`).
      * @param array{
@@ -84,14 +84,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.plugin_marketplaces.retrieve',
                     route: '/v1/organizations/plugin_marketplaces/{marketplace_id}',
@@ -117,11 +110,11 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param string $marketplaceID Path param: ID of the plugin marketplace (prefixed `marketplace_`).
      * @param array{
-     *   defaultInstallationPreference: DefaultInstallationPreference|value-of<DefaultInstallationPreference>,
+     *   defaultInstallationPreference: PluginInstallationPreference|value-of<PluginInstallationPreference>,
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      * }|PluginMarketplaceUpdateParams $params
      * @param RequestOpts|null $requestOptions
@@ -157,14 +150,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.plugin_marketplaces.update',
                     route: '/v1/organizations/plugin_marketplaces/{marketplace_id}',
@@ -190,14 +176,14 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param array{
      *   limit?: int,
      *   organizationID?: string|null,
-     *   ownerType?: OwnerType|value-of<OwnerType>|null,
+     *   ownerType?: PluginOwnerType|value-of<PluginOwnerType>|null,
      *   page?: string|null,
-     *   source?: Source|value-of<Source>|null,
+     *   source?: PluginMarketplaceSource|value-of<PluginMarketplaceSource>|null,
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      * }|PluginMarketplaceListParams $params
      * @param RequestOpts|null $requestOptions
@@ -236,14 +222,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.plugin_marketplaces.list',
                     route: '/v1/organizations/plugin_marketplaces',
@@ -283,7 +262,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `write:plugins` scope; `read:org_audit` and `read:compliance_org_data` do not grant it.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param array{
      *   archive: string|FileParam,
@@ -293,7 +272,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
      *
      * @return BaseResponse<PluginMarketplaceValidationReport>
      *
-     * @throws BetaUnsupportedCharsetException
+     * @throws UnsupportedCharsetException
      * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
@@ -325,14 +304,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.plugin_marketplaces.validate_archive',
                     route: '/v1/organizations/plugin_marketplaces/validate_archive',
@@ -364,7 +336,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `write:plugins` scope; `read:org_audit` and `read:compliance_org_data` do not grant it.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param array{
      *   repositoryURL: string,
@@ -403,14 +375,7 @@ final class PluginMarketplacesRawService implements PluginMarketplacesRawContrac
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.plugin_marketplaces.validate_repository',
                     route: '/v1/organizations/plugin_marketplaces/validate_repository',

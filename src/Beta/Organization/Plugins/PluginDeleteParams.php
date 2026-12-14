@@ -28,7 +28,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
  *
  * @see Anthropic\Services\Beta\Organization\PluginsService::delete()
  *
@@ -43,7 +43,7 @@ final class PluginDeleteParams implements BaseModel
     use SdkParams;
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -72,7 +72,7 @@ final class PluginDeleteParams implements BaseModel
     }
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

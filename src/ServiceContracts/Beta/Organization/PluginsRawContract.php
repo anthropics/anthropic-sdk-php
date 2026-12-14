@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace Anthropic\ServiceContracts\Beta\Organization;
 
-use Anthropic\Beta\BetaUnsupportedCharsetException;
 use Anthropic\Beta\Organization\Plugins\DeletedPlugin;
 use Anthropic\Beta\Organization\Plugins\Plugin;
 use Anthropic\Beta\Organization\Plugins\PluginCreateParams;
 use Anthropic\Beta\Organization\Plugins\PluginDeleteParams;
 use Anthropic\Beta\Organization\Plugins\PluginListParams;
-use Anthropic\Beta\Organization\Plugins\PluginNameTakenException;
 use Anthropic\Beta\Organization\Plugins\PluginRetrieveParams;
 use Anthropic\Beta\Organization\Plugins\PluginUpdateParams;
-use Anthropic\Beta\Organization\Plugins\RegistrationPendingException;
-use Anthropic\Beta\Organization\Plugins\ScanFailedException;
-use Anthropic\Beta\Organization\Plugins\ScanPendingException;
-use Anthropic\Beta\Organization\Plugins\SkillNameTakenException;
 use Anthropic\CMEKKeyDisabledException;
 use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\Plugins\PluginNameTakenException;
+use Anthropic\Organization\Plugins\RegistrationPendingException;
+use Anthropic\Organization\Plugins\ScanFailedException;
+use Anthropic\Organization\Plugins\ScanPendingException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\SandboxEgressRestrictedException;
+use Anthropic\SkillNameTakenException;
+use Anthropic\UnsupportedCharsetException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -40,7 +40,7 @@ interface PluginsRawContract
      *
      * @throws CMEKKeyDisabledException
      * @throws CMEKKeyNetworkBlockedException
-     * @throws BetaUnsupportedCharsetException
+     * @throws UnsupportedCharsetException
      * @throws SandboxEgressRestrictedException
      * @throws PluginNameTakenException
      * @throws SkillNameTakenException

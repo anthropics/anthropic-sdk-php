@@ -15,6 +15,8 @@ use Anthropic\Services\Organization\ComplianceSettingsService;
 use Anthropic\Services\Organization\ExternalKeysService;
 use Anthropic\Services\Organization\FederationService;
 use Anthropic\Services\Organization\InvitesService;
+use Anthropic\Services\Organization\PluginMarketplacesService;
+use Anthropic\Services\Organization\PluginsService;
 use Anthropic\Services\Organization\RateLimitsService;
 use Anthropic\Services\Organization\RBACGroupsService;
 use Anthropic\Services\Organization\RBACRolesService;
@@ -99,6 +101,16 @@ final class OrganizationService implements OrganizationContract
     public RBACRolesService $rbacRoles;
 
     /**
+     * @api
+     */
+    public PluginsService $plugins;
+
+    /**
+     * @api
+     */
+    public PluginMarketplacesService $pluginMarketplaces;
+
+    /**
      * @internal
      */
     public function __construct(private Client $client)
@@ -117,6 +129,8 @@ final class OrganizationService implements OrganizationContract
         $this->spendLimits = new SpendLimitsService($client);
         $this->rbacGroups = new RBACGroupsService($client);
         $this->rbacRoles = new RBACRolesService($client);
+        $this->plugins = new PluginsService($client);
+        $this->pluginMarketplaces = new PluginMarketplacesService($client);
     }
 
     /**

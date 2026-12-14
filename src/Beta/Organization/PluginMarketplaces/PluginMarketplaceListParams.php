@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Organization\PluginMarketplaces;
 
 use Anthropic\Beta\AnthropicBeta;
-use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceListParams\OwnerType;
-use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceListParams\Source;
+use Anthropic\Beta\Organization\Plugins\PluginOwnerType;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Concerns\SdkParams;
@@ -23,16 +22,16 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
  *
  * @see Anthropic\Services\Beta\Organization\PluginMarketplacesService::list()
  *
  * @phpstan-type PluginMarketplaceListParamsShape = array{
  *   limit?: int|null,
  *   organizationID?: string|null,
- *   ownerType?: null|OwnerType|value-of<OwnerType>,
+ *   ownerType?: null|PluginOwnerType|value-of<PluginOwnerType>,
  *   page?: string|null,
- *   source?: null|Source|value-of<Source>,
+ *   source?: null|PluginMarketplaceSource|value-of<PluginMarketplaceSource>,
  *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>|null,
  * }
  */
@@ -59,9 +58,9 @@ final class PluginMarketplaceListParams implements BaseModel
     /**
      * `organization` for the organization's plugin marketplaces, `user` for members' personal plugin marketplaces.
      *
-     * @var value-of<OwnerType>|null $ownerType
+     * @var value-of<PluginOwnerType>|null $ownerType
      */
-    #[Optional(enum: OwnerType::class, nullable: true)]
+    #[Optional(enum: PluginOwnerType::class, nullable: true)]
     public ?string $ownerType;
 
     /**
@@ -73,13 +72,13 @@ final class PluginMarketplaceListParams implements BaseModel
     /**
      * Only plugin marketplaces with this `source`: `manual` for those whose Plugins are uploaded; `github`, `gitlab` or `public_git` for those synchronized from a Git repository. `directory` (Anthropic's catalog) is never listed here.
      *
-     * @var value-of<Source>|null $source
+     * @var value-of<PluginMarketplaceSource>|null $source
      */
-    #[Optional(enum: Source::class, nullable: true)]
+    #[Optional(enum: PluginMarketplaceSource::class, nullable: true)]
     public ?string $source;
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -96,16 +95,16 @@ final class PluginMarketplaceListParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param OwnerType|value-of<OwnerType>|null $ownerType
-     * @param Source|value-of<Source>|null $source
+     * @param PluginOwnerType|value-of<PluginOwnerType>|null $ownerType
+     * @param PluginMarketplaceSource|value-of<PluginMarketplaceSource>|null $source
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
      */
     public static function with(
         ?int $limit = null,
         ?string $organizationID = null,
-        OwnerType|string|null $ownerType = null,
+        PluginOwnerType|string|null $ownerType = null,
         ?string $page = null,
-        Source|string|null $source = null,
+        PluginMarketplaceSource|string|null $source = null,
         ?array $betas = null,
     ): self {
         $self = new self;
@@ -147,9 +146,9 @@ final class PluginMarketplaceListParams implements BaseModel
     /**
      * `organization` for the organization's plugin marketplaces, `user` for members' personal plugin marketplaces.
      *
-     * @param OwnerType|value-of<OwnerType>|null $ownerType
+     * @param PluginOwnerType|value-of<PluginOwnerType>|null $ownerType
      */
-    public function withOwnerType(OwnerType|string|null $ownerType): self
+    public function withOwnerType(PluginOwnerType|string|null $ownerType): self
     {
         $self = clone $this;
         $self['ownerType'] = $ownerType;
@@ -171,10 +170,11 @@ final class PluginMarketplaceListParams implements BaseModel
     /**
      * Only plugin marketplaces with this `source`: `manual` for those whose Plugins are uploaded; `github`, `gitlab` or `public_git` for those synchronized from a Git repository. `directory` (Anthropic's catalog) is never listed here.
      *
-     * @param Source|value-of<Source>|null $source
+     * @param PluginMarketplaceSource|value-of<PluginMarketplaceSource>|null $source
      */
-    public function withSource(Source|string|null $source): self
-    {
+    public function withSource(
+        PluginMarketplaceSource|string|null $source
+    ): self {
         $self = clone $this;
         $self['source'] = $source;
 
@@ -182,7 +182,7 @@ final class PluginMarketplaceListParams implements BaseModel
     }
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Organization\Plugins\InstallationSettings;
 
-use Anthropic\Beta\Organization\Plugins\InstallationSettings\BetaDeletedPluginInstallationSetting\Target;
+use Anthropic\Beta\Organization\Plugins\PluginInstallationTarget;
 use Anthropic\Beta\Organization\Plugins\PluginTargetOrganization;
-use Anthropic\Beta\Organization\Plugins\PluginTargetOrganizationMember;
 use Anthropic\Beta\Organization\Plugins\PluginTargetRBACGroup;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
@@ -17,12 +16,12 @@ use Anthropic\Core\Conversion\ConstantOf;
  * Confirmation that one target's installation setting was removed, naming
  * the Plugin and the target in place of an ID.
  *
- * @phpstan-import-type TargetShape from \Anthropic\Beta\Organization\Plugins\InstallationSettings\BetaDeletedPluginInstallationSetting\Target
- * @phpstan-import-type TargetVariants from \Anthropic\Beta\Organization\Plugins\InstallationSettings\BetaDeletedPluginInstallationSetting\Target
+ * @phpstan-import-type PluginInstallationTargetShape from \Anthropic\Beta\Organization\Plugins\PluginInstallationTarget
+ * @phpstan-import-type PluginInstallationTargetVariants from \Anthropic\Beta\Organization\Plugins\PluginInstallationTarget
  *
  * @phpstan-type BetaDeletedPluginInstallationSettingShape = array{
  *   pluginID: string,
- *   target: TargetShape,
+ *   target: PluginInstallationTargetShape,
  *   type: 'plugin_installation_setting_deleted',
  * }
  */
@@ -48,10 +47,10 @@ final class BetaDeletedPluginInstallationSetting implements BaseModel
     /**
      * Whose setting was removed.
      *
-     * @var TargetVariants $target
+     * @var PluginInstallationTargetVariants $target
      */
-    #[Required(union: Target::class)]
-    public PluginTargetOrganization|PluginTargetRBACGroup|PluginTargetOrganizationMember $target;
+    #[Required(union: PluginInstallationTarget::class)]
+    public PluginTargetOrganization|PluginTargetRBACGroup $target;
 
     /**
      * `new BetaDeletedPluginInstallationSetting()` is missing required properties by the API.
@@ -77,11 +76,11 @@ final class BetaDeletedPluginInstallationSetting implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param TargetShape $target
+     * @param PluginInstallationTargetShape $target
      */
     public static function with(
         string $pluginID,
-        PluginTargetOrganization|array|PluginTargetRBACGroup|PluginTargetOrganizationMember $target,
+        PluginTargetOrganization|array|PluginTargetRBACGroup $target,
     ): self {
         $self = new self;
 
@@ -105,10 +104,10 @@ final class BetaDeletedPluginInstallationSetting implements BaseModel
     /**
      * Whose setting was removed.
      *
-     * @param TargetShape $target
+     * @param PluginInstallationTargetShape $target
      */
     public function withTarget(
-        PluginTargetOrganization|array|PluginTargetRBACGroup|PluginTargetOrganizationMember $target,
+        PluginTargetOrganization|array|PluginTargetRBACGroup $target
     ): self {
         $self = clone $this;
         $self['target'] = $target;

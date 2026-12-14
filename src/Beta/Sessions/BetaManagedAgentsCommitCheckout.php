@@ -40,7 +40,7 @@ final class BetaManagedAgentsCommitCheckout implements BaseModel
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new BetaManagedAgentsCommitCheckout())->withSha(...)
+     * (new BetaManagedAgentsCommitCheckout())->withSHA(...)
      * ```
      */
     public function __construct()
@@ -65,7 +65,7 @@ final class BetaManagedAgentsCommitCheckout implements BaseModel
     /**
      * Full commit SHA to check out.
      */
-    public function withSha(string $sha): self
+    public function withSHA(string $sha): self
     {
         $self = clone $this;
         $self['sha'] = $sha;

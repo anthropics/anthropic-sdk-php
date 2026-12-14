@@ -5,6 +5,7 @@ namespace Tests\Services\Beta\Organization\Plugins;
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\Organization\Plugins\InstallationSettings\BetaDeletedPluginInstallationSetting;
 use Anthropic\Beta\Organization\Plugins\InstallationSettings\BetaPluginInstallationSetting;
+use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
 use Anthropic\Client;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
@@ -28,6 +29,49 @@ final class InstallationSettingsTest extends TestCase
         $client = new Client(apiKey: 'my-anthropic-api-key', baseUrl: $testUrl);
 
         $this->client = $client;
+    }
+
+    #[Test]
+    public function testUpdate(): void
+    {
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->plugins
+            ->installationSettings
+            ->update(
+                'target',
+                pluginID: 'plugin_id',
+                installationPreference: PluginInstallationPreference::REQUIRED,
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(BetaPluginInstallationSetting::class, $result);
+    }
+
+    #[Test]
+    public function testUpdateWithOptionalParams(): void
+    {
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->plugins
+            ->installationSettings
+            ->update(
+                'target',
+                pluginID: 'plugin_id',
+                installationPreference: PluginInstallationPreference::REQUIRED,
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(BetaPluginInstallationSetting::class, $result);
     }
 
     #[Test]
@@ -102,48 +146,5 @@ final class InstallationSettingsTest extends TestCase
             BetaDeletedPluginInstallationSetting::class,
             $result,
         );
-    }
-
-    #[Test]
-    public function testSet(): void
-    {
-        $result = $this
-            ->client
-            ->beta
-            ->organization
-            ->plugins
-            ->installationSettings
-            ->set(
-                'target',
-                pluginID: 'plugin_id',
-                installationPreference: 'required',
-                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-            )
-        ;
-
-        // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(BetaPluginInstallationSetting::class, $result);
-    }
-
-    #[Test]
-    public function testSetWithOptionalParams(): void
-    {
-        $result = $this
-            ->client
-            ->beta
-            ->organization
-            ->plugins
-            ->installationSettings
-            ->set(
-                'target',
-                pluginID: 'plugin_id',
-                installationPreference: 'required',
-                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
-                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-            )
-        ;
-
-        // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(BetaPluginInstallationSetting::class, $result);
     }
 }

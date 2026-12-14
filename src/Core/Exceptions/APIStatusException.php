@@ -17,7 +17,6 @@ use Anthropic\Beta\BetaRemoteSessionsNotEnabledException;
 use Anthropic\Beta\BetaRequestBodyTimeoutException;
 use Anthropic\Beta\BetaStorageInUseException;
 use Anthropic\Beta\BetaStorageNotApprovedException;
-use Anthropic\Beta\BetaUnsupportedCharsetException;
 use Anthropic\Beta\Environments\BetaEnvironmentArchivedException;
 use Anthropic\Beta\Environments\BetaEnvironmentCreateDisabledException;
 use Anthropic\Beta\Environments\BetaEnvironmentNotFoundException;
@@ -93,11 +92,6 @@ use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyChangesException;
 use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyRangesException;
 use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistVersionMismatchException;
 use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistWouldLockOutException;
-use Anthropic\Beta\Organization\Plugins\PluginNameTakenException;
-use Anthropic\Beta\Organization\Plugins\RegistrationPendingException;
-use Anthropic\Beta\Organization\Plugins\ScanFailedException;
-use Anthropic\Beta\Organization\Plugins\ScanPendingException;
-use Anthropic\Beta\Organization\Plugins\SkillNameTakenException;
 use Anthropic\Beta\Organization\RBACGroups\RBACGroupNotFoundException;
 use Anthropic\Beta\Organization\SpendLimits\SpendLimitsAdminAPIWritesNotEnabledException;
 use Anthropic\Beta\Organization\Users\CannotSignOutManagedMemberException;
@@ -166,6 +160,10 @@ use Anthropic\Organization\Invites\CannotInviteEmailsWithUnverifiedDomainsExcept
 use Anthropic\Organization\Invites\EmailDomainNotAllowedException;
 use Anthropic\Organization\Invites\InviteAlreadyExistsException;
 use Anthropic\Organization\OrgMemberLimitExceededException;
+use Anthropic\Organization\Plugins\PluginNameTakenException;
+use Anthropic\Organization\Plugins\RegistrationPendingException;
+use Anthropic\Organization\Plugins\ScanFailedException;
+use Anthropic\Organization\Plugins\ScanPendingException;
 use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
 use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\Organization\RBACRoleNotFoundException;
@@ -188,8 +186,10 @@ use Anthropic\RequestBodyEncodingUnsupportedException;
 use Anthropic\RequestBodyTooLargeAfterDecodingException;
 use Anthropic\RequestJSONValuesLimitExceededException;
 use Anthropic\SandboxEgressRestrictedException;
+use Anthropic\SkillNameTakenException;
 use Anthropic\Skills\SkillReadBlockedUndecryptableException;
 use Anthropic\StorageNotReadyException;
+use Anthropic\UnsupportedCharsetException;
 use Anthropic\UserProfiles\UserProfileBillingNotAuthorizedException;
 use Anthropic\UserProfiles\UserProfileNotBillableException;
 use Anthropic\UserProfiles\UserProfileNotFoundException;
@@ -344,7 +344,7 @@ class APIStatusException extends APIException
         '400 tool_reference_unresolved' => ToolReferenceUnresolvedException::class,
         '400 transcripts_storage_required' => TranscriptsStorageRequiredException::class,
         '400 unknown_tag_key' => BetaUnknownTagKeyException::class,
-        '400 unsupported_charset' => BetaUnsupportedCharsetException::class,
+        '400 unsupported_charset' => UnsupportedCharsetException::class,
         '400 unsupported_region' => UnsupportedRegionException::class,
         '400 user_profile_cleared' => UserProfileClearedException::class,
         '400 user_profile_not_found' => UserProfileNotFoundException::class,

@@ -5,6 +5,7 @@ namespace Tests\Services\Beta\Organization;
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplace;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceValidationReport;
+use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
 use Anthropic\Client;
 use Anthropic\Core\FileParam;
 use Anthropic\Core\Util;
@@ -54,7 +55,7 @@ final class PluginMarketplacesTest extends TestCase
     {
         $result = $this->client->beta->organization->pluginMarketplaces->update(
             'marketplace_id',
-            defaultInstallationPreference: 'available',
+            defaultInstallationPreference: PluginInstallationPreference::AVAILABLE,
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
@@ -67,7 +68,7 @@ final class PluginMarketplacesTest extends TestCase
     {
         $result = $this->client->beta->organization->pluginMarketplaces->update(
             'marketplace_id',
-            defaultInstallationPreference: 'available',
+            defaultInstallationPreference: PluginInstallationPreference::AVAILABLE,
             betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );

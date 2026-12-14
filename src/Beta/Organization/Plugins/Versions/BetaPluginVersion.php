@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Organization\Plugins\Versions;
 
+use Anthropic\Beta\Organization\Plugins\PluginActor;
 use Anthropic\Beta\Organization\Plugins\PluginAPIActor;
 use Anthropic\Beta\Organization\Plugins\PluginComponent;
 use Anthropic\Beta\Organization\Plugins\PluginContentScan;
+use Anthropic\Beta\Organization\Plugins\PluginReach;
 use Anthropic\Beta\Organization\Plugins\PluginUserActor;
-use Anthropic\Beta\Organization\Plugins\Versions\BetaPluginVersion\CreatedBy;
-use Anthropic\Beta\Organization\Plugins\Versions\BetaPluginVersion\Reach;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
@@ -18,20 +18,20 @@ use Anthropic\Core\Conversion\ConstantOf;
 /**
  * @phpstan-import-type PluginComponentShape from \Anthropic\Beta\Organization\Plugins\PluginComponent
  * @phpstan-import-type PluginContentScanShape from \Anthropic\Beta\Organization\Plugins\PluginContentScan
- * @phpstan-import-type CreatedByShape from \Anthropic\Beta\Organization\Plugins\Versions\BetaPluginVersion\CreatedBy
- * @phpstan-import-type CreatedByVariants from \Anthropic\Beta\Organization\Plugins\Versions\BetaPluginVersion\CreatedBy
+ * @phpstan-import-type PluginActorShape from \Anthropic\Beta\Organization\Plugins\PluginActor
+ * @phpstan-import-type PluginActorVariants from \Anthropic\Beta\Organization\Plugins\PluginActor
  *
  * @phpstan-type BetaPluginVersionShape = array{
  *   id: string,
  *   components: list<PluginComponent|PluginComponentShape>|null,
  *   contentScan: null|PluginContentScan|PluginContentScanShape,
  *   createdAt: \DateTimeInterface,
- *   createdBy: CreatedByShape|null,
+ *   createdBy: PluginActorShape|null,
  *   description: string|null,
  *   displayName: string|null,
  *   manifestVersion: string|null,
  *   pluginID: string,
- *   reach: null|Reach|value-of<Reach>,
+ *   reach: null|PluginReach|value-of<PluginReach>,
  *   releaseNotes: string|null,
  *   type: 'plugin_version',
  * }
@@ -78,9 +78,9 @@ final class BetaPluginVersion implements BaseModel
     /**
      * Who uploaded this version; null when not recorded.
      *
-     * @var CreatedByVariants|null $createdBy
+     * @var PluginActorVariants|null $createdBy
      */
-    #[Required('created_by', union: CreatedBy::class)]
+    #[Required('created_by', union: PluginActor::class)]
     public PluginUserActor|PluginAPIActor|null $createdBy;
 
     /**
@@ -110,9 +110,9 @@ final class BetaPluginVersion implements BaseModel
     /**
      * How far the version reaches: `remote`, `privileged`, `contained`, or `null`, as defined on the Plugin's `reach`.
      *
-     * @var value-of<Reach>|null $reach
+     * @var value-of<PluginReach>|null $reach
      */
-    #[Required(enum: Reach::class)]
+    #[Required(enum: PluginReach::class)]
     public ?string $reach;
 
     /**
@@ -170,8 +170,8 @@ final class BetaPluginVersion implements BaseModel
      *
      * @param list<PluginComponent|PluginComponentShape>|null $components
      * @param PluginContentScan|PluginContentScanShape|null $contentScan
-     * @param CreatedByShape|null $createdBy
-     * @param Reach|value-of<Reach>|null $reach
+     * @param PluginActorShape|null $createdBy
+     * @param PluginReach|value-of<PluginReach>|null $reach
      */
     public static function with(
         string $id,
@@ -183,7 +183,7 @@ final class BetaPluginVersion implements BaseModel
         ?string $displayName,
         ?string $manifestVersion,
         string $pluginID,
-        Reach|string|null $reach,
+        PluginReach|string|null $reach,
         ?string $releaseNotes,
     ): self {
         $self = new self;
@@ -255,7 +255,7 @@ final class BetaPluginVersion implements BaseModel
     /**
      * Who uploaded this version; null when not recorded.
      *
-     * @param CreatedByShape|null $createdBy
+     * @param PluginActorShape|null $createdBy
      */
     public function withCreatedBy(
         PluginUserActor|array|PluginAPIActor|null $createdBy
@@ -313,9 +313,9 @@ final class BetaPluginVersion implements BaseModel
     /**
      * How far the version reaches: `remote`, `privileged`, `contained`, or `null`, as defined on the Plugin's `reach`.
      *
-     * @param Reach|value-of<Reach>|null $reach
+     * @param PluginReach|value-of<PluginReach>|null $reach
      */
-    public function withReach(Reach|string|null $reach): self
+    public function withReach(PluginReach|string|null $reach): self
     {
         $self = clone $this;
         $self['reach'] = $reach;

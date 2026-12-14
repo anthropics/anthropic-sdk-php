@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Anthropic\Services\Beta\Organization\Plugins;
 
 use Anthropic\Beta\AnthropicBeta;
-use Anthropic\Beta\BetaUnsupportedCharsetException;
-use Anthropic\Beta\Organization\Plugins\RegistrationPendingException;
-use Anthropic\Beta\Organization\Plugins\SkillNameTakenException;
 use Anthropic\Beta\Organization\Plugins\Versions\BetaPluginVersion;
 use Anthropic\Beta\Organization\Plugins\Versions\VersionCreateParams;
 use Anthropic\Beta\Organization\Plugins\Versions\VersionDownloadParams;
@@ -21,10 +18,13 @@ use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
 use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
+use Anthropic\Organization\Plugins\RegistrationPendingException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\Plugins\VersionsRawContract;
+use Anthropic\SkillNameTakenException;
+use Anthropic\UnsupportedCharsetException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -62,7 +62,7 @@ final class VersionsRawService implements VersionsRawContract
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param string $pluginID Path param: ID of the Plugin (prefixed `plugin_`).
      * @param array{
@@ -76,7 +76,7 @@ final class VersionsRawService implements VersionsRawContract
      *
      * @throws CMEKKeyDisabledException
      * @throws CMEKKeyNetworkBlockedException
-     * @throws BetaUnsupportedCharsetException
+     * @throws UnsupportedCharsetException
      * @throws SandboxEgressRestrictedException
      * @throws SkillNameTakenException
      * @throws RegistrationPendingException
@@ -111,14 +111,7 @@ final class VersionsRawService implements VersionsRawContract
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.plugins.versions.create',
                     route: '/v1/organizations/plugins/{plugin_id}/versions',
@@ -139,7 +132,7 @@ final class VersionsRawService implements VersionsRawContract
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param string $version Path param: ID of the Plugin Version (prefixed `pluginver_`), or `latest` for the newest one.
      * @param array{
@@ -185,14 +178,7 @@ final class VersionsRawService implements VersionsRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.plugins.versions.retrieve',
                     route: '/v1/organizations/plugins/{plugin_id}/versions/{version}',
@@ -217,7 +203,7 @@ final class VersionsRawService implements VersionsRawContract
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param string $pluginID Path param: ID of the Plugin (prefixed `plugin_`).
      * @param array{
@@ -258,14 +244,7 @@ final class VersionsRawService implements VersionsRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.plugins.versions.list',
                     route: '/v1/organizations/plugins/{plugin_id}/versions',
@@ -305,7 +284,7 @@ final class VersionsRawService implements VersionsRawContract
      * then. The files are served whether or not the download is recorded. Downloads of
      * organization-owned plugins are not recorded.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param string $version Path param: ID of the Plugin Version (prefixed `pluginver_`). `latest` is not accepted here.
      * @param array{
@@ -354,14 +333,7 @@ final class VersionsRawService implements VersionsRawContract
                 ['Accept' => 'application/binary', ...$header_params],
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'ce-plugins-2026-09-01',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.plugins.versions.download',
                     route: '/v1/organizations/plugins/{plugin_id}/versions/{version}/content',
