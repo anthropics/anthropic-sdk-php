@@ -1,5 +1,81 @@
 # Changelog
 
+## [1.21.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.20.0...v1.21.0) (2026-12-14)
+
+### Features
+
+* **api:** add `skill_id`, `message_batch_id` and similar fields to delete responses and deprecate their `id`
+* **api:** add allow_on_chats_and_sessions to Project tag keys
+* **api:** add chat and session tags to the usage and cost reports
+* **api:** add Claude Meetings to the product filter of the usage and cost reports
+* **api:** add named resource IDs such as session_id to webhook event data and deprecate data.id
+* **api:** add read-only repositories to Claude Tag Bundles
+* **api:** add support for plugins and plugin marketplaces outside beta
+
+  The beta plugins methods and commands no longer send the
+  ce-plugins-2026-09-01 beta header, which the API no longer needs.
+
+  In the SDK libraries, for beta callers: the errors and details types for
+  plugin_name_taken, registration_pending, scan_failed, scan_pending,
+  skill_name_taken and unsupported_charset lose their Beta prefix and move out of
+  the beta namespace. Plugin types that were nested under each use are now shared
+  named types. An installation setting's target no longer has an
+  organization_member variant. Names for the gitlab
+  marketplace source and the cli component type now follow each language's
+  spelling of GitLab and CLI.
+
+  content_scan.reason is now an enum, and its values change from kebab-case to
+  snake_case: credential-exposure becomes credential_exposure. Code that
+  compares the old strings stops matching, with no error.
+
+  In the SDK libraries and the CLI, the beta method and command that write a
+  plugin's installation setting are renamed from set to update, the name they
+  have outside beta.
+
+  Names with the word sha now follow each language's spelling of SHA: commit_sha
+  and last_sync_read_sha on plugin marketplaces, and sha on the beta Managed
+  Agents commit checkout.
+
+* **api:** add telemetry_destination_id to the telemetry destination delete response and deprecate id
+* **api:** add the mcp_server_name_invalid error code
+* **api:** filter the API key list by type and principal, list Admin API keys, and add `key_type`
+* **api:** read, update and delete Admin API keys
+* **api:** report automatic approvals of spend-limit increases
+* **client:** add the refusal category to OpenTelemetry spans
+
+
+### Bug Fixes
+
+* **api:** accept null traces when creating telemetry destinations
+* **api:** document the storage_quota_exceeded error on Skills uploads
+* **client:** hide the previous exception in var_dump and print_r
+
+  `print_r($e)` and `var_dump($e)` now show the class name in place of the previous exception, because an HTTP client's exception can hold the request with its credential headers. `$e->getPrevious()` doesn't change.
+
+* **client:** trim the API key and keep it out of header errors
+
+  A value of `apiKey` or `authToken` that starts or ends with a line break now works. For one with a line break inside, the `InvalidArgumentException` no longer contains the key.
+
+
+### Performance Improvements
+
+* **helpers:** look up a structured output property's class only when its value is an array
+
+  `fromArray()` on a `StructuredOutputModel` used to look up the class of every property that had a value, which asked the autoloaders for built-in type names such as `string`. It now does so only for a value that is an array. A `#[Constrained]` attribute with invalid arguments on a property whose value is not an array no longer makes `fromArray()` throw; building the schema from the class still does.
+
+
+### Chores
+
+* **api:** deprecate three delivery_health fields on telemetry destinations
+* **docs:** clarify when thinking deltas include estimated_tokens
+* **docs:** note deprecated fields in doc comments and help text
+* **internal:** rename tracing internals
+
+
+### Documentation
+
+* **examples:** print every text block in the reply
+
 ## [1.20.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.19.0...v1.20.0) (2026-12-10)
 
 ### Features
