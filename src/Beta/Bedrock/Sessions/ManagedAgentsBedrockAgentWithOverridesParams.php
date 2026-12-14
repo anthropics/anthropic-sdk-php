@@ -86,7 +86,7 @@ final class ManagedAgentsBedrockAgentWithOverridesParams implements BaseModel
     public ?string $system;
 
     /**
-     * Replacement tool list. Full replacement: the provided array becomes the tool configuration. Send an empty array or null to clear; omit to preserve the agent's tools. Maximum 128. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
+     * Replacement tool list. Full replacement: the provided array becomes the tool configuration. Send an empty array or null to clear; omit to preserve the agent's tools. Maximum 256. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
      *
      * @var list<ManagedAgentsBedrockAgentToolParamsVariants>|null $tools
      */
@@ -228,7 +228,7 @@ final class ManagedAgentsBedrockAgentWithOverridesParams implements BaseModel
     }
 
     /**
-     * Replacement tool list. Full replacement: the provided array becomes the tool configuration. Send an empty array or null to clear; omit to preserve the agent's tools. Maximum 128. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
+     * Replacement tool list. Full replacement: the provided array becomes the tool configuration. Send an empty array or null to clear; omit to preserve the agent's tools. Maximum 256. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
      *
      * @param list<ManagedAgentsBedrockAgentToolParamsShape>|null $tools
      */
