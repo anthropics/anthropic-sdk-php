@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic;
 
 use Anthropic\Core\Attributes\Optional;
+use Anthropic\Core\BaseClient;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Implementation\APICall;
@@ -144,6 +145,15 @@ final class RequestOptions implements BaseModel
      * {@see self::withAPICall()}: it is no request option, so an array of request options has no key for it.
      */
     private ?APICall $apiCall = null;
+
+    /**
+     * Static, so that a dump of the options does not reach the client's credentials
+     *
+     * @var \WeakMap<object,\WeakReference<BaseClient>>
+     */
+    private static \WeakMap $clients;
+
+    private ?object $clientKey = null;
 
     public function __construct()
     {
@@ -417,5 +427,26 @@ final class RequestOptions implements BaseModel
     public function apiCall(): ?APICall
     {
         return $this->apiCall;
+    }
+
+    /**
+     * @internal
+     */
+    public function withClient(BaseClient $client): self
+    {
+        $self = clone $this;
+        $self->clientKey = new \stdClass;
+        self::$clients ??= new \WeakMap;
+        self::$clients[$self->clientKey] = \WeakReference::create($client);
+
+        return $self;
+    }
+
+    /**
+     * @internal
+     */
+    public function client(): ?BaseClient
+    {
+        return is_null($this->clientKey) ? null : self::$clients[$this->clientKey]->get();
     }
 }

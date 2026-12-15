@@ -101,6 +101,52 @@ class RetryTest extends TestCase
     }
 
     #[Test]
+    public function testMiddlewareSendsAFollowUpRequestWithTheRetriesOfTheClient(): void
+    {
+        [$client, $transporter] = $this->buildClient();
+        $transporter->addResponse($this->response(200));
+        $transporter->addResponse($this->response(503));
+        $transporter->addResponse($this->response(200));
+
+        $middleware = static function (RequestInterface $request, \Closure $next, RequestOptions $options) use ($transporter): ResponseInterface {
+            /** @var \Closure(RequestInterface): ResponseInterface $next */
+            $response = $next($request);
+            $transporter->addException(new NetworkException('connection reset', $request));
+
+            return $options->client()?->sendWithRetries($options, static fn () => $next($request)) ?? $response;
+        };
+        $client->request('POST', '/', options: ['middleware' => [$middleware]]);
+
+        $this->assertCount(4, $transporter->getRequests());
+        $this->assertCount(2, $client->sleeps);
+    }
+
+    #[Test]
+    public function testFailedFollowUpRequestEndsTheCall(): void
+    {
+        $req = Psr17FactoryDiscovery::findRequestFactory()->createRequest('POST', 'http://localhost');
+        $cases = [
+            [fn () => $this->response(503), 2, APIStatusException::class],
+            [static fn () => throw new NetworkException('connection reset', $req), 2, APIConnectionException::class],
+            [fn () => throw new HttpException('transfer closed', $req, $this->response(400)), 0, APIStatusException::class],
+            [fn () => throw new HttpException('transfer closed', $req, $this->response(200)->withHeader('x-should-retry', 'false')), 0, APIConnectionException::class],
+        ];
+
+        foreach ($cases as [$send, $retries, $exception]) {
+            [$client] = $this->buildClient();
+            $middleware = static fn (RequestInterface $request, \Closure $next, RequestOptions $options) => $client->sendWithRetries($options, $send);
+
+            try {
+                $client->request('POST', '/', options: ['middleware' => [$middleware]]);
+                $this->fail("should raise {$exception}");
+            } catch (\Exception $e) {
+                $this->assertInstanceOf($exception, $e);
+                $this->assertCount($retries, $client->sleeps);
+            }
+        }
+    }
+
+    #[Test]
     public function testEveryAttemptHasTheQualifiers(): void
     {
         [$client, $transporter] = $this->buildClient();

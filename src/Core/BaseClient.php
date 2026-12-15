@@ -131,6 +131,43 @@ abstract class BaseClient
     /**
      * @internal
      *
+     * A final failure also ends the retries of the call that `$options` belongs to
+     *
+     * @param \Closure(int): ResponseInterface $send
+     */
+    public function sendWithRetries(
+        RequestOptions $options,
+        #[\SensitiveParameter]
+        \Closure $send,
+    ): ResponseInterface {
+        for ($retryCount = 0;; ++$retryCount) {
+            $toldNotToRetry = false;
+
+            try {
+                $result = $rsp = $send($retryCount);
+                if ($rsp->getStatusCode() < 400) {
+                    return $rsp;
+                }
+            } catch (ClientExceptionInterface|RetryableException $e) {
+                [$rsp, $toldNotToRetry] = self::interruptedResponse($e);
+                $result = $rsp ?? $e;
+            }
+
+            if ($toldNotToRetry || !$this->shouldRetry($options, retryCount: $retryCount, rsp: $rsp)) {
+                $options->maxRetries = 0;
+
+                return $result instanceof ResponseInterface ? $result : throw $result;
+            }
+
+            $seconds = $this->retryDelay($options, retryCount: $retryCount, rsp: $rsp);
+            $rsp?->getBody()->close();
+            $this->sleep($seconds);
+        }
+    }
+
+    /**
+     * @internal
+     *
      * The tracer for one API call, from the tracer provider the application has registered by the time the call starts, or null when this client's spans are disabled, or when the tracer provider throws.
      */
     public function tracer(): ?TracerInterface
@@ -321,7 +358,7 @@ abstract class BaseClient
         mixed $body,
         RequestOptions|array|null $opts,
     ): array {
-        $options = RequestOptions::parse($this->options, $opts);
+        $options = RequestOptions::parse($this->options, $opts)->withClient($this);
 
         $body = Util::mergeBody($body, extraBody: $options->extraBodyParams);
 
@@ -630,14 +667,11 @@ abstract class BaseClient
             return $this->sendRequest($opts, req: $redirect, data: $data, retryCount: $retryCount, redirectCount: ++$redirectCount, crossOrigin: $crossOrigin || $leftOrigin, span: $span, spanRequests: $spanRequests);
         }
 
-        // Some clients attach the response whose body failed to arrive; its headers still say whether to retry.
-        $interrupted = !is_null($err) && method_exists($err, 'getResponse') ? $err->getResponse() : null;
-        // An error keeps its status when its body is cut off. A BadResponseException has a whole response, which can be another request's, such as one for a token.
-        if (!is_null($err) && !is_a($err, '\GuzzleHttp\Exception\BadResponseException') && $interrupted instanceof ResponseInterface && $interrupted->getStatusCode() >= 400) {
-            $rsp = $interrupted;
-            $code = $rsp->getStatusCode();
+        $toldNotToRetry = false;
+        if (!is_null($err)) {
+            [$rsp, $toldNotToRetry] = self::interruptedResponse($err);
+            $code = $rsp?->getStatusCode();
         }
-        $toldNotToRetry = $interrupted instanceof ResponseInterface && 'false' === $interrupted->getHeaderLine('x-should-retry');
 
         if ($code >= 400 || is_null($rsp)) {
             // A body that cannot seek cannot be replayed, so a retry could send it empty or truncated.
@@ -662,6 +696,23 @@ abstract class BaseClient
         }
 
         return [$sent, $rsp];
+    }
+
+    /**
+     * @return array{ResponseInterface|null, bool} the error response that `$err` cut off, if any, and whether the server said not to retry
+     */
+    private static function interruptedResponse(\Throwable $err): array
+    {
+        // Some clients attach the response whose body failed to arrive; its headers still say whether to retry.
+        $rsp = method_exists($err, 'getResponse') ? $err->getResponse() : null;
+        if (!$rsp instanceof ResponseInterface) {
+            return [null, false];
+        }
+
+        // An error keeps its status when its body is cut off. A BadResponseException has a whole response, which can be another request's, such as one for a token.
+        $isError = !is_a($err, '\GuzzleHttp\Exception\BadResponseException') && $rsp->getStatusCode() >= 400;
+
+        return [$isError ? $rsp : null, 'false' === $rsp->getHeaderLine('x-should-retry')];
     }
 
     /**
@@ -698,8 +749,8 @@ abstract class BaseClient
             $next = $sendRequest;
             $sendRequest = $mw instanceof Middleware
                 // @phpstan-ignore arguments.count (an implementation can declare a third parameter)
-                ? static fn (RequestInterface $req): ResponseInterface => $mw->handle($req, $next, $options)
-                : static fn (RequestInterface $req): ResponseInterface => $mw($req, $next, $options);
+                ? static fn (#[\SensitiveParameter] RequestInterface $req): ResponseInterface => $mw->handle($req, $next, $options)
+                : static fn (#[\SensitiveParameter] RequestInterface $req): ResponseInterface => $mw($req, $next, $options);
         }
 
         return $sendRequest;

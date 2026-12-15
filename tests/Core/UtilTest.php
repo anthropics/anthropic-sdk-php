@@ -353,6 +353,16 @@ class UtilTest extends TestCase
     }
 
     #[Test]
+    public function testStreamedBodyThatDoesNotReadTheNetworkRaisesItsOwnException(): void
+    {
+        $failure = new \RuntimeException('no');
+        $body = Utils::streamFor(static fn () => throw $failure, ['metadata' => ['reads_network' => false]]);
+
+        $this->expectExceptionObject($failure);
+        iterator_to_array($this->streamed(new Response(200, [], $body)), preserve_keys: false);
+    }
+
+    #[Test]
     public function testBodyThatCannotBeReadRaisesConnectionException(): void
     {
         $cases = [
