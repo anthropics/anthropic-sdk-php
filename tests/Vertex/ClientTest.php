@@ -29,8 +29,7 @@ class ClientTest extends TestCase
     {
         $client = $this->createClientWithLocation($location);
 
-        $reflection = new \ReflectionMethod($client, 'getBaseUrl');
-        $baseUrl = $reflection->invoke($client);
+        $baseUrl = (new \ReflectionProperty(\Anthropic\Core\BaseClient::class, 'baseUrl'))->getValue($client);
 
         $this->assertInstanceOf(\Psr\Http\Message\UriInterface::class, $baseUrl);
         $this->assertSame($expectedHost, (string) $baseUrl);
@@ -253,6 +252,46 @@ class ClientTest extends TestCase
         }
     }
 
+    public function testMissingProjectIdThrowsBeforeAnyRequestIsSent(): void
+    {
+        $names = ['GOOGLE_CLOUD_PROJECT', 'GCLOUD_PROJECT', 'GOOGLE_CLOUD_PROJECT_ID'];
+        $superglobal = $_ENV;
+        $original = array_map(static fn (string $name) => getenv($name), array_combine($names, $names));
+
+        $transporter = new \Http\Mock\Client;
+        $client = Client::withAccessToken('static-token', region: 'us-east5', requestOptions: ['transporter' => $transporter]);
+
+        $calls = [
+            static fn () => $client->messages->create(maxTokens: 1, messages: [], model: 'm@v'),
+            static fn () => $client->messages->countTokens(messages: [], model: 'm@v'),
+        ];
+        $messages = [];
+
+        try {
+            foreach ($names as $name) {
+                unset($_ENV[$name]);
+                putenv($name);
+            }
+            foreach ($calls as $call) {
+                try {
+                    $call();
+                } catch (\RuntimeException $e) {
+                    $messages[] = $e->getMessage();
+                }
+            }
+        } finally {
+            $_ENV = $superglobal;
+            foreach ($original as $name => $value) {
+                putenv(false === $value ? $name : "{$name}={$value}");
+            }
+        }
+
+        $this->assertCount(count($calls), $messages);
+        $this->assertStringStartsWith('Project ID could not be determined.', $messages[0]);
+        $this->assertSame([$messages[0]], array_values(array_unique($messages)));
+        $this->assertSame([], $transporter->getRequests());
+    }
+
     /**
      * @dataProvider refusedModelProvider
      */
@@ -360,7 +399,7 @@ class ClientTest extends TestCase
     {
         $client = $factory();
 
-        $baseUrl = (new \ReflectionMethod($client, 'getBaseUrl'))->invoke($client);
+        $baseUrl = (new \ReflectionProperty(\Anthropic\Core\BaseClient::class, 'baseUrl'))->getValue($client);
         $this->assertInstanceOf(\Psr\Http\Message\UriInterface::class, $baseUrl);
         $this->assertSame('https://europe-west1-aiplatform.googleapis.com/v1', (string) $baseUrl);
     }

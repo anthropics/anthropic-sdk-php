@@ -69,7 +69,8 @@ final class BedrockMiddleware implements Middleware
                 ->dropHeader('anthropic-beta')
                 ->dropHeader('anthropic-user-profile-id')
                 ->dropHeader('anthropic-workspace-id')
-                ->dropQueryParam('beta');
+                ->dropQueryParam('beta')
+            ;
 
             $model = $r->takeBodyParam('model');
             // Some servers drop ";" and what follows it from a segment before routing, so ";x" can be read as "" and "..;x" as "..".
@@ -87,7 +88,8 @@ final class BedrockMiddleware implements Middleware
 
                 return $r->replaceBody(['input' => ['invokeModel' => ['body' => $inner]]])
                     ->setPath("{$prefix}/model/{$model}/count-tokens")
-                    ->build();
+                    ->build()
+                ;
             }
 
             $action = (bool) $r->takeBodyParam('stream') ? 'invoke-with-response-stream' : 'invoke';
@@ -128,7 +130,8 @@ final class BedrockMiddleware implements Middleware
                     ->withoutHeader('Content-Length')
                     ->withBody($this->streamFactory->createStream(
                         is_array($decoded) ? json_encode($decoded, flags: Util::JSON_ENCODE_FLAGS) : '{}',
-                    ));
+                    ))
+                ;
             }
 
             return $response;
@@ -150,7 +153,8 @@ final class BedrockMiddleware implements Middleware
         return $response
             ->withHeader('Content-Type', 'text/event-stream')
             ->withoutHeader('Content-Length')
-            ->withBody(new GeneratorStream(self::eventStreamToSse($body, $service, $shape, $request), $body));
+            ->withBody(new GeneratorStream(self::eventStreamToSse($body, $service, $shape, $request), $body))
+        ;
     }
 
     private static function eventStreamToSse(StreamInterface $body, Service $service, StructureShape $shape, RequestInterface $request): \Generator
@@ -240,6 +244,11 @@ final class GeneratorStream implements StreamInterface
      */
     public function __construct(private ?\Generator $source, private StreamInterface $inner) {}
 
+    public function __toString(): string
+    {
+        return $this->getContents();
+    }
+
     public function read($length): string
     {
         if (null === $this->source) {
@@ -325,11 +334,6 @@ final class GeneratorStream implements StreamInterface
     {
         return null === $key ? [] : null;
     }
-
-    public function __toString(): string
-    {
-        return $this->getContents();
-    }
 }
 
 /**
@@ -345,6 +349,11 @@ final class ReadFillStream implements StreamInterface
     private bool $drained = false;
 
     public function __construct(private StreamInterface $stream) {}
+
+    public function __toString(): string
+    {
+        return $this->getContents();
+    }
 
     public function read($length): string
     {
@@ -432,10 +441,5 @@ final class ReadFillStream implements StreamInterface
     public function getMetadata($key = null)
     {
         return $this->stream->getMetadata($key);
-    }
-
-    public function __toString(): string
-    {
-        return $this->getContents();
     }
 }

@@ -84,29 +84,6 @@ final class RequestTransformer
         return $this;
     }
 
-    /**
-     * @return array<mixed>
-     *
-     * @phpstan-assert !null $this->body
-     */
-    private function decodedBody(): array
-    {
-        if (null === $this->body) {
-            $stream = $this->request->getBody();
-            // Nested objects stay stdClass so an empty `{}` re-encodes as `{}`, not `[]`.
-            $decoded = json_decode((string) $stream, false);
-            if ($stream->isSeekable()) {
-                $stream->rewind();
-            }
-            if (!$decoded instanceof \stdClass) {
-                throw new \InvalidArgumentException('Expected request body to be a JSON object.');
-            }
-            $this->body = (array) $decoded;
-        }
-
-        return $this->body;
-    }
-
     public function setPath(string $path): static
     {
         $this->path = $path;
@@ -161,6 +138,30 @@ final class RequestTransformer
 
         return $req
             ->withoutHeader('Content-Length')
-            ->withBody($this->streamFactory->createStream(json_encode($this->body, flags: Util::JSON_ENCODE_FLAGS)));
+            ->withBody($this->streamFactory->createStream(json_encode($this->body, flags: Util::JSON_ENCODE_FLAGS)))
+        ;
+    }
+
+    /**
+     * @return array<mixed>
+     *
+     * @phpstan-assert !null $this->body
+     */
+    private function decodedBody(): array
+    {
+        if (null === $this->body) {
+            $stream = $this->request->getBody();
+            // Nested objects stay stdClass so an empty `{}` re-encodes as `{}`, not `[]`.
+            $decoded = json_decode((string) $stream, false);
+            if ($stream->isSeekable()) {
+                $stream->rewind();
+            }
+            if (!$decoded instanceof \stdClass) {
+                throw new \InvalidArgumentException('Expected request body to be a JSON object.');
+            }
+            $this->body = (array) $decoded;
+        }
+
+        return $this->body;
     }
 }

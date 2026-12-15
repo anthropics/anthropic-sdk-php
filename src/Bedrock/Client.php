@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Bedrock;
 
 use Anthropic\Bedrock\Services\BetaService;
+use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Util;
 use Anthropic\Lib\Tracing\Tracing;
 use Anthropic\RequestOptions;
@@ -25,7 +26,7 @@ use Psr\Http\Message\RequestInterface;
  * `$beta->messages` and the resources of {@see BedrockService}, which are on `$beta`.
  * Other resources inherited from {@see \Anthropic\Client}
  * (batches, files, models, user profiles) are not available via Bedrock and throw an
- * {@see \Anthropic\Core\Exceptions\AnthropicException} before any request is
+ * {@see AnthropicException} before any request is
  * sent — use `new \Anthropic\Client()` for those.
  *
  * Requests go to `https://bedrock-runtime.{region}.amazonaws.com`, and those of {@see BedrockService} to
@@ -96,6 +97,7 @@ final class Client extends \Anthropic\Client
 
         // Restore the Bedrock bearer token so backendMiddleware() can use it.
         $this->apiKey = $apiKey ?? '';
+        $this->authToken = '';
 
         $this->beta = new BetaService(new BedrockService($this), new \Anthropic\Services\BetaService($this));
     }
@@ -246,7 +248,7 @@ final class Client extends \Anthropic\Client
             assert(null !== $this->signatureProvider);
             $resolvedSigner = ($this->signatureProvider)('v4', 'bedrock', $this->region);
 
-            if (!($resolvedSigner instanceof SignatureInterface)) {
+            if (!$resolvedSigner instanceof SignatureInterface) {
                 throw new \RuntimeException('Failed to resolve AWS request signer.');
             }
 

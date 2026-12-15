@@ -41,7 +41,7 @@ final class VertexMiddleware implements Middleware
 
             return self::dropFirstPartyHeaders(new RequestTransformer($request, $this->streamFactory))
                 ->setBodyParamDefault('anthropic_version', Client::ANTHROPIC_API_VERSION)
-                ->setPath($prefix.$this->modelsPath().'/count-tokens:rawPredict')
+                ->setPath($prefix.$this->publisherPath('models').'/count-tokens:rawPredict')
                 ->dropQueryParam('beta')
                 ->build();
         }
@@ -65,7 +65,7 @@ final class VertexMiddleware implements Middleware
             $method = (bool) $r->getBodyParam('stream') ? 'streamRawPredict' : 'rawPredict';
 
             return $r
-                ->setPath("{$prefix}{$this->modelsPath()}/{$model}:{$method}")
+                ->setPath("{$prefix}{$this->publisherPath('models')}/{$model}:{$method}")
                 ->dropQueryParam('beta')
                 ->build();
         }
@@ -84,8 +84,8 @@ final class VertexMiddleware implements Middleware
             ->dropHeader('anthropic-workspace-id');
     }
 
-    private function modelsPath(): string
+    private function publisherPath(string $collection): string
     {
-        return Util::parsePath(['/projects/%1$s/locations/%2$s/publishers/anthropic/models', ($this->projectId)(), $this->location]);
+        return Util::parsePath(['/projects/%1$s/locations/%2$s/publishers/anthropic/%3$s', ($this->projectId)(), $this->location, $collection]);
     }
 }

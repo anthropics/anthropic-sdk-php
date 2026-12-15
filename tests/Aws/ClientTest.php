@@ -18,11 +18,6 @@ use Psr\Http\Message\RequestInterface;
  */
 class ClientTest extends TestCase
 {
-    private MockClient $transporter;
-
-    /** @var array<string,string|null> */
-    private array $savedEnv = [];
-
     private const ENV_KEYS = [
         'AWS_REGION',
         'AWS_DEFAULT_REGION',
@@ -32,6 +27,10 @@ class ClientTest extends TestCase
         'ANTHROPIC_API_KEY',
         'ANTHROPIC_AUTH_TOKEN',
     ];
+    private MockClient $transporter;
+
+    /** @var array<string,string|null> */
+    private array $savedEnv = [];
 
     protected function setUp(): void
     {
@@ -55,7 +54,7 @@ class ClientTest extends TestCase
     protected function tearDown(): void
     {
         foreach ($this->savedEnv as $key => $value) {
-            if ($value === null) {
+            if (null === $value) {
                 putenv($key);
             } else {
                 putenv("{$key}={$value}");

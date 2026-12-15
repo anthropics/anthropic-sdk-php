@@ -188,10 +188,10 @@ final class AwsAuth
                 // Try SSO profiles (from ~/.aws/config) first, then fall back to
                 // static credentials (from ~/.aws/credentials). ini() alone only
                 // reads ~/.aws/credentials and cannot resolve SSO profiles.
-                $this->credentialProvider = \Aws\Credentials\CredentialProvider::memoize(
-                    \Aws\Credentials\CredentialProvider::chain(
-                        \Aws\Credentials\CredentialProvider::sso($this->awsProfile),
-                        \Aws\Credentials\CredentialProvider::ini($this->awsProfile),
+                $this->credentialProvider = CredentialProvider::memoize(
+                    CredentialProvider::chain(
+                        CredentialProvider::sso($this->awsProfile),
+                        CredentialProvider::ini($this->awsProfile),
                     ),
                 );
             } else {

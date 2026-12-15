@@ -90,6 +90,7 @@ class Client extends \Anthropic\Client
         // Restore the resolved API key so the public field matches what
         // users passed in, rather than the empty string used above.
         $this->apiKey = $this->auth->getResolvedApiKey() ?? '';
+        $this->authToken = '';
     }
 
     /** @return array<string,string> */
@@ -104,7 +105,7 @@ class Client extends \Anthropic\Client
      */
     protected function transformRequest(RequestInterface $request): RequestInterface
     {
-        if (1 === preg_match('~/v1/user_profiles/[^/]+/action_urls$~', $request->getUri()->getPath())) {
+        if (1 === preg_match('~(?:/v1/user_profiles/[^/]+/action_urls)$~', $request->getUri()->getPath())) {
             throw new AnthropicException('User profile action URLs are not available via the AWS gateway — use new Anthropic\Client() for this resource.');
         }
 

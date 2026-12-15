@@ -832,7 +832,7 @@ final class ClientTest extends TestCase
         $this->assertSame([], $undecided, sprintf(
             'src/Services has route families with no endpoint decision: %s. '
             .'Decide whether Google Cloud serves each one at the organization or the workspace endpoint. '
-            .'For the organization endpoint, add it to ORGANIZATION_PATH_PATTERN in src/GoogleCloud/Client.php. '
+            ."For the organization endpoint, add it to the google_cloud client in the SDK generator's config. "
             .'Then add it to ORGANIZATION_ROUTE_FAMILIES or WORKSPACE_ROUTE_FAMILIES in this test.',
             implode(', ', $undecided)
         ));
