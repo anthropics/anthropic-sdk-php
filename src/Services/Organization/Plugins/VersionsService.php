@@ -62,6 +62,8 @@ final class VersionsService implements VersionsContract
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
+     * **Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+     *
      * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param string $pluginID ID of the Plugin (prefixed `plugin_`).
@@ -100,6 +102,8 @@ final class VersionsService implements VersionsContract
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
+     * **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+     *
      * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param string $version Path param: ID of the Plugin Version (prefixed `pluginver_`), or `latest` for the newest one.
@@ -134,6 +138,8 @@ final class VersionsService implements VersionsContract
      * refers to.
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+     *
+     * **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
      *
      * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
@@ -194,6 +200,8 @@ final class VersionsService implements VersionsContract
      * events are captured for the plugin's organization, and a record is not guaranteed even
      * then. The files are served whether or not the download is recorded. Downloads of
      * organization-owned plugins are not recorded.
+     *
+     * **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
      *
      * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
