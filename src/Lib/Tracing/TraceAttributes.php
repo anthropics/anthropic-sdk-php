@@ -61,9 +61,6 @@ final class TraceAttributes
     /** One of the `GEN_AI_TOOL_TYPE_VALUE_*` of {@see TraceAttributeValues}. */
     public const GEN_AI_TOOL_TYPE = 'gen_ai.tool.type';
 
-    /** All the input tokens, the cached and cache-writing ones included. */
-    public const GEN_AI_USAGE_INPUT_TOKENS = 'gen_ai.usage.input_tokens';
-
     /** Set, to true, when the size limit removed some of the span's content. */
     public const ANTHROPIC_CONTENT_TRUNCATED = 'anthropic.content.truncated';
 

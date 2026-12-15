@@ -135,6 +135,36 @@ class RefusalFallbackStreamingTest extends TestCase
         ], self::iterations($messageDelta));
     }
 
+    public function testOnlyAnAttemptOfTheServingHopBecomesTheFallbackMessage(): void
+    {
+        foreach ([
+            [['message', 'advisor_message'], ['message', 'fallback_message', 'advisor_message']],
+            [['compaction'], ['message', 'compaction', 'fallback_message']],
+        ] as [$reported, $expected]) {
+            $iterations = array_map(static fn (string $type): array => ['type' => $type, 'input_tokens' => 1, 'output_tokens' => 1], $reported);
+            $delta = self::ev(['type' => 'message_delta', 'delta' => ['stop_reason' => 'end_turn'], 'usage' => ['output_tokens' => 1, 'iterations' => $iterations]]);
+            $this->serve(self::sseResponse(self::streamA()), self::sseResponse(self::messageStart().$delta.self::ev(['type' => 'message_stop'])));
+
+            $events = self::collect($this->createStream($this->makeClient(new RefusalFallbackMiddleware(self::FALLBACKS))));
+
+            $this->assertSame($expected, array_column(self::iterations(self::first($events, 'message_delta')), 0));
+        }
+    }
+
+    public function testAnIterationTakesFromMessageStartWhatItsDeltaLacks(): void
+    {
+        $start = self::messageStart(['usage' => ['input_tokens' => 12, 'output_tokens' => 1, 'cache_creation' => ['ephemeral_5m_input_tokens' => 3, 'ephemeral_1h_input_tokens' => 4]]]);
+        $delta = self::ev(['type' => 'message_delta', 'delta' => ['stop_reason' => 'end_turn'], 'usage' => ['input_tokens' => null, 'output_tokens' => 9]]);
+        $this->serve(self::sseResponse(self::streamA()), self::sseResponse($start.$delta.self::ev(['type' => 'message_stop'])));
+
+        $events = self::collect($this->createStream($this->makeClient(new RefusalFallbackMiddleware(self::FALLBACKS))));
+
+        $serving = self::items(self::at(self::first($events, 'message_delta'), 'usage', 'iterations'))[1];
+        $this->assertSame(12, self::at($serving, 'input_tokens'));
+        $this->assertSame(9, self::at($serving, 'output_tokens'));
+        $this->assertSame(3, self::at($serving, 'cache_creation', 'ephemeral_5m_input_tokens'));
+    }
+
     public function testForwardsTheSplicedHopInputTransformationsOnTheTerminalDelta(): void
     {
         $this->serve(

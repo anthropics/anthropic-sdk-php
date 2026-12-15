@@ -661,37 +661,38 @@ final class Tracing extends \Anthropic\Core\Tracing
      */
     private static function setStreamedMessageAttributes(SpanInterface $span, array $message, array $usage, bool $complete): void
     {
-        $attributes = self::spanResponseAttributes('anthropic.messages.create', [...$message, 'usage' => $usage]);
+        $response = [...$message, 'usage' => $usage];
         if (!$complete) {
-            foreach (self::SPAN_ATTRIBUTES['anthropic.messages.create']['response'] as $attribute => [$path]) {
-                if (in_array($path, self::FINAL_FROM_MESSAGE_DELTA, true)) {
-                    unset($attributes[$attribute]);
-                }
-            }
+            $response = array_reduce(self::FINAL_FROM_MESSAGE_DELTA, self::without(...), $response);
         }
-        foreach ($attributes as $attribute => $value) {
+        foreach (self::spanResponseAttributes('anthropic.messages.create', $response) as $attribute => $value) {
             self::set($span, $attribute, $value);
         }
         self::setUsageSums($span, $usage, $complete);
     }
 
     /**
-     * Sets the attributes that are sums over the usage of a Message: the input tokens and, only when `$complete` is
-     * true, the compaction tokens, which a streamed Message has once `message_delta` has brought them.
+     * @param list<string> $path
+     */
+    private static function without(mixed $value, array $path): mixed
+    {
+        $name = array_shift($path);
+        $value = self::wire($value);
+
+        return null !== $name && is_array($value) ? [...$value, $name => self::without($value[$name] ?? null, $path)] : null;
+    }
+
+    /**
+     * Sets the compaction tokens of a Message, only when `$complete` is true: a streamed Message has them once
+     * `message_delta` has brought them.
      */
     private static function setUsageSums(SpanInterface $span, mixed $usage, bool $complete): void
     {
         $usage = self::wire($usage);
-        if (!is_array($usage)) {
+        if (!is_array($usage) || !$complete) {
             return;
         }
-        if (is_int($usage['input_tokens'] ?? null)) {
-            $span->setAttribute(TraceAttributes::GEN_AI_USAGE_INPUT_TOKENS, $usage['input_tokens'] + self::int($usage['cache_read_input_tokens'] ?? null) + self::int($usage['cache_creation_input_tokens'] ?? null));
-        }
-        if (!$complete) {
-            return;
-        }
-        // The usage above leaves out the compactions, which `iterations` lists among the response's sampling steps.
+        // The usage leaves out the compactions, which `iterations` lists among the response's sampling steps.
         $compactionInput = $compactionOutput = null;
         foreach (is_array($usage['iterations'] ?? null) ? $usage['iterations'] : [] as $iteration) {
             if ('compaction' !== self::field($iteration, 'type')) {
