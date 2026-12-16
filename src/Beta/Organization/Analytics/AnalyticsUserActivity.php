@@ -24,6 +24,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * @phpstan-type AnalyticsUserActivityShape = array{
  *   chatMetrics: AnalyticsChatMetrics|AnalyticsChatMetricsShape,
+ *   claudeAppsTaggedRequestCount: int|null,
  *   claudeCodeMetrics: AnalyticsClaudeCodeMetrics|AnalyticsClaudeCodeMetricsShape,
  *   coworkMetrics: AnalyticsCoworkMetrics|AnalyticsCoworkMetricsShape,
  *   designMetrics: AnalyticsDesignMetrics|AnalyticsDesignMetricsShape,
@@ -49,6 +50,12 @@ final class AnalyticsUserActivity implements BaseModel
      */
     #[Required('chat_metrics')]
     public AnalyticsChatMetrics $chatMetrics;
+
+    /**
+     * Number of the user's requests to Claude models that ran under a tag, across all products. A request in a project counts if the project has a tag. Any other request counts if its chat or session has one. A recent day's count can still grow. Null if tags aren't available to the organization, the date range is over 31 days, rows are grouped, the request filters by `rbac_group_id` or `project_id`, or the counts can't be read.
+     */
+    #[Required('claude_apps_tagged_request_count')]
+    public ?int $claudeAppsTaggedRequestCount;
 
     /**
      * Claude Code activity metrics for a single user on a given day.
@@ -135,6 +142,7 @@ final class AnalyticsUserActivity implements BaseModel
      * ```
      * AnalyticsUserActivity::with(
      *   chatMetrics: ...,
+     *   claudeAppsTaggedRequestCount: ...,
      *   claudeCodeMetrics: ...,
      *   coworkMetrics: ...,
      *   designMetrics: ...,
@@ -151,6 +159,7 @@ final class AnalyticsUserActivity implements BaseModel
      * ```
      * (new AnalyticsUserActivity())
      *   ->withChatMetrics(...)
+     *   ->withClaudeAppsTaggedRequestCount(...)
      *   ->withClaudeCodeMetrics(...)
      *   ->withCoworkMetrics(...)
      *   ->withDesignMetrics(...)
@@ -183,6 +192,7 @@ final class AnalyticsUserActivity implements BaseModel
      */
     public static function with(
         AnalyticsChatMetrics|array $chatMetrics,
+        ?int $claudeAppsTaggedRequestCount,
         AnalyticsClaudeCodeMetrics|array $claudeCodeMetrics,
         AnalyticsCoworkMetrics|array $coworkMetrics,
         AnalyticsDesignMetrics|array $designMetrics,
@@ -200,6 +210,7 @@ final class AnalyticsUserActivity implements BaseModel
         $self = new self;
 
         $self['chatMetrics'] = $chatMetrics;
+        $self['claudeAppsTaggedRequestCount'] = $claudeAppsTaggedRequestCount;
         $self['claudeCodeMetrics'] = $claudeCodeMetrics;
         $self['coworkMetrics'] = $coworkMetrics;
         $self['designMetrics'] = $designMetrics;
@@ -228,6 +239,18 @@ final class AnalyticsUserActivity implements BaseModel
     ): self {
         $self = clone $this;
         $self['chatMetrics'] = $chatMetrics;
+
+        return $self;
+    }
+
+    /**
+     * Number of the user's requests to Claude models that ran under a tag, across all products. A request in a project counts if the project has a tag. Any other request counts if its chat or session has one. A recent day's count can still grow. Null if tags aren't available to the organization, the date range is over 31 days, rows are grouped, the request filters by `rbac_group_id` or `project_id`, or the counts can't be read.
+     */
+    public function withClaudeAppsTaggedRequestCount(
+        ?int $claudeAppsTaggedRequestCount
+    ): self {
+        $self = clone $this;
+        $self['claudeAppsTaggedRequestCount'] = $claudeAppsTaggedRequestCount;
 
         return $self;
     }
