@@ -41,7 +41,7 @@ final class BedrockMiddleware implements Middleware
             return $callNext(($this->authorize)($request));
         }
 
-        $isCountTokens = str_ends_with($request->getUri()->getPath(), '/v1/messages/count_tokens');
+        $isCountTokens = self::isCountTokens($request);
 
         $request = $this->rewriteRequest($request);
 
@@ -53,8 +53,9 @@ final class BedrockMiddleware implements Middleware
         $request = $request->withoutHeader('anthropic-version');
         $path = $request->getUri()->getPath();
 
-        if (str_ends_with($path, '/v1/messages') || str_ends_with($path, '/v1/messages/count_tokens')) {
-            $isCountTokens = str_ends_with($path, '/v1/messages/count_tokens');
+        $isCountTokens = self::isCountTokens($request);
+
+        if (str_ends_with($path, '/v1/messages') || $isCountTokens) {
             $prefix = substr($path, 0, -strlen($isCountTokens ? '/v1/messages/count_tokens' : '/v1/messages'));
 
             $r = new RequestTransformer($request, $this->streamFactory);
@@ -83,13 +84,7 @@ final class BedrockMiddleware implements Middleware
             $model = str_replace(['%40', '%3A', '%3B'], ['@', ':', ';'], rawurlencode($model));
 
             if ($isCountTokens) {
-                $r->setBodyParam('max_tokens', 1024);
-                $inner = base64_encode(json_encode($r->getBody(), flags: Util::JSON_ENCODE_FLAGS));
-
-                return $r->replaceBody(['input' => ['invokeModel' => ['body' => $inner]]])
-                    ->setPath("{$prefix}/model/{$model}/count-tokens")
-                    ->build()
-                ;
+                return self::wrapCountTokensBody($r)->setPath("{$prefix}/model/{$model}/count-tokens")->build();
             }
 
             $action = (bool) $r->takeBodyParam('stream') ? 'invoke-with-response-stream' : 'invoke';
@@ -102,6 +97,22 @@ final class BedrockMiddleware implements Middleware
         }
 
         return $request;
+    }
+
+    private static function isCountTokens(RequestInterface $request): bool
+    {
+        return str_ends_with($request->getUri()->getPath(), '/v1/messages/count_tokens');
+    }
+
+    private static function wrapCountTokensBody(RequestTransformer $r): RequestTransformer
+    {
+        // `countTokens` has no `maxTokens`, but Bedrock refuses a count without one, or with one that is not above the thinking budget.
+        $thinking = $r->getBodyParam('thinking');
+        $budget = $thinking instanceof \stdClass ? $thinking->budget_tokens ?? null : null;
+        $r->setBodyParamDefault('max_tokens', is_int($budget) ? max(1024, $budget + 1) : 1024);
+        $inner = base64_encode(json_encode($r->getBody(), flags: Util::JSON_ENCODE_FLAGS));
+
+        return $r->replaceBody(['input' => ['invokeModel' => ['body' => $inner]]]);
     }
 
     private function rewriteResponse(ResponseInterface $response, RequestInterface $request, bool $isCountTokens): ResponseInterface

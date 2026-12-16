@@ -607,6 +607,42 @@ final class ClientTest extends TestCase
         }
     }
 
+    /**
+     * @param array{type: 'enabled', budgetTokens: int}|array{type: 'adaptive'}|null $thinking
+     * @param array<string, int|null> $extraBodyParams
+     */
+    #[DataProvider('countTokensMaxTokens')]
+    public function testCountTokensSendsMaxTokens(?array $thinking, array $extraBodyParams, int $expected): void
+    {
+        $client = Client::withApiKey(apiKey: 'test-bedrock-api-key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter]);
+
+        $client->messages->countTokens(messages: [], model: 'm', thinking: $thinking, requestOptions: ['extraBodyParams' => $extraBodyParams]);
+
+        /** @var array{input: array{invokeModel: array{body: string}}} $sent */
+        $sent = json_decode((string) $this->getLastRequest()->getBody(), associative: true);
+        $body = json_decode(base64_decode($sent['input']['invokeModel']['body'], strict: true) ?: '', associative: true);
+        $this->assertIsArray($body);
+        $this->assertSame($expected, $body['max_tokens'] ?? null);
+    }
+
+    /**
+     * @return iterable<string, array{array{type: 'enabled', budgetTokens: int}|array{type: 'adaptive'}|null, array<string, int|null>, int}>
+     */
+    public static function countTokensMaxTokens(): iterable
+    {
+        yield 'no thinking' => [null, [], 1024];
+
+        yield 'thinking without a budget' => [['type' => 'adaptive'], [], 1024];
+
+        yield 'budget below 1024' => [['type' => 'enabled', 'budgetTokens' => 1023], [], 1024];
+
+        yield 'budget of 1024' => [['type' => 'enabled', 'budgetTokens' => 1024], [], 1025];
+
+        yield 'from the caller' => [['type' => 'enabled', 'budgetTokens' => 2048], ['max_tokens' => 4096], 4096];
+
+        yield 'null from the caller' => [null, ['max_tokens' => null], 1024];
+    }
+
     public function testDroppedCountTokensResponseRaisesConnectionException(): void
     {
         $dropped = new \RuntimeException('Unable to read from stream');
