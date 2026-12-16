@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Anthropic\Lib\Credentials;
 
+use Anthropic\Core\SecureFs\SecureFs;
+use Anthropic\Core\SecureFs\TrustedPath;
 use Anthropic\Core\Util;
 use Anthropic\Lib\Credentials\Contracts\Closeable;
 use Http\Discovery\Exception\NotFoundException;
@@ -51,7 +53,7 @@ final class RefreshTokenProvider implements AccessTokenProvider, Closeable
 
     public function fetchToken(): AccessToken
     {
-        $stored = $this->readCredentialsFile();
+        $stored = ProfileFile::readJson(SecureFs::readSecretFile(...), TrustedPath::trust($this->credentialsFilePath)) ?? [];
         if (is_string($stored['refresh_token'] ?? null) && '' !== $stored['refresh_token']) {
             $this->refreshToken = $stored['refresh_token'];
         }
@@ -128,30 +130,9 @@ final class RefreshTokenProvider implements AccessTokenProvider, Closeable
             $this->refreshToken = $newRefreshToken;
         }
 
-        // Write updated tokens back to the credentials file atomically.
         $this->persistCredentials($stored, $accessToken, $expiresAt);
 
         return new AccessToken($accessToken, $expiresAt);
-    }
-
-    /**
-     * @return array<string,mixed>
-     */
-    private function readCredentialsFile(): array
-    {
-        $content = @file_get_contents($this->credentialsFilePath);
-        if (false === $content) {
-            return [];
-        }
-
-        try {
-            /** @var array<string,mixed>|scalar|null $data */
-            $data = json_decode($content, associative: true, flags: JSON_THROW_ON_ERROR);
-        } catch (\JsonException) {
-            return [];
-        }
-
-        return is_array($data) ? $data : [];
     }
 
     /**
@@ -187,21 +168,11 @@ final class RefreshTokenProvider implements AccessTokenProvider, Closeable
             $credentials['expires_at'] = $expiresAt;
         }
 
-        $json = json_encode($credentials, flags: JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-
-        // Atomic write: write to temp file then rename.
-        $dir = dirname($this->credentialsFilePath);
-        $tmpFile = tempnam($dir, '.cred_');
-        if (false === $tmpFile) {
-            return; // Silently skip persistence if temp file creation fails.
-        }
-
         try {
-            file_put_contents($tmpFile, $json);
-            chmod($tmpFile, 0600);
-            rename($tmpFile, $this->credentialsFilePath);
+            $json = json_encode($credentials, flags: JSON_PRETTY_PRINT | Util::JSON_ENCODE_FLAGS);
+            SecureFs::writeSecretFile(TrustedPath::trust($this->credentialsFilePath), $json);
         } catch (\Throwable) {
-            @unlink($tmpFile);
+            // The new token works even if it cannot be saved.
         }
     }
 

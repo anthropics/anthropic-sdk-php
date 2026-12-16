@@ -127,6 +127,32 @@ class RefreshTokenProviderTest extends TestCase
         $this->assertSame('rt_ctor', $body['refresh_token']);
     }
 
+    public function testFileThatOthersCanReadIsRefused(): void
+    {
+        $this->writeCredentials(['access_token' => 'tok_disk', 'expires_at' => time() + 3600, 'refresh_token' => 'rt_disk']);
+        chmod($this->credentialsPath, 0640);
+
+        try {
+            $this->makeProvider()->fetchToken();
+            $this->fail('Expected AnthropicException');
+        } catch (AnthropicException $e) {
+            $this->assertStringContainsString('chmod 600', $e->getMessage());
+            $this->assertCount(0, $this->httpClient->getRequests());
+        }
+    }
+
+    public function testFileThatCannotBeReadOrWrittenIsPassedOver(): void
+    {
+        mkdir($this->credentialsPath);
+        $this->setMockResponse(200, ['access_token' => 'tok_new', 'expires_in' => 3600]);
+
+        try {
+            $this->assertSame('tok_new', $this->makeProvider()->fetchToken()->token);
+        } finally {
+            rmdir($this->credentialsPath);
+        }
+    }
+
     #[DataProvider('insecureEndpointProvider')]
     public function testHttpsEnforced(string $url, string $message): void
     {

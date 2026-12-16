@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Lib\Credentials;
 
 use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\SecureFs\SecureFsException;
 use Anthropic\Lib\Credentials\DefaultCredentials;
 use Anthropic\Lib\Credentials\TokenCache;
 use Anthropic\Lib\Credentials\WorkloadIdentityCredentials;
@@ -44,8 +45,11 @@ class DefaultCredentialsTest extends TestCase
 
     private ?string $home = null;
 
+    private int $umask;
+
     protected function setUp(): void
     {
+        $this->umask = umask(0077);
         $this->savedHome = $_ENV['HOME'] ?? null;
 
         foreach (self::ENV_VARS as $var) {
@@ -59,6 +63,8 @@ class DefaultCredentialsTest extends TestCase
 
     protected function tearDown(): void
     {
+        umask($this->umask);
+
         foreach ($this->savedEnv as $var => $value) {
             if (false === $value) {
                 putenv($var);
@@ -249,7 +255,7 @@ class DefaultCredentialsTest extends TestCase
     #[DataProvider('profileProvider')]
     public function testProfileIsUsed(array $env, string $expectedToken): void
     {
-        $this->writeProfiles(false, ['active', 'named'], 'active');
+        $this->writeProfiles(false, ['active', 'named', 'a..b'], 'active');
         array_map(putenv(...), $env);
 
         $result = DefaultCredentials::resolve();
@@ -262,6 +268,8 @@ class DefaultCredentialsTest extends TestCase
     public static function profileProvider(): iterable
     {
         yield 'the env profile before federation' => [['ANTHROPIC_PROFILE=named', ...self::FEDERATION_ENV], 'named-profile-token'];
+
+        yield 'the env profile with dots in its name' => [['ANTHROPIC_PROFILE=a..b'], 'a..b-profile-token'];
 
         yield 'the active profile without federation' => [[], 'active-profile-token'];
 
@@ -319,6 +327,31 @@ class DefaultCredentialsTest extends TestCase
         $this->assertNull(DefaultCredentials::resolve());
     }
 
+    #[DataProvider('unsafeFileProvider')]
+    public function testFileWithUnsafePermissionsThrows(string $file, string $fix): void
+    {
+        $configDir = $this->writeProfiles(false, ['active'], 'active');
+        chmod("{$configDir}/{$file}", 0620);
+
+        try {
+            DefaultCredentials::resolve();
+            $this->fail('Expected AnthropicException');
+        } catch (AnthropicException $e) {
+            $this->assertStringContainsString($fix, $e->getMessage());
+            $this->assertInstanceOf(SecureFsException::class, $e->getPrevious());
+        }
+    }
+
+    /** @return iterable<string,array{string,string}> */
+    public static function unsafeFileProvider(): iterable
+    {
+        yield 'active_config' => ['active_config', 'chmod go-w'];
+
+        yield 'config' => ['configs/active.json', 'chmod go-w'];
+
+        yield 'credentials' => ['credentials/active.json', 'chmod 600'];
+    }
+
     /** @param list<string> $names */
     private function writeProfiles(bool $configDirInEnv, array $names, ?string $activeConfig): string
     {
@@ -337,7 +370,6 @@ class DefaultCredentialsTest extends TestCase
         foreach ($names as $name) {
             file_put_contents($configDir."/configs/{$name}.json", json_encode(['authentication' => ['type' => 'user_oauth']]));
             file_put_contents($configDir."/credentials/{$name}.json", json_encode(['access_token' => "{$name}-profile-token"]));
-            chmod($configDir."/credentials/{$name}.json", 0600);
         }
 
         if (null !== $activeConfig) {

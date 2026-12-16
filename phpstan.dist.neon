@@ -6,6 +6,11 @@ parameters:
     paths:
         - src
         - tests
+    excludePaths:
+        # These do what a JSON table says, and its values have no types.
+        - tests/Core/SecureFs/RunCase.php
+        - tests/Core/SecureFs/Sandbox.php
+        - tests/Core/SecureProcess/RunCase.php
     ignoreErrors:
         - identifier: parameter.defaultValue
         - identifier: trait.unused
