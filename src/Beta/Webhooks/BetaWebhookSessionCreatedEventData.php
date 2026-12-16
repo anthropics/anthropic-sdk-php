@@ -10,6 +10,8 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
+ * @deprecated This event is never sent, and nothing replaces it.
+ *
  * @phpstan-type BetaWebhookSessionCreatedEventDataShape = array{
  *   id: string,
  *   organizationID: string,

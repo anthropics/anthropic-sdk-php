@@ -10,6 +10,8 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
+ * @deprecated This event is never sent. Use `session.status_run_started` instead.
+ *
  * @phpstan-type BetaWebhookSessionRunningEventDataShape = array{
  *   id: string,
  *   organizationID: string,

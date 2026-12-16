@@ -10,6 +10,8 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
+ * @deprecated This event is never sent. Use `session.status_idled` instead.
+ *
  * @phpstan-type BetaWebhookSessionIdledEventDataShape = array{
  *   id: string,
  *   organizationID: string,
