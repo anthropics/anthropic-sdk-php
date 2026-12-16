@@ -6,6 +6,7 @@ namespace Anthropic\Services\Beta;
 
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\BetaMCPServerNameInvalidException;
+use Anthropic\Beta\BetaOrganizationMCPServersDisabledException;
 use Anthropic\Beta\Messages\BetaBillingPolicy;
 use Anthropic\Beta\Messages\BetaCacheControlEphemeral;
 use Anthropic\Beta\Messages\BetaCompactionConfig;
@@ -81,6 +82,7 @@ use Anthropic\Messages\ThreadNotFoundException;
 use Anthropic\Messages\ThreadUnsupportedRequestException;
 use Anthropic\Messages\ToolNameConflictException;
 use Anthropic\Messages\ToolReferenceUnresolvedException;
+use Anthropic\OrganizationMediaURLsDisabledException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\OrganizationURLFetchDisabledException;
 use Anthropic\RampLimitExceededException;
@@ -353,6 +355,8 @@ final class MessagesService implements MessagesContract
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -687,6 +691,8 @@ final class MessagesService implements MessagesContract
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -951,6 +957,8 @@ final class MessagesService implements MessagesContract
      * @throws DocumentTextLimitExceededException
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaProcessingFailedException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException

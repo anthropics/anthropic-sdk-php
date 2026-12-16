@@ -64,6 +64,7 @@ use Anthropic\Messages\ToolChoiceNone;
 use Anthropic\Messages\ToolChoiceTool;
 use Anthropic\Messages\ToolNameConflictException;
 use Anthropic\Messages\ToolReferenceUnresolvedException;
+use Anthropic\OrganizationMediaURLsDisabledException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\OrganizationURLFetchDisabledException;
 use Anthropic\RampLimitExceededException;
@@ -286,6 +287,7 @@ final class MantleMessagesService implements MessagesContract
      * @throws InferenceGeoRequiredException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -536,6 +538,7 @@ final class MantleMessagesService implements MessagesContract
      * @throws InferenceGeoRequiredException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -764,6 +767,7 @@ final class MantleMessagesService implements MessagesContract
      * @throws CompactionToolChangesMismatchException
      * @throws DocumentTextLimitExceededException
      * @throws MediaProcessingFailedException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException

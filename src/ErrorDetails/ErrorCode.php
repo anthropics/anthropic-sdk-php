@@ -40,6 +40,8 @@ enum ErrorCode: string
 
     case MEDIA_PROCESSING_FAILED = 'media_processing_failed';
 
+    case ORGANIZATION_MEDIA_URLS_DISABLED = 'organization_media_urls_disabled';
+
     case ORGANIZATION_ON_HOLD = 'organization_on_hold';
 
     case ORGANIZATION_URL_FETCH_DISABLED = 'organization_url_fetch_disabled';
@@ -179,6 +181,8 @@ enum ErrorCode: string
     case SCAN_PENDING = 'scan_pending';
 
     case MCP_SERVER_NAME_INVALID = 'mcp_server_name_invalid';
+
+    case ORGANIZATION_MCP_SERVERS_DISABLED = 'organization_mcp_servers_disabled';
 
     case ENVIRONMENT_CREATE_DISABLED = 'environment_create_disabled';
 

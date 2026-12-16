@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\ServiceContracts\Beta;
 
 use Anthropic\Beta\BetaMCPServerNameInvalidException;
+use Anthropic\Beta\BetaOrganizationMCPServersDisabledException;
 use Anthropic\Beta\Messages\BetaMessage;
 use Anthropic\Beta\Messages\BetaMessageTokensCount;
 use Anthropic\Beta\Messages\BetaRawContentBlockDeltaEvent;
@@ -50,6 +51,7 @@ use Anthropic\Messages\ThreadNotFoundException;
 use Anthropic\Messages\ThreadUnsupportedRequestException;
 use Anthropic\Messages\ToolNameConflictException;
 use Anthropic\Messages\ToolReferenceUnresolvedException;
+use Anthropic\OrganizationMediaURLsDisabledException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\OrganizationURLFetchDisabledException;
 use Anthropic\RampLimitExceededException;
@@ -95,6 +97,8 @@ interface MessagesRawContract
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -154,6 +158,8 @@ interface MessagesRawContract
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -206,6 +212,8 @@ interface MessagesRawContract
      * @throws DocumentTextLimitExceededException
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaProcessingFailedException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException

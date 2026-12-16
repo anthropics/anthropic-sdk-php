@@ -49,6 +49,7 @@ use Anthropic\Messages\ThreadNotFoundException;
 use Anthropic\Messages\ThreadUnsupportedRequestException;
 use Anthropic\Messages\ToolNameConflictException;
 use Anthropic\Messages\ToolReferenceUnresolvedException;
+use Anthropic\OrganizationMediaURLsDisabledException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\OrganizationURLFetchDisabledException;
 use Anthropic\RampLimitExceededException;
@@ -93,6 +94,7 @@ interface MessagesRawContract
      * @throws InferenceGeoRequiredException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -151,6 +153,7 @@ interface MessagesRawContract
      * @throws InferenceGeoRequiredException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -202,6 +205,7 @@ interface MessagesRawContract
      * @throws CompactionToolChangesMismatchException
      * @throws DocumentTextLimitExceededException
      * @throws MediaProcessingFailedException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException

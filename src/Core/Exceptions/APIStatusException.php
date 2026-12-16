@@ -11,6 +11,7 @@ use Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationException;
 use Anthropic\Beta\BetaGCPProjectNotVerifiedException;
 use Anthropic\Beta\BetaIPNotInAllowedRangeException;
 use Anthropic\Beta\BetaMCPServerNameInvalidException;
+use Anthropic\Beta\BetaOrganizationMCPServersDisabledException;
 use Anthropic\Beta\BetaOrganizationNotEnrolledInBetaException;
 use Anthropic\Beta\BetaRegionNotSupportedException;
 use Anthropic\Beta\BetaRemoteSessionsNotEnabledException;
@@ -176,6 +177,7 @@ use Anthropic\Organization\Workspaces\UserProfileClearedException;
 use Anthropic\Organization\Workspaces\WorkspaceCreatedIncompleteException;
 use Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededException;
 use Anthropic\Organization\Workspaces\WorkspacePolicyViolationException;
+use Anthropic\OrganizationMediaURLsDisabledException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\OrganizationTypeNotSupportedException;
 use Anthropic\OrganizationURLFetchDisabledException;
@@ -292,6 +294,8 @@ class APIStatusException extends APIException
         '400 media_processing_failed' => MediaProcessingFailedException::class,
         '400 org_api_key_limit_exceeded' => OrgAPIKeyLimitExceededException::class,
         '400 org_member_limit_exceeded' => OrgMemberLimitExceededException::class,
+        '400 organization_mcp_servers_disabled' => BetaOrganizationMCPServersDisabledException::class,
+        '400 organization_media_urls_disabled' => OrganizationMediaURLsDisabledException::class,
         '400 organization_not_eligible' => BetaOrganizationNotEligibleException::class,
         '400 organization_not_enrolled_in_beta' => BetaOrganizationNotEnrolledInBetaException::class,
         '400 organization_on_hold' => OrganizationOnHoldException::class,
