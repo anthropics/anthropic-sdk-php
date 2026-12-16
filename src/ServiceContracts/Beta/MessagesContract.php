@@ -324,8 +324,6 @@ interface MessagesContract
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
-     * @throws BetaOrganizationMCPServersDisabledException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -341,6 +339,8 @@ interface MessagesContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -593,8 +593,6 @@ interface MessagesContract
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
-     * @throws BetaOrganizationMCPServersDisabledException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -610,6 +608,8 @@ interface MessagesContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -810,8 +810,6 @@ interface MessagesContract
      * @throws DocumentTextLimitExceededException
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaProcessingFailedException
-     * @throws BetaOrganizationMCPServersDisabledException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -819,6 +817,8 @@ interface MessagesContract
      * @throws RequestJSONValuesLimitExceededException
      * @throws ToolNameConflictException
      * @throws ToolReferenceUnresolvedException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws RequestBodyTooLargeAfterDecodingException
      * @throws EnforcedSpendLimitReachedException
      * @throws CompactionUnavailableException

@@ -40,8 +40,6 @@ enum ErrorCode: string
 
     case MEDIA_PROCESSING_FAILED = 'media_processing_failed';
 
-    case ORGANIZATION_MEDIA_URLS_DISABLED = 'organization_media_urls_disabled';
-
     case ORGANIZATION_ON_HOLD = 'organization_on_hold';
 
     case ORGANIZATION_URL_FETCH_DISABLED = 'organization_url_fetch_disabled';
@@ -71,6 +69,8 @@ enum ErrorCode: string
     case LINKED_ORGANIZATION_SPEND_LIMIT_REACHED = 'linked_organization_spend_limit_reached';
 
     case LINKED_BILLING_REQUIRED = 'linked_billing_required';
+
+    case ORGANIZATION_MEDIA_URLS_DISABLED = 'organization_media_urls_disabled';
 
     case USER_PROFILE_BILLING_NOT_AUTHORIZED = 'user_profile_billing_not_authorized';
 

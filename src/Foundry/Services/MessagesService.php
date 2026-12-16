@@ -287,7 +287,6 @@ final class MessagesService implements MessagesContract
      * @throws InferenceGeoRequiredException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -303,6 +302,7 @@ final class MessagesService implements MessagesContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -538,7 +538,6 @@ final class MessagesService implements MessagesContract
      * @throws InferenceGeoRequiredException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -554,6 +553,7 @@ final class MessagesService implements MessagesContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -767,7 +767,6 @@ final class MessagesService implements MessagesContract
      * @throws CompactionToolChangesMismatchException
      * @throws DocumentTextLimitExceededException
      * @throws MediaProcessingFailedException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -775,6 +774,7 @@ final class MessagesService implements MessagesContract
      * @throws RequestJSONValuesLimitExceededException
      * @throws ToolNameConflictException
      * @throws ToolReferenceUnresolvedException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws RequestBodyTooLargeAfterDecodingException
      * @throws EnforcedSpendLimitReachedException
      * @throws CompactionUnavailableException

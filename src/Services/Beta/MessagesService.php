@@ -355,8 +355,6 @@ final class MessagesService implements MessagesContract
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
-     * @throws BetaOrganizationMCPServersDisabledException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -372,6 +370,8 @@ final class MessagesService implements MessagesContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -691,8 +691,6 @@ final class MessagesService implements MessagesContract
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
-     * @throws BetaOrganizationMCPServersDisabledException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -708,6 +706,8 @@ final class MessagesService implements MessagesContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -957,8 +957,6 @@ final class MessagesService implements MessagesContract
      * @throws DocumentTextLimitExceededException
      * @throws BetaMCPServerNameInvalidException
      * @throws MediaProcessingFailedException
-     * @throws BetaOrganizationMCPServersDisabledException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -966,6 +964,8 @@ final class MessagesService implements MessagesContract
      * @throws RequestJSONValuesLimitExceededException
      * @throws ToolNameConflictException
      * @throws ToolReferenceUnresolvedException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws RequestBodyTooLargeAfterDecodingException
      * @throws EnforcedSpendLimitReachedException
      * @throws CompactionUnavailableException

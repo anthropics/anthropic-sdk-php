@@ -6,13 +6,13 @@ namespace Anthropic\Beta;
 
 use Anthropic\Core\Conversion;
 use Anthropic\Core\Exceptions\AnthropicException;
-use Anthropic\Core\Exceptions\BadRequestException;
+use Anthropic\Core\Exceptions\PermissionDeniedException;
 use Anthropic\Core\Util;
 
 /**
  * An admin of the organization has turned off MCP servers in the Console, so the request cannot use `mcp_servers`.
  */
-final class BetaOrganizationMCPServersDisabledException extends BadRequestException
+final class BetaOrganizationMCPServersDisabledException extends PermissionDeniedException
 {
     /** @var string */
     protected const DESC = 'Anthropic Beta Organization MCP Servers Disabled Exception';

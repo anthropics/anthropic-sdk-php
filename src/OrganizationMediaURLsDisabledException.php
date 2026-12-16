@@ -6,13 +6,13 @@ namespace Anthropic;
 
 use Anthropic\Core\Conversion;
 use Anthropic\Core\Exceptions\AnthropicException;
-use Anthropic\Core\Exceptions\BadRequestException;
+use Anthropic\Core\Exceptions\PermissionDeniedException;
 use Anthropic\Core\Util;
 
 /**
  * An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
  */
-final class OrganizationMediaURLsDisabledException extends BadRequestException
+final class OrganizationMediaURLsDisabledException extends PermissionDeniedException
 {
     /** @var string */
     protected const DESC = 'Anthropic Organization Media URLs Disabled Exception';

@@ -152,7 +152,6 @@ final class MessagesRawService implements MessagesRawContract
      * @throws InferenceGeoRequiredException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -168,6 +167,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -267,7 +267,6 @@ final class MessagesRawService implements MessagesRawContract
      * @throws InferenceGeoRequiredException
      * @throws MediaDownloadFailedException
      * @throws MediaProcessingFailedException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -283,6 +282,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -376,7 +376,6 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CompactionToolChangesMismatchException
      * @throws DocumentTextLimitExceededException
      * @throws MediaProcessingFailedException
-     * @throws OrganizationMediaURLsDisabledException
      * @throws OrganizationOnHoldException
      * @throws OrganizationURLFetchDisabledException
      * @throws RequestBodyEncodingInvalidException
@@ -384,6 +383,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws RequestJSONValuesLimitExceededException
      * @throws ToolNameConflictException
      * @throws ToolReferenceUnresolvedException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws RequestBodyTooLargeAfterDecodingException
      * @throws EnforcedSpendLimitReachedException
      * @throws CompactionUnavailableException
