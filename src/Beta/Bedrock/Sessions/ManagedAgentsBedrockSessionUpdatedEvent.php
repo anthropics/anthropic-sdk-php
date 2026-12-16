@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Bedrock\Sessions;
 
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsCallerIdentity;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsIAMUserActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsPersonActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRoleActor;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRootUserActor;
 use Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
@@ -60,7 +62,7 @@ final class ManagedAgentsBedrockSessionUpdatedEvent implements BaseModel
      * @var ManagedAgentsCallerIdentityVariants|null $sentBy
      */
     #[Required('sent_by', union: ManagedAgentsCallerIdentity::class)]
-    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|null $sentBy;
+    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy;
 
     /**
      * The session's effective agent configuration after the update. Present only when the update changed `agent` (tools or mcp_servers); when present it is the full materialised snapshot, not a diff.
@@ -127,7 +129,7 @@ final class ManagedAgentsBedrockSessionUpdatedEvent implements BaseModel
     public static function with(
         string $id,
         \DateTimeInterface $processedAt,
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $sentBy,
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy,
         ManagedAgentsBedrockSessionAgent|array|null $agent = null,
         BetaManagedAgentsBudgetLimit|array|null $budget = null,
         ?array $metadata = null,
@@ -175,7 +177,7 @@ final class ManagedAgentsBedrockSessionUpdatedEvent implements BaseModel
      * @param ManagedAgentsCallerIdentityShape|null $sentBy
      */
     public function withSentBy(
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $sentBy
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy,
     ): self {
         $self = clone $this;
         $self['sentBy'] = $sentBy;

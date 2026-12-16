@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Bedrock\Sessions\Events;
 
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsCallerIdentity;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsIAMUserActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsPersonActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRoleActor;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRootUserActor;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
@@ -71,7 +73,7 @@ final class BetaManagedAgentsBedrockUserMCPElicitationResponseEvent implements B
      * @var ManagedAgentsCallerIdentityVariants|null $sentBy
      */
     #[Required('sent_by', union: ManagedAgentsCallerIdentity::class)]
-    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|null $sentBy;
+    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy;
 
     /**
      * The id of the child thread that waited. Null if the primary thread made the call. It can also be null in the response to your send-events request, for an answer that the service did not apply. This event is in the primary thread's stream.
@@ -124,7 +126,7 @@ final class BetaManagedAgentsBedrockUserMCPElicitationResponseEvent implements B
         string $mcpElicitationID,
         ?\DateTimeInterface $processedAt,
         BetaManagedAgentsBedrockMCPElicitationAccept|array|BetaManagedAgentsBedrockMCPElicitationDecline|BetaManagedAgentsBedrockMCPElicitationCancel $response,
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $sentBy,
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy,
         ?string $sessionThreadID,
     ): self {
         $self = new self;
@@ -192,7 +194,7 @@ final class BetaManagedAgentsBedrockUserMCPElicitationResponseEvent implements B
      * @param ManagedAgentsCallerIdentityShape|null $sentBy
      */
     public function withSentBy(
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $sentBy
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $sentBy,
     ): self {
         $self = clone $this;
         $self['sentBy'] = $sentBy;

@@ -244,6 +244,35 @@ class BaseClientTest extends TestCase
     }
 
     #[Test]
+    public function testClientFramesOfAMiddlewareExceptionOmitCredentials(): void
+    {
+        $middleware = new class() implements Middleware {
+            public function handle(RequestInterface $request, \Closure $callNext): ResponseInterface
+            {
+                throw new \LogicException;
+            }
+        };
+        [, , $options] = $this->buildClient();
+        $client = new class(headers: ['Authorization' => 'my-secret-key'], baseUrl: 'http://localhost', options: $options) extends BaseClient {};
+
+        foreach ([$middleware, $middleware->handle(...)] as $item) {
+            ini_set('zend.exception_ignore_args', '0');
+
+            try {
+                $client->request('GET', '/things', options: ['middleware' => [$item]]);
+                $this->fail('expected a LogicException');
+            } catch (\LogicException $e) {
+                $frames = var_export(array_filter($e->getTrace(), static fn (array $frame) => BaseClient::class === ($frame['class'] ?? null)), true);
+                $this->assertStringContainsString('/things', $frames);
+                $this->assertStringNotContainsString('my-secret-key', $frames);
+                $this->assertStringNotContainsString(\WeakReference::class, $frames, 'a dumper can follow one to the client');
+            } finally {
+                ini_restore('zend.exception_ignore_args');
+            }
+        }
+    }
+
+    #[Test]
     #[DataProvider('failedConnections')]
     public function testConnectionErrorMessageNamesTheHostAndTheCause(string $baseUrl, \Exception $thrown, string $message): void
     {

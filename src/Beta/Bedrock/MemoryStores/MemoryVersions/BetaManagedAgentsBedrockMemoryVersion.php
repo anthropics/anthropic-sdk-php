@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Bedrock\MemoryStores\MemoryVersions;
 
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsCallerIdentity;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsIAMUserActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsPersonActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRoleActor;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRootUserActor;
 use Anthropic\Beta\MemoryStores\MemoryVersions\ManagedAgentsMemoryVersionOperation;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
@@ -84,7 +86,7 @@ final class BetaManagedAgentsBedrockMemoryVersion implements BaseModel
      * @var BetaManagedAgentsBedrockMemoryActorVariants $createdBy
      */
     #[Required('created_by', union: BetaManagedAgentsBedrockMemoryActor::class)]
-    public BetaManagedAgentsBedrockSessionActor|ManagedAgentsPersonActor|ManagedAgentsRoleActor $createdBy;
+    public BetaManagedAgentsBedrockSessionActor|ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor $createdBy;
 
     /**
      * The ID of the memory that this version belongs to (`mem_...`). It stays valid as a filter after the memory is deleted.
@@ -124,7 +126,7 @@ final class BetaManagedAgentsBedrockMemoryVersion implements BaseModel
      * @var ManagedAgentsCallerIdentityVariants|null $redactedBy
      */
     #[Required('redacted_by', union: ManagedAgentsCallerIdentity::class)]
-    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|null $redactedBy;
+    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $redactedBy;
 
     /**
      * `new BetaManagedAgentsBedrockMemoryVersion()` is missing required properties by the API.
@@ -185,13 +187,13 @@ final class BetaManagedAgentsBedrockMemoryVersion implements BaseModel
         ?string $contentSha256,
         ?int $contentSizeBytes,
         \DateTimeInterface $createdAt,
-        BetaManagedAgentsBedrockSessionActor|array|ManagedAgentsPersonActor|ManagedAgentsRoleActor $createdBy,
+        BetaManagedAgentsBedrockSessionActor|array|ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor $createdBy,
         string $memoryID,
         string $memoryStoreID,
         ManagedAgentsMemoryVersionOperation|string $operation,
         ?string $path,
         ?\DateTimeInterface $redactedAt,
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $redactedBy,
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $redactedBy,
     ): self {
         $self = new self;
 
@@ -272,7 +274,7 @@ final class BetaManagedAgentsBedrockMemoryVersion implements BaseModel
      * @param BetaManagedAgentsBedrockMemoryActorShape $createdBy
      */
     public function withCreatedBy(
-        BetaManagedAgentsBedrockSessionActor|array|ManagedAgentsPersonActor|ManagedAgentsRoleActor $createdBy,
+        BetaManagedAgentsBedrockSessionActor|array|ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor $createdBy,
     ): self {
         $self = clone $this;
         $self['createdBy'] = $createdBy;
@@ -344,7 +346,7 @@ final class BetaManagedAgentsBedrockMemoryVersion implements BaseModel
      * @param ManagedAgentsCallerIdentityShape|null $redactedBy
      */
     public function withRedactedBy(
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $redactedBy
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $redactedBy,
     ): self {
         $self = clone $this;
         $self['redactedBy'] = $redactedBy;

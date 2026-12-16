@@ -77,14 +77,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'telemetry-destinations-2026-08-11',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.telemetry_destinations.workspaces.list',
                     route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces',
@@ -145,14 +138,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'telemetry-destinations-2026-08-11',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.telemetry_destinations.workspaces.add',
                     route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}',
@@ -212,14 +198,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'telemetry-destinations-2026-08-11',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.telemetry_destinations.workspaces.remove',
                     route: '/v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}',

@@ -947,6 +947,20 @@ class RefusalFallbackMiddlewareTest extends TestCase
         $this->assertSame('text', $message->content[1]->toProperties()['type']);
     }
 
+    public function testIterationsKeepTheCacheWritesByLifetime(): void
+    {
+        $this->transporter->addResponse(self::refusal(model: self::PRIMARY, token: 'tok_1'));
+        $this->transporter->addResponse(self::json([
+            'type' => 'message',
+            'content' => [],
+            'usage' => ['input_tokens' => 1, 'output_tokens' => 1, 'cache_creation' => ['ephemeral_5m_input_tokens' => 3, 'ephemeral_1h_input_tokens' => 4]],
+        ]));
+
+        $message = $this->create($this->client());
+
+        $this->assertSame(3, $message->usage->iterations[1]->cacheCreation->ephemeral5mInputTokens ?? null);
+    }
+
     public function testSeamModelKeepsTheCallerSpelling(): void
     {
         // The caller requests under an alias and the refusal answers under

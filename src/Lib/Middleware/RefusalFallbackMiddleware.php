@@ -475,9 +475,10 @@ final class RefusalFallbackMiddleware implements Middleware
             'output_tokens' => 'outputTokens',
             'cache_read_input_tokens' => 'cacheReadInputTokens',
             'cache_creation_input_tokens' => 'cacheCreationInputTokens',
+            'cache_creation' => 'cacheCreation',
         ] as $key => $property) {
             $value = self::field($usage, property: $property, key: $key);
-            if (is_int($value) || is_float($value)) {
+            if (!is_null($value)) {
                 $entry[$key] = $value;
             }
         }
@@ -1105,7 +1106,8 @@ final class RefusalFallbackMiddleware implements Middleware
 
             /**
              * One hop's ledger contribution: the wire's own iterations verbatim when
-             * reported, else one entry synthesized from the delta's usage.
+             * reported, else one entry synthesized from the hop's usage. A final hop
+             * that reported no attempt of its own gets that entry too.
              *
              * @param array<string,mixed> $data
              *
@@ -1118,11 +1120,17 @@ final class RefusalFallbackMiddleware implements Middleware
 
                 /** @var list<array<string,mixed>> $entries */
                 $entries = [];
-                if ([] !== $reported) {
-                    foreach ($reported as $entry) {
-                        $entries[] = self::stringKeys(is_array($entry) ? $entry : []);
+                $lastAttempt = null;
+                foreach ($reported as $i => $entry) {
+                    $entries[] = self::stringKeys(is_array($entry) ? $entry : []);
+                    if (in_array($entries[$i]['type'] ?? '', ['', 'message', 'fallback_message'], true)) {
+                        $lastAttempt = $i;
                     }
-                } else {
+                }
+                if ([] === $entries || ($final && is_null($lastAttempt))) {
+                    $lastAttempt = count($entries);
+                    $startUsage = [] === $entries ? (array) Util::dig($this->startRaw['message'] ?? null, 'usage') : [];
+                    $usage = [...$startUsage, ...array_filter($usage, static fn (mixed $value): bool => !is_null($value))];
                     $entries[] = [
                         'type' => 'message',
                         'input_tokens' => $usage['input_tokens'] ?? 0,
@@ -1133,10 +1141,8 @@ final class RefusalFallbackMiddleware implements Middleware
                     ];
                 }
 
-                $count = count($entries);
                 foreach ($entries as $i => $entry) {
-                    $last = $i === $count - 1;
-                    if ($final && $last) {
+                    if ($final && $i === $lastAttempt) {
                         $entry['type'] = 'fallback_message';
                     } elseif ('fallback_message' === ($entry['type'] ?? null)) {
                         // the envelope's serving hop declined the overall request; it

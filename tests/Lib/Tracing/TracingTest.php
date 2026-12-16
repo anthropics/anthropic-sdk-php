@@ -269,7 +269,7 @@ final class TracingTest extends TestCase
         $iteration = static fn (string $type, int $input, int $cacheRead, int $cacheCreation, int $output): array => ['type' => $type, 'input_tokens' => $input, 'cache_read_input_tokens' => $cacheRead, 'cache_creation_input_tokens' => $cacheCreation, 'cache_creation' => null, 'output_tokens' => $output];
         $iterations = [$iteration('compaction', 100, 20, 3, 40), $iteration('message', 10, 2, 3, 5), $iteration('compaction', 200, 0, 0, 60)];
         $messages = [['role' => 'user', 'content' => 'Hello']];
-        $delta = ['type' => 'message_delta', 'delta' => ['stop_reason' => 'end_turn', 'stop_sequence' => null], 'usage' => ['output_tokens' => 7, 'iterations' => $iterations]];
+        $delta = ['type' => 'message_delta', 'delta' => ['stop_reason' => 'end_turn', 'stop_sequence' => null], 'usage' => ['output_tokens' => 5, 'iterations' => $iterations]];
 
         // The counts are no content: every content mode has them.
         foreach ([$this->client(), $this->client(['tracerProvider' => $this->tracerProvider, 'traces' => ['contentMode' => 'content']])] as $client) {
@@ -296,7 +296,7 @@ final class TracingTest extends TestCase
 
             $spans = array_slice($this->spans(), $before);
             $this->assertCount(9, $spans);
-            $expected = [[323, 100, 15, 5], [50, 9, 0, 0], [323, 100, 15, 7], [323, 100, 15, 7], [null, null, 15, null]];
+            $expected = [[323, 100, 15, 5], [50, 9, 0, 0], [323, 100, 15, 5], [323, 100, 15, 5], [null, null, 15, null]];
             foreach ($spans as $index => $span) {
                 $attributes = $span->getAttributes()->toArray();
                 [$compactionInput, $compactionOutput, $input, $output] = $expected[$index] ?? [null, null, 15, 5];
@@ -485,6 +485,7 @@ final class TracingTest extends TestCase
         $knownAtMessageStart = [
             ['id'],
             ['model'],
+            ['usage', 'input_tokens'],
             ['usage', 'cache_creation_input_tokens'],
             ['usage', 'cache_read_input_tokens'],
             ['usage', 'cache_creation', 'ephemeral_5m_input_tokens'],
@@ -492,7 +493,7 @@ final class TracingTest extends TestCase
             ['usage', 'service_tier'],
         ];
         $finalFromMessageDelta = self::finalFromMessageDelta();
-        $paths = array_values(array_map(static fn (array $row): array => $row[0], self::messagesCreateResponseRows()));
+        $paths = array_column(iterator_to_array(self::messagesCreateResponseRows(), false), 0);
         $update = 'Update '.Tracing::class.'::FINAL_FROM_MESSAGE_DELTA, which keeps the placeholders of `message_start` off the span of a stream that ends early, or $knownAtMessageStart of this test.';
 
         $this->assertNotSame([], $paths);
@@ -5587,16 +5588,24 @@ final class TracingTest extends TestCase
 
     /**
      * The response rows of `anthropic.messages.create` in `SPAN_ATTRIBUTES`: by attribute, the path of the field and
-     * the type of the attribute's value.
+     * the type of the attribute's value. An attribute of `RESPONSE_SUMS` has a row for each field that it adds up.
      *
-     * @return array<string, array{list<string>, string}>
+     * @return \Generator<string, array{list<string>, string}>
      */
-    private static function messagesCreateResponseRows(): array
+    private static function messagesCreateResponseRows(): \Generator
     {
         /** @var array<string, array{response: array<string, array{list<string>, string}>}> $table */
         $table = (new \ReflectionClassConstant(\Anthropic\Core\Tracing::class, 'SPAN_ATTRIBUTES'))->getValue();
 
-        return $table['anthropic.messages.create']['response'];
+        yield from $table['anthropic.messages.create']['response'];
+
+        /** @var array<string, array{otherwise: list<string>, attributes: array<string, list<list<string>>>}> $sums */
+        $sums = (new \ReflectionClassConstant(\Anthropic\Core\Tracing::class, 'RESPONSE_SUMS'))->getValue();
+        foreach ($sums['anthropic.messages.create']['attributes'] as $attribute => $paths) {
+            foreach ($paths as $path) {
+                yield $attribute => [[...$sums['anthropic.messages.create']['otherwise'], ...$path], 'integer'];
+            }
+        }
     }
 
     /**

@@ -6,8 +6,10 @@ namespace Anthropic\Beta\Bedrock\Sessions;
 
 use Anthropic\Beta\Agents\BetaManagedAgentsAWSRoleExecutionIdentity;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsCallerIdentity;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsIAMUserActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsPersonActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRoleActor;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRootUserActor;
 use Anthropic\Beta\Bedrock\Sessions\ManagedAgentsBedrockSession\Status;
 use Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit;
 use Anthropic\Beta\Sessions\BetaManagedAgentsOutcomeEvaluationResource;
@@ -100,7 +102,7 @@ final class ManagedAgentsBedrockSession implements BaseModel
      * @var ManagedAgentsCallerIdentityVariants|null $createdBy
      */
     #[Required('created_by', union: ManagedAgentsCallerIdentity::class)]
-    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|null $createdBy;
+    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $createdBy;
 
     /**
      * ARN of the sandbox where the session's built-in tools run.
@@ -261,7 +263,7 @@ final class ManagedAgentsBedrockSession implements BaseModel
         ?\DateTimeInterface $archivedAt,
         BetaManagedAgentsBudgetLimit|array|null $budget,
         \DateTimeInterface $createdAt,
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $createdBy,
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $createdBy,
         string $environmentID,
         array $metadata,
         array $outcomeEvaluations,
@@ -367,7 +369,7 @@ final class ManagedAgentsBedrockSession implements BaseModel
      * @param ManagedAgentsCallerIdentityShape|null $createdBy
      */
     public function withCreatedBy(
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $createdBy
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $createdBy,
     ): self {
         $self = clone $this;
         $self['createdBy'] = $createdBy;

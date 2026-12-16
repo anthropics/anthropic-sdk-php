@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Bedrock\MemoryStores;
 
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsCallerIdentity;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsIAMUserActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsPersonActor;
 use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRoleActor;
+use Anthropic\Beta\Bedrock\Agents\ManagedAgentsRootUserActor;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
@@ -72,7 +74,7 @@ final class ManagedAgentsBedrockMemoryStore implements BaseModel
      * @var ManagedAgentsCallerIdentityVariants|null $createdBy
      */
     #[Required('created_by', union: ManagedAgentsCallerIdentity::class)]
-    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|null $createdBy;
+    public ManagedAgentsPersonActor|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $createdBy;
 
     /**
      * Free-text description of what the store contains. Empty string when unset.
@@ -160,7 +162,7 @@ final class ManagedAgentsBedrockMemoryStore implements BaseModel
         ?\DateTimeInterface $archivedAt,
         ManagedAgentsManagedMemoryStoreBackend|array $backend,
         \DateTimeInterface $createdAt,
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $createdBy,
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $createdBy,
         string $description,
         array $metadata,
         string $name,
@@ -236,7 +238,7 @@ final class ManagedAgentsBedrockMemoryStore implements BaseModel
      * @param ManagedAgentsCallerIdentityShape|null $createdBy
      */
     public function withCreatedBy(
-        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|null $createdBy
+        ManagedAgentsPersonActor|array|ManagedAgentsRoleActor|ManagedAgentsIAMUserActor|ManagedAgentsRootUserActor|null $createdBy,
     ): self {
         $self = clone $this;
         $self['createdBy'] = $createdBy;

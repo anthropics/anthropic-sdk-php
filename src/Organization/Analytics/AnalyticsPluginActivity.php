@@ -28,8 +28,10 @@ use Anthropic\Core\Contracts\BaseModel;
  *   distinctUserCount: int,
  *   installCount: int|null,
  *   invocationCount: int,
+ *   organizationPluginID: string|null,
  *   pluginID: string|null,
  *   pluginName: string,
+ *   qualifiedPluginName: string|null,
  *   chatCoworkUnifiedMetrics?: null|AnalyticsPluginChatCoworkUnifiedMetrics|AnalyticsPluginChatCoworkUnifiedMetricsShape,
  *   product?: string|null,
  *   rbacGroupID?: string|null,
@@ -73,7 +75,13 @@ final class AnalyticsPluginActivity implements BaseModel
     public int $invocationCount;
 
     /**
-     * Stable plugin identifier when available (e.g. `serena@claude-plugins-official`). Null for third-party Claude Code plugins (redacted at the source) and Cowork slash commands that carry only a hashed id.
+     * ID of the organization's own plugin, as the Plugins API returns it. Null for other plugins, and if the ID isn't known. A future API version will return it as `plugin_id` instead.
+     */
+    #[Required('organization_plugin_id')]
+    public ?string $organizationPluginID;
+
+    /**
+     * Same as `qualified_plugin_name`. A future API version will return the plugin's ID here instead.
      */
     #[Required('plugin_id')]
     public ?string $pluginID;
@@ -83,6 +91,12 @@ final class AnalyticsPluginActivity implements BaseModel
      */
     #[Required('plugin_name')]
     public string $pluginName;
+
+    /**
+     * Plugin and marketplace name (e.g. `serena@claude-plugins-official`). Null if it isn't known.
+     */
+    #[Required('qualified_plugin_name')]
+    public ?string $qualifiedPluginName;
 
     /**
      * Plugin use recorded while members had Chat and Cowork unified (Cowork's features inside claude.ai chat) turned on. A count is null in date-range mode where it cannot be computed. Omitted from the response where Chat and Cowork unified is not available.
@@ -125,8 +139,10 @@ final class AnalyticsPluginActivity implements BaseModel
      *   distinctUserCount: ...,
      *   installCount: ...,
      *   invocationCount: ...,
+     *   organizationPluginID: ...,
      *   pluginID: ...,
      *   pluginName: ...,
+     *   qualifiedPluginName: ...,
      * )
      * ```
      *
@@ -139,8 +155,10 @@ final class AnalyticsPluginActivity implements BaseModel
      *   ->withDistinctUserCount(...)
      *   ->withInstallCount(...)
      *   ->withInvocationCount(...)
+     *   ->withOrganizationPluginID(...)
      *   ->withPluginID(...)
      *   ->withPluginName(...)
+     *   ->withQualifiedPluginName(...)
      * ```
      */
     public function __construct()
@@ -163,8 +181,10 @@ final class AnalyticsPluginActivity implements BaseModel
         int $distinctUserCount,
         ?int $installCount,
         int $invocationCount,
+        ?string $organizationPluginID,
         ?string $pluginID,
         string $pluginName,
+        ?string $qualifiedPluginName,
         AnalyticsPluginChatCoworkUnifiedMetrics|array|null $chatCoworkUnifiedMetrics = null,
         ?string $product = null,
         ?string $rbacGroupID = null,
@@ -178,8 +198,10 @@ final class AnalyticsPluginActivity implements BaseModel
         $self['distinctUserCount'] = $distinctUserCount;
         $self['installCount'] = $installCount;
         $self['invocationCount'] = $invocationCount;
+        $self['organizationPluginID'] = $organizationPluginID;
         $self['pluginID'] = $pluginID;
         $self['pluginName'] = $pluginName;
+        $self['qualifiedPluginName'] = $qualifiedPluginName;
 
         null !== $chatCoworkUnifiedMetrics && $self['chatCoworkUnifiedMetrics'] = $chatCoworkUnifiedMetrics;
         null !== $product && $self['product'] = $product;
@@ -252,7 +274,19 @@ final class AnalyticsPluginActivity implements BaseModel
     }
 
     /**
-     * Stable plugin identifier when available (e.g. `serena@claude-plugins-official`). Null for third-party Claude Code plugins (redacted at the source) and Cowork slash commands that carry only a hashed id.
+     * ID of the organization's own plugin, as the Plugins API returns it. Null for other plugins, and if the ID isn't known. A future API version will return it as `plugin_id` instead.
+     */
+    public function withOrganizationPluginID(
+        ?string $organizationPluginID
+    ): self {
+        $self = clone $this;
+        $self['organizationPluginID'] = $organizationPluginID;
+
+        return $self;
+    }
+
+    /**
+     * Same as `qualified_plugin_name`. A future API version will return the plugin's ID here instead.
      */
     public function withPluginID(?string $pluginID): self
     {
@@ -269,6 +303,17 @@ final class AnalyticsPluginActivity implements BaseModel
     {
         $self = clone $this;
         $self['pluginName'] = $pluginName;
+
+        return $self;
+    }
+
+    /**
+     * Plugin and marketplace name (e.g. `serena@claude-plugins-official`). Null if it isn't known.
+     */
+    public function withQualifiedPluginName(?string $qualifiedPluginName): self
+    {
+        $self = clone $this;
+        $self['qualifiedPluginName'] = $qualifiedPluginName;
 
         return $self;
     }

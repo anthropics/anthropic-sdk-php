@@ -40,7 +40,7 @@ final class WorkspaceRemoveParams implements BaseModel
     public string $destinationID;
 
     /**
-     * This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -98,7 +98,7 @@ final class WorkspaceRemoveParams implements BaseModel
     }
 
     /**
-     * This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

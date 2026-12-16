@@ -36,7 +36,7 @@ use Psr\Http\Message\RequestInterface;
  */
 final class Client extends \Anthropic\Client
 {
-    private const ORGANIZATION_PATH_PATTERN = '#^v1/(?:organizations/|compliance/|user_profiles(?:[/?]|$))#D';
+    private const ORGANIZATION_PATH_PATTERN = '#^v1/(?:compliance/|organizations/|user_profiles(?:[/?]|$))#D';
 
     private ?GoogleAuth $auth = null;
 
@@ -95,13 +95,12 @@ final class Client extends \Anthropic\Client
                 );
             }
 
-            $locationUrl = 'https://claude.googleapis.com'.Util::parsePath(['/v1/projects/%1$s/locations/%2$s', $project, $location]);
-            $this->organizationBaseUrl = "{$locationUrl}/claudeOrganization/invoke";
+            $this->organizationBaseUrl = 'https://claude.googleapis.com'.Util::parsePath(['/v1/projects/%1$s/locations/%2$s/claudeOrganization/invoke', $project, $location]);
             // Without a workspace ID only organization routes are reachable;
             // buildRequest() rejects every other route before it is sent.
             $baseUrl = null === $workspaceId
                 ? $this->organizationBaseUrl
-                : $locationUrl.Util::parsePath(['/workspaces/%1$s/invoke', $workspaceId]);
+                : 'https://claude.googleapis.com'.Util::parsePath(['/v1/projects/%1$s/locations/%2$s/workspaces/%3$s/invoke', $project, $location, $workspaceId]);
         }
 
         // Pass '' for apiKey to suppress ANTHROPIC_API_KEY,
@@ -113,6 +112,7 @@ final class Client extends \Anthropic\Client
             requestOptions: $requestOptions,
             openTelemetry: $openTelemetry,
         );
+        $this->authToken = '';
     }
 
     /** @return array<string,string> */

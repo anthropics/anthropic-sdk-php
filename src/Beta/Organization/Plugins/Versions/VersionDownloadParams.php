@@ -20,7 +20,7 @@ use Anthropic\Core\Contracts\BaseModel;
  * attachment whose filename is derived from the Plugin's name; name saved files from
  * the IDs in the request path, since that filename is not unique.
  *
- * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+ * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
  *
  * Every read scope above (`read:plugins`, `read:org_audit`, and
  * `read:compliance_org_data`) can download the files of plugins in members' personal
@@ -33,6 +33,8 @@ use Anthropic\Core\Contracts\BaseModel;
  * events are captured for the plugin's organization, and a record is not guaranteed even
  * then. The files are served whether or not the download is recorded. Downloads of
  * organization-owned plugins are not recorded.
+ *
+ * **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
  *
  * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
  *

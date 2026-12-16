@@ -437,6 +437,10 @@ final class Util
                     $chunk .= $stream->read($buffered);
                 }
             } catch (\RuntimeException $e) {
+                if (false === $stream->getMetadata('reads_network')) {
+                    throw $e;
+                }
+
                 // A stream that cannot be read is a connection that dropped or timed out. The error needs the request.
                 throw is_null($req) ? $e : DiscoveredHttpClient::readError($stream, $req, $e);
             }

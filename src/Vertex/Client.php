@@ -56,8 +56,7 @@ final class Client extends \Anthropic\Client
     ) {
         $baseUrl ??= Util::getenv('ANTHROPIC_VERTEX_BASE_URL') ?: match ($location) {
             'global' => 'https://aiplatform.googleapis.com/v1',
-            'us' => 'https://aiplatform.us.rep.googleapis.com/v1',
-            'eu' => 'https://aiplatform.eu.rep.googleapis.com/v1',
+            'us', 'eu' => 'https://aiplatform.'.$location.'.rep.googleapis.com/v1',
             default => 'https://'.$location.'-aiplatform.googleapis.com/v1',
         };
 
@@ -70,6 +69,7 @@ final class Client extends \Anthropic\Client
             requestOptions: $requestOptions,
             openTelemetry: $openTelemetry,
         );
+        $this->authToken = '';
     }
 
     /**

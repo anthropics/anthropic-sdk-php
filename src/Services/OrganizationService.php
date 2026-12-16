@@ -22,6 +22,7 @@ use Anthropic\Services\Organization\RBACGroupsService;
 use Anthropic\Services\Organization\RBACRolesService;
 use Anthropic\Services\Organization\ServiceAccountsService;
 use Anthropic\Services\Organization\SpendLimitsService;
+use Anthropic\Services\Organization\TelemetryDestinationsService;
 use Anthropic\Services\Organization\UsersService;
 use Anthropic\Services\Organization\WorkspacesService;
 
@@ -111,6 +112,11 @@ final class OrganizationService implements OrganizationContract
     public PluginMarketplacesService $pluginMarketplaces;
 
     /**
+     * @api
+     */
+    public TelemetryDestinationsService $telemetryDestinations;
+
+    /**
      * @internal
      */
     public function __construct(private Client $client)
@@ -131,6 +137,9 @@ final class OrganizationService implements OrganizationContract
         $this->rbacRoles = new RBACRolesService($client);
         $this->plugins = new PluginsService($client);
         $this->pluginMarketplaces = new PluginMarketplacesService($client);
+        $this->telemetryDestinations = new TelemetryDestinationsService(
+            $client
+        );
     }
 
     /**

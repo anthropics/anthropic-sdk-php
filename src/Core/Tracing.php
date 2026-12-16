@@ -140,25 +140,8 @@ class Tracing
             'response' => [
                 'gen_ai.response.id' => [['id'], 'string'],
                 'gen_ai.response.model' => [['model'], 'string'],
-                'gen_ai.usage.cache_write.input_tokens' => [
-                    ['usage', 'cache_creation_input_tokens'], 'integer',
-                ],
-                'gen_ai.usage.cache_read.input_tokens' => [
-                    ['usage', 'cache_read_input_tokens'], 'integer',
-                ],
-                'anthropic.usage.cache_creation.ephemeral_5m_input_tokens' => [
-                    ['usage', 'cache_creation', 'ephemeral_5m_input_tokens'],
-                    'integer',
-                ],
-                'anthropic.usage.cache_creation.ephemeral_1h_input_tokens' => [
-                    ['usage', 'cache_creation', 'ephemeral_1h_input_tokens'],
-                    'integer',
-                ],
                 'anthropic.response.service_tier' => [
                     ['usage', 'service_tier'], 'string',
-                ],
-                'gen_ai.usage.output_tokens' => [
-                    ['usage', 'output_tokens'], 'integer',
                 ],
                 'gen_ai.usage.reasoning.output_tokens' => [
                     ['usage', 'output_tokens_details', 'thinking_tokens'],
@@ -193,6 +176,39 @@ class Tracing
             'response' => [
                 'gen_ai.agent.name' => [['agent', 'name'], 'string'],
                 'gen_ai.request.model' => [['agent', 'model', 'id'], 'string'],
+            ],
+        ],
+    ];
+
+    /**
+     * By span name, the attributes that are sums over the entries of the response's list at `over` whose `type` is one of `types`, or over the object at `otherwise` when there is no such entry. `attributes` has each attribute with the paths of the fields that it adds up.
+     *
+     * @var array<string,array{over: list<string>, types: list<string>, otherwise: list<string>, attributes: array<non-empty-string,list<list<string>>>}>
+     */
+    protected const RESPONSE_SUMS = [
+        'anthropic.messages.create' => [
+            'over' => ['usage', 'iterations'],
+            'types' => ['message', 'fallback_message'],
+            'otherwise' => ['usage'],
+            'attributes' => [
+                'gen_ai.usage.input_tokens' => [
+                    ['input_tokens'],
+                    ['cache_read_input_tokens'],
+                    ['cache_creation_input_tokens'],
+                ],
+                'gen_ai.usage.output_tokens' => [['output_tokens']],
+                'gen_ai.usage.cache_read.input_tokens' => [
+                    ['cache_read_input_tokens'],
+                ],
+                'gen_ai.usage.cache_write.input_tokens' => [
+                    ['cache_creation_input_tokens'],
+                ],
+                'anthropic.usage.cache_creation.ephemeral_5m_input_tokens' => [
+                    ['cache_creation', 'ephemeral_5m_input_tokens'],
+                ],
+                'anthropic.usage.cache_creation.ephemeral_1h_input_tokens' => [
+                    ['cache_creation', 'ephemeral_1h_input_tokens'],
+                ],
             ],
         ],
     ];
@@ -421,6 +437,8 @@ class Tracing
     /**
      * The attributes that the call span named `$name` gets from `$response`, the body of its response in the API's shape, as {@see self::SPAN_ATTRIBUTES} has them. A field that the response lacks, or whose value is an empty string or not of the attribute's type, gives no attribute. Never throws.
      *
+     * They include those of {@see self::RESPONSE_SUMS}.
+     *
      * @return array<non-empty-string,bool|float|int|string|list<bool|float|int|string>>
      */
     public static function spanResponseAttributes(?string $name, mixed $response): array
@@ -434,6 +452,7 @@ class Tracing
                     $attributes[$attribute] = $value;
                 }
             }
+            $attributes = [...$attributes, ...self::responseSums($name, $response)];
         } catch (\Throwable) {
             // A body that cannot be read must not fail the API call.
         }
@@ -730,6 +749,35 @@ class Tracing
                 throw $error;
             }
         })();
+    }
+
+    /**
+     * @return array<non-empty-string,int>
+     */
+    private static function responseSums(?string $name, mixed $response): array
+    {
+        $table = static::RESPONSE_SUMS[$name ?? ''] ?? null;
+        if (is_null($table)) {
+            return [];
+        }
+
+        $entries = array_filter(
+            (array) self::dig($response, $table['over']),
+            static fn (mixed $entry): bool => in_array(self::dig($entry, ['type']), $table['types'], strict: true),
+        ) ?: [self::dig($response, $table['otherwise'])];
+
+        $sums = [];
+        foreach ($table['attributes'] as $attribute => $paths) {
+            foreach ($entries as $entry) {
+                foreach ($paths as $path) {
+                    if (is_int($value = self::dig($entry, $path))) {
+                        $sums[$attribute] = ($sums[$attribute] ?? 0) + $value;
+                    }
+                }
+            }
+        }
+
+        return $sums;
     }
 
     /**
