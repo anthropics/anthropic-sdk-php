@@ -9,6 +9,4 @@ enum Type: string
     case INTERNAL = 'internal';
 
     case EXTERNAL = 'external';
-
-    case NONE = 'none';
 }

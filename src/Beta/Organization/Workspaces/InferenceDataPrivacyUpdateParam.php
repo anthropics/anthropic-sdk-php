@@ -35,12 +35,12 @@ final class InferenceDataPrivacyUpdateParam implements BaseModel
     public ?AnthropicHumanReviewParam $humanReview;
 
     /**
-     * Where the data Anthropic's safeguards systems retain for the Workspace goes once the change takes effect. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. In an organization with zero data retention, `none` keeps the Workspace on it, a change to `external` turns retention on, and a change to `internal` is made in the Console. When omitted, unchanged. Cannot be null.
+     * Where the data Anthropic's safeguards systems retain for the Workspace goes once the change takes effect. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. When omitted, unchanged. Cannot be null.
      *
      * @var StorageMemberParamVariants|null $safeguardsStorage
      */
     #[Optional('safeguards_storage', union: StorageMemberParam::class)]
-    public InternalStorageParam|ExternalStorageMemberParam|NoStorageParam|null $safeguardsStorage;
+    public InternalStorageParam|ExternalStorageMemberParam|null $safeguardsStorage;
 
     /**
      * Where copies of the Workspace's transcripts and its cases (Anthropic's safety findings about those transcripts) go once the change takes effect. `external` sends them to the External Storage that `external_storage_id` names. `internal` means no External Storage, so no more copies are made. When omitted, unchanged. Cannot be null.
@@ -48,7 +48,7 @@ final class InferenceDataPrivacyUpdateParam implements BaseModel
      * @var StorageMemberParamVariants|null $transcriptsStorage
      */
     #[Optional('transcripts_storage', union: StorageMemberParam::class)]
-    public InternalStorageParam|ExternalStorageMemberParam|NoStorageParam|null $transcriptsStorage;
+    public InternalStorageParam|ExternalStorageMemberParam|null $transcriptsStorage;
 
     public function __construct()
     {
@@ -66,8 +66,8 @@ final class InferenceDataPrivacyUpdateParam implements BaseModel
      */
     public static function with(
         AnthropicHumanReviewParam|array|null $humanReview = null,
-        InternalStorageParam|array|ExternalStorageMemberParam|NoStorageParam|null $safeguardsStorage = null,
-        InternalStorageParam|array|ExternalStorageMemberParam|NoStorageParam|null $transcriptsStorage = null,
+        InternalStorageParam|array|ExternalStorageMemberParam|null $safeguardsStorage = null,
+        InternalStorageParam|array|ExternalStorageMemberParam|null $transcriptsStorage = null,
     ): self {
         $self = new self;
 
@@ -93,12 +93,12 @@ final class InferenceDataPrivacyUpdateParam implements BaseModel
     }
 
     /**
-     * Where the data Anthropic's safeguards systems retain for the Workspace goes once the change takes effect. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. In an organization with zero data retention, `none` keeps the Workspace on it, a change to `external` turns retention on, and a change to `internal` is made in the Console. When omitted, unchanged. Cannot be null.
+     * Where the data Anthropic's safeguards systems retain for the Workspace goes once the change takes effect. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. When omitted, unchanged. Cannot be null.
      *
      * @param StorageMemberParamShape $safeguardsStorage
      */
     public function withSafeguardsStorage(
-        InternalStorageParam|array|ExternalStorageMemberParam|NoStorageParam $safeguardsStorage,
+        InternalStorageParam|array|ExternalStorageMemberParam $safeguardsStorage
     ): self {
         $self = clone $this;
         $self['safeguardsStorage'] = $safeguardsStorage;
@@ -112,7 +112,7 @@ final class InferenceDataPrivacyUpdateParam implements BaseModel
      * @param StorageMemberParamShape $transcriptsStorage
      */
     public function withTranscriptsStorage(
-        InternalStorageParam|array|ExternalStorageMemberParam|NoStorageParam $transcriptsStorage,
+        InternalStorageParam|array|ExternalStorageMemberParam $transcriptsStorage,
     ): self {
         $self = clone $this;
         $self['transcriptsStorage'] = $transcriptsStorage;
