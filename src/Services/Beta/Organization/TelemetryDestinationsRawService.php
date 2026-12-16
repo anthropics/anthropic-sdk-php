@@ -86,14 +86,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'telemetry-destinations-2026-08-11',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.telemetry_destinations.create',
                     route: '/v1/organizations/telemetry_destinations',
@@ -141,14 +134,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'telemetry-destinations-2026-08-11',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.telemetry_destinations.retrieve',
                     route: '/v1/organizations/telemetry_destinations/{destination_id}',
@@ -216,14 +202,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                 $parsed,
                 array_flip(array_keys($header_params)),
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'telemetry-destinations-2026-08-11',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.telemetry_destinations.update',
                     route: '/v1/organizations/telemetry_destinations/{destination_id}',
@@ -280,14 +259,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                 $header_params,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'telemetry-destinations-2026-08-11',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.telemetry_destinations.list',
                     route: '/v1/organizations/telemetry_destinations',
@@ -338,14 +310,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'telemetry-destinations-2026-08-11',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.telemetry_destinations.delete',
                     route: '/v1/organizations/telemetry_destinations/{destination_id}',
@@ -394,14 +359,7 @@ final class TelemetryDestinationsRawService implements TelemetryDestinationsRawC
                 $parsed,
                 ['betas' => 'anthropic-beta'],
             ),
-            options: RequestOptions::parse(
-                [
-                    'extraHeaders' => [
-                        'anthropic-beta' => 'telemetry-destinations-2026-08-11',
-                    ],
-                ],
-                $options,
-            )->withQualifiers(['beta' => 'true'])->withAPICall(
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
                 new APICall(
                     name: 'anthropic.organization.telemetry_destinations.test',
                     route: '/v1/organizations/telemetry_destinations/{destination_id}/test',
