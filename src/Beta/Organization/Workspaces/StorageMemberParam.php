@@ -12,9 +12,10 @@ use Anthropic\Core\Conversion\Contracts\ConverterSource;
 /**
  * @phpstan-import-type InternalStorageParamShape from \Anthropic\Beta\Organization\Workspaces\InternalStorageParam
  * @phpstan-import-type ExternalStorageMemberParamShape from \Anthropic\Beta\Organization\Workspaces\ExternalStorageMemberParam
+ * @phpstan-import-type NoStorageParamShape from \Anthropic\Beta\Organization\Workspaces\NoStorageParam
  *
- * @phpstan-type StorageMemberParamVariants = InternalStorageParam|ExternalStorageMemberParam
- * @phpstan-type StorageMemberParamShape = StorageMemberParamVariants|InternalStorageParamShape|ExternalStorageMemberParamShape
+ * @phpstan-type StorageMemberParamVariants = InternalStorageParam|ExternalStorageMemberParam|NoStorageParam
+ * @phpstan-type StorageMemberParamShape = StorageMemberParamVariants|InternalStorageParamShape|ExternalStorageMemberParamShape|NoStorageParamShape
  */
 final class StorageMemberParam implements ConverterSource
 {
@@ -33,20 +34,21 @@ final class StorageMemberParam implements ConverterSource
         return [
             'internal' => InternalStorageParam::class,
             'external' => ExternalStorageMemberParam::class,
+            'none' => NoStorageParam::class,
         ];
     }
 
     /**
      * Constructs the variant whose `type` matches the given value, forwarding the remaining arguments to its own `with()`.
      *
-     * @return ($type is Type::INTERNAL|'internal' ? InternalStorageParam : ($type is Type::EXTERNAL|'external' ? ExternalStorageMemberParam : InternalStorageParam|ExternalStorageMemberParam))
+     * @return ($type is Type::INTERNAL|'internal' ? InternalStorageParam : ($type is Type::EXTERNAL|'external' ? ExternalStorageMemberParam : ($type is Type::NONE|'none' ? NoStorageParam : InternalStorageParam|ExternalStorageMemberParam|NoStorageParam)))
      *
      * @throws \UnhandledMatchError
      */
     public static function with(
         Type|string $type,
         ?string $externalStorageID = null,
-    ): InternalStorageParam|ExternalStorageMemberParam {
+    ): InternalStorageParam|ExternalStorageMemberParam|NoStorageParam {
         return match ($type) {
             Type::INTERNAL, 'internal' => InternalStorageParam::with(),
             Type::EXTERNAL, 'external' => ExternalStorageMemberParam::with(
@@ -54,6 +56,7 @@ final class StorageMemberParam implements ConverterSource
                     '$externalStorageID is required'
                 ),
             ),
+            Type::NONE, 'none' => NoStorageParam::with(),
             default => throw new \UnhandledMatchError(
                 sprintf('Unhandled match case %s', var_export($type, true))
             ),

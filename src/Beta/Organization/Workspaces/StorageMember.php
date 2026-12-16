@@ -11,9 +11,10 @@ use Anthropic\Core\Conversion\Contracts\ConverterSource;
 /**
  * @phpstan-import-type InternalStorageShape from \Anthropic\Beta\Organization\Workspaces\InternalStorage
  * @phpstan-import-type ExternalStorageMemberShape from \Anthropic\Beta\Organization\Workspaces\ExternalStorageMember
+ * @phpstan-import-type NoStorageShape from \Anthropic\Beta\Organization\Workspaces\NoStorage
  *
- * @phpstan-type StorageMemberVariants = InternalStorage|ExternalStorageMember
- * @phpstan-type StorageMemberShape = StorageMemberVariants|InternalStorageShape|ExternalStorageMemberShape
+ * @phpstan-type StorageMemberVariants = InternalStorage|ExternalStorageMember|NoStorage
+ * @phpstan-type StorageMemberShape = StorageMemberVariants|InternalStorageShape|ExternalStorageMemberShape|NoStorageShape
  */
 final class StorageMember implements ConverterSource
 {
@@ -32,6 +33,7 @@ final class StorageMember implements ConverterSource
         return [
             'internal' => InternalStorage::class,
             'external' => ExternalStorageMember::class,
+            'none' => NoStorage::class,
         ];
     }
 }
