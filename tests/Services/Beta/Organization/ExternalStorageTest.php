@@ -37,7 +37,7 @@ final class ExternalStorageTest extends TestCase
             providerConfig: [
                 'accountID' => '111122223333',
                 'bucketName' => 'acme-safety-retention',
-                'region' => 'us-east-2',
+                'region' => 'us-east-1',
                 'type' => 'aws',
             ],
             requestOptions: ['extraQueryParams' => ['beta' => 'true']],
@@ -54,7 +54,7 @@ final class ExternalStorageTest extends TestCase
             providerConfig: [
                 'accountID' => '111122223333',
                 'bucketName' => 'acme-safety-retention',
-                'region' => 'us-east-2',
+                'region' => 'us-east-1',
                 'type' => 'aws',
             ],
             displayName: 'x',
