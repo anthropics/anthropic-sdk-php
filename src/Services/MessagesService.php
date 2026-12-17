@@ -50,6 +50,7 @@ use Anthropic\Messages\RawContentBlockStopEvent;
 use Anthropic\Messages\RawMessageDeltaEvent;
 use Anthropic\Messages\RawMessageStartEvent;
 use Anthropic\Messages\RawMessageStopEvent;
+use Anthropic\Messages\SchemaCompilationRateLimitExceededException;
 use Anthropic\Messages\ThinkingConfigAdaptive;
 use Anthropic\Messages\TextBlock;
 use Anthropic\Messages\ThinkingConfigBetweenTools;
@@ -320,6 +321,7 @@ final class MessagesService implements MessagesContract
      * @throws ContractSpendLimitReachedException
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
+     * @throws SchemaCompilationRateLimitExceededException
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
@@ -602,6 +604,7 @@ final class MessagesService implements MessagesContract
      * @throws ContractSpendLimitReachedException
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
+     * @throws SchemaCompilationRateLimitExceededException
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException

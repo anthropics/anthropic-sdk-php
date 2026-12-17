@@ -49,6 +49,7 @@ use Anthropic\Messages\RawContentBlockStopEvent;
 use Anthropic\Messages\RawMessageDeltaEvent;
 use Anthropic\Messages\RawMessageStartEvent;
 use Anthropic\Messages\RawMessageStopEvent;
+use Anthropic\Messages\SchemaCompilationRateLimitExceededException;
 use Anthropic\Messages\ThinkingConfigAdaptive;
 use Anthropic\Messages\ThinkingConfigBetweenTools;
 use Anthropic\Messages\ThinkingConfigDisabled;
@@ -311,6 +312,7 @@ final class MantleMessagesService implements MessagesContract
      * @throws ContractSpendLimitReachedException
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
+     * @throws SchemaCompilationRateLimitExceededException
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
@@ -562,6 +564,7 @@ final class MantleMessagesService implements MessagesContract
      * @throws ContractSpendLimitReachedException
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
+     * @throws SchemaCompilationRateLimitExceededException
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException

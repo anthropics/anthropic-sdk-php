@@ -44,6 +44,7 @@ use Anthropic\Messages\DocumentTextLimitExceededException;
 use Anthropic\Messages\ImageDimensionsTooLargeException;
 use Anthropic\Messages\MediaDownloadFailedException;
 use Anthropic\Messages\MediaProcessingFailedException;
+use Anthropic\Messages\SchemaCompilationRateLimitExceededException;
 use Anthropic\Messages\ThreadAlreadyContinuedException;
 use Anthropic\Messages\ThreadContinueInFlightException;
 use Anthropic\Messages\ThreadFingerprintMismatchException;
@@ -122,6 +123,7 @@ interface MessagesRawContract
      * @throws ContractSpendLimitReachedException
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
+     * @throws SchemaCompilationRateLimitExceededException
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
@@ -183,6 +185,7 @@ interface MessagesRawContract
      * @throws ContractSpendLimitReachedException
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
+     * @throws SchemaCompilationRateLimitExceededException
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException

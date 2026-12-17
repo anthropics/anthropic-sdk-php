@@ -88,6 +88,8 @@ enum ErrorCode: string
 
     case RAMP_LIMIT_EXCEEDED = 'ramp_limit_exceeded';
 
+    case SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED = 'schema_compilation_rate_limit_exceeded';
+
     case CMEK_KEY_UNREACHABLE = 'cmek_key_unreachable';
 
     case STORAGE_NOT_READY = 'storage_not_ready';

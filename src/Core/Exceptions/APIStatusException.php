@@ -139,6 +139,7 @@ use Anthropic\Messages\DocumentTextLimitExceededException;
 use Anthropic\Messages\ImageDimensionsTooLargeException;
 use Anthropic\Messages\MediaDownloadFailedException;
 use Anthropic\Messages\MediaProcessingFailedException;
+use Anthropic\Messages\SchemaCompilationRateLimitExceededException;
 use Anthropic\Messages\ThreadAlreadyContinuedException;
 use Anthropic\Messages\ThreadContinueInFlightException;
 use Anthropic\Messages\ThreadFingerprintMismatchException;
@@ -407,6 +408,7 @@ class APIStatusException extends APIException
         '429 contract_spend_limit_reached' => ContractSpendLimitReachedException::class,
         '429 enforced_spend_limit_reached' => EnforcedSpendLimitReachedException::class,
         '429 ramp_limit_exceeded' => RampLimitExceededException::class,
+        '429 schema_compilation_rate_limit_exceeded' => SchemaCompilationRateLimitExceededException::class,
         '503 authorization_check_unavailable' => BetaAuthorizationCheckUnavailableException::class,
         '503 block_not_recorded' => BlockNotRecordedException::class,
         '503 block_not_removed' => BlockNotRemovedException::class,
