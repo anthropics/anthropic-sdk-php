@@ -26,6 +26,8 @@ use Anthropic\Core\Contracts\BaseModel;
  *   chatMetrics: AnalyticsChatMetrics|AnalyticsChatMetricsShape,
  *   claudeAppsTaggedRequestCount: int|null,
  *   claudeCodeMetrics: AnalyticsClaudeCodeMetrics|AnalyticsClaudeCodeMetricsShape,
+ *   connectorFileDownloadCount: int|null,
+ *   connectorFileUploadCount: int|null,
  *   coworkMetrics: AnalyticsCoworkMetrics|AnalyticsCoworkMetricsShape,
  *   designMetrics: AnalyticsDesignMetrics|AnalyticsDesignMetricsShape,
  *   distinctUserCount: int|null,
@@ -62,6 +64,18 @@ final class AnalyticsUserActivity implements BaseModel
      */
     #[Required('claude_code_metrics')]
     public AnalyticsClaudeCodeMetrics $claudeCodeMetrics;
+
+    /**
+     * Number of completed connector file downloads by the user, into any product. File content that a connector takes or returns inside a tool call does not count, which leaves out the Google Drive, Gmail and Microsoft 365 connectors. A transfer on a day when the user had no other activity is not reported. Null if the organization has a customer-managed encryption key, on a row filtered by project, when no covered day was measured, and when the value cannot be read for the request. Counted from 2026-12-14; a date range that starts earlier covers only the days since.
+     */
+    #[Required('connector_file_download_count')]
+    public ?int $connectorFileDownloadCount;
+
+    /**
+     * Number of completed connector file uploads by the user, from any product. File content that a connector takes or returns inside a tool call does not count, which leaves out the Google Drive, Gmail and Microsoft 365 connectors. A transfer on a day when the user had no other activity is not reported. Null if the organization has a customer-managed encryption key, on a row filtered by project, when no covered day was measured, and when the value cannot be read for the request. Counted from 2026-12-14; a date range that starts earlier covers only the days since.
+     */
+    #[Required('connector_file_upload_count')]
+    public ?int $connectorFileUploadCount;
 
     /**
      * Cowork activity metrics for a single user on a given day.
@@ -144,6 +158,8 @@ final class AnalyticsUserActivity implements BaseModel
      *   chatMetrics: ...,
      *   claudeAppsTaggedRequestCount: ...,
      *   claudeCodeMetrics: ...,
+     *   connectorFileDownloadCount: ...,
+     *   connectorFileUploadCount: ...,
      *   coworkMetrics: ...,
      *   designMetrics: ...,
      *   distinctUserCount: ...,
@@ -161,6 +177,8 @@ final class AnalyticsUserActivity implements BaseModel
      *   ->withChatMetrics(...)
      *   ->withClaudeAppsTaggedRequestCount(...)
      *   ->withClaudeCodeMetrics(...)
+     *   ->withConnectorFileDownloadCount(...)
+     *   ->withConnectorFileUploadCount(...)
      *   ->withCoworkMetrics(...)
      *   ->withDesignMetrics(...)
      *   ->withDistinctUserCount(...)
@@ -194,6 +212,8 @@ final class AnalyticsUserActivity implements BaseModel
         AnalyticsChatMetrics|array $chatMetrics,
         ?int $claudeAppsTaggedRequestCount,
         AnalyticsClaudeCodeMetrics|array $claudeCodeMetrics,
+        ?int $connectorFileDownloadCount,
+        ?int $connectorFileUploadCount,
         AnalyticsCoworkMetrics|array $coworkMetrics,
         AnalyticsDesignMetrics|array $designMetrics,
         ?int $distinctUserCount,
@@ -212,6 +232,8 @@ final class AnalyticsUserActivity implements BaseModel
         $self['chatMetrics'] = $chatMetrics;
         $self['claudeAppsTaggedRequestCount'] = $claudeAppsTaggedRequestCount;
         $self['claudeCodeMetrics'] = $claudeCodeMetrics;
+        $self['connectorFileDownloadCount'] = $connectorFileDownloadCount;
+        $self['connectorFileUploadCount'] = $connectorFileUploadCount;
         $self['coworkMetrics'] = $coworkMetrics;
         $self['designMetrics'] = $designMetrics;
         $self['distinctUserCount'] = $distinctUserCount;
@@ -265,6 +287,30 @@ final class AnalyticsUserActivity implements BaseModel
     ): self {
         $self = clone $this;
         $self['claudeCodeMetrics'] = $claudeCodeMetrics;
+
+        return $self;
+    }
+
+    /**
+     * Number of completed connector file downloads by the user, into any product. File content that a connector takes or returns inside a tool call does not count, which leaves out the Google Drive, Gmail and Microsoft 365 connectors. A transfer on a day when the user had no other activity is not reported. Null if the organization has a customer-managed encryption key, on a row filtered by project, when no covered day was measured, and when the value cannot be read for the request. Counted from 2026-12-14; a date range that starts earlier covers only the days since.
+     */
+    public function withConnectorFileDownloadCount(
+        ?int $connectorFileDownloadCount
+    ): self {
+        $self = clone $this;
+        $self['connectorFileDownloadCount'] = $connectorFileDownloadCount;
+
+        return $self;
+    }
+
+    /**
+     * Number of completed connector file uploads by the user, from any product. File content that a connector takes or returns inside a tool call does not count, which leaves out the Google Drive, Gmail and Microsoft 365 connectors. A transfer on a day when the user had no other activity is not reported. Null if the organization has a customer-managed encryption key, on a row filtered by project, when no covered day was measured, and when the value cannot be read for the request. Counted from 2026-12-14; a date range that starts earlier covers only the days since.
+     */
+    public function withConnectorFileUploadCount(
+        ?int $connectorFileUploadCount
+    ): self {
+        $self = clone $this;
+        $self['connectorFileUploadCount'] = $connectorFileUploadCount;
 
         return $self;
     }
