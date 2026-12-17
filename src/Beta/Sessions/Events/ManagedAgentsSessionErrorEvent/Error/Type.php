@@ -45,4 +45,6 @@ enum Type: string
     case FILE_NOT_FOUND_ERROR = 'file_not_found_error';
 
     case MEDIA_REJECTED_ERROR = 'media_rejected_error';
+
+    case MCP_SKILLS_SKIPPED_ERROR = 'mcp_skills_skipped_error';
 }

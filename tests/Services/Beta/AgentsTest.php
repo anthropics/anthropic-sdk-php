@@ -64,6 +64,12 @@ final class AgentsTest extends TestCase
                     'name' => 'example-mcp',
                     'type' => 'url',
                     'url' => 'https://example-server.modelcontextprotocol.io/sse',
+                    'skills' => [
+                        'type' => 'enabled',
+                        'defaultConfig' => [
+                            'permissionPolicy' => ['type' => 'always_allow'],
+                        ],
+                    ],
                 ],
             ],
             metadata: ['foo' => 'bar'],

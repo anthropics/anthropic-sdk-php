@@ -115,6 +115,8 @@ enum AnthropicBeta: string
 
     case GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 = 'google-managed-data-controls-2026-09-01';
 
+    case MANAGED_AGENTS_MCP_SKILLS_2026_12_18 = 'managed-agents-mcp-skills-2026-12-18';
+
     case MCP_CLIENT_2026_11_21 = 'mcp-client-2026-11-21';
 
     case PLATFORM_EFS_ATTESTATION_2026_11_05 = 'platform-efs-attestation-2026-11-05';

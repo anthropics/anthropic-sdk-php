@@ -19,4 +19,6 @@ enum Type: string
     case USER_TOOL_RESULT = 'user.tool_result';
 
     case SYSTEM_MESSAGE = 'system.message';
+
+    case USER_MCP_SKILL_CONFIRMATION = 'user.mcp_skill_confirmation';
 }

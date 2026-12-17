@@ -90,4 +90,10 @@ enum ManagedAgentsSessionEventType: string
     case WORKFLOW_RUN_PHASE_STARTED = 'workflow_run.phase_started';
 
     case WORKFLOW_RUN_PHASE_ENDED = 'workflow_run.phase_ended';
+
+    case AGENT_MCP_SKILL_READ = 'agent.mcp_skill_read';
+
+    case AGENT_MCP_SKILL_READ_RESULT = 'agent.mcp_skill_read_result';
+
+    case USER_MCP_SKILL_CONFIRMATION = 'user.mcp_skill_confirmation';
 }

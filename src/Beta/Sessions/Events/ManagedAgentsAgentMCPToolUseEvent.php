@@ -86,7 +86,7 @@ final class ManagedAgentsAgentMCPToolUseEvent implements BaseModel
      * @var ManagedAgentsAgentToolEvaluationVariants|null $evaluation
      */
     #[Optional(union: ManagedAgentsAgentToolEvaluation::class)]
-    public ManagedAgentsAgentToolEvaluationAlwaysAllow|ManagedAgentsAgentToolEvaluationAlwaysAsk|ManagedAgentsAgentToolEvaluationAuto|null $evaluation;
+    public ManagedAgentsAgentToolEvaluationAlwaysAllow|ManagedAgentsAgentToolEvaluationAlwaysAsk|ManagedAgentsAgentToolEvaluationAuto|ManagedAgentsAgentToolEvaluationPreviouslyConfirmed|ManagedAgentsAgentToolEvaluationAskOnce|null $evaluation;
 
     /**
      * When set, this event was cross-posted from a subagent's thread to surface its permission request on the primary thread's stream. Empty on the thread's own events. Informational only: the server routes the matching `user.tool_confirmation` by `tool_use_id`, so clients do not send it back.
@@ -140,7 +140,7 @@ final class ManagedAgentsAgentMCPToolUseEvent implements BaseModel
         string $name,
         \DateTimeInterface $processedAt,
         ManagedAgentsAgentEvaluatedPermission|string|null $evaluatedPermission = null,
-        ManagedAgentsAgentToolEvaluationAlwaysAllow|array|ManagedAgentsAgentToolEvaluationAlwaysAsk|ManagedAgentsAgentToolEvaluationAuto|null $evaluation = null,
+        ManagedAgentsAgentToolEvaluationAlwaysAllow|array|ManagedAgentsAgentToolEvaluationAlwaysAsk|ManagedAgentsAgentToolEvaluationAuto|ManagedAgentsAgentToolEvaluationPreviouslyConfirmed|ManagedAgentsAgentToolEvaluationAskOnce|null $evaluation = null,
         ?string $sessionThreadID = null,
     ): self {
         $self = new self;
@@ -246,7 +246,7 @@ final class ManagedAgentsAgentMCPToolUseEvent implements BaseModel
      * @param ManagedAgentsAgentToolEvaluationShape $evaluation
      */
     public function withEvaluation(
-        ManagedAgentsAgentToolEvaluationAlwaysAllow|array|ManagedAgentsAgentToolEvaluationAlwaysAsk|ManagedAgentsAgentToolEvaluationAuto $evaluation,
+        ManagedAgentsAgentToolEvaluationAlwaysAllow|array|ManagedAgentsAgentToolEvaluationAlwaysAsk|ManagedAgentsAgentToolEvaluationAuto|ManagedAgentsAgentToolEvaluationPreviouslyConfirmed|ManagedAgentsAgentToolEvaluationAskOnce $evaluation,
     ): self {
         $self = clone $this;
         $self['evaluation'] = $evaluation;

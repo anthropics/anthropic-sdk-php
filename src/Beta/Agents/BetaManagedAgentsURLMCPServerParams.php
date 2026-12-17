@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Agents;
 
+use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
@@ -13,8 +14,14 @@ use Anthropic\Core\Conversion\ConstantOf;
 /**
  * URL-based MCP server connection.
  *
+ * @phpstan-import-type BetaManagedAgentsMCPSkillsParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsMCPSkillsParams
+ * @phpstan-import-type BetaManagedAgentsMCPSkillsParamsVariants from \Anthropic\Beta\Agents\BetaManagedAgentsMCPSkillsParams
+ *
  * @phpstan-type BetaManagedAgentsURLMCPServerParamsShape = array{
- *   name: string, type: 'url', url: string
+ *   name: string,
+ *   type: 'url',
+ *   url: string,
+ *   skills?: BetaManagedAgentsMCPSkillsParamsShape|null,
  * }
  */
 final class BetaManagedAgentsURLMCPServerParams implements BaseModel
@@ -40,6 +47,14 @@ final class BetaManagedAgentsURLMCPServerParams implements BaseModel
     public string $url;
 
     /**
+     * Whether the agent can read this server's skills. Defaults to disabled.
+     *
+     * @var BetaManagedAgentsMCPSkillsParamsVariants|null $skills
+     */
+    #[Optional(union: BetaManagedAgentsMCPSkillsParams::class, nullable: true)]
+    public BetaManagedAgentsMCPSkillsEnabledParams|BetaManagedAgentsMCPSkillsDisabledParams|null $skills;
+
+    /**
      * `new BetaManagedAgentsURLMCPServerParams()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -62,13 +77,20 @@ final class BetaManagedAgentsURLMCPServerParams implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
+     *
+     * @param BetaManagedAgentsMCPSkillsParamsShape|null $skills
      */
-    public static function with(string $name, string $url): self
-    {
+    public static function with(
+        string $name,
+        string $url,
+        BetaManagedAgentsMCPSkillsEnabledParams|array|BetaManagedAgentsMCPSkillsDisabledParams|null $skills = null,
+    ): self {
         $self = new self;
 
         $self['name'] = $name;
         $self['url'] = $url;
+
+        null !== $skills && $self['skills'] = $skills;
 
         return $self;
     }
@@ -102,6 +124,20 @@ final class BetaManagedAgentsURLMCPServerParams implements BaseModel
     {
         $self = clone $this;
         $self['url'] = $url;
+
+        return $self;
+    }
+
+    /**
+     * Whether the agent can read this server's skills. Defaults to disabled.
+     *
+     * @param BetaManagedAgentsMCPSkillsParamsShape|null $skills
+     */
+    public function withSkills(
+        BetaManagedAgentsMCPSkillsEnabledParams|array|BetaManagedAgentsMCPSkillsDisabledParams|null $skills,
+    ): self {
+        $self = clone $this;
+        $self['skills'] = $skills;
 
         return $self;
     }
