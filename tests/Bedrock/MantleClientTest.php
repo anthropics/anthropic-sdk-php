@@ -363,7 +363,7 @@ class MantleClientTest extends TestCase
 
     // ── Resource restrictions ───────────────────────────────────────
 
-    public function testOnlyMessagesResourceExists(): void
+    public function testMissingResources(): void
     {
         $client = $this->makeClient();
 
@@ -371,10 +371,9 @@ class MantleClientTest extends TestCase
         $client->messages->create(1024, [], 'claude-haiku-4-5');
         $this->addToAssertionCount(1);
 
-        // models, user profiles and beta should NOT exist
-        $this->assertFalse(property_exists($client, 'models'));
-        $this->assertFalse(property_exists($client, 'userProfiles'));
-        $this->assertFalse(property_exists($client, 'beta'));
+        foreach (['models', 'files', 'skills', 'userProfiles', 'organization', 'beta'] as $resource) {
+            $this->assertFalse(property_exists($client, $resource), $resource);
+        }
     }
 
     // ── ANTHROPIC_API_KEY env var doesn't leak ──────────────────────
