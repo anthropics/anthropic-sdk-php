@@ -13,7 +13,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  * Confirmation of resource deletion.
  *
  * @phpstan-type ManagedAgentsDeleteSessionResourceShape = array{
- *   id: string, type: 'session_resource_deleted'
+ *   id: string, sessionResourceID: string, type: 'session_resource_deleted'
  * }
  */
 final class ManagedAgentsDeleteSessionResource implements BaseModel
@@ -25,21 +25,32 @@ final class ManagedAgentsDeleteSessionResource implements BaseModel
     #[Required(type: new ConstantOf('session_resource_deleted'))]
     public string $type = 'session_resource_deleted';
 
+    /**
+     * @deprecated Use `session_resource_id` instead; `id` always has the same value.
+     */
     #[Required]
     public string $id;
+
+    /**
+     * ID of the deleted session resource.
+     */
+    #[Required('session_resource_id')]
+    public string $sessionResourceID;
 
     /**
      * `new ManagedAgentsDeleteSessionResource()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * ManagedAgentsDeleteSessionResource::with(id: ...)
+     * ManagedAgentsDeleteSessionResource::with(id: ..., sessionResourceID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new ManagedAgentsDeleteSessionResource())->withID(...)
+     * (new ManagedAgentsDeleteSessionResource())
+     *   ->withID(...)
+     *   ->withSessionResourceID(...)
      * ```
      */
     public function __construct()
@@ -52,11 +63,12 @@ final class ManagedAgentsDeleteSessionResource implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $sessionResourceID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['sessionResourceID'] = $sessionResourceID;
 
         return $self;
     }
@@ -65,6 +77,17 @@ final class ManagedAgentsDeleteSessionResource implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the deleted session resource.
+     */
+    public function withSessionResourceID(string $sessionResourceID): self
+    {
+        $self = clone $this;
+        $self['sessionResourceID'] = $sessionResourceID;
 
         return $self;
     }
