@@ -47,6 +47,7 @@ use Anthropic\Messages\RawContentBlockStopEvent;
 use Anthropic\Messages\RawMessageDeltaEvent;
 use Anthropic\Messages\RawMessageStartEvent;
 use Anthropic\Messages\RawMessageStopEvent;
+use Anthropic\Messages\SchemaCompilationRateLimitExceededException;
 use Anthropic\Messages\ThinkingConfigAdaptive;
 use Anthropic\Messages\ThinkingConfigBetweenTools;
 use Anthropic\Messages\ThinkingConfigDisabled;
@@ -62,6 +63,7 @@ use Anthropic\Messages\ToolChoiceNone;
 use Anthropic\Messages\ToolChoiceTool;
 use Anthropic\Messages\ToolNameConflictException;
 use Anthropic\Messages\ToolReferenceUnresolvedException;
+use Anthropic\OrganizationMediaURLsDisabledException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\OrganizationURLFetchDisabledException;
 use Anthropic\RampLimitExceededException;
@@ -279,6 +281,7 @@ interface MessagesContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -287,6 +290,7 @@ interface MessagesContract
      * @throws ContractSpendLimitReachedException
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
+     * @throws SchemaCompilationRateLimitExceededException
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
@@ -502,6 +506,7 @@ interface MessagesContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -510,6 +515,7 @@ interface MessagesContract
      * @throws ContractSpendLimitReachedException
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
+     * @throws SchemaCompilationRateLimitExceededException
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
@@ -689,6 +695,7 @@ interface MessagesContract
      * @throws RequestJSONValuesLimitExceededException
      * @throws ToolNameConflictException
      * @throws ToolReferenceUnresolvedException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws RequestBodyTooLargeAfterDecodingException
      * @throws EnforcedSpendLimitReachedException
      * @throws CompactionUnavailableException

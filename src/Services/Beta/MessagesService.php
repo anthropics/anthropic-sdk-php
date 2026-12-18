@@ -6,6 +6,7 @@ namespace Anthropic\Services\Beta;
 
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\BetaMCPServerNameInvalidException;
+use Anthropic\Beta\BetaOrganizationMCPServersDisabledException;
 use Anthropic\Beta\Messages\BetaBillingPolicy;
 use Anthropic\Beta\Messages\BetaCacheControlEphemeral;
 use Anthropic\Beta\Messages\BetaCompactionConfig;
@@ -74,6 +75,7 @@ use Anthropic\Messages\ImageDimensionsTooLargeException;
 use Anthropic\Messages\MediaDownloadFailedException;
 use Anthropic\Messages\MediaProcessingFailedException;
 use Anthropic\Messages\Model;
+use Anthropic\Messages\SchemaCompilationRateLimitExceededException;
 use Anthropic\Messages\ThreadAlreadyContinuedException;
 use Anthropic\Messages\ThreadContinueInFlightException;
 use Anthropic\Messages\ThreadFingerprintMismatchException;
@@ -81,6 +83,7 @@ use Anthropic\Messages\ThreadNotFoundException;
 use Anthropic\Messages\ThreadUnsupportedRequestException;
 use Anthropic\Messages\ToolNameConflictException;
 use Anthropic\Messages\ToolReferenceUnresolvedException;
+use Anthropic\OrganizationMediaURLsDisabledException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\OrganizationURLFetchDisabledException;
 use Anthropic\RampLimitExceededException;
@@ -368,6 +371,8 @@ final class MessagesService implements MessagesContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -376,6 +381,7 @@ final class MessagesService implements MessagesContract
      * @throws ContractSpendLimitReachedException
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
+     * @throws SchemaCompilationRateLimitExceededException
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
@@ -702,6 +708,8 @@ final class MessagesService implements MessagesContract
      * @throws LinkedOrganizationBillingUnavailableException
      * @throws LinkedOrganizationSpendLimitReachedException
      * @throws LinkedBillingRequiredException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws UserProfileBillingNotAuthorizedException
      * @throws UserProfileNotBillableException
      * @throws ThreadNotFoundException
@@ -710,6 +718,7 @@ final class MessagesService implements MessagesContract
      * @throws ContractSpendLimitReachedException
      * @throws EnforcedSpendLimitReachedException
      * @throws RampLimitExceededException
+     * @throws SchemaCompilationRateLimitExceededException
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
@@ -958,6 +967,8 @@ final class MessagesService implements MessagesContract
      * @throws RequestJSONValuesLimitExceededException
      * @throws ToolNameConflictException
      * @throws ToolReferenceUnresolvedException
+     * @throws BetaOrganizationMCPServersDisabledException
+     * @throws OrganizationMediaURLsDisabledException
      * @throws RequestBodyTooLargeAfterDecodingException
      * @throws EnforcedSpendLimitReachedException
      * @throws CompactionUnavailableException

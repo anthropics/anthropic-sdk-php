@@ -13,7 +13,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Stream Session Thread Events
+ * Streams the thread's events. The result of a built-in tool call can be a `user.tool_result` event or an `agent.tool_result` event, so handle both.
  *
  * @see Anthropic\Services\Beta\Bedrock\Sessions\Threads\BedrockEventsService::streamStream()
  *

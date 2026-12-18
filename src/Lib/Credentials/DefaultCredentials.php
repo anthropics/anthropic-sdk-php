@@ -23,7 +23,8 @@ final class DefaultCredentials
      *
      * ANTHROPIC_CONFIG_DIR says where profiles are read from. It does not select one.
      *
-     * @throws AnthropicException when ANTHROPIC_PROFILE names a profile that is missing or invalid
+     * @throws AnthropicException when ANTHROPIC_PROFILE names a profile that is missing or invalid, or when the owner
+     *                            or permissions of one of the profile's files are unsafe
      */
     public static function resolve(): ?CredentialResult
     {
@@ -63,6 +64,8 @@ final class DefaultCredentials
     {
         try {
             return (new CredentialsFile)->resolve();
+        } catch (AnthropicException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             $configDir = Util::getenv('ANTHROPIC_CONFIG_DIR');
             if (!is_null($configDir) && '' !== $configDir) {

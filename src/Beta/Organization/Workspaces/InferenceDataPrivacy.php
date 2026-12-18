@@ -31,12 +31,12 @@ final class InferenceDataPrivacy implements BaseModel
     public ?AnthropicHumanReview $humanReview;
 
     /**
-     * Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. A recent change may not have taken effect yet.
+     * Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies. A recent change may not have taken effect yet.
      *
      * @var StorageMemberVariants|null $safeguardsStorage
      */
     #[Optional('safeguards_storage', union: StorageMember::class)]
-    public InternalStorage|ExternalStorageMember|null $safeguardsStorage;
+    public InternalStorage|ExternalStorageMember|NoStorage|null $safeguardsStorage;
 
     /**
      * Where copies of the Workspace's transcripts and its cases (Anthropic's safety findings about those transcripts) go. `external` sends them to the External Storage that `external_storage_id` names. `internal` means no External Storage, so no copies are made. A recent change may not have taken effect yet.
@@ -44,7 +44,7 @@ final class InferenceDataPrivacy implements BaseModel
      * @var StorageMemberVariants|null $transcriptsStorage
      */
     #[Optional('transcripts_storage', union: StorageMember::class)]
-    public InternalStorage|ExternalStorageMember|null $transcriptsStorage;
+    public InternalStorage|ExternalStorageMember|NoStorage|null $transcriptsStorage;
 
     public function __construct()
     {
@@ -62,8 +62,8 @@ final class InferenceDataPrivacy implements BaseModel
      */
     public static function with(
         AnthropicHumanReview|array|null $humanReview = null,
-        InternalStorage|array|ExternalStorageMember|null $safeguardsStorage = null,
-        InternalStorage|array|ExternalStorageMember|null $transcriptsStorage = null,
+        InternalStorage|array|ExternalStorageMember|NoStorage|null $safeguardsStorage = null,
+        InternalStorage|array|ExternalStorageMember|NoStorage|null $transcriptsStorage = null,
     ): self {
         $self = new self;
 
@@ -89,12 +89,12 @@ final class InferenceDataPrivacy implements BaseModel
     }
 
     /**
-     * Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. A recent change may not have taken effect yet.
+     * Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies. A recent change may not have taken effect yet.
      *
      * @param StorageMemberShape $safeguardsStorage
      */
     public function withSafeguardsStorage(
-        InternalStorage|array|ExternalStorageMember $safeguardsStorage
+        InternalStorage|array|ExternalStorageMember|NoStorage $safeguardsStorage
     ): self {
         $self = clone $this;
         $self['safeguardsStorage'] = $safeguardsStorage;
@@ -108,7 +108,7 @@ final class InferenceDataPrivacy implements BaseModel
      * @param StorageMemberShape $transcriptsStorage
      */
     public function withTranscriptsStorage(
-        InternalStorage|array|ExternalStorageMember $transcriptsStorage
+        InternalStorage|array|ExternalStorageMember|NoStorage $transcriptsStorage,
     ): self {
         $self = clone $this;
         $self['transcriptsStorage'] = $transcriptsStorage;

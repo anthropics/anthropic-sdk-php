@@ -130,7 +130,7 @@ final class RequestTransformerTest extends TestCase
         yield 'bedrock count_tokens' => [
             $bedrock,
             '/v1/messages/count_tokens',
-            '{"max_tokens":1024,'.self::EMPTY_OBJECTS.',"anthropic_version":"'.Client::ANTHROPIC_API_VERSION.'"}',
+            '{"max_tokens":1,'.self::EMPTY_OBJECTS.',"anthropic_version":"'.Client::ANTHROPIC_API_VERSION.'"}',
             true,
         ];
 

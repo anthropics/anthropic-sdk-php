@@ -10,6 +10,8 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
+ * @deprecated This event is never sent. Use `session.status_terminated` instead.
+ *
  * @phpstan-type BetaWebhookSessionArchivedEventDataShape = array{
  *   id: string,
  *   organizationID: string,

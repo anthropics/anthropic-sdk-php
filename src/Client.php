@@ -89,7 +89,8 @@ class Client extends BaseClient
      *
      * With none passed, the first of these that is set is used: `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, the
      * profile named by `ANTHROPIC_PROFILE`, the workload identity federation variables, the active profile on disk.
-     * The constructor throws `AnthropicException` when `ANTHROPIC_PROFILE` names a missing or invalid profile.
+     * The constructor throws `AnthropicException` when `ANTHROPIC_PROFILE` names a missing or invalid profile, or when
+     * the owner or permissions of one of the profile's files are unsafe.
      * With both `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` set, a warning goes to `error_log()` once per process.
      *
      * @param RequestOpts|null $requestOptions

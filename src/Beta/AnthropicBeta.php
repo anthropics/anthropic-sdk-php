@@ -103,40 +103,6 @@ enum AnthropicBeta: string
 
     case EXPERIMENTAL_CLAUDE_TAG_2026_10_21 = 'experimental-claude-tag-2026-10-21';
 
-    /** @deprecated This value is no longer needed. Remove it from your requests. */
-    case MESSAGE_BATCHES_2024_09_24 = 'message-batches-2024-09-24';
-
-    /** @deprecated This value is no longer needed. Remove it from your requests. */
-    case PROMPT_CACHING_2024_07_31 = 'prompt-caching-2024-07-31';
-
-    /** @deprecated This value is no longer needed. Remove it from your requests. */
-    case PDFS_2024_09_25 = 'pdfs-2024-09-25';
-
-    /** @deprecated This value is no longer needed. Remove it from your requests. */
-    case TOKEN_COUNTING_2024_11_01 = 'token-counting-2024-11-01';
-
-    /** @deprecated This value is no longer needed. Remove it from your requests. */
-    case TOKEN_EFFICIENT_TOOLS_2025_02_19 = 'token-efficient-tools-2025-02-19';
-
-    /**
-     * @deprecated Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-     */
-    case FILES_API_2025_04_14 = 'files-api-2025-04-14';
-
-    /** @deprecated This value is no longer needed. Remove it from your requests. */
-    case EXTENDED_CACHE_TTL_2025_04_11 = 'extended-cache-ttl-2025-04-11';
-
-    /**
-     * @deprecated Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-     */
-    case SKILLS_2025_10_02 = 'skills-2025-10-02';
-
-    /** @deprecated This value is no longer needed. Remove it from your requests. */
-    case CACHE_DIAGNOSIS_2026_04_07 = 'cache-diagnosis-2026-04-07';
-
-    /** @deprecated This value is no longer needed. Remove it from your requests. */
-    case CE_USER_MANAGEMENT_2026_07_13 = 'ce-user-management-2026-07-13';
-
     case ADMIN_IP_ALLOWLIST_2026_10_22 = 'admin-ip-allowlist-2026-10-22';
 
     case CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06 = 'ce-claude-code-managed-settings-2026-10-06';
@@ -148,6 +114,8 @@ enum AnthropicBeta: string
     case EFS_2026_10_01 = 'efs-2026-10-01';
 
     case GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 = 'google-managed-data-controls-2026-09-01';
+
+    case MCP_CLIENT_2026_11_21 = 'mcp-client-2026-11-21';
 
     case PLATFORM_EFS_ATTESTATION_2026_11_05 = 'platform-efs-attestation-2026-11-05';
 

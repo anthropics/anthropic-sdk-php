@@ -34,11 +34,14 @@ class ClientCredentialsTest extends TestCase
 
     private ?string $configDir = null;
 
+    private int $umask;
+
     private bool $savedWarnedOfEnvKeyAndToken;
 
     protected function setUp(): void
     {
         $this->transporter = new MockClient;
+        $this->umask = umask(0077);
 
         $warned = new \ReflectionProperty(Client::class, 'warnedOfEnvKeyAndToken');
         $this->savedWarnedOfEnvKeyAndToken = (bool) $warned->getValue();
@@ -62,6 +65,7 @@ class ClientCredentialsTest extends TestCase
 
     protected function tearDown(): void
     {
+        umask($this->umask);
         (new \ReflectionProperty(Client::class, 'warnedOfEnvKeyAndToken'))->setValue(null, $this->savedWarnedOfEnvKeyAndToken);
 
         foreach ($this->savedEnv as $var => $value) {
@@ -471,7 +475,6 @@ class ClientCredentialsTest extends TestCase
             'authentication' => ['type' => 'user_oauth'],
         ]));
         file_put_contents($this->configDir."/credentials/{$name}.json", json_encode(['access_token' => $accessToken]));
-        chmod($this->configDir."/credentials/{$name}.json", 0600);
     }
 
     private function makeCredentials(string $token, ?string $baseUrl = null): CredentialResult

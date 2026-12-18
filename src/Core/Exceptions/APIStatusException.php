@@ -11,6 +11,7 @@ use Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationException;
 use Anthropic\Beta\BetaGCPProjectNotVerifiedException;
 use Anthropic\Beta\BetaIPNotInAllowedRangeException;
 use Anthropic\Beta\BetaMCPServerNameInvalidException;
+use Anthropic\Beta\BetaOrganizationMCPServersDisabledException;
 use Anthropic\Beta\BetaOrganizationNotEnrolledInBetaException;
 use Anthropic\Beta\BetaRegionNotSupportedException;
 use Anthropic\Beta\BetaRemoteSessionsNotEnabledException;
@@ -138,6 +139,7 @@ use Anthropic\Messages\DocumentTextLimitExceededException;
 use Anthropic\Messages\ImageDimensionsTooLargeException;
 use Anthropic\Messages\MediaDownloadFailedException;
 use Anthropic\Messages\MediaProcessingFailedException;
+use Anthropic\Messages\SchemaCompilationRateLimitExceededException;
 use Anthropic\Messages\ThreadAlreadyContinuedException;
 use Anthropic\Messages\ThreadContinueInFlightException;
 use Anthropic\Messages\ThreadFingerprintMismatchException;
@@ -176,6 +178,7 @@ use Anthropic\Organization\Workspaces\UserProfileClearedException;
 use Anthropic\Organization\Workspaces\WorkspaceCreatedIncompleteException;
 use Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededException;
 use Anthropic\Organization\Workspaces\WorkspacePolicyViolationException;
+use Anthropic\OrganizationMediaURLsDisabledException;
 use Anthropic\OrganizationOnHoldException;
 use Anthropic\OrganizationTypeNotSupportedException;
 use Anthropic\OrganizationURLFetchDisabledException;
@@ -369,6 +372,8 @@ class APIStatusException extends APIException
         '403 ip_not_in_allowed_range' => BetaIPNotInAllowedRangeException::class,
         '403 linked_billing_required' => LinkedBillingRequiredException::class,
         '403 organization_level_scoped_api_key_required' => OrganizationLevelScopedAPIKeyRequiredException::class,
+        '403 organization_mcp_servers_disabled' => BetaOrganizationMCPServersDisabledException::class,
+        '403 organization_media_urls_disabled' => OrganizationMediaURLsDisabledException::class,
         '403 remote_sessions_not_enabled' => BetaRemoteSessionsNotEnabledException::class,
         '403 sandbox_egress_restricted' => SandboxEgressRestrictedException::class,
         '403 spend_limits_admin_api_writes_not_enabled' => SpendLimitsAdminAPIWritesNotEnabledException::class,
@@ -403,6 +408,7 @@ class APIStatusException extends APIException
         '429 contract_spend_limit_reached' => ContractSpendLimitReachedException::class,
         '429 enforced_spend_limit_reached' => EnforcedSpendLimitReachedException::class,
         '429 ramp_limit_exceeded' => RampLimitExceededException::class,
+        '429 schema_compilation_rate_limit_exceeded' => SchemaCompilationRateLimitExceededException::class,
         '503 authorization_check_unavailable' => BetaAuthorizationCheckUnavailableException::class,
         '503 block_not_recorded' => BlockNotRecordedException::class,
         '503 block_not_removed' => BlockNotRemovedException::class,

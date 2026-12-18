@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Anthropic\Lib\Credentials;
 
+use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\SecureFs\SecureFs;
+use Anthropic\Core\SecureFs\SecureFsException;
+use Anthropic\Core\SecureFs\TrustedPath;
 use Anthropic\Core\Util;
 
 final class CredentialsFile
 {
-    private const DEFAULT_CONFIG_DIR_PARTS = ['.config', 'anthropic'];
     private const ACTIVE_CONFIG_FILE = 'active_config';
     private const DEFAULT_PROFILE = 'default';
     private const CONFIGS_DIR = 'configs';
@@ -23,18 +26,22 @@ final class CredentialsFile
      * Resolve credentials from the profile-based config/credentials file system.
      *
      * @return CredentialResult|null returns null if no valid profile is found
+     *
+     * @throws AnthropicException when the owner or permissions of one of the profile's files are unsafe
      */
     public function resolve(): ?CredentialResult
     {
         $configDir = $this->resolveConfigDir();
         $profile = $this->resolveProfile($configDir);
 
-        self::validateProfileName($profile);
+        try {
+            $configPath = $configDir->child(self::CONFIGS_DIR)->child("{$profile}.json");
+            $credentialsPath = $configDir->child(self::CREDENTIALS_DIR)->child("{$profile}.json");
+        } catch (SecureFsException $e) {
+            throw new \InvalidArgumentException("Invalid profile name: {$profile}", previous: $e);
+        }
 
-        $configPath = $configDir.DIRECTORY_SEPARATOR.self::CONFIGS_DIR.DIRECTORY_SEPARATOR.$profile.'.json';
-        $credentialsPath = $configDir.DIRECTORY_SEPARATOR.self::CREDENTIALS_DIR.DIRECTORY_SEPARATOR.$profile.'.json';
-
-        $config = self::readJsonFile($configPath);
+        $config = ProfileFile::readJson(SecureFs::readConfigFile(...), $configPath);
         if (null === $config) {
             return null;
         }
@@ -176,15 +183,13 @@ final class CredentialsFile
      */
     private function buildUserOAuthProvider(
         array $auth,
-        string $credentialsPath,
+        TrustedPath $credentialsPath,
         string $baseUrl,
     ): ?AccessTokenProvider {
-        $credentials = self::readJsonFile($credentialsPath);
+        $credentials = ProfileFile::readJson(SecureFs::readSecretFile(...), $credentialsPath);
         if (null === $credentials) {
             return null;
         }
-
-        self::warnIfInsecurePermissions($credentialsPath);
 
         $clientId = $auth['client_id'] ?? null;
 
@@ -198,39 +203,29 @@ final class CredentialsFile
             return new RefreshTokenProvider(
                 clientId: $clientId,
                 refreshToken: $refreshToken,
-                credentialsFilePath: $credentialsPath,
+                credentialsFilePath: $credentialsPath->value(),
                 tokenEndpointBaseUrl: $baseUrl,
             );
         }
 
         // Externally rotated: re-read the credentials file on each call.
-        return new ExternallyRotatedToken($credentialsPath);
+        return new ExternallyRotatedToken($credentialsPath->value());
     }
 
-    private function resolveConfigDir(): string
+    private function resolveConfigDir(): TrustedPath
     {
         if (null !== $this->configDir) {
-            return $this->configDir;
+            return TrustedPath::trust($this->configDir);
         }
 
-        $envDir = Util::getenv('ANTHROPIC_CONFIG_DIR');
-        if (null !== $envDir && '' !== $envDir) {
-            return $envDir;
-        }
+        $appData = '\\' === DIRECTORY_SEPARATOR ? TrustedPath::fromEnv('APPDATA') : null;
 
-        if ('\\' === DIRECTORY_SEPARATOR) {
-            $appdata = Util::getenv('APPDATA');
-            if (null !== $appdata && '' !== $appdata) {
-                return $appdata.DIRECTORY_SEPARATOR.'Anthropic';
-            }
-        }
-
-        $home = self::getHomeDir();
-
-        return $home.DIRECTORY_SEPARATOR.implode(DIRECTORY_SEPARATOR, self::DEFAULT_CONFIG_DIR_PARTS);
+        return TrustedPath::fromEnv('ANTHROPIC_CONFIG_DIR')
+            ?? $appData?->child('Anthropic')
+            ?? TrustedPath::home()->child('.config')->child('anthropic');
     }
 
-    private function resolveProfile(string $configDir): string
+    private function resolveProfile(TrustedPath $configDir): string
     {
         if (null !== $this->profile) {
             return $this->profile;
@@ -241,66 +236,8 @@ final class CredentialsFile
             return $envProfile;
         }
 
-        $activeConfigPath = $configDir.DIRECTORY_SEPARATOR.self::ACTIVE_CONFIG_FILE;
-        $profile = trim((string) @file_get_contents($activeConfigPath));
+        $profile = trim((string) ProfileFile::read(SecureFs::readConfigFile(...), $configDir->child(self::ACTIVE_CONFIG_FILE)));
 
         return '' !== $profile ? $profile : self::DEFAULT_PROFILE;
-    }
-
-    private static function validateProfileName(string $profile): void
-    {
-        if (str_contains($profile, '/') || str_contains($profile, '\\') || str_contains($profile, '..')) {
-            throw new \InvalidArgumentException("Invalid profile name: {$profile}");
-        }
-    }
-
-    /**
-     * @return array<string,mixed>|null
-     */
-    private static function readJsonFile(string $path): ?array
-    {
-        $content = @file_get_contents($path);
-        if (false === $content) {
-            return null;
-        }
-
-        try {
-            /** @var array<string,mixed>|scalar|null $data */
-            $data = json_decode($content, associative: true, flags: JSON_THROW_ON_ERROR);
-
-            return is_array($data) ? $data : null;
-        } catch (\JsonException) {
-            return null;
-        }
-    }
-
-    private static function warnIfInsecurePermissions(string $path): void
-    {
-        if ('\\' === DIRECTORY_SEPARATOR) {
-            return; // Skip on Windows.
-        }
-
-        $perms = @fileperms($path);
-        if (false === $perms) {
-            return;
-        }
-
-        // Warn if world or group readable (0o004 and 0o040, respectively)
-        if ($perms & 0044) {
-            trigger_error(
-                "Credentials file {$path} is world-readable. Consider running: chmod 600 {$path}",
-                E_USER_WARNING,
-            );
-        }
-    }
-
-    private static function getHomeDir(): string
-    {
-        $home = Util::getenv('HOME') ?? ($_SERVER['HOME'] ?? null);
-        if (is_string($home) && '' !== $home) {
-            return $home;
-        }
-
-        throw new \RuntimeException('Unable to determine home directory');
     }
 }

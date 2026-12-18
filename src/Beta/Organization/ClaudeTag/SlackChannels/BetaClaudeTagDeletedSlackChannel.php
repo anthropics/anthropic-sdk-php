@@ -13,7 +13,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  * Confirms that a Slack channel was removed from Claude Tag.
  *
  * @phpstan-type BetaClaudeTagDeletedSlackChannelShape = array{
- *   id: string, type: 'slack_channel_deleted'
+ *   id: string, slackChannelID: string, type: 'slack_channel_deleted'
  * }
  */
 final class BetaClaudeTagDeletedSlackChannel implements BaseModel
@@ -26,23 +26,31 @@ final class BetaClaudeTagDeletedSlackChannel implements BaseModel
     public string $type = 'slack_channel_deleted';
 
     /**
+     * @deprecated Use `slack_channel_id` instead. It always has the same value as `id`.
+     *
      * The removed channel's identifier.
      */
     #[Required]
     public string $id;
 
     /**
+     * The removed channel's identifier, starting with `slch_`.
+     */
+    #[Required('slack_channel_id')]
+    public string $slackChannelID;
+
+    /**
      * `new BetaClaudeTagDeletedSlackChannel()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * BetaClaudeTagDeletedSlackChannel::with(id: ...)
+     * BetaClaudeTagDeletedSlackChannel::with(id: ..., slackChannelID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new BetaClaudeTagDeletedSlackChannel())->withID(...)
+     * (new BetaClaudeTagDeletedSlackChannel())->withID(...)->withSlackChannelID(...)
      * ```
      */
     public function __construct()
@@ -55,11 +63,12 @@ final class BetaClaudeTagDeletedSlackChannel implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $slackChannelID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['slackChannelID'] = $slackChannelID;
 
         return $self;
     }
@@ -71,6 +80,17 @@ final class BetaClaudeTagDeletedSlackChannel implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * The removed channel's identifier, starting with `slch_`.
+     */
+    public function withSlackChannelID(string $slackChannelID): self
+    {
+        $self = clone $this;
+        $self['slackChannelID'] = $slackChannelID;
 
         return $self;
     }

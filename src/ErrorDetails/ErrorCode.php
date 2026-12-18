@@ -70,6 +70,8 @@ enum ErrorCode: string
 
     case LINKED_BILLING_REQUIRED = 'linked_billing_required';
 
+    case ORGANIZATION_MEDIA_URLS_DISABLED = 'organization_media_urls_disabled';
+
     case USER_PROFILE_BILLING_NOT_AUTHORIZED = 'user_profile_billing_not_authorized';
 
     case USER_PROFILE_NOT_BILLABLE = 'user_profile_not_billable';
@@ -85,6 +87,8 @@ enum ErrorCode: string
     case ENFORCED_SPEND_LIMIT_REACHED = 'enforced_spend_limit_reached';
 
     case RAMP_LIMIT_EXCEEDED = 'ramp_limit_exceeded';
+
+    case SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED = 'schema_compilation_rate_limit_exceeded';
 
     case CMEK_KEY_UNREACHABLE = 'cmek_key_unreachable';
 
@@ -179,6 +183,8 @@ enum ErrorCode: string
     case SCAN_PENDING = 'scan_pending';
 
     case MCP_SERVER_NAME_INVALID = 'mcp_server_name_invalid';
+
+    case ORGANIZATION_MCP_SERVERS_DISABLED = 'organization_mcp_servers_disabled';
 
     case ENVIRONMENT_CREATE_DISABLED = 'environment_create_disabled';
 
