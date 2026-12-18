@@ -9,7 +9,6 @@ use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\APIKey;
 use Anthropic\Organization\APIKeys\APIKeyType;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams\Status;
-use Anthropic\Organization\APIKeys\DeletedAPIKey;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
 use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededException;
 use Anthropic\Page;
@@ -86,18 +85,4 @@ interface APIKeysContract
         ?string $workspaceID = null,
         RequestOptions|array|null $requestOptions = null,
     ): Page;
-
-    /**
-     * @api
-     *
-     * @param string $apiKeyID ID of the API key.
-     * @param RequestOpts|null $requestOptions
-     *
-     * @throws SandboxEgressRestrictedException
-     * @throws APIException
-     */
-    public function delete(
-        string $apiKeyID,
-        RequestOptions|array|null $requestOptions = null,
-    ): DeletedAPIKey;
 }

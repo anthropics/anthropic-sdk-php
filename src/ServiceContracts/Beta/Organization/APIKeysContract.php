@@ -7,7 +7,6 @@ namespace Anthropic\ServiceContracts\Beta\Organization;
 use Anthropic\Beta\Organization\APIKeys\APIKey;
 use Anthropic\Beta\Organization\APIKeys\APIKeyType;
 use Anthropic\Beta\Organization\APIKeys\APIKeyUpdateParams\Status;
-use Anthropic\Beta\Organization\APIKeys\DeletedAPIKey;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
@@ -86,18 +85,4 @@ interface APIKeysContract
         ?string $workspaceID = null,
         RequestOptions|array|null $requestOptions = null,
     ): Page;
-
-    /**
-     * @api
-     *
-     * @param string $apiKeyID ID of the API key.
-     * @param RequestOpts|null $requestOptions
-     *
-     * @throws SandboxEgressRestrictedException
-     * @throws APIException
-     */
-    public function delete(
-        string $apiKeyID,
-        RequestOptions|array|null $requestOptions = null,
-    ): DeletedAPIKey;
 }
