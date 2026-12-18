@@ -76,12 +76,6 @@ enum Type: string
 
     case SESSION_USAGE = 'session.usage';
 
-    case AGENT_MCP_SKILL_READ = 'agent.mcp_skill_read';
-
-    case AGENT_MCP_SKILL_READ_RESULT = 'agent.mcp_skill_read_result';
-
-    case USER_MCP_SKILL_CONFIRMATION = 'user.mcp_skill_confirmation';
-
     case WORKFLOW_RUN_CREATED = 'workflow_run.created';
 
     case WORKFLOW_RUN_STATUS_ENDED = 'workflow_run.status_ended';

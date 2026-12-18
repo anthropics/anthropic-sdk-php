@@ -21,16 +21,14 @@ use Anthropic\Core\Conversion\Contracts\ConverterSource;
  * @phpstan-import-type ManagedAgentsUserDefineOutcomeEventParamsShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsUserDefineOutcomeEventParams
  * @phpstan-import-type ManagedAgentsUserToolResultEventParamsShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsUserToolResultEventParams
  * @phpstan-import-type ManagedAgentsSystemMessageEventParamsShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsSystemMessageEventParams
- * @phpstan-import-type ManagedAgentsUserMCPSkillConfirmationEventParamsShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsUserMCPSkillConfirmationEventParams
  * @phpstan-import-type ContentShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsUserMessageEventParams\Content
  * @phpstan-import-type ContentShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsUserCustomToolResultEventParams\Content as ContentShape1
  * @phpstan-import-type ContentShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsUserToolResultEventParams\Content as ContentShape2
  * @phpstan-import-type BetaManagedAgentsSystemContentBlockShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSystemContentBlock
  * @phpstan-import-type RubricShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsUserDefineOutcomeEventParams\Rubric
- * @phpstan-import-type ManagedAgentsMCPSkillDecisionParamsShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsMCPSkillDecisionParams
  *
- * @phpstan-type ManagedAgentsEventParamsVariants = ManagedAgentsUserMessageEventParams|ManagedAgentsUserInterruptEventParams|ManagedAgentsUserToolConfirmationEventParams|ManagedAgentsUserCustomToolResultEventParams|ManagedAgentsUserDefineOutcomeEventParams|ManagedAgentsUserToolResultEventParams|ManagedAgentsSystemMessageEventParams|ManagedAgentsUserMCPSkillConfirmationEventParams
- * @phpstan-type ManagedAgentsEventParamsShape = ManagedAgentsEventParamsVariants|ManagedAgentsUserMessageEventParamsShape|ManagedAgentsUserInterruptEventParamsShape|ManagedAgentsUserToolConfirmationEventParamsShape|ManagedAgentsUserCustomToolResultEventParamsShape|ManagedAgentsUserDefineOutcomeEventParamsShape|ManagedAgentsUserToolResultEventParamsShape|ManagedAgentsSystemMessageEventParamsShape|ManagedAgentsUserMCPSkillConfirmationEventParamsShape
+ * @phpstan-type ManagedAgentsEventParamsVariants = ManagedAgentsUserMessageEventParams|ManagedAgentsUserInterruptEventParams|ManagedAgentsUserToolConfirmationEventParams|ManagedAgentsUserCustomToolResultEventParams|ManagedAgentsUserDefineOutcomeEventParams|ManagedAgentsUserToolResultEventParams|ManagedAgentsSystemMessageEventParams
+ * @phpstan-type ManagedAgentsEventParamsShape = ManagedAgentsEventParamsVariants|ManagedAgentsUserMessageEventParamsShape|ManagedAgentsUserInterruptEventParamsShape|ManagedAgentsUserToolConfirmationEventParamsShape|ManagedAgentsUserCustomToolResultEventParamsShape|ManagedAgentsUserDefineOutcomeEventParamsShape|ManagedAgentsUserToolResultEventParamsShape|ManagedAgentsSystemMessageEventParamsShape
  */
 final class ManagedAgentsEventParams implements ConverterSource
 {
@@ -54,7 +52,6 @@ final class ManagedAgentsEventParams implements ConverterSource
             'user.define_outcome' => ManagedAgentsUserDefineOutcomeEventParams::class,
             'user.tool_result' => ManagedAgentsUserToolResultEventParams::class,
             'system.message' => ManagedAgentsSystemMessageEventParams::class,
-            'user.mcp_skill_confirmation' => ManagedAgentsUserMCPSkillConfirmationEventParams::class,
         ];
     }
 
@@ -64,9 +61,8 @@ final class ManagedAgentsEventParams implements ConverterSource
      * @param ($type is Type::USER_MESSAGE|'user.message' ? list<ContentShape>|null : ($type is Type::USER_CUSTOM_TOOL_RESULT|'user.custom_tool_result' ? list<ContentShape1>|null : ($type is Type::USER_TOOL_RESULT|'user.tool_result' ? list<ContentShape2>|null : list<BetaManagedAgentsSystemContentBlock|BetaManagedAgentsSystemContentBlockShape>|null))) $content
      * @param Result|value-of<Result>|null $result
      * @param RubricShape|null $rubric
-     * @param ManagedAgentsMCPSkillDecisionParamsShape|null $decision
      *
-     * @return ($type is Type::USER_MESSAGE|'user.message' ? ManagedAgentsUserMessageEventParams : ($type is Type::USER_INTERRUPT|'user.interrupt' ? ManagedAgentsUserInterruptEventParams : ($type is Type::USER_TOOL_CONFIRMATION|'user.tool_confirmation' ? ManagedAgentsUserToolConfirmationEventParams : ($type is Type::USER_CUSTOM_TOOL_RESULT|'user.custom_tool_result' ? ManagedAgentsUserCustomToolResultEventParams : ($type is Type::USER_DEFINE_OUTCOME|'user.define_outcome' ? ManagedAgentsUserDefineOutcomeEventParams : ($type is Type::USER_TOOL_RESULT|'user.tool_result' ? ManagedAgentsUserToolResultEventParams : ($type is Type::SYSTEM_MESSAGE|'system.message' ? ManagedAgentsSystemMessageEventParams : ($type is Type::USER_MCP_SKILL_CONFIRMATION|'user.mcp_skill_confirmation' ? ManagedAgentsUserMCPSkillConfirmationEventParams : ManagedAgentsUserMessageEventParams|ManagedAgentsUserInterruptEventParams|ManagedAgentsUserToolConfirmationEventParams|ManagedAgentsUserCustomToolResultEventParams|ManagedAgentsUserDefineOutcomeEventParams|ManagedAgentsUserToolResultEventParams|ManagedAgentsSystemMessageEventParams|ManagedAgentsUserMCPSkillConfirmationEventParams))))))))
+     * @return ($type is Type::USER_MESSAGE|'user.message' ? ManagedAgentsUserMessageEventParams : ($type is Type::USER_INTERRUPT|'user.interrupt' ? ManagedAgentsUserInterruptEventParams : ($type is Type::USER_TOOL_CONFIRMATION|'user.tool_confirmation' ? ManagedAgentsUserToolConfirmationEventParams : ($type is Type::USER_CUSTOM_TOOL_RESULT|'user.custom_tool_result' ? ManagedAgentsUserCustomToolResultEventParams : ($type is Type::USER_DEFINE_OUTCOME|'user.define_outcome' ? ManagedAgentsUserDefineOutcomeEventParams : ($type is Type::USER_TOOL_RESULT|'user.tool_result' ? ManagedAgentsUserToolResultEventParams : ($type is Type::SYSTEM_MESSAGE|'system.message' ? ManagedAgentsSystemMessageEventParams : ManagedAgentsUserMessageEventParams|ManagedAgentsUserInterruptEventParams|ManagedAgentsUserToolConfirmationEventParams|ManagedAgentsUserCustomToolResultEventParams|ManagedAgentsUserDefineOutcomeEventParams|ManagedAgentsUserToolResultEventParams|ManagedAgentsSystemMessageEventParams)))))))
      *
      * @throws \UnhandledMatchError
      */
@@ -82,9 +78,7 @@ final class ManagedAgentsEventParams implements ConverterSource
         ?string $description = null,
         ManagedAgentsFileRubricParams|array|ManagedAgentsTextRubricParams|null $rubric = null,
         ?int $maxIterations = null,
-        ManagedAgentsMCPSkillDecisionAllowParams|array|ManagedAgentsMCPSkillDecisionDenyParams|null $decision = null,
-        ?string $mcpSkillReadID = null,
-    ): ManagedAgentsUserMessageEventParams|ManagedAgentsUserInterruptEventParams|ManagedAgentsUserToolConfirmationEventParams|ManagedAgentsUserCustomToolResultEventParams|ManagedAgentsUserDefineOutcomeEventParams|ManagedAgentsUserToolResultEventParams|ManagedAgentsSystemMessageEventParams|ManagedAgentsUserMCPSkillConfirmationEventParams {
+    ): ManagedAgentsUserMessageEventParams|ManagedAgentsUserInterruptEventParams|ManagedAgentsUserToolConfirmationEventParams|ManagedAgentsUserCustomToolResultEventParams|ManagedAgentsUserDefineOutcomeEventParams|ManagedAgentsUserToolResultEventParams|ManagedAgentsSystemMessageEventParams {
         return match ($type) {
             Type::USER_MESSAGE, 'user.message' => ManagedAgentsUserMessageEventParams::with(
                 // @phpstan-ignore argument.type
@@ -133,14 +127,6 @@ final class ManagedAgentsEventParams implements ConverterSource
                 // @phpstan-ignore argument.type
                 content: $content ?? throw new \ArgumentCountError(
                     '$content is required'
-                ),
-            ),
-            Type::USER_MCP_SKILL_CONFIRMATION, 'user.mcp_skill_confirmation' => ManagedAgentsUserMCPSkillConfirmationEventParams::with(
-                decision: $decision ?? throw new \ArgumentCountError(
-                    '$decision is required'
-                ),
-                mcpSkillReadID: $mcpSkillReadID ?? throw new \ArgumentCountError(
-                    '$mcpSkillReadID is required'
                 ),
             ),
             default => throw new \UnhandledMatchError(

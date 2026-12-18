@@ -9,7 +9,6 @@ use Anthropic\Beta\Sessions\BetaManagedAgentsUserToolResultEvent;
 use Anthropic\Beta\Sessions\Events\ManagedAgentsUserCustomToolResultEvent;
 use Anthropic\Beta\Sessions\Events\ManagedAgentsUserDefineOutcomeEvent;
 use Anthropic\Beta\Sessions\Events\ManagedAgentsUserInterruptEvent;
-use Anthropic\Beta\Sessions\Events\ManagedAgentsUserMCPSkillConfirmationEvent;
 use Anthropic\Beta\Sessions\Events\ManagedAgentsUserMessageEvent;
 use Anthropic\Beta\Sessions\Events\ManagedAgentsUserToolConfirmationEvent;
 use Anthropic\Core\Concerns\SdkUnion;
@@ -26,10 +25,9 @@ use Anthropic\Core\Conversion\Contracts\ConverterSource;
  * @phpstan-import-type ManagedAgentsUserDefineOutcomeEventShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsUserDefineOutcomeEvent
  * @phpstan-import-type BetaManagedAgentsUserToolResultEventShape from \Anthropic\Beta\Sessions\BetaManagedAgentsUserToolResultEvent
  * @phpstan-import-type BetaManagedAgentsSystemMessageEventShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSystemMessageEvent
- * @phpstan-import-type ManagedAgentsUserMCPSkillConfirmationEventShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsUserMCPSkillConfirmationEvent
  *
- * @phpstan-type DataVariants = ManagedAgentsUserMessageEvent|ManagedAgentsUserInterruptEvent|ManagedAgentsUserToolConfirmationEvent|ManagedAgentsUserCustomToolResultEvent|ManagedAgentsUserDefineOutcomeEvent|BetaManagedAgentsUserToolResultEvent|BetaManagedAgentsSystemMessageEvent|ManagedAgentsUserMCPSkillConfirmationEvent
- * @phpstan-type DataShape = DataVariants|ManagedAgentsUserMessageEventShape|ManagedAgentsUserInterruptEventShape|ManagedAgentsUserToolConfirmationEventShape|ManagedAgentsUserCustomToolResultEventShape|ManagedAgentsUserDefineOutcomeEventShape|BetaManagedAgentsUserToolResultEventShape|BetaManagedAgentsSystemMessageEventShape|ManagedAgentsUserMCPSkillConfirmationEventShape
+ * @phpstan-type DataVariants = ManagedAgentsUserMessageEvent|ManagedAgentsUserInterruptEvent|ManagedAgentsUserToolConfirmationEvent|ManagedAgentsUserCustomToolResultEvent|ManagedAgentsUserDefineOutcomeEvent|BetaManagedAgentsUserToolResultEvent|BetaManagedAgentsSystemMessageEvent
+ * @phpstan-type DataShape = DataVariants|ManagedAgentsUserMessageEventShape|ManagedAgentsUserInterruptEventShape|ManagedAgentsUserToolConfirmationEventShape|ManagedAgentsUserCustomToolResultEventShape|ManagedAgentsUserDefineOutcomeEventShape|BetaManagedAgentsUserToolResultEventShape|BetaManagedAgentsSystemMessageEventShape
  */
 final class Data implements ConverterSource
 {
@@ -53,7 +51,6 @@ final class Data implements ConverterSource
             'user.define_outcome' => ManagedAgentsUserDefineOutcomeEvent::class,
             'user.tool_result' => BetaManagedAgentsUserToolResultEvent::class,
             'system.message' => BetaManagedAgentsSystemMessageEvent::class,
-            'user.mcp_skill_confirmation' => ManagedAgentsUserMCPSkillConfirmationEvent::class,
         ];
     }
 }

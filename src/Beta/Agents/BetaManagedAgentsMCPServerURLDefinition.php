@@ -13,14 +13,8 @@ use Anthropic\Core\Conversion\ConstantOf;
 /**
  * URL-based MCP server connection as returned in API responses.
  *
- * @phpstan-import-type BetaManagedAgentsMCPSkillsShape from \Anthropic\Beta\Agents\BetaManagedAgentsMCPSkills
- * @phpstan-import-type BetaManagedAgentsMCPSkillsVariants from \Anthropic\Beta\Agents\BetaManagedAgentsMCPSkills
- *
  * @phpstan-type BetaManagedAgentsMCPServerURLDefinitionShape = array{
- *   name: string,
- *   skills: BetaManagedAgentsMCPSkillsShape|null,
- *   type: 'url',
- *   url: string,
+ *   name: string, type: 'url', url: string
  * }
  */
 final class BetaManagedAgentsMCPServerURLDefinition implements BaseModel
@@ -35,14 +29,6 @@ final class BetaManagedAgentsMCPServerURLDefinition implements BaseModel
     #[Required]
     public string $name;
 
-    /**
-     * Whether the agent can read this server's skills.
-     *
-     * @var BetaManagedAgentsMCPSkillsVariants|null $skills
-     */
-    #[Required(union: BetaManagedAgentsMCPSkills::class)]
-    public BetaManagedAgentsMCPSkillsEnabled|BetaManagedAgentsMCPSkillsDisabled|null $skills;
-
     #[Required]
     #[Sensitive]
     public string $url;
@@ -52,16 +38,13 @@ final class BetaManagedAgentsMCPServerURLDefinition implements BaseModel
      *
      * To enforce required parameters use
      * ```
-     * BetaManagedAgentsMCPServerURLDefinition::with(name: ..., skills: ..., url: ...)
+     * BetaManagedAgentsMCPServerURLDefinition::with(name: ..., url: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new BetaManagedAgentsMCPServerURLDefinition())
-     *   ->withName(...)
-     *   ->withSkills(...)
-     *   ->withURL(...)
+     * (new BetaManagedAgentsMCPServerURLDefinition())->withName(...)->withURL(...)
      * ```
      */
     public function __construct()
@@ -73,18 +56,12 @@ final class BetaManagedAgentsMCPServerURLDefinition implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
-     *
-     * @param BetaManagedAgentsMCPSkillsShape|null $skills
      */
-    public static function with(
-        string $name,
-        BetaManagedAgentsMCPSkillsEnabled|array|BetaManagedAgentsMCPSkillsDisabled|null $skills,
-        string $url,
-    ): self {
+    public static function with(string $name, string $url): self
+    {
         $self = new self;
 
         $self['name'] = $name;
-        $self['skills'] = $skills;
         $self['url'] = $url;
 
         return $self;
@@ -94,20 +71,6 @@ final class BetaManagedAgentsMCPServerURLDefinition implements BaseModel
     {
         $self = clone $this;
         $self['name'] = $name;
-
-        return $self;
-    }
-
-    /**
-     * Whether the agent can read this server's skills.
-     *
-     * @param BetaManagedAgentsMCPSkillsShape|null $skills
-     */
-    public function withSkills(
-        BetaManagedAgentsMCPSkillsEnabled|array|BetaManagedAgentsMCPSkillsDisabled|null $skills,
-    ): self {
-        $self = clone $this;
-        $self['skills'] = $skills;
 
         return $self;
     }

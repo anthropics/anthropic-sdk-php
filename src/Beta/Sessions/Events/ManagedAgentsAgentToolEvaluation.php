@@ -14,11 +14,9 @@ use Anthropic\Core\Conversion\Contracts\ConverterSource;
  * @phpstan-import-type ManagedAgentsAgentToolEvaluationAlwaysAllowShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsAgentToolEvaluationAlwaysAllow
  * @phpstan-import-type ManagedAgentsAgentToolEvaluationAlwaysAskShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsAgentToolEvaluationAlwaysAsk
  * @phpstan-import-type ManagedAgentsAgentToolEvaluationAutoShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsAgentToolEvaluationAuto
- * @phpstan-import-type ManagedAgentsAgentToolEvaluationPreviouslyConfirmedShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsAgentToolEvaluationPreviouslyConfirmed
- * @phpstan-import-type ManagedAgentsAgentToolEvaluationAskOnceShape from \Anthropic\Beta\Sessions\Events\ManagedAgentsAgentToolEvaluationAskOnce
  *
- * @phpstan-type ManagedAgentsAgentToolEvaluationVariants = ManagedAgentsAgentToolEvaluationAlwaysAllow|ManagedAgentsAgentToolEvaluationAlwaysAsk|ManagedAgentsAgentToolEvaluationAuto|ManagedAgentsAgentToolEvaluationPreviouslyConfirmed|ManagedAgentsAgentToolEvaluationAskOnce
- * @phpstan-type ManagedAgentsAgentToolEvaluationShape = ManagedAgentsAgentToolEvaluationVariants|ManagedAgentsAgentToolEvaluationAlwaysAllowShape|ManagedAgentsAgentToolEvaluationAlwaysAskShape|ManagedAgentsAgentToolEvaluationAutoShape|ManagedAgentsAgentToolEvaluationPreviouslyConfirmedShape|ManagedAgentsAgentToolEvaluationAskOnceShape
+ * @phpstan-type ManagedAgentsAgentToolEvaluationVariants = ManagedAgentsAgentToolEvaluationAlwaysAllow|ManagedAgentsAgentToolEvaluationAlwaysAsk|ManagedAgentsAgentToolEvaluationAuto
+ * @phpstan-type ManagedAgentsAgentToolEvaluationShape = ManagedAgentsAgentToolEvaluationVariants|ManagedAgentsAgentToolEvaluationAlwaysAllowShape|ManagedAgentsAgentToolEvaluationAlwaysAskShape|ManagedAgentsAgentToolEvaluationAutoShape
  */
 final class ManagedAgentsAgentToolEvaluation implements ConverterSource
 {
@@ -38,8 +36,6 @@ final class ManagedAgentsAgentToolEvaluation implements ConverterSource
             'always_allow' => ManagedAgentsAgentToolEvaluationAlwaysAllow::class,
             'always_ask' => ManagedAgentsAgentToolEvaluationAlwaysAsk::class,
             'auto' => ManagedAgentsAgentToolEvaluationAuto::class,
-            'previously_confirmed' => ManagedAgentsAgentToolEvaluationPreviouslyConfirmed::class,
-            'ask_once' => ManagedAgentsAgentToolEvaluationAskOnce::class,
         ];
     }
 }
