@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Anthropic\Beta;
+namespace Anthropic;
 
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
@@ -12,13 +12,13 @@ use Anthropic\Core\Conversion\ConstantOf;
 /**
  * Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
  *
- * @phpstan-type BetaCMEKNotApprovedErrorDetailsShape = array{
+ * @phpstan-type CMEKNotApprovedErrorDetailsShape = array{
  *   errorCode: 'cmek_not_approved'
  * }
  */
-final class BetaCMEKNotApprovedErrorDetails implements BaseModel
+final class CMEKNotApprovedErrorDetails implements BaseModel
 {
-    /** @use SdkModel<BetaCMEKNotApprovedErrorDetailsShape> */
+    /** @use SdkModel<CMEKNotApprovedErrorDetailsShape> */
     use SdkModel;
 
     /** @var 'cmek_not_approved' $errorCode */

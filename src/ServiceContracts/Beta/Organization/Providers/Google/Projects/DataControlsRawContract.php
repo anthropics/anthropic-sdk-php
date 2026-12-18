@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Anthropic\ServiceContracts\Beta\Organization\Providers\Google\Projects;
 
-use Anthropic\Beta\BetaCMEKNotApprovedException;
 use Anthropic\Beta\BetaExternalKeyNotFoundException;
 use Anthropic\Beta\BetaExternalKeyProviderMismatchException;
 use Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationException;
@@ -17,6 +16,7 @@ use Anthropic\Beta\Organization\BetaOrganizationNotEligibleException;
 use Anthropic\Beta\Organization\Providers\Google\Projects\DataControls\BetaGoogleManagedProjectDataControls;
 use Anthropic\Beta\Organization\Providers\Google\Projects\DataControls\DataControlRetrieveParams;
 use Anthropic\Beta\Organization\Providers\Google\Projects\DataControls\DataControlUpdateParams;
+use Anthropic\CMEKNotApprovedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
@@ -54,7 +54,7 @@ interface DataControlsRawContract
      *
      * @return BaseResponse<BetaGoogleManagedProjectDataControls>
      *
-     * @throws BetaCMEKNotApprovedException
+     * @throws CMEKNotApprovedException
      * @throws BetaExternalKeyNotFoundException
      * @throws BetaExternalKeyProviderMismatchException
      * @throws BetaGCPProjectNotVerifiedException

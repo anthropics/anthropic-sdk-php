@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Anthropic\Services\Beta\Organization\Providers\Google\Projects;
 
 use Anthropic\Beta\AnthropicBeta;
-use Anthropic\Beta\BetaCMEKNotApprovedException;
 use Anthropic\Beta\BetaExternalKeyNotFoundException;
 use Anthropic\Beta\BetaExternalKeyProviderMismatchException;
 use Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationException;
@@ -21,6 +20,7 @@ use Anthropic\Beta\Organization\Providers\Google\Projects\DataControls\BetaGoogl
 use Anthropic\Beta\Organization\Providers\Google\Projects\DataControls\BetaGoogleManagedProjectStorageDisabledParams;
 use Anthropic\Beta\Organization\Providers\Google\Projects\DataControls\BetaGoogleManagedProjectStorageEnabledParams;
 use Anthropic\Client;
+use Anthropic\CMEKNotApprovedException;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Workspaces\KeyProfileMismatchException;
@@ -89,7 +89,7 @@ final class DataControlsService implements DataControlsContract
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: This endpoint is in beta: requests must send `google-managed-data-controls-2026-09-01` in this header.
      * @param RequestOpts|null $requestOptions
      *
-     * @throws BetaCMEKNotApprovedException
+     * @throws CMEKNotApprovedException
      * @throws BetaExternalKeyNotFoundException
      * @throws BetaExternalKeyProviderMismatchException
      * @throws BetaGCPProjectNotVerifiedException

@@ -9,6 +9,7 @@ use Anthropic\ClaudeCodeVersionTooOldException;
 use Anthropic\CMEKKeyDisabledException;
 use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\CMEKKeyUnreachableException;
+use Anthropic\CMEKNotApprovedException;
 use Anthropic\ContractSpendLimitReachedException;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
@@ -254,6 +255,7 @@ interface MessagesContract
      * @throws ClaudeCodeVersionTooOldException
      * @throws CMEKKeyDisabledException
      * @throws CMEKKeyNetworkBlockedException
+     * @throws CMEKNotApprovedException
      * @throws CompactionBlockAmbiguousException
      * @throws CompactionBlockMisplacedException
      * @throws CompactionContentMismatchException
@@ -479,6 +481,7 @@ interface MessagesContract
      * @throws ClaudeCodeVersionTooOldException
      * @throws CMEKKeyDisabledException
      * @throws CMEKKeyNetworkBlockedException
+     * @throws CMEKNotApprovedException
      * @throws CompactionBlockAmbiguousException
      * @throws CompactionBlockMisplacedException
      * @throws CompactionContentMismatchException

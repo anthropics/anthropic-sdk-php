@@ -2,7 +2,6 @@
 
 namespace Anthropic\Core\Exceptions;
 
-use Anthropic\Beta\BetaCMEKNotApprovedException;
 use Anthropic\Beta\BetaCMEKNotRuledOutException;
 use Anthropic\Beta\BetaCMEKOperationUnsupportedException;
 use Anthropic\Beta\BetaExternalKeyNotFoundException;
@@ -112,6 +111,7 @@ use Anthropic\CMEKContextUnavailableException;
 use Anthropic\CMEKKeyDisabledException;
 use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\CMEKKeyUnreachableException;
+use Anthropic\CMEKNotApprovedException;
 use Anthropic\ContractSpendLimitReachedException;
 use Anthropic\Core\Conversion;
 use Anthropic\Core\Util;
@@ -242,7 +242,7 @@ class APIStatusException extends APIException
         '400 cmek_feature_unsupported' => BetaCMEKFeatureUnsupportedException::class,
         '400 cmek_key_disabled' => CMEKKeyDisabledException::class,
         '400 cmek_key_network_blocked' => CMEKKeyNetworkBlockedException::class,
-        '400 cmek_not_approved' => BetaCMEKNotApprovedException::class,
+        '400 cmek_not_approved' => CMEKNotApprovedException::class,
         '400 cmek_not_ruled_out' => BetaCMEKNotRuledOutException::class,
         '400 cmek_operation_unsupported' => BetaCMEKOperationUnsupportedException::class,
         '400 compaction_block_ambiguous' => CompactionBlockAmbiguousException::class,

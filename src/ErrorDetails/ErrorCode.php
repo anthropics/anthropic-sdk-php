@@ -16,6 +16,8 @@ enum ErrorCode: string
 
     case CMEK_KEY_NETWORK_BLOCKED = 'cmek_key_network_blocked';
 
+    case CMEK_NOT_APPROVED = 'cmek_not_approved';
+
     case COMPACTION_BLOCK_AMBIGUOUS = 'compaction_block_ambiguous';
 
     case COMPACTION_BLOCK_MISPLACED = 'compaction_block_misplaced';
@@ -221,8 +223,6 @@ enum ErrorCode: string
     case EXTERNAL_STORAGE_IN_WORKSPACE_POLICY = 'external_storage_in_workspace_policy';
 
     case STORAGE_VERIFICATION_FAILED = 'storage_verification_failed';
-
-    case CMEK_NOT_APPROVED = 'cmek_not_approved';
 
     case EXTERNAL_KEY_NOT_FOUND = 'external_key_not_found';
 
