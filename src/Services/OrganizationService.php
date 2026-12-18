@@ -9,6 +9,7 @@ use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Organization\OrganizationInfo;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\OrganizationContract;
+use Anthropic\Services\Organization\AcademyService;
 use Anthropic\Services\Organization\AnalyticsService;
 use Anthropic\Services\Organization\APIKeysService;
 use Anthropic\Services\Organization\ComplianceSettingsService;
@@ -117,6 +118,11 @@ final class OrganizationService implements OrganizationContract
     public TelemetryDestinationsService $telemetryDestinations;
 
     /**
+     * @api
+     */
+    public AcademyService $academy;
+
+    /**
      * @internal
      */
     public function __construct(private Client $client)
@@ -140,6 +146,7 @@ final class OrganizationService implements OrganizationContract
         $this->telemetryDestinations = new TelemetryDestinationsService(
             $client
         );
+        $this->academy = new AcademyService($client);
     }
 
     /**
