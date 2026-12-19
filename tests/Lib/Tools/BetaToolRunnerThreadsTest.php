@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Lib\Tools;
 
+use Anthropic\Bedrock\MantleClient;
 use Anthropic\Beta\Messages\BetaMessage;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\BadRequestException;
+use Anthropic\Foundry\Client as FoundryClient;
 use Anthropic\Lib\Threads\BetaMessageThread;
 use Anthropic\Lib\Tools\BetaRunnableTool;
 use Anthropic\Lib\Tools\BetaToolRunner;
@@ -181,7 +183,7 @@ final class BetaToolRunnerThreadsTest extends TestCase
     }
 
     /**
-     * @param \Closure(MockClient): Client $factory
+     * @param \Closure(MockClient): (Client|FoundryClient|MantleClient) $factory
      */
     #[Test]
     #[DataProvider('platformClients')]
@@ -1397,7 +1399,7 @@ final class BetaToolRunnerThreadsTest extends TestCase
     }
 
     /**
-     * @param \Closure(MockClient): Client $factory
+     * @param \Closure(MockClient): (Client|FoundryClient|MantleClient) $factory
      */
     #[Test]
     #[DataProvider('platformClients')]
@@ -1423,7 +1425,7 @@ final class BetaToolRunnerThreadsTest extends TestCase
     }
 
     /**
-     * @param \Closure(MockClient): Client $factory
+     * @param \Closure(MockClient): (Client|FoundryClient|MantleClient) $factory
      */
     #[Test]
     #[DataProvider('platformClients')]
