@@ -968,6 +968,7 @@ final class BetaToolRunner implements \IteratorAggregate
             BetaStopReason::STOP_SEQUENCE,
             BetaStopReason::MAX_TOKENS,
             BetaStopReason::MODEL_CONTEXT_WINDOW_EXCEEDED,
+            BetaStopReason::SCHEMA_ENFORCEMENT_FAILED,
             BetaStopReason::REFUSAL => self::STEP_STOP,
         };
     }

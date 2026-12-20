@@ -14,4 +14,6 @@ enum Display: string
     case OMITTED = 'omitted';
 
     case UPDATES = 'updates';
+
+    case TITLES = 'titles';
 }
