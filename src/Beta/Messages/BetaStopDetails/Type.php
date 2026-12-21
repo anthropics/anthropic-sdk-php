@@ -23,4 +23,6 @@ enum Type: string
     case COMPACTION = 'compaction';
 
     case MODEL_CONTEXT_WINDOW_EXCEEDED = 'model_context_window_exceeded';
+
+    case SCHEMA_ENFORCEMENT_FAILED = 'schema_enforcement_failed';
 }

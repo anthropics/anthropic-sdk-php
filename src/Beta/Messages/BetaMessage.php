@@ -148,7 +148,7 @@ final class BetaMessage implements BaseModel
      * @var BetaStopDetailsVariants|null $stopDetails
      */
     #[Required('stop_details', union: BetaStopDetails::class)]
-    public BetaRefusalStopDetails|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|null $stopDetails;
+    public BetaRefusalStopDetails|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|BetaSchemaEnforcementFailedStopDetails|null $stopDetails;
 
     /**
      * The reason the response stopped.
@@ -315,7 +315,7 @@ final class BetaMessage implements BaseModel
         BetaContextManagementResponse|array|null $contextManagement,
         BetaDiagnostics|array|null $diagnostics,
         Model|string $model,
-        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|null $stopDetails,
+        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|BetaSchemaEnforcementFailedStopDetails|null $stopDetails,
         BetaStopReason|string|null $stopReason,
         ?string $stopSequence,
         BetaUsage|array $usage,
@@ -474,7 +474,7 @@ final class BetaMessage implements BaseModel
      * @param BetaStopDetailsShape|null $stopDetails
      */
     public function withStopDetails(
-        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|null $stopDetails,
+        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|BetaSchemaEnforcementFailedStopDetails|null $stopDetails,
     ): self {
         $self = clone $this;
         $self['stopDetails'] = $stopDetails;

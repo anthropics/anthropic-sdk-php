@@ -11,6 +11,7 @@ use Anthropic\Beta\Messages\BetaMaxTokensStopDetails;
 use Anthropic\Beta\Messages\BetaModelContextWindowExceededStopDetails;
 use Anthropic\Beta\Messages\BetaPauseStopDetails;
 use Anthropic\Beta\Messages\BetaRefusalStopDetails;
+use Anthropic\Beta\Messages\BetaSchemaEnforcementFailedStopDetails;
 use Anthropic\Beta\Messages\BetaServerTimeoutStopDetails;
 use Anthropic\Beta\Messages\BetaStopDetails;
 use Anthropic\Beta\Messages\BetaStopReason;
@@ -53,7 +54,7 @@ final class Delta implements BaseModel
      * @var BetaStopDetailsVariants|null $stopDetails
      */
     #[Required('stop_details', union: BetaStopDetails::class)]
-    public BetaRefusalStopDetails|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|null $stopDetails;
+    public BetaRefusalStopDetails|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|BetaSchemaEnforcementFailedStopDetails|null $stopDetails;
 
     /** @var value-of<BetaStopReason>|null $stopReason */
     #[Required('stop_reason', enum: BetaStopReason::class)]
@@ -101,7 +102,7 @@ final class Delta implements BaseModel
      */
     public static function with(
         BetaContainer|array|null $container,
-        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|null $stopDetails,
+        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|BetaSchemaEnforcementFailedStopDetails|null $stopDetails,
         BetaStopReason|string|null $stopReason,
         ?string $stopSequence,
     ): self {
@@ -138,7 +139,7 @@ final class Delta implements BaseModel
      * @param BetaStopDetailsShape|null $stopDetails
      */
     public function withStopDetails(
-        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|null $stopDetails,
+        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|BetaSchemaEnforcementFailedStopDetails|null $stopDetails,
     ): self {
         $self = clone $this;
         $self['stopDetails'] = $stopDetails;
