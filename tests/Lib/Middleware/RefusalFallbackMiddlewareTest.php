@@ -4,6 +4,7 @@ namespace Tests\Lib\Middleware;
 
 use Anthropic\Beta\Messages\BetaMessage;
 use Anthropic\Beta\Messages\BetaOutputConfig;
+use Anthropic\Beta\Messages\BetaResumptionEnabled;
 use Anthropic\Beta\Messages\BetaThinkingConfigAdaptive;
 use Anthropic\Beta\Messages\BetaThinkingConfigBetweenTools;
 use Anthropic\Beta\Messages\BetaThinkingConfigDisabled;
@@ -582,6 +583,22 @@ class RefusalFallbackMiddlewareTest extends TestCase
             $this->fail('Expected AnthropicException to be thrown');
         } catch (AnthropicException $e) {
             $this->assertStringContainsString('fallbacks', $e->getMessage());
+        }
+        $this->assertCount(0, $this->transporter->getRequests());
+    }
+
+    public function testErrorsBeforeAnyRequestWhenResumptionIsEnabled(): void
+    {
+        try {
+            $this->client()->beta->messages->create(
+                maxTokens: 1024,
+                messages: [['role' => 'user', 'content' => 'hi']],
+                model: self::PRIMARY,
+                resumption: BetaResumptionEnabled::with(),
+            );
+            $this->fail('Expected AnthropicException to be thrown');
+        } catch (AnthropicException $e) {
+            $this->assertStringContainsString('does not support `resumption`', $e->getMessage());
         }
         $this->assertCount(0, $this->transporter->getRequests());
     }

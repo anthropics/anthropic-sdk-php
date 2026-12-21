@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Messages;
 
+use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
@@ -14,7 +15,10 @@ use Anthropic\Core\Conversion\ConstantOf;
  * @phpstan-import-type BetaRawContentBlockDeltaVariants from \Anthropic\Beta\Messages\BetaRawContentBlockDelta
  *
  * @phpstan-type BetaRawContentBlockDeltaEventShape = array{
- *   delta: BetaRawContentBlockDeltaShape, index: int, type: 'content_block_delta'
+ *   delta: BetaRawContentBlockDeltaShape,
+ *   index: int,
+ *   type: 'content_block_delta',
+ *   replayed?: bool|null,
  * }
  */
 final class BetaRawContentBlockDeltaEvent implements BaseModel
@@ -32,6 +36,12 @@ final class BetaRawContentBlockDeltaEvent implements BaseModel
 
     #[Required]
     public int $index;
+
+    /**
+     * `true` when the response that returned the token already showed this output.
+     */
+    #[Optional]
+    public ?bool $replayed;
 
     /**
      * `new BetaRawContentBlockDeltaEvent()` is missing required properties by the API.
@@ -62,11 +72,14 @@ final class BetaRawContentBlockDeltaEvent implements BaseModel
     public static function with(
         BetaTextDelta|array|BetaInputJSONDelta|BetaCitationsDelta|BetaThinkingDelta|BetaSignatureDelta|BetaCompactionContentBlockDelta $delta,
         int $index,
+        ?bool $replayed = null,
     ): self {
         $self = new self;
 
         $self['delta'] = $delta;
         $self['index'] = $index;
+
+        null !== $replayed && $self['replayed'] = $replayed;
 
         return $self;
     }
@@ -98,6 +111,17 @@ final class BetaRawContentBlockDeltaEvent implements BaseModel
     {
         $self = clone $this;
         $self['type'] = $type;
+
+        return $self;
+    }
+
+    /**
+     * `true` when the response that returned the token already showed this output.
+     */
+    public function withReplayed(bool $replayed): self
+    {
+        $self = clone $this;
+        $self['replayed'] = $replayed;
 
         return $self;
     }

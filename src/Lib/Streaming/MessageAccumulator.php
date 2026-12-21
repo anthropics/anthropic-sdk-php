@@ -29,6 +29,9 @@ use Anthropic\Messages\Message;
  *   the block's `input` when the block completes; until then the snapshot
  *   keeps the start event's `{}` placeholder.
  * - `citations_delta` appends to the block's `citations` list.
+ * - With `resumption` enabled, a block that stops with `incomplete: true` moves
+ *   from `content` to `incomplete_content`, or is left out if its type has no
+ *   incomplete form.
  * - `message_delta` overwrites `stop_reason`/`stop_sequence`/`stop_details`,
  *   always replaces `usage.output_tokens` (the API streams cumulative
  *   totals), and replaces `container`, `context_management`,
@@ -148,6 +151,16 @@ final class MessageAccumulator
     }
 
     /**
+     * @internal
+     *
+     * @return array<string,mixed>
+     */
+    public function wireMessage(): array
+    {
+        return $this->snapshot ?? [];
+    }
+
+    /**
      * Whether a `message_stop` event has been accumulated.
      */
     public function isComplete(): bool
@@ -204,8 +217,6 @@ final class MessageAccumulator
         $content = $this->contentBlocks();
         $index = $event['index'] ?? null;
 
-        // starts arrive in index order with no gaps: a start always
-        // addresses the slot right after the previous block
         if ($index !== count($content)) {
             $expected = count($content);
 
@@ -216,6 +227,9 @@ final class MessageAccumulator
         $content[] = $block;
         $snapshot = $this->snapshot ?? [];
         $snapshot['content'] = $content;
+        if (isset($snapshot['incomplete_content'])) {
+            $snapshot['incomplete_content'] = [];
+        }
 
         // the accumulated model is the SERVED model: relabel from each
         // fallback seam block's to.model, last block wins
@@ -288,10 +302,18 @@ final class MessageAccumulator
         $index = $this->checkedIndex($event, type: 'content_block_stop');
 
         $buffer = $this->inputBuffers[$index] ?? null;
+        unset($this->inputBuffers[$index]);
+        if ($event['incomplete'] ?? false) {
+            $content = $this->contentBlocks();
+            [$block] = array_splice($content, $index, 1);
+            $this->snapshot['content'] = $content;
+            $this->snapshot['incomplete_content'] = self::incompleteContent(self::wireShape($block) ?? [], partialJson: $buffer ?? '');
+
+            return;
+        }
         if (is_null($buffer)) {
             return;
         }
-        unset($this->inputBuffers[$index]);
 
         $decoded = self::decodeInput($buffer);
         if (is_null($decoded)) {
@@ -303,6 +325,47 @@ final class MessageAccumulator
         $block = self::wireShape($this->contentBlocks()[$index] ?? null) ?? [];
         $block['input'] = $decoded;
         $this->setContentBlock($index, block: $block);
+    }
+
+    /**
+     * @param array<string,mixed> $block
+     *
+     * @return list<array<string,mixed>> empty when the block's type has no `incomplete_` form
+     */
+    private static function incompleteContent(array $block, string $partialJson): array
+    {
+        $type = self::str($block['type'] ?? null);
+
+        switch ($type) {
+            case 'text':
+                $block['citations'] = ($block['citations'] ?? null) ?: null;
+
+                break;
+
+            case 'thinking':
+                unset($block['signature']);
+
+                break;
+
+            case 'tool_use':
+            case 'server_tool_use':
+            case 'mcp_tool_use':
+                $block['partial_json'] = $partialJson;
+                $block['tool_use_id'] = $block['id'];
+                unset($block['id'], $block['input']);
+                if ('tool_use' === $type) {
+                    $block['toolset_name'] ??= null;
+                }
+
+                break;
+
+            default:
+                return [];
+        }
+
+        $block['type'] = 'incomplete_'.$type;
+
+        return [$block];
     }
 
     /** @param array<string,mixed> $block */

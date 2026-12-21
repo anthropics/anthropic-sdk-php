@@ -186,7 +186,17 @@ enum ErrorCode: string
 
     case MCP_SERVER_NAME_INVALID = 'mcp_server_name_invalid';
 
+    case RESUMPTION_REQUEST_CHANGED = 'resumption_request_changed';
+
+    case RESUMPTION_TOKEN_INVALID = 'resumption_token_invalid';
+
+    case RESUMPTION_TOKEN_REQUIRED = 'resumption_token_required';
+
+    case RESUMPTION_TOKEN_UNUSABLE = 'resumption_token_unusable';
+
     case ORGANIZATION_MCP_SERVERS_DISABLED = 'organization_mcp_servers_disabled';
+
+    case RESUMPTION_TOKEN_CHECK_UNAVAILABLE = 'resumption_token_check_unavailable';
 
     case ENVIRONMENT_CREATE_DISABLED = 'environment_create_disabled';
 

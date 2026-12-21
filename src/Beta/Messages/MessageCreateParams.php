@@ -37,6 +37,7 @@ use Anthropic\Messages\Model;
  * @phpstan-import-type BetaMetadataShape from \Anthropic\Beta\Messages\BetaMetadata
  * @phpstan-import-type BetaOutputConfigShape from \Anthropic\Beta\Messages\BetaOutputConfig
  * @phpstan-import-type BetaJSONOutputFormatShape from \Anthropic\Beta\Messages\BetaJSONOutputFormat
+ * @phpstan-import-type BetaResumptionParamShape from \Anthropic\Beta\Messages\BetaResumptionParam
  * @phpstan-import-type SystemShape from \Anthropic\Beta\Messages\MessageCreateParams\System
  * @phpstan-import-type BetaThinkingConfigParamShape from \Anthropic\Beta\Messages\BetaThinkingConfigParam
  * @phpstan-import-type BetaMessageThreadParamShape from \Anthropic\Beta\Messages\BetaMessageThreadParam
@@ -46,6 +47,7 @@ use Anthropic\Messages\Model;
  * @phpstan-import-type ContainerVariants from \Anthropic\Beta\Messages\MessageCreateParams\Container
  * @phpstan-import-type FallbackCreditTokenVariants from \Anthropic\Beta\Messages\MessageCreateParams\FallbackCreditToken
  * @phpstan-import-type BetaFallbacksParamVariants from \Anthropic\Beta\Messages\BetaFallbacksParam
+ * @phpstan-import-type BetaResumptionParamVariants from \Anthropic\Beta\Messages\BetaResumptionParam
  * @phpstan-import-type SystemVariants from \Anthropic\Beta\Messages\MessageCreateParams\System
  * @phpstan-import-type BetaThinkingConfigParamVariants from \Anthropic\Beta\Messages\BetaThinkingConfigParam
  * @phpstan-import-type BetaMessageThreadParamVariants from \Anthropic\Beta\Messages\BetaMessageThreadParam
@@ -69,6 +71,8 @@ use Anthropic\Messages\Model;
  *   metadata?: null|BetaMetadata|BetaMetadataShape,
  *   outputConfig?: null|BetaOutputConfig|BetaOutputConfigShape,
  *   outputFormat?: null|BetaJSONOutputFormat|BetaJSONOutputFormatShape,
+ *   resumption?: BetaResumptionParamShape|null,
+ *   serverTimeoutMinutes?: int|null,
  *   serviceTier?: null|ServiceTier|value-of<ServiceTier>,
  *   speed?: null|Speed|value-of<Speed>,
  *   stopSequences?: list<string>|null,
@@ -279,6 +283,20 @@ final class MessageCreateParams implements BaseModel
     public ?BetaJSONOutputFormat $outputFormat;
 
     /**
+     * With `{"type": "enabled"}`, a response that stops at `max_tokens`, the server timeout, `pause_turn` or a refusal leaves any incomplete block out of `content`, and `stop_details.resumption` says whether a token continues the turn. After a refusal, the token is for another model. `{"type": "disabled"}`, the default, returns no token.
+     *
+     * @var BetaResumptionParamVariants|null $resumption
+     */
+    #[Optional(union: BetaResumptionParam::class, nullable: true)]
+    public BetaResumptionEnabled|BetaResumptionDisabled|null $resumption;
+
+    /**
+     * How many minutes the server works on the request: an integer from 15 to 60. The default is 60. The value is an upper bound and is not precise. A request that is still running at the timeout ends in a `timeout_error`. With `resumption` enabled, it ends with `stop_reason: "server_timeout"` instead, unless it has no new output or the server cannot stop it cleanly. A client that enables `resumption` can set its own timeout to the same value.
+     */
+    #[Optional('server_timeout_minutes', nullable: true)]
+    public ?int $serverTimeoutMinutes;
+
+    /**
      * Determines whether to use priority capacity (if available) or standard capacity for this request.
      *
      * Anthropic offers different levels of service for your API requests. See [service-tiers](https://platform.claude.com/docs/en/api/service-tiers) for details.
@@ -479,6 +497,7 @@ final class MessageCreateParams implements BaseModel
      * @param BetaMetadata|BetaMetadataShape|null $metadata
      * @param BetaOutputConfig|BetaOutputConfigShape|null $outputConfig
      * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat
+     * @param BetaResumptionParamShape|null $resumption
      * @param ServiceTier|value-of<ServiceTier>|null $serviceTier
      * @param Speed|value-of<Speed>|null $speed
      * @param list<string>|null $stopSequences
@@ -506,6 +525,8 @@ final class MessageCreateParams implements BaseModel
         BetaMetadata|array|null $metadata = null,
         BetaOutputConfig|array|null $outputConfig = null,
         BetaJSONOutputFormat|array|null $outputFormat = null,
+        BetaResumptionEnabled|array|BetaResumptionDisabled|null $resumption = null,
+        ?int $serverTimeoutMinutes = null,
         ServiceTier|string|null $serviceTier = null,
         Speed|string|null $speed = null,
         ?array $stopSequences = null,
@@ -537,6 +558,8 @@ final class MessageCreateParams implements BaseModel
         null !== $metadata && $self['metadata'] = $metadata;
         null !== $outputConfig && $self['outputConfig'] = $outputConfig;
         null !== $outputFormat && $self['outputFormat'] = $outputFormat;
+        null !== $resumption && $self['resumption'] = $resumption;
+        null !== $serverTimeoutMinutes && $self['serverTimeoutMinutes'] = $serverTimeoutMinutes;
         null !== $serviceTier && $self['serviceTier'] = $serviceTier;
         null !== $speed && $self['speed'] = $speed;
         null !== $stopSequences && $self['stopSequences'] = $stopSequences;
@@ -840,6 +863,31 @@ final class MessageCreateParams implements BaseModel
     ): self {
         $self = clone $this;
         $self['outputFormat'] = $outputFormat;
+
+        return $self;
+    }
+
+    /**
+     * With `{"type": "enabled"}`, a response that stops at `max_tokens`, the server timeout, `pause_turn` or a refusal leaves any incomplete block out of `content`, and `stop_details.resumption` says whether a token continues the turn. After a refusal, the token is for another model. `{"type": "disabled"}`, the default, returns no token.
+     *
+     * @param BetaResumptionParamShape|null $resumption
+     */
+    public function withResumption(
+        BetaResumptionEnabled|array|BetaResumptionDisabled|null $resumption
+    ): self {
+        $self = clone $this;
+        $self['resumption'] = $resumption;
+
+        return $self;
+    }
+
+    /**
+     * How many minutes the server works on the request: an integer from 15 to 60. The default is 60. The value is an upper bound and is not precise. A request that is still running at the timeout ends in a `timeout_error`. With `resumption` enabled, it ends with `stop_reason: "server_timeout"` instead, unless it has no new output or the server cannot stop it cleanly. A client that enables `resumption` can set its own timeout to the same value.
+     */
+    public function withServerTimeoutMinutes(?int $serverTimeoutMinutes): self
+    {
+        $self = clone $this;
+        $self['serverTimeoutMinutes'] = $serverTimeoutMinutes;
 
         return $self;
     }

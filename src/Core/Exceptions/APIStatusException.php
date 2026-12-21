@@ -31,6 +31,11 @@ use Anthropic\Beta\Environments\BetaEnvironmentUpdateDisabledException;
 use Anthropic\Beta\Environments\BetaInvalidConfigTypeChangeException;
 use Anthropic\Beta\Environments\BetaInvalidMetadataException;
 use Anthropic\Beta\Environments\Work\HeartbeatPreconditionFailedException;
+use Anthropic\Beta\Messages\BetaResumptionRequestChangedException;
+use Anthropic\Beta\Messages\BetaResumptionTokenCheckUnavailableException;
+use Anthropic\Beta\Messages\BetaResumptionTokenInvalidException;
+use Anthropic\Beta\Messages\BetaResumptionTokenRequiredException;
+use Anthropic\Beta\Messages\BetaResumptionTokenUnusableException;
 use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyArchivedException;
 use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyNotListException;
 use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagValueArchivedException;
@@ -338,6 +343,10 @@ class APIStatusException extends APIException
         '400 request_body_encoding_unsupported' => RequestBodyEncodingUnsupportedException::class,
         '400 request_body_timeout' => BetaRequestBodyTimeoutException::class,
         '400 request_json_values_limit_exceeded' => RequestJSONValuesLimitExceededException::class,
+        '400 resumption_request_changed' => BetaResumptionRequestChangedException::class,
+        '400 resumption_token_invalid' => BetaResumptionTokenInvalidException::class,
+        '400 resumption_token_required' => BetaResumptionTokenRequiredException::class,
+        '400 resumption_token_unusable' => BetaResumptionTokenUnusableException::class,
         '400 scan_failed' => ScanFailedException::class,
         '400 settings_document_limit_exceeded' => BetaSettingsDocumentLimitExceededException::class,
         '400 settings_history_limit_exceeded' => BetaSettingsHistoryLimitExceededException::class,
@@ -443,6 +452,7 @@ class APIStatusException extends APIException
         '503 storage_not_ready' => StorageNotReadyException::class,
         '503 workspace_created_incomplete' => WorkspaceCreatedIncompleteException::class,
         '529 compaction_unavailable' => CompactionUnavailableException::class,
+        '529 resumption_token_check_unavailable' => BetaResumptionTokenCheckUnavailableException::class,
     ];
 
     public ?int $status;

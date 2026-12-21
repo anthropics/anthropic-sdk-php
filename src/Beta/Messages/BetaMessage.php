@@ -17,10 +17,13 @@ use Anthropic\Messages\Model;
  * @phpstan-import-type BetaContentBlockShape from \Anthropic\Beta\Messages\BetaContentBlock
  * @phpstan-import-type BetaContextManagementResponseShape from \Anthropic\Beta\Messages\BetaContextManagementResponse
  * @phpstan-import-type BetaDiagnosticsShape from \Anthropic\Beta\Messages\BetaDiagnostics
- * @phpstan-import-type BetaRefusalStopDetailsShape from \Anthropic\Beta\Messages\BetaRefusalStopDetails
+ * @phpstan-import-type BetaStopDetailsShape from \Anthropic\Beta\Messages\BetaStopDetails
  * @phpstan-import-type BetaUsageShape from \Anthropic\Beta\Messages\BetaUsage
+ * @phpstan-import-type BetaIncompleteContentBlockShape from \Anthropic\Beta\Messages\BetaIncompleteContentBlock
  * @phpstan-import-type BetaInputTransformationShape from \Anthropic\Beta\Messages\BetaInputTransformation
  * @phpstan-import-type BetaContentBlockVariants from \Anthropic\Beta\Messages\BetaContentBlock
+ * @phpstan-import-type BetaStopDetailsVariants from \Anthropic\Beta\Messages\BetaStopDetails
+ * @phpstan-import-type BetaIncompleteContentBlockVariants from \Anthropic\Beta\Messages\BetaIncompleteContentBlock
  * @phpstan-import-type BetaInputTransformationVariants from \Anthropic\Beta\Messages\BetaInputTransformation
  *
  * @phpstan-type BetaMessageShape = array{
@@ -31,11 +34,12 @@ use Anthropic\Messages\Model;
  *   diagnostics: null|BetaDiagnostics|BetaDiagnosticsShape,
  *   model: string|Model|value-of<Model>,
  *   role: 'assistant',
- *   stopDetails: null|BetaRefusalStopDetails|BetaRefusalStopDetailsShape,
+ *   stopDetails: BetaStopDetailsShape|null,
  *   stopReason: null|BetaStopReason|value-of<BetaStopReason>,
  *   stopSequence: string|null,
  *   type: 'message',
  *   usage: BetaUsage|BetaUsageShape,
+ *   incompleteContent?: list<BetaIncompleteContentBlockShape>|null,
  *   inputTransformations?: list<BetaInputTransformationShape>|null,
  * }
  */
@@ -140,9 +144,11 @@ final class BetaMessage implements BaseModel
      * Structured information about why model output stopped.
      *
      * This is `null` when the `stop_reason` has no additional detail to report.
+     *
+     * @var BetaStopDetailsVariants|null $stopDetails
      */
-    #[Required('stop_details')]
-    public ?BetaRefusalStopDetails $stopDetails;
+    #[Required('stop_details', union: BetaStopDetails::class)]
+    public BetaRefusalStopDetails|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|null $stopDetails;
 
     /**
      * The reason the response stopped.
@@ -185,6 +191,14 @@ final class BetaMessage implements BaseModel
      */
     #[Required]
     public BetaUsage $usage;
+
+    /**
+     * The block that was left out of `content` because the response stopped before the block finished. `[]` when no block was left out or the block is not shown, and in `message_start`: a streaming client builds the list from the block that closes with `incomplete: true`. Do not send an item back in a request.
+     *
+     * @var list<BetaIncompleteContentBlockVariants>|null $incompleteContent
+     */
+    #[Optional('incomplete_content', list: BetaIncompleteContentBlock::class)]
+    public ?array $incompleteContent;
 
     /**
      * Changes the API made to the request's input before showing it to the model,
@@ -288,9 +302,10 @@ final class BetaMessage implements BaseModel
      * @param BetaContextManagementResponse|BetaContextManagementResponseShape|null $contextManagement
      * @param BetaDiagnostics|BetaDiagnosticsShape|null $diagnostics
      * @param string|Model|value-of<Model> $model
-     * @param BetaRefusalStopDetails|BetaRefusalStopDetailsShape|null $stopDetails
+     * @param BetaStopDetailsShape|null $stopDetails
      * @param BetaStopReason|value-of<BetaStopReason>|null $stopReason
      * @param BetaUsage|BetaUsageShape $usage
+     * @param list<BetaIncompleteContentBlockShape>|null $incompleteContent
      * @param list<BetaInputTransformationShape>|null $inputTransformations
      */
     public static function with(
@@ -300,10 +315,11 @@ final class BetaMessage implements BaseModel
         BetaContextManagementResponse|array|null $contextManagement,
         BetaDiagnostics|array|null $diagnostics,
         Model|string $model,
-        BetaRefusalStopDetails|array|null $stopDetails,
+        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|null $stopDetails,
         BetaStopReason|string|null $stopReason,
         ?string $stopSequence,
         BetaUsage|array $usage,
+        ?array $incompleteContent = null,
         ?array $inputTransformations = null,
     ): self {
         $self = new self;
@@ -319,6 +335,7 @@ final class BetaMessage implements BaseModel
         $self['stopSequence'] = $stopSequence;
         $self['usage'] = $usage;
 
+        null !== $incompleteContent && $self['incompleteContent'] = $incompleteContent;
         null !== $inputTransformations && $self['inputTransformations'] = $inputTransformations;
 
         return $self;
@@ -454,10 +471,10 @@ final class BetaMessage implements BaseModel
      *
      * This is `null` when the `stop_reason` has no additional detail to report.
      *
-     * @param BetaRefusalStopDetails|BetaRefusalStopDetailsShape|null $stopDetails
+     * @param BetaStopDetailsShape|null $stopDetails
      */
     public function withStopDetails(
-        BetaRefusalStopDetails|array|null $stopDetails
+        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|null $stopDetails,
     ): self {
         $self = clone $this;
         $self['stopDetails'] = $stopDetails;
@@ -535,6 +552,19 @@ final class BetaMessage implements BaseModel
     {
         $self = clone $this;
         $self['usage'] = $usage;
+
+        return $self;
+    }
+
+    /**
+     * The block that was left out of `content` because the response stopped before the block finished. `[]` when no block was left out or the block is not shown, and in `message_start`: a streaming client builds the list from the block that closes with `incomplete: true`. Do not send an item back in a request.
+     *
+     * @param list<BetaIncompleteContentBlockShape> $incompleteContent
+     */
+    public function withIncompleteContent(array $incompleteContent): self
+    {
+        $self = clone $this;
+        $self['incompleteContent'] = $incompleteContent;
 
         return $self;
     }

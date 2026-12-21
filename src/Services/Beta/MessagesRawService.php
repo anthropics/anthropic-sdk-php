@@ -25,6 +25,11 @@ use Anthropic\Beta\Messages\BetaRawMessageStartEvent;
 use Anthropic\Beta\Messages\BetaRawMessageStopEvent;
 use Anthropic\Beta\Messages\BetaRawMessageStreamEvent;
 use Anthropic\Beta\Messages\BetaRequestMCPServerURLDefinition;
+use Anthropic\Beta\Messages\BetaResumptionRequestChangedException;
+use Anthropic\Beta\Messages\BetaResumptionTokenCheckUnavailableException;
+use Anthropic\Beta\Messages\BetaResumptionTokenInvalidException;
+use Anthropic\Beta\Messages\BetaResumptionTokenRequiredException;
+use Anthropic\Beta\Messages\BetaResumptionTokenUnusableException;
 use Anthropic\Beta\Messages\MessageCountTokensParams;
 use Anthropic\Beta\Messages\MessageCreateParams;
 use Anthropic\Beta\Messages\MessageCreateParams\ServiceTier;
@@ -103,6 +108,7 @@ use Anthropic\UserProfiles\UserProfileRequiredException;
  * @phpstan-import-type BetaMetadataShape from \Anthropic\Beta\Messages\BetaMetadata
  * @phpstan-import-type BetaOutputConfigShape from \Anthropic\Beta\Messages\BetaOutputConfig
  * @phpstan-import-type BetaJSONOutputFormatShape from \Anthropic\Beta\Messages\BetaJSONOutputFormat
+ * @phpstan-import-type BetaResumptionParamShape from \Anthropic\Beta\Messages\BetaResumptionParam
  * @phpstan-import-type SystemShape from \Anthropic\Beta\Messages\MessageCreateParams\System
  * @phpstan-import-type BetaThinkingConfigParamShape from \Anthropic\Beta\Messages\BetaThinkingConfigParam
  * @phpstan-import-type BetaMessageThreadParamShape from \Anthropic\Beta\Messages\BetaMessageThreadParam
@@ -146,6 +152,8 @@ final class MessagesRawService implements MessagesRawContract
      *   metadata?: BetaMetadata|BetaMetadataShape,
      *   outputConfig?: BetaOutputConfig|BetaOutputConfigShape,
      *   outputFormat?: BetaJSONOutputFormat|BetaJSONOutputFormatShape|null,
+     *   resumption?: BetaResumptionParamShape|null,
+     *   serverTimeoutMinutes?: int|null,
      *   serviceTier?: ServiceTier|value-of<ServiceTier>,
      *   speed?: Speed|value-of<Speed>|null,
      *   stopSequences?: list<string>,
@@ -186,6 +194,10 @@ final class MessagesRawService implements MessagesRawContract
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws RequestJSONValuesLimitExceededException
+     * @throws BetaResumptionRequestChangedException
+     * @throws BetaResumptionTokenInvalidException
+     * @throws BetaResumptionTokenRequiredException
+     * @throws BetaResumptionTokenUnusableException
      * @throws ThreadAlreadyContinuedException
      * @throws ThreadContinueInFlightException
      * @throws ThreadFingerprintMismatchException
@@ -210,6 +222,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
+     * @throws BetaResumptionTokenCheckUnavailableException
      * @throws APIException
      */
     public function create(
@@ -277,6 +290,8 @@ final class MessagesRawService implements MessagesRawContract
      *   metadata?: BetaMetadata|BetaMetadataShape,
      *   outputConfig?: BetaOutputConfig|BetaOutputConfigShape,
      *   outputFormat?: BetaJSONOutputFormat|BetaJSONOutputFormatShape|null,
+     *   resumption?: BetaResumptionParamShape|null,
+     *   serverTimeoutMinutes?: int|null,
      *   serviceTier?: ServiceTier|value-of<ServiceTier>,
      *   speed?: Speed|value-of<Speed>|null,
      *   stopSequences?: list<string>,
@@ -317,6 +332,10 @@ final class MessagesRawService implements MessagesRawContract
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws RequestJSONValuesLimitExceededException
+     * @throws BetaResumptionRequestChangedException
+     * @throws BetaResumptionTokenInvalidException
+     * @throws BetaResumptionTokenRequiredException
+     * @throws BetaResumptionTokenUnusableException
      * @throws ThreadAlreadyContinuedException
      * @throws ThreadContinueInFlightException
      * @throws ThreadFingerprintMismatchException
@@ -341,6 +360,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
+     * @throws BetaResumptionTokenCheckUnavailableException
      * @throws APIException
      */
     public function createStream(
@@ -409,6 +429,7 @@ final class MessagesRawService implements MessagesRawContract
      *   mcpServers?: list<BetaRequestMCPServerURLDefinition|BetaRequestMCPServerURLDefinitionShape>,
      *   outputConfig?: BetaOutputConfig|BetaOutputConfigShape,
      *   outputFormat?: BetaJSONOutputFormat|BetaJSONOutputFormatShape|null,
+     *   resumption?: BetaResumptionParamShape|null,
      *   speed?: MessageCountTokensParams\Speed|value-of<MessageCountTokensParams\Speed>|null,
      *   system?: SystemShape1,
      *   thinking?: BetaThinkingConfigParamShape,
@@ -438,6 +459,10 @@ final class MessagesRawService implements MessagesRawContract
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws RequestJSONValuesLimitExceededException
+     * @throws BetaResumptionRequestChangedException
+     * @throws BetaResumptionTokenInvalidException
+     * @throws BetaResumptionTokenRequiredException
+     * @throws BetaResumptionTokenUnusableException
      * @throws ToolNameConflictException
      * @throws ToolReferenceUnresolvedException
      * @throws BetaOrganizationMCPServersDisabledException
@@ -445,6 +470,7 @@ final class MessagesRawService implements MessagesRawContract
      * @throws RequestBodyTooLargeAfterDecodingException
      * @throws EnforcedSpendLimitReachedException
      * @throws CompactionUnavailableException
+     * @throws BetaResumptionTokenCheckUnavailableException
      * @throws APIException
      */
     public function countTokens(

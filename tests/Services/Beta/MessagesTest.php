@@ -112,6 +112,8 @@ final class MessagesTest extends TestCase
             outputFormat: [
                 'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
             ],
+            resumption: ['type' => 'enabled', 'token' => 'token'],
+            serverTimeoutMinutes: 15,
             serviceTier: 'auto',
             speed: 'standard',
             stopSequences: ['string'],
@@ -241,6 +243,7 @@ final class MessagesTest extends TestCase
             outputFormat: [
                 'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
             ],
+            resumption: ['type' => 'enabled', 'token' => 'token'],
             speed: 'standard',
             system: [
                 [
