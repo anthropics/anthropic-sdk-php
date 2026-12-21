@@ -1481,6 +1481,7 @@ final class BetaToolRunnerTest extends TestCase
             'max_tokens' => 'stop',
             'model_context_window_exceeded' => 'stop',
             'refusal' => 'stop',
+            'schema_enforcement_failed' => 'stop',
         ];
 
         foreach (BetaStopReason::cases() as $case) {

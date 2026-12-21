@@ -39,7 +39,7 @@ $client = new Client(
 $message = $client->messages->create(
   maxTokens: 1024,
   messages: [['role' => 'user', 'content' => 'Hello, Claude']],
-  model: Model::CLAUDE_OPUS_5_5,
+  model: Model::CLAUDE_OPUS_5_6,
 );
 
 var_dump($message->content);

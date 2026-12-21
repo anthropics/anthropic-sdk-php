@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Anthropic\Foundry;
 
 use Anthropic\Core\BaseClient;
+use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Util;
+use Anthropic\Foundry\Services\BetaService;
 use Anthropic\Foundry\Services\MessagesService;
 use Anthropic\RequestOptions;
 use Anthropic\Services\FilesService;
@@ -19,6 +21,11 @@ use Http\Discovery\Psr18ClientDiscovery;
 use const Anthropic\VERSION;
 
 /**
+ * Anthropic Foundry client.
+ *
+ * Foundry has no message batches: `$messages` has no `batches`, and `$beta->messages->batches` throws an
+ * {@see AnthropicException} before any request is sent.
+ *
  * @phpstan-import-type NormalizedRequest from \Anthropic\Core\BaseClient
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
  * @phpstan-import-type OpenTelemetryOptions from \Anthropic\Core\BaseClient
@@ -48,6 +55,11 @@ final class Client extends BaseClient
      * @api
      */
     public UserProfilesService $userProfiles;
+
+    /**
+     * @api
+     */
+    public BetaService $beta;
 
     /**
      * @param RequestOpts|null $requestOptions
@@ -107,6 +119,7 @@ final class Client extends BaseClient
         $this->files = new FilesService($serviceClient);
         $this->skills = new SkillsService($serviceClient);
         $this->userProfiles = new UserProfilesService($serviceClient);
+        $this->beta = new BetaService($serviceClient);
     }
 
     /**

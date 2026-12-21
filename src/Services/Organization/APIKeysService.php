@@ -11,7 +11,6 @@ use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\APIKeys\APIKey;
 use Anthropic\Organization\APIKeys\APIKeyType;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams\Status;
-use Anthropic\Organization\APIKeys\DeletedAPIKey;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
 use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededException;
 use Anthropic\Page;
@@ -135,29 +134,6 @@ final class APIKeysService implements APIKeysContract
 
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->list(params: $params, requestOptions: $requestOptions);
-
-        return $response->parse();
-    }
-
-    /**
-     * @api
-     *
-     * Only an Admin API key can be deleted. Archive any other API key instead.
-     *
-     * Requires an API key that acts as a user or service account.
-     *
-     * @param string $apiKeyID ID of the API key.
-     * @param RequestOpts|null $requestOptions
-     *
-     * @throws SandboxEgressRestrictedException
-     * @throws APIException
-     */
-    public function delete(
-        string $apiKeyID,
-        RequestOptions|array|null $requestOptions = null,
-    ): DeletedAPIKey {
-        // @phpstan-ignore-next-line argument.type
-        $response = $this->raw->delete($apiKeyID, requestOptions: $requestOptions);
 
         return $response->parse();
     }

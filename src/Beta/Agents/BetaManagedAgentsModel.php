@@ -11,6 +11,12 @@ namespace Anthropic\Beta\Agents;
  */
 enum BetaManagedAgentsModel: string
 {
+    /** Powerful intelligence for coding, knowledge work, and long-running agents */
+    case CLAUDE_OPUS_5_6 = 'claude-opus-5-6';
+
+    /** Efficient model for coding and agents */
+    case CLAUDE_SONNET_5_6 = 'claude-sonnet-5-6';
+
     /**
      * Built for the most ambitious work in coding, enterprise workflows, and the sciences
      */

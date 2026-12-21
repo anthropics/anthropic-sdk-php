@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Anthropic\Beta;
+namespace Anthropic;
 
 use Anthropic\Core\Conversion;
 use Anthropic\Core\Exceptions\AnthropicException;
@@ -12,10 +12,10 @@ use Anthropic\Core\Util;
 /**
  * Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
  */
-final class BetaCMEKNotApprovedException extends BadRequestException
+final class CMEKNotApprovedException extends BadRequestException
 {
     /** @var string */
-    protected const DESC = 'Anthropic Beta CMEK Not Approved Exception';
+    protected const DESC = 'Anthropic CMEK Not Approved Exception';
 
     /**
      * `error.details.error_code` from the response body.
@@ -32,14 +32,14 @@ final class BetaCMEKNotApprovedException extends BadRequestException
      *
      * @throws AnthropicException
      */
-    public function getDetails(): BetaCMEKNotApprovedErrorDetails
+    public function getDetails(): CMEKNotApprovedErrorDetails
     {
         $details = Conversion::coerce(
-            BetaCMEKNotApprovedErrorDetails::class,
+            CMEKNotApprovedErrorDetails::class,
             value: Util::dig(Util::dig($this->body, 'error'), 'details'),
         );
 
-        if (!$details instanceof BetaCMEKNotApprovedErrorDetails) {
+        if (!$details instanceof CMEKNotApprovedErrorDetails) {
             throw new AnthropicException(
                 'The response body has no `error.details` object.'
             );

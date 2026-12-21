@@ -13,7 +13,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  * Confirmation of a deleted credential.
  *
  * @phpstan-type ManagedAgentsDeletedCredentialShape = array{
- *   id: string, type: 'vault_credential_deleted'
+ *   id: string, type: 'vault_credential_deleted', vaultCredentialID: string
  * }
  */
 final class ManagedAgentsDeletedCredential implements BaseModel
@@ -26,23 +26,31 @@ final class ManagedAgentsDeletedCredential implements BaseModel
     public string $type = 'vault_credential_deleted';
 
     /**
+     * @deprecated Use `vault_credential_id` instead; `id` always has the same value.
+     *
      * The unique ID of the deleted credential (`vcrd_...`).
      */
     #[Required]
     public string $id;
 
     /**
+     * The unique ID of the deleted credential (`vcrd_...`).
+     */
+    #[Required('vault_credential_id')]
+    public string $vaultCredentialID;
+
+    /**
      * `new ManagedAgentsDeletedCredential()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * ManagedAgentsDeletedCredential::with(id: ...)
+     * ManagedAgentsDeletedCredential::with(id: ..., vaultCredentialID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new ManagedAgentsDeletedCredential())->withID(...)
+     * (new ManagedAgentsDeletedCredential())->withID(...)->withVaultCredentialID(...)
      * ```
      */
     public function __construct()
@@ -55,11 +63,12 @@ final class ManagedAgentsDeletedCredential implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $vaultCredentialID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['vaultCredentialID'] = $vaultCredentialID;
 
         return $self;
     }
@@ -82,6 +91,17 @@ final class ManagedAgentsDeletedCredential implements BaseModel
     {
         $self = clone $this;
         $self['type'] = $type;
+
+        return $self;
+    }
+
+    /**
+     * The unique ID of the deleted credential (`vcrd_...`).
+     */
+    public function withVaultCredentialID(string $vaultCredentialID): self
+    {
+        $self = clone $this;
+        $self['vaultCredentialID'] = $vaultCredentialID;
 
         return $self;
     }

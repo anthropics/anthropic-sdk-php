@@ -3,7 +3,6 @@
 namespace Tests\Services\Beta\Organization;
 
 use Anthropic\Beta\Organization\APIKeys\APIKey;
-use Anthropic\Beta\Organization\APIKeys\DeletedAPIKey;
 use Anthropic\Client;
 use Anthropic\Core\Util;
 use Anthropic\Page;
@@ -67,17 +66,5 @@ final class APIKeysTest extends TestCase
             // @phpstan-ignore-next-line method.alreadyNarrowedType
             $this->assertInstanceOf(APIKey::class, $item);
         }
-    }
-
-    #[Test]
-    public function testDelete(): void
-    {
-        $result = $this->client->beta->organization->apiKeys->delete(
-            'api_key_id',
-            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
-        );
-
-        // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(DeletedAPIKey::class, $result);
     }
 }

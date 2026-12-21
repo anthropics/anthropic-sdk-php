@@ -9,6 +9,7 @@ use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\OrganizationContract;
+use Anthropic\Services\Beta\Organization\AcademyService;
 use Anthropic\Services\Beta\Organization\AnalyticsService;
 use Anthropic\Services\Beta\Organization\APIKeysService;
 use Anthropic\Services\Beta\Organization\AppsService;
@@ -139,6 +140,11 @@ final class OrganizationService implements OrganizationContract
     /**
      * @api
      */
+    public AcademyService $academy;
+
+    /**
+     * @api
+     */
     public ConnectorsService $connectors;
 
     /**
@@ -200,6 +206,7 @@ final class OrganizationService implements OrganizationContract
         $this->rbacRoles = new RBACRolesService($client);
         $this->plugins = new PluginsService($client);
         $this->pluginMarketplaces = new PluginMarketplacesService($client);
+        $this->academy = new AcademyService($client);
         $this->connectors = new ConnectorsService($client);
         $this->connectorRequests = new ConnectorRequestsService($client);
         $this->connectorRequestBlocks = new ConnectorRequestBlocksService(

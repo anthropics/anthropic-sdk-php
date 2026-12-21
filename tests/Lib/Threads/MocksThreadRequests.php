@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Lib\Threads;
 
+use Anthropic\Bedrock\MantleClient;
 use Anthropic\Client;
 use Anthropic\Core\Util;
+use Anthropic\Foundry\Client as FoundryClient;
 use Anthropic\Lib\Threads\BetaMessageThread;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
@@ -23,12 +25,17 @@ trait MocksThreadRequests
     private Client $client;
 
     /**
-     * @return iterable<string, array{\Closure(MockClient): Client, bool}> a platform client, and whether its API has message threads
+     * @return iterable<string, array{\Closure(MockClient): (Client|FoundryClient|MantleClient), bool}> a platform client, and whether its API has message threads
      */
     public static function platformClients(): iterable
     {
         yield 'Amazon Bedrock' => [
             static fn (MockClient $transporter) => \Anthropic\Bedrock\Client::withApiKey(apiKey: 'key', region: 'us-east-1', requestOptions: ['transporter' => $transporter]),
+            false,
+        ];
+
+        yield 'Amazon Bedrock Mantle' => [
+            static fn (MockClient $transporter) => new MantleClient(apiKey: 'key', awsRegion: 'us-east-1', requestOptions: ['transporter' => $transporter]),
             false,
         ];
 
@@ -44,6 +51,11 @@ trait MocksThreadRequests
 
         yield 'Claude Models on Google Cloud (Anthropic managed)' => [
             static fn (MockClient $transporter) => new \Anthropic\GoogleCloud\Client(project: 'p', workspaceId: 'ws', tokenProvider: static fn () => 'token', requestOptions: ['transporter' => $transporter]),
+            true,
+        ];
+
+        yield 'Microsoft Foundry' => [
+            static fn (MockClient $transporter) => FoundryClient::withCredentials(apiKey: 'key', resource: 'r', requestOptions: ['transporter' => $transporter]),
             true,
         ];
     }

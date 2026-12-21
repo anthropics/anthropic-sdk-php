@@ -2,6 +2,7 @@
 
 namespace Tests\Foundry;
 
+use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\FileParam;
 use Anthropic\Core\Util;
 use Anthropic\Foundry\Client;
@@ -153,6 +154,7 @@ final class ClientTest extends TestCase
     #[DataProvider('filesCalls')]
     #[DataProvider('skillsCalls')]
     #[DataProvider('userProfilesCalls')]
+    #[DataProvider('betaCalls')]
     public function testFirstPartyServiceRequestsGoToTheFoundryBaseUrlWithTheApiKey(\Closure $call, string $method, string $path, ?array $body = null): void
     {
         $call($this->makeClient(apiKey: 'test-key'));
@@ -283,6 +285,51 @@ final class ClientTest extends TestCase
             '/v1/user_profiles/uprof_1/action_urls',
             ['action' => ['type' => 'enroll_end_user']],
         ];
+    }
+
+    /**
+     * @return iterable<string, array{0: \Closure(Client): mixed, 1: string, 2: string, 3?: array<string, mixed>}>
+     */
+    public static function betaCalls(): iterable
+    {
+        yield 'beta messages create' => [
+            static fn (Client $client) => $client->beta->messages->create(1024, [], 'claude-haiku-4-5'),
+            'POST',
+            '/v1/messages',
+            ['max_tokens' => 1024, 'messages' => [], 'model' => 'claude-haiku-4-5'],
+        ];
+
+        yield 'beta files retrieveMetadata' => [static fn (Client $client) => $client->beta->files->retrieveMetadata('file_1'), 'GET', '/v1/files/file_1'];
+
+        yield 'beta skills retrieve' => [static fn (Client $client) => $client->beta->skills->retrieve('skill_1'), 'GET', '/v1/skills/skill_1'];
+
+        yield 'beta userProfiles retrieve' => [static fn (Client $client) => $client->beta->userProfiles->retrieve('uprof_1'), 'GET', '/v1/user_profiles/uprof_1'];
+    }
+
+    /**
+     * @param \Closure(Client): mixed $call
+     */
+    #[DataProvider('betaMessageBatchesCalls')]
+    public function testBetaMessageBatchesAreRefusedBeforeAnyRequestIsSent(\Closure $call): void
+    {
+        $this->expectException(AnthropicException::class);
+        $this->expectExceptionMessage('batches');
+
+        try {
+            $call($this->makeClient(apiKey: 'test-key'));
+        } finally {
+            $this->assertSame([], $this->transporter->getRequests());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{\Closure(Client): mixed}>
+     */
+    public static function betaMessageBatchesCalls(): iterable
+    {
+        yield 'create' => [static fn (Client $client) => $client->beta->messages->batches->create([])];
+
+        yield 'retrieve' => [static fn (Client $client) => $client->beta->messages->batches->retrieve('msgbatch_1')];
     }
 
     /**

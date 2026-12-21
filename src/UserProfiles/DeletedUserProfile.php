@@ -11,7 +11,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * @phpstan-type DeletedUserProfileShape = array{
- *   id: string, type: 'user_profile_deleted'
+ *   id: string, type: 'user_profile_deleted', userProfileID: string
  * }
  */
 final class DeletedUserProfile implements BaseModel
@@ -28,23 +28,31 @@ final class DeletedUserProfile implements BaseModel
     public string $type = 'user_profile_deleted';
 
     /**
+     * @deprecated Use `user_profile_id` instead; `id` always has the same value.
+     *
      * Identifier of the deleted user profile, prefixed `uprof_`.
      */
     #[Required]
     public string $id;
 
     /**
+     * Identifier of the deleted user profile, prefixed `uprof_`.
+     */
+    #[Required('user_profile_id')]
+    public string $userProfileID;
+
+    /**
      * `new DeletedUserProfile()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * DeletedUserProfile::with(id: ...)
+     * DeletedUserProfile::with(id: ..., userProfileID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new DeletedUserProfile())->withID(...)
+     * (new DeletedUserProfile())->withID(...)->withUserProfileID(...)
      * ```
      */
     public function __construct()
@@ -57,11 +65,12 @@ final class DeletedUserProfile implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $userProfileID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['userProfileID'] = $userProfileID;
 
         return $self;
     }
@@ -86,6 +95,17 @@ final class DeletedUserProfile implements BaseModel
     {
         $self = clone $this;
         $self['type'] = $type;
+
+        return $self;
+    }
+
+    /**
+     * Identifier of the deleted user profile, prefixed `uprof_`.
+     */
+    public function withUserProfileID(string $userProfileID): self
+    {
+        $self = clone $this;
+        $self['userProfileID'] = $userProfileID;
 
         return $self;
     }

@@ -13,7 +13,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  * Confirmation of a deleted vault.
  *
  * @phpstan-type BetaManagedAgentsDeletedVaultShape = array{
- *   id: string, type: 'vault_deleted'
+ *   id: string, type: 'vault_deleted', vaultID: string
  * }
  */
 final class BetaManagedAgentsDeletedVault implements BaseModel
@@ -26,23 +26,31 @@ final class BetaManagedAgentsDeletedVault implements BaseModel
     public string $type = 'vault_deleted';
 
     /**
+     * @deprecated Use `vault_id` instead; `id` always has the same value.
+     *
      * The unique ID of the deleted vault (`vlt_...`).
      */
     #[Required]
     public string $id;
 
     /**
+     * The unique ID of the deleted vault (`vlt_...`).
+     */
+    #[Required('vault_id')]
+    public string $vaultID;
+
+    /**
      * `new BetaManagedAgentsDeletedVault()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * BetaManagedAgentsDeletedVault::with(id: ...)
+     * BetaManagedAgentsDeletedVault::with(id: ..., vaultID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new BetaManagedAgentsDeletedVault())->withID(...)
+     * (new BetaManagedAgentsDeletedVault())->withID(...)->withVaultID(...)
      * ```
      */
     public function __construct()
@@ -55,11 +63,12 @@ final class BetaManagedAgentsDeletedVault implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $vaultID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['vaultID'] = $vaultID;
 
         return $self;
     }
@@ -82,6 +91,17 @@ final class BetaManagedAgentsDeletedVault implements BaseModel
     {
         $self = clone $this;
         $self['type'] = $type;
+
+        return $self;
+    }
+
+    /**
+     * The unique ID of the deleted vault (`vlt_...`).
+     */
+    public function withVaultID(string $vaultID): self
+    {
+        $self = clone $this;
+        $self['vaultID'] = $vaultID;
 
         return $self;
     }

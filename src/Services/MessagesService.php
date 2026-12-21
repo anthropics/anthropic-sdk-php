@@ -10,6 +10,7 @@ use Anthropic\Client;
 use Anthropic\CMEKKeyDisabledException;
 use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\CMEKKeyUnreachableException;
+use Anthropic\CMEKNotApprovedException;
 use Anthropic\ContractSpendLimitReachedException;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
@@ -285,6 +286,7 @@ final class MessagesService implements MessagesContract
      * @throws ClaudeCodeVersionTooOldException
      * @throws CMEKKeyDisabledException
      * @throws CMEKKeyNetworkBlockedException
+     * @throws CMEKNotApprovedException
      * @throws CompactionBlockAmbiguousException
      * @throws CompactionBlockMisplacedException
      * @throws CompactionContentMismatchException
@@ -568,6 +570,7 @@ final class MessagesService implements MessagesContract
      * @throws ClaudeCodeVersionTooOldException
      * @throws CMEKKeyDisabledException
      * @throws CMEKKeyNetworkBlockedException
+     * @throws CMEKNotApprovedException
      * @throws CompactionBlockAmbiguousException
      * @throws CompactionBlockMisplacedException
      * @throws CompactionContentMismatchException

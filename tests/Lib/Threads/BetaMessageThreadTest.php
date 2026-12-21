@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Lib\Threads;
 
+use Anthropic\Bedrock\MantleClient;
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\Messages\BetaAssistantMessageParam;
 use Anthropic\Beta\Messages\BetaContainerParams;
@@ -21,6 +22,7 @@ use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Exceptions\BadRequestException;
 use Anthropic\Core\Exceptions\NotFoundException;
+use Anthropic\Foundry\Client as FoundryClient;
 use Anthropic\Lib\Concerns\StructuredOutputModelTrait;
 use Anthropic\Lib\Contracts\StructuredOutputModel;
 use Anthropic\Lib\Threads\BetaMessageThread;
@@ -1818,7 +1820,7 @@ final class BetaMessageThreadTest extends TestCase
     }
 
     /**
-     * @param \Closure(MockClient): Client $factory
+     * @param \Closure(MockClient): (Client|FoundryClient|MantleClient) $factory
      */
     #[Test]
     #[DataProvider('platformClients')]

@@ -4525,12 +4525,16 @@ final class TracingTest extends TestCase
         }
     }
 
-    public function testThirdPartyClientsNameTheirProvider(): void
+    /**
+     * @param \Closure(Aws\Client|Bedrock\Client|Foundry\Client|GoogleCloud\Client|MantleClient|Vertex\Client): mixed $create
+     */
+    #[DataProvider('platformMessagesCreateCalls')]
+    public function testThirdPartyClientsNameTheirProvider(\Closure $create): void
     {
         $names = [];
         foreach ($this->platformClients() as $client) {
             $this->transporter->addResponse(self::json(self::MESSAGE));
-            $client->messages->create(maxTokens: 16, messages: [['role' => 'user', 'content' => 'Hello']], model: 'claude-test');
+            $create($client);
             $spans = $this->spans();
             $span = $spans[count($spans) - 1];
             $this->assertSame('anthropic.messages.create', $span->getName());
@@ -4539,7 +4543,11 @@ final class TracingTest extends TestCase
         $this->assertSame(['aws.bedrock', 'gcp.vertex_ai', 'anthropic', 'aws.bedrock', 'anthropic', 'anthropic'], $names);
     }
 
-    public function testPlatformClientsHaveTheRouteOfTheApiThePathTheySendAndAScopeOfTheirOwn(): void
+    /**
+     * @param \Closure(Aws\Client|Bedrock\Client|Foundry\Client|GoogleCloud\Client|MantleClient|Vertex\Client): mixed $create
+     */
+    #[DataProvider('platformMessagesCreateCalls')]
+    public function testPlatformClientsHaveTheRouteOfTheApiThePathTheySendAndAScopeOfTheirOwn(\Closure $create): void
     {
         $expected = [
             'bedrock' => ['com.anthropic.sdk.php.bedrock', '/model/claude-test/invoke', 'https://bedrock-runtime.us-east-1.amazonaws.com/model/claude-test/invoke'],
@@ -4553,7 +4561,7 @@ final class TracingTest extends TestCase
         $recorded = [];
         foreach ($this->platformClients() as $name => $client) {
             $this->transporter->addResponse(self::json(self::MESSAGE));
-            $client->messages->create(maxTokens: 16, messages: [['role' => 'user', 'content' => 'Hello']], model: 'claude-test');
+            $create($client);
             $spans = $this->spans();
             $span = $spans[count($spans) - 1];
             $attributes = $span->getAttributes()->toArray();
@@ -4567,6 +4575,16 @@ final class TracingTest extends TestCase
             $recorded[$name] = [$span->getInstrumentationScope()->getName(), $attributes['url.path'], $attributes['url.full']];
         }
         $this->assertSame($expected, $recorded);
+    }
+
+    /**
+     * @return iterable<string, array{\Closure(Aws\Client|Bedrock\Client|Foundry\Client|GoogleCloud\Client|MantleClient|Vertex\Client): mixed}>
+     */
+    public static function platformMessagesCreateCalls(): iterable
+    {
+        yield 'messages' => [static fn (Aws\Client|Bedrock\Client|Foundry\Client|GoogleCloud\Client|MantleClient|Vertex\Client $client) => $client->messages->create(maxTokens: 16, messages: [['role' => 'user', 'content' => 'Hello']], model: 'claude-test')];
+
+        yield 'beta messages' => [static fn (Aws\Client|Bedrock\Client|Foundry\Client|GoogleCloud\Client|MantleClient|Vertex\Client $client) => $client->beta->messages->create(maxTokens: 16, messages: [['role' => 'user', 'content' => 'Hello']], model: 'claude-test')];
     }
 
     public function testFoundryUserProfilesCallsHaveTheFoundryScope(): void

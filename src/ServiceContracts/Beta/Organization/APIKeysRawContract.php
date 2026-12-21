@@ -7,7 +7,6 @@ namespace Anthropic\ServiceContracts\Beta\Organization;
 use Anthropic\Beta\Organization\APIKeys\APIKey;
 use Anthropic\Beta\Organization\APIKeys\APIKeyListParams;
 use Anthropic\Beta\Organization\APIKeys\APIKeyUpdateParams;
-use Anthropic\Beta\Organization\APIKeys\DeletedAPIKey;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
@@ -70,22 +69,6 @@ interface APIKeysRawContract
      */
     public function list(
         array|APIKeyListParams $params,
-        RequestOptions|array|null $requestOptions = null,
-    ): BaseResponse;
-
-    /**
-     * @api
-     *
-     * @param string $apiKeyID ID of the API key.
-     * @param RequestOpts|null $requestOptions
-     *
-     * @return BaseResponse<DeletedAPIKey>
-     *
-     * @throws SandboxEgressRestrictedException
-     * @throws APIException
-     */
-    public function delete(
-        string $apiKeyID,
         RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }

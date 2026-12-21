@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Anthropic\Foundry;
 
+use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\RequestOptions;
+use Psr\Http\Message\RequestInterface;
 
 /**
  * Runs the services of {@see Client} that take the first-party client: it sends their requests to the Foundry
@@ -48,5 +50,14 @@ final class ServiceClient extends \Anthropic\Client
     protected function authHeaders(): array
     {
         return ($this->authHeaders)();
+    }
+
+    protected function transformRequest(RequestInterface $request): RequestInterface
+    {
+        if (1 === preg_match('~(?:/v1/messages/batches(?:/.*)?|/v1/organizations/academy/enrollments)$~', $request->getUri()->getPath())) {
+            throw new AnthropicException('Message batches are not available via Foundry — use new Anthropic\Client() for this resource.');
+        }
+
+        return parent::transformRequest($request);
     }
 }

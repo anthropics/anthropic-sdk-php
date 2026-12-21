@@ -107,7 +107,7 @@ final class Tracing extends \Anthropic\Core\Tracing
     {
         $platform = match (true) {
             $client instanceof Aws\Client => 'aws',
-            $client instanceof Bedrock\Client, $client instanceof Bedrock\MantleClient => 'bedrock',
+            $client instanceof Bedrock\Client, $client instanceof Bedrock\MantleClient, $client instanceof Bedrock\MantleServiceClient => 'bedrock',
             $client instanceof Foundry\Client, $client instanceof Foundry\ServiceClient => 'foundry',
             $client instanceof GoogleCloud\Client => 'googlecloud',
             $client instanceof Vertex\Client => 'vertex',
@@ -485,7 +485,7 @@ final class Tracing extends \Anthropic\Core\Tracing
     private static function providerName(BaseClient $client): string
     {
         return match (true) {
-            $client instanceof Bedrock\Client, $client instanceof Bedrock\MantleClient => 'aws.bedrock',
+            $client instanceof Bedrock\Client, $client instanceof Bedrock\MantleClient, $client instanceof Bedrock\MantleServiceClient => 'aws.bedrock',
             $client instanceof Vertex\Client => 'gcp.vertex_ai',
             default => 'anthropic',
         };

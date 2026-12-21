@@ -15,7 +15,6 @@ use Anthropic\Organization\APIKeys\APIKeyListParams;
 use Anthropic\Organization\APIKeys\APIKeyType;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams\Status;
-use Anthropic\Organization\APIKeys\DeletedAPIKey;
 use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
 use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededException;
 use Anthropic\Page;
@@ -177,42 +176,6 @@ final class APIKeysRawService implements APIKeysRawContract
             ),
             convert: APIKey::class,
             page: Page::class,
-        );
-    }
-
-    /**
-     * @api
-     *
-     * Only an Admin API key can be deleted. Archive any other API key instead.
-     *
-     * Requires an API key that acts as a user or service account.
-     *
-     * @param string $apiKeyID ID of the API key.
-     * @param RequestOpts|null $requestOptions
-     *
-     * @return BaseResponse<DeletedAPIKey>
-     *
-     * @throws SandboxEgressRestrictedException
-     * @throws APIException
-     */
-    public function delete(
-        string $apiKeyID,
-        RequestOptions|array|null $requestOptions = null,
-    ): BaseResponse {
-        // @phpstan-ignore-next-line return.type
-        return $this->client->request(
-            method: 'delete',
-            path: ['v1/organizations/api_keys/%1$s', $apiKeyID],
-            options: RequestOptions::parse($requestOptions)->withAPICall(
-                new APICall(
-                    name: 'anthropic.organization.api_keys.delete',
-                    route: '/v1/organizations/api_keys/{api_key_id}',
-                    attributes: [
-                        'anthropic.organization.api_key.id' => $apiKeyID,
-                    ],
-                ),
-            ),
-            convert: DeletedAPIKey::class,
         );
     }
 }

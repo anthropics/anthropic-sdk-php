@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Anthropic\Bedrock;
 
 use Anthropic\Aws\AwsAuth;
+use Anthropic\Bedrock\Services\MantleBetaService;
 use Anthropic\Bedrock\Services\MantleMessagesService;
 use Anthropic\Client;
 use Anthropic\Core\BaseClient;
+use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
@@ -25,7 +27,9 @@ use const Anthropic\VERSION;
  * https://bedrock-mantle.{region}.api.aws/anthropic with support for
  * API key auth and AWS SigV4 signing.
  *
- * Only the /v1/messages endpoint (and subpaths) are supported.
+ * Only the /v1/messages endpoint (and subpaths) are supported: the client has `$messages` and `$beta->messages`.
+ * Mantle has no message threads, so `$beta->messages->thread()` throws an {@see AnthropicException} before any
+ * request is sent, and `$beta->messages->toolRunner()` sends the whole history on every turn.
  *
  * Auth is resolved by precedence:
  *  0. $skipAuth (no auth — skips all below)
@@ -46,6 +50,12 @@ final class MantleClient extends BaseClient
      * @api
      */
     public MantleMessagesService $messages;
+
+    /**
+     * @api
+     */
+    public MantleBetaService $beta;
+
     private AwsAuth $auth;
 
     /**
@@ -113,6 +123,14 @@ final class MantleClient extends BaseClient
         );
 
         $this->messages = new MantleMessagesService($this);
+
+        $serviceClient = new MantleServiceClient(
+            headers: $this->headers,
+            options: $options,
+            auth: $this->auth,
+            openTelemetry: $openTelemetry,
+        );
+        $this->beta = new MantleBetaService($serviceClient);
     }
 
     /**

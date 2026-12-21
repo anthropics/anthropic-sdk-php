@@ -583,7 +583,7 @@ class ClientTest extends TestCase
             $call($this->makeClient());
             $this->fail('expected action URLs to be refused on the AWS gateway');
         } catch (AnthropicException $e) {
-            $this->assertStringContainsString('action URLs are not available via the AWS gateway', $e->getMessage());
+            $this->assertStringContainsString('This endpoint is not available via the AWS gateway', $e->getMessage());
             $this->assertStringContainsString('Anthropic\Client', $e->getMessage());
         }
 

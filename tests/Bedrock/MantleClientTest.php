@@ -27,6 +27,10 @@ class MantleClientTest extends TestCase
         'ANTHROPIC_BEDROCK_MANTLE_BASE_URL',
         'ANTHROPIC_AWS_API_KEY',
         'ANTHROPIC_API_KEY',
+        'ANTHROPIC_AUTH_TOKEN',
+        'ANTHROPIC_BASE_URL',
+        'ANTHROPIC_CUSTOM_HEADERS',
+        'ANTHROPIC_WEBHOOK_SIGNING_KEY',
     ];
     private MockClient $transporter;
 
@@ -177,6 +181,22 @@ class MantleClientTest extends TestCase
         $this->assertStringContainsString('bedrock-mantle', $request->getHeaderLine('Authorization'));
         $this->assertNotEmpty($request->getHeaderLine('X-Amz-Date'));
         $this->assertSame('', $request->getHeaderLine('X-Api-Key'));
+    }
+
+    public function testSigV4SignsABetaRequestAfterTheUserProfileIdMovesToTheBody(): void
+    {
+        $client = new MantleClient(
+            awsAccessKey: 'AKID',
+            awsSecretAccessKey: 'secret',
+            awsRegion: 'us-west-2',
+            requestOptions: ['transporter' => $this->transporter],
+        );
+
+        $client->beta->messages->create(1024, [], 'claude-haiku-4-5', betas: ['a'], userProfileID: 'uprof_123');
+        $authorization = $this->getLastRequest()->getHeaderLine('Authorization');
+
+        $this->assertStringContainsString('SignedHeaders=anthropic-beta;', $authorization);
+        $this->assertStringNotContainsString('anthropic-user-profile-id', $authorization);
     }
 
     public function testSigV4WithSessionToken(): void
@@ -363,7 +383,7 @@ class MantleClientTest extends TestCase
 
     // ── Resource restrictions ───────────────────────────────────────
 
-    public function testOnlyMessagesResourceExists(): void
+    public function testMissingResources(): void
     {
         $client = $this->makeClient();
 
@@ -371,10 +391,10 @@ class MantleClientTest extends TestCase
         $client->messages->create(1024, [], 'claude-haiku-4-5');
         $this->addToAssertionCount(1);
 
-        // models, user profiles and beta should NOT exist
-        $this->assertFalse(property_exists($client, 'models'));
-        $this->assertFalse(property_exists($client, 'userProfiles'));
-        $this->assertFalse(property_exists($client, 'beta'));
+        foreach (['models', 'files', 'skills', 'userProfiles', 'organization'] as $resource) {
+            $this->assertFalse(property_exists($client, $resource), $resource);
+        }
+        $this->assertSame(['messages'], array_keys(get_object_vars($client->beta)));
     }
 
     // ── ANTHROPIC_API_KEY env var doesn't leak ──────────────────────
@@ -393,6 +413,24 @@ class MantleClientTest extends TestCase
         $request = $this->getLastRequest();
 
         $this->assertFalse($request->hasHeader('Authorization'));
+    }
+
+    public function testBetaRequestsIgnoreTheFirstPartyEnvironment(): void
+    {
+        putenv('ANTHROPIC_API_KEY=first-party-key');
+        putenv('ANTHROPIC_AUTH_TOKEN=first-party-token');
+        putenv('ANTHROPIC_BASE_URL=https://first-party.example.test');
+        putenv('ANTHROPIC_CUSTOM_HEADERS=x-first-party: 1');
+        putenv('ANTHROPIC_WEBHOOK_SIGNING_KEY=first-party-webhook-key');
+        $client = $this->makeClient(apiKey: 'my-mantle-key');
+
+        $client->beta->messages->create(1024, [], 'claude-haiku-4-5');
+        $request = $this->getLastRequest();
+
+        $this->assertSame('https://bedrock-mantle.us-east-1.api.aws/anthropic/v1/messages', (string) $request->getUri());
+        $this->assertSame('Bearer my-mantle-key', $request->getHeaderLine('Authorization'));
+        $this->assertFalse($request->hasHeader('x-first-party'));
+        $this->assertStringNotContainsString('first-party-', print_r($client, true));
     }
 
     // ── Request path ────────────────────────────────────────────────
@@ -434,6 +472,7 @@ class MantleClientTest extends TestCase
      * @param \Closure(MantleClient, string|null, string|null, string|null=): mixed $call
      */
     #[DataProvider('messagesCalls')]
+    #[DataProvider('betaMessagesCalls')]
     public function testUserProfileIdIsSentInRequestBodyAndNotAsHeader(\Closure $call, string $contentType): void
     {
         $this->respondWith($contentType);
@@ -452,6 +491,7 @@ class MantleClientTest extends TestCase
      * @param \Closure(MantleClient, string|null, string|null, string|null=): mixed $call
      */
     #[DataProvider('messagesCalls')]
+    #[DataProvider('betaMessagesCalls')]
     public function testUserProfileIdFromExtraBodyParamsWins(\Closure $call, string $contentType): void
     {
         $this->respondWith($contentType);
@@ -467,6 +507,7 @@ class MantleClientTest extends TestCase
      * @param \Closure(MantleClient, string|null, string|null, string|null=): mixed $call
      */
     #[DataProvider('messagesCalls')]
+    #[DataProvider('betaMessagesCalls')]
     public function testUserProfileIdIsOmittedFromRequestBodyWhenNotGiven(\Closure $call, string $contentType): void
     {
         $this->respondWith($contentType);
@@ -476,6 +517,29 @@ class MantleClientTest extends TestCase
         $body = json_decode((string) $this->getLastRequest()->getBody(), associative: true);
         $this->assertIsArray($body);
         $this->assertArrayNotHasKey('user_profile_id', $body);
+    }
+
+    /**
+     * @return iterable<string, array{\Closure(MantleClient, string|null, string|null): mixed, string}>
+     */
+    public static function betaMessagesCalls(): iterable
+    {
+        $options = static fn (?string $extra): ?array => null === $extra ? null : ['extraBodyParams' => ['user_profile_id' => $extra]];
+
+        yield 'beta create' => [
+            static fn (MantleClient $client, ?string $userProfileID, ?string $extra) => $client->beta->messages->create(1024, [], 'claude-haiku-4-5', userProfileID: $userProfileID, requestOptions: $options($extra)),
+            'application/json',
+        ];
+
+        yield 'beta createStream' => [
+            static fn (MantleClient $client, ?string $userProfileID, ?string $extra) => $client->beta->messages->createStream(1024, [], 'claude-haiku-4-5', userProfileID: $userProfileID, requestOptions: $options($extra)),
+            'text/event-stream',
+        ];
+
+        yield 'beta countTokens' => [
+            static fn (MantleClient $client, ?string $userProfileID, ?string $extra) => $client->beta->messages->countTokens([], 'claude-haiku-4-5', userProfileID: $userProfileID, requestOptions: $options($extra)),
+            'application/json',
+        ];
     }
 
     /**
