@@ -8,7 +8,6 @@ use Anthropic\Foundry\ServiceClient;
 use Anthropic\Services\Beta\FilesService;
 use Anthropic\Services\Beta\MessagesService;
 use Anthropic\Services\Beta\SkillsService;
-use Anthropic\Services\Beta\UserProfilesService;
 
 final class BetaService
 {
@@ -28,11 +27,6 @@ final class BetaService
     public SkillsService $skills;
 
     /**
-     * @api
-     */
-    public UserProfilesService $userProfiles;
-
-    /**
      * @internal
      */
     public function __construct(ServiceClient $serviceClient)
@@ -40,6 +34,5 @@ final class BetaService
         $this->messages = new MessagesService($serviceClient);
         $this->files = new FilesService($serviceClient);
         $this->skills = new SkillsService($serviceClient);
-        $this->userProfiles = new UserProfilesService($serviceClient);
     }
 }

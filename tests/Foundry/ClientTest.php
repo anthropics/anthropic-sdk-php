@@ -366,8 +366,6 @@ final class ClientTest extends TestCase
         yield 'skills' => [static fn (Client $client) => $client->skills->list(limit: 1)->getNextPage(), '/v1/skills'];
 
         yield 'skills versions' => [static fn (Client $client) => $client->skills->versions->list('skill_1', limit: 1)->getNextPage(), '/v1/skills/skill_1/versions'];
-
-        yield 'userProfiles' => [static fn (Client $client) => $client->userProfiles->list(limit: 1)->getNextPage(), '/v1/user_profiles'];
     }
 
     /**

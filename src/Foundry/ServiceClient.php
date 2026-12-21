@@ -54,7 +54,7 @@ final class ServiceClient extends \Anthropic\Client
 
     protected function transformRequest(RequestInterface $request): RequestInterface
     {
-        if (1 === preg_match('~(?:/v1/messages/batches(?:/.*)?|/v1/organizations/academy/enrollments)$~', $request->getUri()->getPath())) {
+        if (1 === preg_match('~(?:/v1/messages/batches(?:/.*)?)$~', $request->getUri()->getPath())) {
             throw new AnthropicException('Message batches are not available via Foundry — use new Anthropic\Client() for this resource.');
         }
 

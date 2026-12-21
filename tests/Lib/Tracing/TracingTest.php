@@ -4587,9 +4587,9 @@ final class TracingTest extends TestCase
         yield 'beta messages' => [static fn (Aws\Client|Bedrock\Client|Foundry\Client|GoogleCloud\Client|MantleClient|Vertex\Client $client) => $client->beta->messages->create(maxTokens: 16, messages: [['role' => 'user', 'content' => 'Hello']], model: 'claude-test')];
     }
 
-    public function testFoundryUserProfilesCallsHaveTheFoundryScope(): void
+    public function testFoundryFilesCallsHaveTheFoundryScope(): void
     {
-        $this->transporter->addResponse(self::json(['id' => 'uprof_1', 'type' => 'user_profile']));
+        $this->transporter->addResponse(self::json(['id' => 'file_1', 'type' => 'file']));
         $client = Foundry\Client::withCredentials(
             apiKey: 'key',
             baseUrl: 'https://foundry.example.test/anthropic',
@@ -4597,11 +4597,11 @@ final class TracingTest extends TestCase
             openTelemetry: ['tracerProvider' => $this->tracerProvider],
         );
 
-        $client->userProfiles->retrieve('uprof_1');
+        $client->files->retrieveMetadata('file_1');
 
         $span = $this->onlySpan();
         $this->assertSame('com.anthropic.sdk.php.foundry', $span->getInstrumentationScope()->getName());
-        $this->assertSame('https://foundry.example.test/anthropic/v1/user_profiles/uprof_1', $span->getAttributes()->get('url.full'));
+        $this->assertSame('https://foundry.example.test/anthropic/v1/files/file_1', $span->getAttributes()->get('url.full'));
     }
 
     /**

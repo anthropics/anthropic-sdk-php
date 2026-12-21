@@ -13,7 +13,6 @@ use Anthropic\Foundry\Services\MessagesService;
 use Anthropic\RequestOptions;
 use Anthropic\Services\FilesService;
 use Anthropic\Services\SkillsService;
-use Anthropic\Services\UserProfilesService;
 use Http\Discovery\Exception\NotFoundException;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Discovery\Psr18ClientDiscovery;
@@ -50,11 +49,6 @@ final class Client extends BaseClient
      * @api
      */
     public SkillsService $skills;
-
-    /**
-     * @api
-     */
-    public UserProfilesService $userProfiles;
 
     /**
      * @api
@@ -118,7 +112,6 @@ final class Client extends BaseClient
         );
         $this->files = new FilesService($serviceClient);
         $this->skills = new SkillsService($serviceClient);
-        $this->userProfiles = new UserProfilesService($serviceClient);
         $this->beta = new BetaService($serviceClient);
     }
 
