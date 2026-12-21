@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.24.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.23.0...v1.24.0) (2026-12-21)
+
+### Features
+
+* **api:** add claude-opus-5-6, claude-sonnet-5-6, the schema_enforcement_failed stop reason, and thinking titles (beta)
+* **api:** add resource-named ID fields to more delete responses and deprecate `id`
+* **api:** add support for Academy enrollments
+* **api:** add the cmek_not_approved error code to message creation
+* **api:** remove the endpoint that deletes Admin API keys
+* **client:** add beta to the Foundry and Bedrock Mantle clients
+
+
+### Chores
+
+* **internal:** check every resource that the Bedrock Mantle client lacks
+
+
+### Documentation
+
+* **api:** note that adjacent AI research can trigger frontier_llm refusals
+* **api:** say which credentials can read a compliance review item
+* **api:** update the frontier_llm refusal category description
+
 ## [1.23.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.22.0...v1.23.0) (2026-12-18)
 
 ### Features
