@@ -46,6 +46,7 @@ use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaSettingsDocumentL
 use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaSettingsHistoryLimitExceededException;
 use Anthropic\Beta\Organization\ClaudeTag\APIKeyScopeMissingException;
 use Anthropic\Beta\Organization\ClaudeTag\BundleAttachmentNotSupportedException;
+use Anthropic\Beta\Organization\ClaudeTag\BundleLimitExceededException;
 use Anthropic\Beta\Organization\ClaudeTag\BundleOnCallException;
 use Anthropic\Beta\Organization\ClaudeTag\ClaudeTagWritesNotEnabledException;
 use Anthropic\Beta\Organization\ClaudeTag\ComplianceConfigurationRestrictedException;
@@ -232,6 +233,7 @@ class APIStatusException extends APIException
         '400 available_tools_limit_exceeded' => AvailableToolsLimitExceededException::class,
         '400 baa_confirmation_required' => BAAConfirmationRequiredException::class,
         '400 bundle_attachment_not_supported' => BundleAttachmentNotSupportedException::class,
+        '400 bundle_limit_exceeded' => BundleLimitExceededException::class,
         '400 bundle_on_call' => BundleOnCallException::class,
         '400 cannot_invite_emails_with_unverified_domains' => CannotInviteEmailsWithUnverifiedDomainsException::class,
         '400 cannot_remove_last_member' => CannotRemoveLastMemberException::class,

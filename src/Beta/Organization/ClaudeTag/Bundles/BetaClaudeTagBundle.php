@@ -10,7 +10,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors, Plugins, repositories and credentials. Created and edited in claude.ai; this API also changes its instructions, Plugins and repositories.
+ * A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors, Plugins, repositories, credentials, and domains. You can create and edit a Bundle in claude.ai or through this API. You can change its connectors or delete the Bundle only in claude.ai.
  *
  * @phpstan-type BetaClaudeTagBundleShape = array{
  *   id: string,
@@ -44,13 +44,13 @@ final class BetaClaudeTagBundle implements BaseModel
     public \DateTimeInterface $createdAt;
 
     /**
-     * What the Bundle is for. Null when it has none. Read-only.
+     * What the Bundle is for. Null when it has none.
      */
     #[Required]
     public ?string $description;
 
     /**
-     * The Bundle's name. Always set. Read-only.
+     * The Bundle's name. Always set.
      */
     #[Required('display_name')]
     public string $displayName;
@@ -147,7 +147,7 @@ final class BetaClaudeTagBundle implements BaseModel
     }
 
     /**
-     * What the Bundle is for. Null when it has none. Read-only.
+     * What the Bundle is for. Null when it has none.
      */
     public function withDescription(?string $description): self
     {
@@ -158,7 +158,7 @@ final class BetaClaudeTagBundle implements BaseModel
     }
 
     /**
-     * The Bundle's name. Always set. Read-only.
+     * The Bundle's name. Always set.
      */
     public function withDisplayName(string $displayName): self
     {

@@ -2,6 +2,7 @@
 
 namespace Tests\Services\Beta\Organization\ClaudeTag;
 
+use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\Organization\ClaudeTag\Bundles\BetaClaudeTagBundle;
 use Anthropic\Client;
 use Anthropic\Core\Util;
@@ -26,6 +27,33 @@ final class BundlesTest extends TestCase
         $client = new Client(apiKey: 'my-anthropic-api-key', baseUrl: $testUrl);
 
         $this->client = $client;
+    }
+
+    #[Test]
+    public function testCreate(): void
+    {
+        $result = $this->client->beta->organization->claudeTag->bundles->create(
+            displayName: 'display_name',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(BetaClaudeTagBundle::class, $result);
+    }
+
+    #[Test]
+    public function testCreateWithOptionalParams(): void
+    {
+        $result = $this->client->beta->organization->claudeTag->bundles->create(
+            displayName: 'display_name',
+            description: 'description',
+            instructions: 'instructions',
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(BetaClaudeTagBundle::class, $result);
     }
 
     #[Test]

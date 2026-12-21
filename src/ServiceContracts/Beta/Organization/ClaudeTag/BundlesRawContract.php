@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Anthropic\ServiceContracts\Beta\Organization\ClaudeTag;
 
+use Anthropic\Beta\BetaCMEKNotRuledOutException;
+use Anthropic\Beta\BetaCMEKOperationUnsupportedException;
+use Anthropic\Beta\BetaRemoteSessionsNotEnabledException;
 use Anthropic\Beta\Organization\ClaudeTag\APIKeyScopeMissingException;
 use Anthropic\Beta\Organization\ClaudeTag\BundleAttachmentNotSupportedException;
+use Anthropic\Beta\Organization\ClaudeTag\BundleLimitExceededException;
 use Anthropic\Beta\Organization\ClaudeTag\BundleOnCallException;
 use Anthropic\Beta\Organization\ClaudeTag\Bundles\BetaClaudeTagBundle;
+use Anthropic\Beta\Organization\ClaudeTag\Bundles\BundleCreateParams;
 use Anthropic\Beta\Organization\ClaudeTag\Bundles\BundleListParams;
 use Anthropic\Beta\Organization\ClaudeTag\Bundles\BundleRetrieveParams;
 use Anthropic\Beta\Organization\ClaudeTag\Bundles\BundleUpdateParams;
@@ -25,6 +30,29 @@ use Anthropic\RequestOptions;
  */
 interface BundlesRawContract
 {
+    /**
+     * @api
+     *
+     * @param array<string,mixed>|BundleCreateParams $params
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<BetaClaudeTagBundle>
+     *
+     * @throws BundleLimitExceededException
+     * @throws BetaCMEKNotRuledOutException
+     * @throws BetaCMEKOperationUnsupportedException
+     * @throws APIKeyScopeMissingException
+     * @throws ClaudeTagWritesNotEnabledException
+     * @throws ComplianceConfigurationRestrictedException
+     * @throws OrganizationLevelScopedAPIKeyRequiredException
+     * @throws BetaRemoteSessionsNotEnabledException
+     * @throws APIException
+     */
+    public function create(
+        array|BundleCreateParams $params,
+        RequestOptions|array|null $requestOptions = null,
+    ): BaseResponse;
+
     /**
      * @api
      *
@@ -57,10 +85,13 @@ interface BundlesRawContract
      *
      * @throws BundleAttachmentNotSupportedException
      * @throws BundleOnCallException
+     * @throws BetaCMEKNotRuledOutException
+     * @throws BetaCMEKOperationUnsupportedException
      * @throws APIKeyScopeMissingException
      * @throws ClaudeTagWritesNotEnabledException
      * @throws ComplianceConfigurationRestrictedException
      * @throws OrganizationLevelScopedAPIKeyRequiredException
+     * @throws BetaRemoteSessionsNotEnabledException
      * @throws SlackChannelSetUpSettingsConflictException
      * @throws APIException
      */

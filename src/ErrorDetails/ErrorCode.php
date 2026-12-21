@@ -366,19 +366,21 @@ enum ErrorCode: string
 
     case SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT = 'slack_channel_set_up_settings_conflict';
 
-    case BUNDLE_ATTACHMENT_NOT_SUPPORTED = 'bundle_attachment_not_supported';
-
-    case BUNDLE_ON_CALL = 'bundle_on_call';
+    case BUNDLE_LIMIT_EXCEEDED = 'bundle_limit_exceeded';
 
     case CMEK_NOT_RULED_OUT = 'cmek_not_ruled_out';
 
     case CMEK_OPERATION_UNSUPPORTED = 'cmek_operation_unsupported';
 
+    case REMOTE_SESSIONS_NOT_ENABLED = 'remote_sessions_not_enabled';
+
+    case BUNDLE_ATTACHMENT_NOT_SUPPORTED = 'bundle_attachment_not_supported';
+
+    case BUNDLE_ON_CALL = 'bundle_on_call';
+
     case PLUGIN_LIMIT_EXCEEDED = 'plugin_limit_exceeded';
 
     case PLUGIN_NOT_AVAILABLE = 'plugin_not_available';
-
-    case REMOTE_SESSIONS_NOT_ENABLED = 'remote_sessions_not_enabled';
 
     case REPOSITORY_LIMIT_EXCEEDED = 'repository_limit_exceeded';
 
