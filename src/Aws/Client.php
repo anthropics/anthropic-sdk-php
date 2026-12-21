@@ -122,7 +122,7 @@ class Client extends \Anthropic\Client
     ): array {
         // Only a request of an SDK method has an API call. Any other is sent whatever its path.
         $route = $opts instanceof RequestOptions ? $opts->apiCall()?->route : null;
-        if (null !== $route && 1 === preg_match('~^(?:/v1/organizations/academy/enrollments|/v1/user_profiles/[^/]+/action_urls)$~', $route)) {
+        if (null !== $route && 1 === preg_match('~^(?:/v1/user_profiles/[^/]+/action_urls)$~', $route)) {
             throw new AnthropicException('This endpoint is not available via the AWS gateway — use new Anthropic\Client() for this resource.');
         }
 

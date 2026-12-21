@@ -153,7 +153,6 @@ final class ClientTest extends TestCase
      */
     #[DataProvider('filesCalls')]
     #[DataProvider('skillsCalls')]
-    #[DataProvider('userProfilesCalls')]
     #[DataProvider('betaCalls')]
     public function testFirstPartyServiceRequestsGoToTheFoundryBaseUrlWithTheApiKey(\Closure $call, string $method, string $path, ?array $body = null): void
     {
@@ -240,54 +239,6 @@ final class ClientTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{\Closure(Client): mixed, string, string, array<string, mixed>|null}>
-     */
-    public static function userProfilesCalls(): iterable
-    {
-        yield 'userProfiles create' => [
-            static fn (Client $client) => $client->userProfiles->create(name: 'Example'),
-            'POST',
-            '/v1/user_profiles',
-            ['name' => 'Example'],
-        ];
-
-        yield 'userProfiles retrieve' => [
-            static fn (Client $client) => $client->userProfiles->retrieve('uprof_1'),
-            'GET',
-            '/v1/user_profiles/uprof_1',
-            null,
-        ];
-
-        yield 'userProfiles update' => [
-            static fn (Client $client) => $client->userProfiles->update('uprof_1', name: 'Example'),
-            'POST',
-            '/v1/user_profiles/uprof_1',
-            ['name' => 'Example'],
-        ];
-
-        yield 'userProfiles list' => [
-            static fn (Client $client) => $client->userProfiles->list(limit: 2),
-            'GET',
-            '/v1/user_profiles?limit=2',
-            null,
-        ];
-
-        yield 'userProfiles delete' => [
-            static fn (Client $client) => $client->userProfiles->delete('uprof_1'),
-            'DELETE',
-            '/v1/user_profiles/uprof_1',
-            null,
-        ];
-
-        yield 'userProfiles actionURLs create' => [
-            static fn (Client $client) => $client->userProfiles->actionURLs->create('uprof_1', action: ['type' => 'enroll_end_user']),
-            'POST',
-            '/v1/user_profiles/uprof_1/action_urls',
-            ['action' => ['type' => 'enroll_end_user']],
-        ];
-    }
-
-    /**
      * @return iterable<string, array{0: \Closure(Client): mixed, 1: string, 2: string, 3?: array<string, mixed>}>
      */
     public static function betaCalls(): iterable
@@ -302,8 +253,6 @@ final class ClientTest extends TestCase
         yield 'beta files retrieveMetadata' => [static fn (Client $client) => $client->beta->files->retrieveMetadata('file_1'), 'GET', '/v1/files/file_1'];
 
         yield 'beta skills retrieve' => [static fn (Client $client) => $client->beta->skills->retrieve('skill_1'), 'GET', '/v1/skills/skill_1'];
-
-        yield 'beta userProfiles retrieve' => [static fn (Client $client) => $client->beta->userProfiles->retrieve('uprof_1'), 'GET', '/v1/user_profiles/uprof_1'];
     }
 
     /**
@@ -373,21 +322,21 @@ final class ClientTest extends TestCase
         ];
     }
 
-    public function testUserProfilesRequestsSendTheAuthTokenAsBearer(): void
+    public function testFilesRequestsSendTheAuthTokenAsBearer(): void
     {
-        $this->makeClient(authToken: 'test-token')->userProfiles->retrieve('uprof_1');
+        $this->makeClient(authToken: 'test-token')->files->retrieveMetadata('file_1');
         $request = $this->getLastRequest();
 
         $this->assertSame('Bearer test-token', $request->getHeaderLine('Authorization'));
         $this->assertFalse($request->hasHeader('x-api-key'));
     }
 
-    public function testUserProfilesRequestsSendTheCredentialTheClientHoldsNow(): void
+    public function testFilesRequestsSendTheCredentialTheClientHoldsNow(): void
     {
         $client = $this->makeClient(apiKey: 'test-key');
         $client->apiKey = 'rotated-key';
 
-        $client->userProfiles->retrieve('uprof_1');
+        $client->files->retrieveMetadata('file_1');
 
         $this->assertSame('rotated-key', $this->getLastRequest()->getHeaderLine('x-api-key'));
     }
@@ -453,8 +402,6 @@ final class ClientTest extends TestCase
             yield "files with {$name}" => [static fn (Client $client) => $client->files->retrieveMetadata('file_1'), '/v1/files/file_1', ...$case];
 
             yield "skills with {$name}" => [static fn (Client $client) => $client->skills->retrieve('skill_1'), '/v1/skills/skill_1', ...$case];
-
-            yield "userProfiles with {$name}" => [static fn (Client $client) => $client->userProfiles->retrieve('uprof_1'), '/v1/user_profiles/uprof_1', ...$case];
         }
     }
 
@@ -473,7 +420,7 @@ final class ClientTest extends TestCase
         $this->setFirstPartyEnv();
 
         $client = $this->makeClient(apiKey: 'test-key');
-        $serviceClient = (new \ReflectionProperty($client->userProfiles, 'client'))->getValue($client->userProfiles);
+        $serviceClient = (new \ReflectionProperty($client->files, 'client'))->getValue($client->files);
         $dump = print_r($client, true);
 
         $this->assertInstanceOf(ServiceClient::class, $serviceClient);
