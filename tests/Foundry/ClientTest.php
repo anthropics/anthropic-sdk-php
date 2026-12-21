@@ -87,6 +87,22 @@ final class ClientTest extends TestCase
         $this->assertFalse($requests[0]->hasHeader('Authorization'));
     }
 
+    public function testStackTraceOfARequestThatCannotBeBuiltOmitsItsHeaders(): void
+    {
+        $ignoresArguments = (string) ini_set('zend.exception_ignore_args', '0');
+
+        try {
+            $this->makeClient(apiKey: 'test-key')->request(method: 'get', path: ['v1/thing/%1$s', ''], headers: ['x-key' => 'my-secret']);
+            $this->fail('expected the empty path parameter to be refused');
+        } catch (\InvalidArgumentException $e) {
+            $trace = print_r($e->getTrace(), true);
+            $this->assertStringContainsString('v1/thing', $trace);
+            $this->assertStringNotContainsString('my-secret', $trace);
+        } finally {
+            ini_set('zend.exception_ignore_args', $ignoresArguments);
+        }
+    }
+
     public function testApiKeyFromEnvVar(): void
     {
         putenv('ANTHROPIC_FOUNDRY_API_KEY=env-key');

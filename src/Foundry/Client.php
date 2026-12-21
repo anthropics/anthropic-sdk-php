@@ -207,6 +207,7 @@ final class Client extends BaseClient
         string $method,
         string|array $path,
         array $query,
+        #[\SensitiveParameter]
         array $headers,
         mixed $body,
         RequestOptions|array|null $opts,

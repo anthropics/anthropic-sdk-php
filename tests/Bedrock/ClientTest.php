@@ -205,6 +205,22 @@ final class ClientTest extends TestCase
         }
     }
 
+    public function testStackTraceOfARequestThatCannotBeBuiltOmitsItsHeaders(): void
+    {
+        $ignoresArguments = (string) ini_set('zend.exception_ignore_args', '0');
+
+        try {
+            Client::withApiKey('test-key', 'us-east-1', requestOptions: ['transporter' => $this->transporter])->request(method: 'get', path: ['v1/thing/%1$s', ''], headers: ['x-key' => 'my-secret']);
+            $this->fail('expected the empty path parameter to be refused');
+        } catch (\InvalidArgumentException $e) {
+            $trace = print_r($e->getTrace(), true);
+            $this->assertStringContainsString('v1/thing', $trace);
+            $this->assertStringNotContainsString('my-secret', $trace);
+        } finally {
+            ini_set('zend.exception_ignore_args', $ignoresArguments);
+        }
+    }
+
     public function testAnthropicCredentialEnvDoesNotLeak(): void
     {
         $names = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN'];
