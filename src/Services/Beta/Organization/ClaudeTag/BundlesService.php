@@ -23,6 +23,8 @@ use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Organization\ClaudeTag\BundlesContract;
+use Anthropic\Services\Beta\Organization\ClaudeTag\Bundles\CredentialsService;
+use Anthropic\Services\Beta\Organization\ClaudeTag\Bundles\DomainsService;
 use Anthropic\Services\Beta\Organization\ClaudeTag\Bundles\PluginsService;
 use Anthropic\Services\Beta\Organization\ClaudeTag\Bundles\RepositoriesService;
 use Anthropic\Services\Beta\Organization\ClaudeTag\Bundles\TargetsService;
@@ -50,6 +52,16 @@ final class BundlesService implements BundlesContract
     /**
      * @api
      */
+    public CredentialsService $credentials;
+
+    /**
+     * @api
+     */
+    public DomainsService $domains;
+
+    /**
+     * @api
+     */
     public TargetsService $targets;
 
     /**
@@ -60,6 +72,8 @@ final class BundlesService implements BundlesContract
         $this->raw = new BundlesRawService($client);
         $this->plugins = new PluginsService($client);
         $this->repositories = new RepositoriesService($client);
+        $this->credentials = new CredentialsService($client);
+        $this->domains = new DomainsService($client);
         $this->targets = new TargetsService($client);
     }
 
@@ -109,7 +123,7 @@ final class BundlesService implements BundlesContract
     /**
      * @api
      *
-     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and Get Bundle Repositories return its Plugins and repositories.
+     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins, Get Bundle Repositories, List Bundle Credentials, and List Bundle Domains return its Plugins, repositories, credentials (without any secret), and domains.
      *
      * @param string $bundleID The Bundle's identifier, starting with `capp_`.
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
