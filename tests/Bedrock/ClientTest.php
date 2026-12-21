@@ -4,6 +4,7 @@ namespace Tests\Bedrock;
 
 use Anthropic\Bedrock\BedrockMiddleware;
 use Anthropic\Bedrock\Client;
+use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Util;
@@ -79,6 +80,24 @@ final class ClientTest extends TestCase
         $this->assertSame([['content' => 'Hello', 'role' => 'user']], $body['messages']);
         $this->assertArrayNotHasKey('model', $body);
         $this->assertArrayNotHasKey('stream', $body);
+    }
+
+    public function testOnlyAnSdkMethodIsRefusedForAnEndpointThatBedrockLacks(): void
+    {
+        $client = Client::withApiKey('key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter]);
+
+        try {
+            $client->messages->batches->list();
+            $this->fail('expected the call to be refused');
+        } catch (AnthropicException $e) {
+            $this->assertStringContainsString('is not available via Bedrock', $e->getMessage());
+        }
+        $this->assertSame([], $this->transporter->getRequests());
+
+        foreach (['v1/messages/batches', '/v1/models', 'v1/widgets'] as $path) {
+            $client->request(method: 'get', path: $path);
+            $this->assertSame('https://bedrock-runtime.us-east-1.amazonaws.com/'.ltrim($path, '/'), (string) $this->getLastRequest()->getUri());
+        }
     }
 
     public function testApiKeyAuthFromEnvironment(): void

@@ -27,6 +27,7 @@ use Psr\Http\Message\RequestInterface;
  *  4. ANTHROPIC_AWS_API_KEY env var (Authorization: Bearer header)
  *  5. Default AWS credential chain (SigV4)
  *
+ * @phpstan-import-type NormalizedRequest from \Anthropic\Core\BaseClient
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
  * @phpstan-import-type OpenTelemetryOptions from \Anthropic\Core\BaseClient
  */
@@ -100,15 +101,47 @@ class Client extends \Anthropic\Client
     }
 
     /**
+     * @internal
+     *
+     * @param string|list<string> $path
+     * @param array<string,mixed> $query
+     * @param array<string,string|int|list<string|int>|null> $headers
+     * @param RequestOpts|null $opts
+     *
+     * @return array{NormalizedRequest, RequestOptions, string}
+     */
+    protected function buildRequest(
+        string $method,
+        string|array $path,
+        #[\SensitiveParameter]
+        array $query,
+        #[\SensitiveParameter]
+        array $headers,
+        mixed $body,
+        RequestOptions|array|null $opts,
+    ): array {
+        // Only a request of an SDK method has an API call. Any other is sent whatever its path.
+        $route = $opts instanceof RequestOptions ? $opts->apiCall()?->route : null;
+        if (null !== $route && 1 === preg_match('~^(?:/v1/organizations/academy/enrollments|/v1/user_profiles/[^/]+/action_urls)$~', $route)) {
+            throw new AnthropicException('This endpoint is not available via the AWS gateway — use new Anthropic\Client() for this resource.');
+        }
+
+        return parent::buildRequest(
+            method: $method,
+            path: $path,
+            query: $query,
+            headers: $headers,
+            body: $body,
+            opts: $opts,
+        );
+    }
+
+    /**
      * Applies the client workspace-id header unless the request already carries
      * one (a per-request value wins), then signs the request with SigV4 if configured.
      */
     protected function transformRequest(RequestInterface $request): RequestInterface
     {
-        if (1 === preg_match('~(?:/v1/organizations/academy/enrollments|/v1/user_profiles/[^/]+/action_urls)$~', $request->getUri()->getPath())) {
-            throw new AnthropicException('This endpoint is not available via the AWS gateway — use new Anthropic\Client() for this resource.');
-        }
-
         if (null !== $this->resolvedWorkspaceId && !$request->hasHeader('anthropic-workspace-id')) {
             $request = $request->withHeader('anthropic-workspace-id', $this->resolvedWorkspaceId);
         }

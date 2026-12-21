@@ -43,12 +43,12 @@ final class BedrockMiddleware implements Middleware
 
         $isCountTokens = self::isCountTokens($request);
 
-        $request = $this->rewriteRequest($request);
+        $request = $this->rewriteRequest($request, $options);
 
         return $this->rewriteResponse($callNext(($this->authorize)($request)), $request, $isCountTokens);
     }
 
-    private function rewriteRequest(RequestInterface $request): RequestInterface
+    private function rewriteRequest(RequestInterface $request, ?RequestOptions $options): RequestInterface
     {
         $request = $request->withoutHeader('anthropic-version');
         $path = $request->getUri()->getPath();
@@ -92,7 +92,8 @@ final class BedrockMiddleware implements Middleware
             return $r->setPath("{$prefix}/model/{$model}/{$action}")->build();
         }
 
-        if (false !== ($i = strpos($path, '/v1/'))) {
+        // Only a request of an SDK method has an API call. Any other is sent whatever its path.
+        if (null !== $options?->apiCall() && false !== ($i = strpos($path, '/v1/'))) {
             throw new AnthropicException(substr($path, $i).' is not available via Bedrock — use new Anthropic\Client() for this resource.');
         }
 
