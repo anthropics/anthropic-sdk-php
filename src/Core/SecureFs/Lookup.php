@@ -262,7 +262,7 @@ final class Lookup
         // open_basedir refuses most of /proc/self/fd. A program can set it at any time, so it is asked every time.
         if ('' === (string) ini_get('open_basedir')) {
             // A ZTS build resolves links itself in every call, like fopen. Without ext-posix only touch makes a file.
-            $able = 'Linux' === PHP_OS_FAMILY && !PHP_ZTS && function_exists('posix_mknod');
+            $able = 'Linux' === PHP_OS_FAMILY && !PHP_ZTS && function_exists('posix_mknod') && function_exists('readlink');
             // Asked once, and on Linux only. Without a /proc that this process may read, names resolve by path.
             // Any other failure says nothing about /proc, so it is not remembered.
             self::$anchoring ??= $able
@@ -475,7 +475,7 @@ final class Lookup
                 }
                 // Not for an entry of a tree that is being staged: nothing syncs the rename that puts the tree in
                 // place. PHP does not say why an fsync failed, so a disk that cannot sync is a failed write here.
-                Os::must(static fn () => $staged || fsync($handle));
+                Os::must(static fn () => $staged || !function_exists('fsync') || fsync($handle));
             } finally {
                 // PHP does not say whether a close failed, so a disk that says only then that the data did not fit
                 // goes unnoticed.

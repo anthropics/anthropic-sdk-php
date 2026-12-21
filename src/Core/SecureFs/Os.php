@@ -198,7 +198,7 @@ final class Os
             // e is O_CLOEXEC: a process that is started meanwhile must not inherit a directory.
             return self::must(static fn () => fopen($path, $mode.'e'));
         } catch (OsError $e) {
-            throw 'ENOENT' === $e->errno ? self::whyNotFollowed($path) : $e;
+            throw 'ENOENT' === $e->errno && function_exists('scandir') ? self::whyNotFollowed($path) : $e;
         }
     }
 
@@ -282,12 +282,14 @@ final class Os
         $missing = DIRECTORY_SEPARATOR.Lookup::tempName();
         $temp = sys_get_temp_dir();
         $samples = [
-            'EINVAL' => static fn () => readlink(__FILE__),
-            'ENOENT' => static fn () => readlink(__DIR__.$missing),
+            'EINVAL' => static fn () => function_exists('readlink') && readlink(__FILE__),
+            'ENOENT' => static fn () => function_exists('readlink')
+                ? readlink(__DIR__.$missing)
+                : fopen(__DIR__.$missing, 'rb'),
             'EEXIST' => static fn () => mkdir(__DIR__),
-            'ENOTDIR' => static fn () => scandir(__FILE__),
+            'ENOTDIR' => static fn () => function_exists('scandir') && scandir(__FILE__),
             // In a directory that cannot be written the answer is EACCES.
-            'EPERM' => static fn () => is_writable($temp) && link($temp, $temp.$missing),
+            'EPERM' => static fn () => function_exists('link') && is_writable($temp) && link($temp, $temp.$missing),
         ];
         foreach ($samples as $errno => $provoke) {
             $sample = self::warningOf($provoke) ?? '';
