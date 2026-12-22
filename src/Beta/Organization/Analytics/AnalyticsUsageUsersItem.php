@@ -148,7 +148,7 @@ final class AnalyticsUsageUsersItem implements BaseModel
     public ?string $speed;
 
     /**
-     * Start of the row's UTC time bucket (inclusive), as an RFC 3339 timestamp. Null unless `bucket_width` is set; without `bucket_width`, each row aggregates the full requested range.
+     * Start of the row's UTC time bucket (inclusive), as an RFC 3339 timestamp. Null unless `bucket_width` is set; without `bucket_width`, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
      */
     #[Required('starting_at')]
     public ?\DateTimeInterface $startingAt;
@@ -478,7 +478,7 @@ final class AnalyticsUsageUsersItem implements BaseModel
     }
 
     /**
-     * Start of the row's UTC time bucket (inclusive), as an RFC 3339 timestamp. Null unless `bucket_width` is set; without `bucket_width`, each row aggregates the full requested range.
+     * Start of the row's UTC time bucket (inclusive), as an RFC 3339 timestamp. Null unless `bucket_width` is set; without `bucket_width`, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
      */
     public function withStartingAt(?\DateTimeInterface $startingAt): self
     {

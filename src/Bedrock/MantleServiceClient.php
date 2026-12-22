@@ -6,6 +6,7 @@ namespace Anthropic\Bedrock;
 
 use Anthropic\Aws\AwsAuth;
 use Anthropic\Client;
+use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\RequestTransformer;
 use Anthropic\RequestOptions;
 use Psr\Http\Message\RequestInterface;
@@ -54,6 +55,10 @@ final class MantleServiceClient extends Client
 
     protected function transformRequest(RequestInterface $request): RequestInterface
     {
+        if (1 === preg_match('~(?:/v1/messages/batches(?:/.*)?)$~', $request->getUri()->getPath(), $matches)) {
+            throw new AnthropicException($matches[0].' is not available via Bedrock Mantle — use new Anthropic\Client() for this resource.');
+        }
+
         return $this->auth->signRequest($this->moveUserProfileIdToBody($request));
     }
 

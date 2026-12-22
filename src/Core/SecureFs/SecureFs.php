@@ -46,7 +46,7 @@ final class SecureFs
             // So that the rename itself is on disk after a crash. Best effort: not every file system allows it.
             $directory = Os::ignore(null, static fn () => Os::open($dir->self(), 'rb'));
             if (null !== $directory) {
-                Os::ignore(null, static fn () => fsync($directory));
+                Os::ignore(null, static fn () => function_exists('fsync') && fsync($directory));
                 fclose($directory);
             }
         }, followLeaf: false);

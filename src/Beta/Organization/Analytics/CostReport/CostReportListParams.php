@@ -90,7 +90,7 @@ final class CostReportListParams implements BaseModel
     public ?array $contextWindows;
 
     /**
-     * End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days.
+     * End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. A `starting_at` or `ending_at` in the last second of a minute, such as 23:59:59, counts as the start of the next minute.
      */
     #[Optional(nullable: true)]
     public ?\DateTimeInterface $endingAt;
@@ -313,7 +313,7 @@ final class CostReportListParams implements BaseModel
     }
 
     /**
-     * End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days.
+     * End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. A `starting_at` or `ending_at` in the last second of a minute, such as 23:59:59, counts as the start of the next minute.
      */
     public function withEndingAt(?\DateTimeInterface $endingAt): self
     {

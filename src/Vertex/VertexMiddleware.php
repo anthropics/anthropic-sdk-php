@@ -9,6 +9,7 @@ use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\RequestTransformer;
 use Anthropic\Core\Util;
 use Anthropic\Middleware;
+use Anthropic\RequestOptions;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -27,12 +28,12 @@ final class VertexMiddleware implements Middleware
         private \Closure $authorize,
     ) {}
 
-    public function handle(RequestInterface $request, \Closure $callNext): ResponseInterface
+    public function handle(RequestInterface $request, \Closure $callNext, ?RequestOptions $options = null): ResponseInterface
     {
-        return $callNext(($this->authorize)($this->rewriteRequest($request)));
+        return $callNext(($this->authorize)($this->rewriteRequest($request, $options)));
     }
 
-    private function rewriteRequest(RequestInterface $request): RequestInterface
+    private function rewriteRequest(RequestInterface $request, ?RequestOptions $options): RequestInterface
     {
         $path = $request->getUri()->getPath();
 
@@ -70,8 +71,14 @@ final class VertexMiddleware implements Middleware
                 ->build();
         }
 
-        if (false !== ($i = strpos($path, '/v1/'))) {
+        // Only a request of an SDK method has an API call. Any other is sent whatever its path.
+        if (null !== $options?->apiCall() && false !== ($i = strpos($path, '/v1/'))) {
             throw new AnthropicException(substr($path, $i).' is not available via Vertex — use new Anthropic\Client() for this resource.');
+        }
+
+        // The base URL ends with the `/v1` that the path of an API request starts with.
+        if (false !== ($i = strpos($path, '/v1/v1/'))) {
+            return $request->withUri($request->getUri()->withPath(substr_replace($path, '', $i, strlen('/v1'))));
         }
 
         return $request;

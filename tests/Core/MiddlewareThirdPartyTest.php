@@ -933,17 +933,6 @@ final class MiddlewareThirdPartyTest extends TestCase
     }
 
     #[Test]
-    public function testBedrockTextCompletionsThrowsNotSupported(): void
-    {
-        $mw = new BedrockMiddleware(Psr17FactoryDiscovery::findStreamFactory(), static fn (RequestInterface $r): RequestInterface => $r);
-        $request = Psr17FactoryDiscovery::findRequestFactory()->createRequest('POST', 'https://h/v1/complete');
-
-        $this->expectException(AnthropicException::class);
-        $this->expectExceptionMessageMatches('/\/v1\/complete.*not available via Bedrock.*Anthropic\\\\Client/i');
-        $mw->handle($request, fn (RequestInterface $req): ResponseInterface => $this->response(200));
-    }
-
-    #[Test]
     public function testBedrockNonV1PathPassesThroughUnchanged(): void
     {
         $mw = new BedrockMiddleware(Psr17FactoryDiscovery::findStreamFactory(), static fn (RequestInterface $r): RequestInterface => $r);

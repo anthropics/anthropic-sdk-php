@@ -4,6 +4,7 @@ namespace Tests\Bedrock;
 
 use Anthropic\Bedrock\BedrockMiddleware;
 use Anthropic\Bedrock\Client;
+use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Util;
@@ -79,6 +80,24 @@ final class ClientTest extends TestCase
         $this->assertSame([['content' => 'Hello', 'role' => 'user']], $body['messages']);
         $this->assertArrayNotHasKey('model', $body);
         $this->assertArrayNotHasKey('stream', $body);
+    }
+
+    public function testOnlyAnSdkMethodIsRefusedForAnEndpointThatBedrockLacks(): void
+    {
+        $client = Client::withApiKey('key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter]);
+
+        try {
+            $client->messages->batches->list();
+            $this->fail('expected the call to be refused');
+        } catch (AnthropicException $e) {
+            $this->assertStringContainsString('is not available via Bedrock', $e->getMessage());
+        }
+        $this->assertSame([], $this->transporter->getRequests());
+
+        foreach (['v1/messages/batches', '/v1/models', 'v1/widgets'] as $path) {
+            $client->request(method: 'get', path: $path);
+            $this->assertSame('https://bedrock-runtime.us-east-1.amazonaws.com/'.ltrim($path, '/'), (string) $this->getLastRequest()->getUri());
+        }
     }
 
     public function testApiKeyAuthFromEnvironment(): void
@@ -183,6 +202,22 @@ final class ClientTest extends TestCase
         } catch (APIStatusException $e) {
             $this->assertSame('/model/m/invoke', $e->request->getUri()->getPath());
             $this->assertFalse($e->request->hasHeader('Authorization'));
+        }
+    }
+
+    public function testStackTraceOfARequestThatCannotBeBuiltOmitsItsHeaders(): void
+    {
+        $ignoresArguments = (string) ini_set('zend.exception_ignore_args', '0');
+
+        try {
+            Client::withApiKey('test-key', 'us-east-1', requestOptions: ['transporter' => $this->transporter])->request(method: 'get', path: ['v1/thing/%1$s', ''], headers: ['x-key' => 'my-secret']);
+            $this->fail('expected the empty path parameter to be refused');
+        } catch (\InvalidArgumentException $e) {
+            $trace = print_r($e->getTrace(), true);
+            $this->assertStringContainsString('v1/thing', $trace);
+            $this->assertStringNotContainsString('my-secret', $trace);
+        } finally {
+            ini_set('zend.exception_ignore_args', $ignoresArguments);
         }
     }
 

@@ -4,20 +4,31 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Messages\BetaRawMessageDeltaEvent;
 
+use Anthropic\Beta\Messages\BetaCompactionStopDetails;
 use Anthropic\Beta\Messages\BetaContainer;
+use Anthropic\Beta\Messages\BetaEndTurnStopDetails;
+use Anthropic\Beta\Messages\BetaMaxTokensStopDetails;
+use Anthropic\Beta\Messages\BetaModelContextWindowExceededStopDetails;
+use Anthropic\Beta\Messages\BetaPauseStopDetails;
 use Anthropic\Beta\Messages\BetaRefusalStopDetails;
+use Anthropic\Beta\Messages\BetaSchemaEnforcementFailedStopDetails;
+use Anthropic\Beta\Messages\BetaServerTimeoutStopDetails;
+use Anthropic\Beta\Messages\BetaStopDetails;
 use Anthropic\Beta\Messages\BetaStopReason;
+use Anthropic\Beta\Messages\BetaStopSequenceStopDetails;
+use Anthropic\Beta\Messages\BetaToolUseStopDetails;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
  * @phpstan-import-type BetaContainerShape from \Anthropic\Beta\Messages\BetaContainer
- * @phpstan-import-type BetaRefusalStopDetailsShape from \Anthropic\Beta\Messages\BetaRefusalStopDetails
+ * @phpstan-import-type BetaStopDetailsShape from \Anthropic\Beta\Messages\BetaStopDetails
+ * @phpstan-import-type BetaStopDetailsVariants from \Anthropic\Beta\Messages\BetaStopDetails
  *
  * @phpstan-type DeltaShape = array{
  *   container: null|BetaContainer|BetaContainerShape,
- *   stopDetails: null|BetaRefusalStopDetails|BetaRefusalStopDetailsShape,
+ *   stopDetails: BetaStopDetailsShape|null,
  *   stopReason: null|BetaStopReason|value-of<BetaStopReason>,
  *   stopSequence: string|null,
  * }
@@ -39,9 +50,11 @@ final class Delta implements BaseModel
      * Structured information about why model output stopped.
      *
      * This is `null` when the `stop_reason` has no additional detail to report.
+     *
+     * @var BetaStopDetailsVariants|null $stopDetails
      */
-    #[Required('stop_details')]
-    public ?BetaRefusalStopDetails $stopDetails;
+    #[Required('stop_details', union: BetaStopDetails::class)]
+    public BetaRefusalStopDetails|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|BetaSchemaEnforcementFailedStopDetails|null $stopDetails;
 
     /** @var value-of<BetaStopReason>|null $stopReason */
     #[Required('stop_reason', enum: BetaStopReason::class)]
@@ -84,12 +97,12 @@ final class Delta implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param BetaContainer|BetaContainerShape|null $container
-     * @param BetaRefusalStopDetails|BetaRefusalStopDetailsShape|null $stopDetails
+     * @param BetaStopDetailsShape|null $stopDetails
      * @param BetaStopReason|value-of<BetaStopReason>|null $stopReason
      */
     public static function with(
         BetaContainer|array|null $container,
-        BetaRefusalStopDetails|array|null $stopDetails,
+        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|BetaSchemaEnforcementFailedStopDetails|null $stopDetails,
         BetaStopReason|string|null $stopReason,
         ?string $stopSequence,
     ): self {
@@ -123,10 +136,10 @@ final class Delta implements BaseModel
      *
      * This is `null` when the `stop_reason` has no additional detail to report.
      *
-     * @param BetaRefusalStopDetails|BetaRefusalStopDetailsShape|null $stopDetails
+     * @param BetaStopDetailsShape|null $stopDetails
      */
     public function withStopDetails(
-        BetaRefusalStopDetails|array|null $stopDetails
+        BetaRefusalStopDetails|array|BetaPauseStopDetails|BetaMaxTokensStopDetails|BetaServerTimeoutStopDetails|BetaEndTurnStopDetails|BetaToolUseStopDetails|BetaStopSequenceStopDetails|BetaCompactionStopDetails|BetaModelContextWindowExceededStopDetails|BetaSchemaEnforcementFailedStopDetails|null $stopDetails,
     ): self {
         $self = clone $this;
         $self['stopDetails'] = $stopDetails;

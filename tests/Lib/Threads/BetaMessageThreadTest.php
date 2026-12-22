@@ -2063,6 +2063,19 @@ final class BetaMessageThreadTest extends TestCase
             [['type' => 'text', 'text' => 'One'], $call],
         ];
 
+        $fallback = ['type' => 'fallback', 'from' => ['model' => 'a'], 'to' => ['model' => 'b'], 'trigger' => ['type' => 'refusal', 'category' => 'cyber']];
+
+        yield 'in the middle of a tool call, after a fallback replaced an incomplete block' => [
+            [
+                self::event('content_block_start', ['index' => 0, 'content_block' => ['type' => 'thinking', 'thinking' => '', 'signature' => '']]),
+                self::event('content_block_stop', ['index' => 0, 'incomplete' => true]),
+                self::event('content_block_start', ['index' => 0, 'content_block' => $fallback]),
+                self::blockStop(0),
+                ...$toolUse,
+            ],
+            [$fallback],
+        ];
+
         yield 'before any content' => [[], []];
     }
 

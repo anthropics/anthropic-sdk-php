@@ -2,6 +2,7 @@
 
 namespace Tests\Vertex;
 
+use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Util;
 use Anthropic\Vertex\Client;
@@ -290,6 +291,27 @@ class ClientTest extends TestCase
         $this->assertStringStartsWith('Project ID could not be determined.', $messages[0]);
         $this->assertSame([$messages[0]], array_values(array_unique($messages)));
         $this->assertSame([], $transporter->getRequests());
+    }
+
+    public function testOnlyAnSdkMethodIsRefusedForAnEndpointThatVertexLacks(): void
+    {
+        $transporter = new \Http\Mock\Client;
+        $client = Client::withAccessToken('static-token', region: 'us-east5', projectId: 'p', requestOptions: ['transporter' => $transporter]);
+
+        try {
+            $client->messages->batches->list();
+            $this->fail('expected the call to be refused');
+        } catch (AnthropicException $e) {
+            $this->assertStringContainsString('is not available via Vertex', $e->getMessage());
+        }
+        $this->assertSame([], $transporter->getRequests());
+
+        foreach (['v1/messages/batches', '/v1/models', 'v1/files_other'] as $path) {
+            $client->request(method: 'get', path: $path);
+            $request = $transporter->getLastRequest();
+            $this->assertInstanceOf(\Psr\Http\Message\RequestInterface::class, $request);
+            $this->assertSame('https://us-east5-aiplatform.googleapis.com/'.ltrim($path, '/'), (string) $request->getUri());
+        }
     }
 
     /**

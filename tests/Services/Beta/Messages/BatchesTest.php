@@ -145,6 +145,10 @@ final class BatchesTest extends TestCase
                             'schema' => ['foo' => 'bar'],
                             'type' => 'json_schema',
                         ],
+                        'resumption' => [
+                            'type' => 'enabled', 'token' => 'token',
+                        ],
+                        'serverTimeoutMinutes' => 15,
                         'serviceTier' => 'auto',
                         'speed' => 'standard',
                         'stopSequences' => ['string'],

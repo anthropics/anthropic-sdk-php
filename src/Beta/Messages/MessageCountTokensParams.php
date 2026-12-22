@@ -32,11 +32,13 @@ use Anthropic\Messages\Model;
  * @phpstan-import-type BetaRequestMCPServerURLDefinitionShape from \Anthropic\Beta\Messages\BetaRequestMCPServerURLDefinition
  * @phpstan-import-type BetaOutputConfigShape from \Anthropic\Beta\Messages\BetaOutputConfig
  * @phpstan-import-type BetaJSONOutputFormatShape from \Anthropic\Beta\Messages\BetaJSONOutputFormat
+ * @phpstan-import-type BetaResumptionParamShape from \Anthropic\Beta\Messages\BetaResumptionParam
  * @phpstan-import-type SystemShape from \Anthropic\Beta\Messages\MessageCountTokensParams\System
  * @phpstan-import-type BetaThinkingConfigParamShape from \Anthropic\Beta\Messages\BetaThinkingConfigParam
  * @phpstan-import-type BetaToolChoiceShape from \Anthropic\Beta\Messages\BetaToolChoice
  * @phpstan-import-type ToolShape from \Anthropic\Beta\Messages\MessageCountTokensParams\Tool
  * @phpstan-import-type BetaMessageParamVariants from \Anthropic\Beta\Messages\BetaMessageParam
+ * @phpstan-import-type BetaResumptionParamVariants from \Anthropic\Beta\Messages\BetaResumptionParam
  * @phpstan-import-type SystemVariants from \Anthropic\Beta\Messages\MessageCountTokensParams\System
  * @phpstan-import-type BetaThinkingConfigParamVariants from \Anthropic\Beta\Messages\BetaThinkingConfigParam
  * @phpstan-import-type BetaToolChoiceVariants from \Anthropic\Beta\Messages\BetaToolChoice
@@ -52,6 +54,7 @@ use Anthropic\Messages\Model;
  *   mcpServers?: list<BetaRequestMCPServerURLDefinition|BetaRequestMCPServerURLDefinitionShape>|null,
  *   outputConfig?: null|BetaOutputConfig|BetaOutputConfigShape,
  *   outputFormat?: null|BetaJSONOutputFormat|BetaJSONOutputFormatShape,
+ *   resumption?: BetaResumptionParamShape|null,
  *   speed?: null|Speed|value-of<Speed>,
  *   system?: SystemShape|null,
  *   thinking?: BetaThinkingConfigParamShape|null,
@@ -182,6 +185,14 @@ final class MessageCountTokensParams implements BaseModel
      */
     #[Optional('output_format', nullable: true)]
     public ?BetaJSONOutputFormat $outputFormat;
+
+    /**
+     * Accepted here so that you can count the request that continues a paused turn. The request must match the paused request in the fields that this endpoint accepts. The block that the token stands for is counted. Counting does not use the token up.
+     *
+     * @var BetaResumptionParamVariants|null $resumption
+     */
+    #[Optional(union: BetaResumptionParam::class, nullable: true)]
+    public BetaResumptionEnabled|BetaResumptionDisabled|null $resumption;
 
     /**
      * The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
@@ -346,6 +357,7 @@ final class MessageCountTokensParams implements BaseModel
      * @param list<BetaRequestMCPServerURLDefinition|BetaRequestMCPServerURLDefinitionShape>|null $mcpServers
      * @param BetaOutputConfig|BetaOutputConfigShape|null $outputConfig
      * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat
+     * @param BetaResumptionParamShape|null $resumption
      * @param Speed|value-of<Speed>|null $speed
      * @param SystemShape|null $system
      * @param BetaThinkingConfigParamShape|null $thinking
@@ -363,6 +375,7 @@ final class MessageCountTokensParams implements BaseModel
         ?array $mcpServers = null,
         BetaOutputConfig|array|null $outputConfig = null,
         BetaJSONOutputFormat|array|null $outputFormat = null,
+        BetaResumptionEnabled|array|BetaResumptionDisabled|null $resumption = null,
         Speed|string|null $speed = null,
         string|array|null $system = null,
         BetaThinkingConfigEnabled|array|BetaThinkingConfigDisabled|BetaThinkingConfigBetweenTools|BetaThinkingConfigAdaptive|null $thinking = null,
@@ -384,6 +397,7 @@ final class MessageCountTokensParams implements BaseModel
         null !== $mcpServers && $self['mcpServers'] = $mcpServers;
         null !== $outputConfig && $self['outputConfig'] = $outputConfig;
         null !== $outputFormat && $self['outputFormat'] = $outputFormat;
+        null !== $resumption && $self['resumption'] = $resumption;
         null !== $speed && $self['speed'] = $speed;
         null !== $system && $self['system'] = $system;
         null !== $thinking && $self['thinking'] = $thinking;
@@ -567,6 +581,20 @@ final class MessageCountTokensParams implements BaseModel
     ): self {
         $self = clone $this;
         $self['outputFormat'] = $outputFormat;
+
+        return $self;
+    }
+
+    /**
+     * Accepted here so that you can count the request that continues a paused turn. The request must match the paused request in the fields that this endpoint accepts. The block that the token stands for is counted. Counting does not use the token up.
+     *
+     * @param BetaResumptionParamShape|null $resumption
+     */
+    public function withResumption(
+        BetaResumptionEnabled|array|BetaResumptionDisabled|null $resumption
+    ): self {
+        $self = clone $this;
+        $self['resumption'] = $resumption;
 
         return $self;
     }

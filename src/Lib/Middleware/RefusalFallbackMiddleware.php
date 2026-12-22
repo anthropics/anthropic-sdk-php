@@ -56,9 +56,17 @@ use Psr\Http\Message\StreamInterface;
  * message_start, monotonic block indices, and a merged usage.iterations
  * ledger. A body carrying the server-side `fallbacks` param conflicts with
  * the middleware and errors before any request reaches the wire.
+ *
+ * This middleware does not support `resumption`. A request that enables it
+ * throws an error.
  */
 final class RefusalFallbackMiddleware implements Middleware
 {
+    /** @internal shared with BetaAutoResumeMiddleware */
+    public const RESUMPTION_NOT_SUPPORTED = '`RefusalFallbackMiddleware` does not support `resumption` or `BetaAutoResumeMiddleware`. '
+        .'Either turn resumption off, or remove `RefusalFallbackMiddleware` and send the `fallbacks` request param, '
+        .'where available, to let the API handle refusals.';
+
     /**
      * Entry keys that merge into a retry leg. Non-allowlisted entry keys are
      * dropped, not sent.
@@ -188,6 +196,9 @@ final class RefusalFallbackMiddleware implements Middleware
             // middleware stands down entirely — no arming, no pin.
             return $sendRequest($request);
         }
+        if ('enabled' === (self::bodyArray($body['resumption'] ?? null)['type'] ?? null)) {
+            throw new AnthropicException(self::RESUMPTION_NOT_SUPPORTED);
+        }
 
         // Registered at both client and request level (an easy mistake —
         // the levels compose), the middleware would nest two walkers: the
@@ -212,7 +223,7 @@ final class RefusalFallbackMiddleware implements Middleware
         // Content-Encoding stand-down gates stay as a backstop.
         $request = $request->withHeader('Accept-Encoding', 'identity');
         $request = self::withCreditBeta($request);
-        $request = self::withHelperTag($request);
+        $request = StainlessHelperHeader::append($request, StainlessHelperHeader::FALLBACK_REFUSAL_MIDDLEWARE);
         // orphan tool_use blocks in seam-bearing turns would fail validation
         // when echoed, so the streaming path scrubs them before the strip
         $body = self::withoutSeamBlocks($body, scrubOrphans: $streaming);
@@ -1670,22 +1681,6 @@ final class RefusalFallbackMiddleware implements Middleware
         }
 
         return $request->withHeader('anthropic-beta', implode(',', $values));
-    }
-
-    /**
-     * Tags every leg the middleware sends with the fallback helper telemetry
-     * value, appended to whatever `x-stainless-helper` already carries so it
-     * composes with other helper tags.
-     */
-    private static function withHelperTag(RequestInterface $request): RequestInterface
-    {
-        return $request->withHeader(
-            StainlessHelperHeader::HEADER,
-            StainlessHelperHeader::mergedValue(
-                [StainlessHelperHeader::HEADER => $request->getHeaderLine(StainlessHelperHeader::HEADER)],
-                StainlessHelperHeader::FALLBACK_REFUSAL_MIDDLEWARE,
-            ),
-        );
     }
 
     /**

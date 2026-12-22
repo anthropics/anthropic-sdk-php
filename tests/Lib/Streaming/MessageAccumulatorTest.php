@@ -5,8 +5,11 @@ namespace Tests\Lib\Streaming;
 use Anthropic\Beta\Messages\BetaClearThinking20251015EditResponse;
 use Anthropic\Beta\Messages\BetaContainer;
 use Anthropic\Beta\Messages\BetaContextManagementResponse;
+use Anthropic\Beta\Messages\BetaIncompleteContentBlock;
+use Anthropic\Beta\Messages\BetaIncompleteToolUseBlock;
 use Anthropic\Beta\Messages\BetaMessageDeltaUsage;
 use Anthropic\Beta\Messages\BetaOutputTokensDetails;
+use Anthropic\Beta\Messages\BetaRawContentBlockDelta;
 use Anthropic\Beta\Messages\BetaRawMessageDeltaEvent;
 use Anthropic\Beta\Messages\BetaRawMessageDeltaEvent\Delta;
 use Anthropic\Client;
@@ -83,6 +86,20 @@ class MessageAccumulatorTest extends TestCase
         return self::fixtures('beta');
     }
 
+    public function testStreamedToolInputReadsAsArrays(): void
+    {
+        $block = MessageAccumulator::forMessages()
+            ->accumulate(['type' => 'message_start', 'message' => self::startMessage()])
+            ->accumulate(['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'tool_use', 'id' => 'toolu_1', 'name' => 'search', 'input' => (object) []]])
+            ->accumulate(['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'input_json_delta', 'partial_json' => '{"price":{"max":1e999}}']])
+            ->accumulate(['type' => 'content_block_stop', 'index' => 0])
+            ->message()->content[0]
+        ;
+
+        $this->assertInstanceOf(ToolUseBlock::class, $block);
+        $this->assertSame(['price' => ['max' => INF]], $block->input);
+    }
+
     public function testMidStreamSnapshotKeepsToolInputPlaceholder(): void
     {
         $accumulator = MessageAccumulator::forMessages()
@@ -134,6 +151,33 @@ class MessageAccumulatorTest extends TestCase
 
         $wire = (array) $accumulator->message()->jsonSerialize();
         $this->assertSame('claude-opus-4-8', $wire['model'] ?? null);
+        $this->assertArrayNotHasKey('incomplete_content', $wire);
+    }
+
+    public function testIncompleteBlockOfAnUnknownTypeIsLeftOut(): void
+    {
+        $accumulator = MessageAccumulator::forBetaMessages()
+            ->accumulate(['type' => 'message_start', 'message' => self::startMessage()])
+            ->accumulate(['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'new_text', 'new_text' => '']])
+            ->accumulate(['type' => 'content_block_stop', 'index' => 0, 'incomplete' => true])
+        ;
+
+        $wire = (array) $accumulator->message()->jsonSerialize();
+        $this->assertSame([[], []], [$wire['content'] ?? null, $wire['incomplete_content'] ?? null]);
+    }
+
+    public function testIncompleteToolUseHasAToolUseID(): void
+    {
+        $block = MessageAccumulator::forBetaMessages()
+            ->accumulate(['type' => 'message_start', 'message' => self::startMessage()])
+            ->accumulate(['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'tool_use', 'id' => 'toolu_1', 'name' => 'get_weather', 'input' => (object) []]])
+            ->accumulate(['type' => 'content_block_stop', 'index' => 0, 'incomplete' => true])
+            ->message()->incompleteContent[0] ?? null
+        ;
+
+        $this->assertInstanceOf(BetaIncompleteToolUseBlock::class, $block);
+        $this->assertSame('toolu_1', $block->toolUseID);
+        $this->assertArrayNotHasKey('id', (array) $block->jsonSerialize());
     }
 
     public function testIncompleteToolInputBufferKeepsThePlaceholder(): void
@@ -327,6 +371,15 @@ class MessageAccumulatorTest extends TestCase
         // usage keys are merged generically in applyMessageDelta, so a new usage field needs no listing
     }
 
+    public function testContentBlockDeltaTypesAreAllHandledByApplyContentBlockDelta(): void
+    {
+        // tripwire: handle a new type in MessageAccumulator::applyContentBlockDelta, then list it here
+        $this->assertEqualsCanonicalizing(
+            ['citations_delta', 'compaction_delta', 'input_json_delta', 'signature_delta', 'text_delta', 'thinking_delta'],
+            array_keys(BetaRawContentBlockDelta::variants()),
+        );
+    }
+
     public function testMessageDeltaFieldsAreAllHandledByApplyMessageDelta(): void
     {
         // tripwire: applyMessageDelta is shared with forMessages(); same rule as the beta twin above
@@ -337,6 +390,24 @@ class MessageAccumulatorTest extends TestCase
         $this->assertSame(
             ['container', 'stopDetails', 'stopReason', 'stopSequence'],
             self::publicProperties(MessageDelta::class),
+        );
+    }
+
+    public function testIncompleteBlockTypesAreAllHandledByIncompleteContent(): void
+    {
+        /** @var array<string,class-string> $variants */
+        $variants = BetaIncompleteContentBlock::variants();
+
+        $this->assertEquals(
+            [
+                'incomplete_text' => ['citations', 'text', 'type'],
+                'incomplete_thinking' => ['thinking', 'type'],
+                'incomplete_tool_use' => ['caller', 'name', 'partialJSON', 'toolUseID', 'toolsetName', 'type'],
+                'incomplete_server_tool_use' => ['caller', 'name', 'partialJSON', 'toolUseID', 'type'],
+                'incomplete_mcp_tool_use' => ['name', 'partialJSON', 'serverName', 'toolUseID', 'type'],
+            ],
+            array_map(self::publicProperties(...), $variants),
+            'handle a new type or field in MessageAccumulator::incompleteContent, then list it here',
         );
     }
 
@@ -423,6 +494,18 @@ class MessageAccumulatorTest extends TestCase
 
         $this->assertTrue($accumulator->isComplete());
         self::assertDeepSubset(self::startMessage(), actual: $accumulator->message()->jsonSerialize());
+    }
+
+    #[DataProvider('accumulators')]
+    public function testIgnoresUnknownDeltaTypes(MessageAccumulator $accumulator): void
+    {
+        $accumulator
+            ->accumulate(['type' => 'message_start', 'message' => self::startMessage()])
+            ->accumulate(['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'new_text', 'new_text' => '']])
+            ->accumulate(['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'new_text_delta', 'new_text' => 'abc']])
+        ;
+
+        $this->assertSame('', self::blockField($accumulator->message()->jsonSerialize(), index: 0, field: 'new_text'));
     }
 
     /** @return iterable<string,array{MessageAccumulator}> */

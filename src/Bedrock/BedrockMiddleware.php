@@ -8,6 +8,7 @@ use Anthropic\Client;
 use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Implementation\DiscoveredHttpClient;
+use Anthropic\Core\Implementation\GeneratorStream;
 use Anthropic\Core\RequestTransformer;
 use Anthropic\Core\Util;
 use Anthropic\Middleware;
@@ -43,12 +44,12 @@ final class BedrockMiddleware implements Middleware
 
         $isCountTokens = self::isCountTokens($request);
 
-        $request = $this->rewriteRequest($request);
+        $request = $this->rewriteRequest($request, $options);
 
         return $this->rewriteResponse($callNext(($this->authorize)($request)), $request, $isCountTokens);
     }
 
-    private function rewriteRequest(RequestInterface $request): RequestInterface
+    private function rewriteRequest(RequestInterface $request, ?RequestOptions $options): RequestInterface
     {
         $request = $request->withoutHeader('anthropic-version');
         $path = $request->getUri()->getPath();
@@ -92,7 +93,8 @@ final class BedrockMiddleware implements Middleware
             return $r->setPath("{$prefix}/model/{$model}/{$action}")->build();
         }
 
-        if (false !== ($i = strpos($path, '/v1/'))) {
+        // Only a request of an SDK method has an API call. Any other is sent whatever its path.
+        if (null !== $options?->apiCall() && false !== ($i = strpos($path, '/v1/'))) {
             throw new AnthropicException(substr($path, $i).' is not available via Bedrock — use new Anthropic\Client() for this resource.');
         }
 
@@ -235,115 +237,6 @@ final class BedrockMiddleware implements Middleware
         }
 
         return $service;
-    }
-}
-
-/**
- * One read() returns one generator yield. Psr7\Utils::streamFor(Generator)
- * would wrap in PumpStream, whose read($n) keeps pulling until $n bytes are
- * buffered — with an 8KB consumer that parses dozens of frames from the
- * network before yielding the first.
- *
- * @internal
- */
-final class GeneratorStream implements StreamInterface
-{
-    private bool $primed = false;
-
-    /**
-     * @param \Generator<string> $source
-     */
-    public function __construct(private ?\Generator $source, private StreamInterface $inner) {}
-
-    public function __toString(): string
-    {
-        return $this->getContents();
-    }
-
-    public function read($length): string
-    {
-        if (null === $this->source) {
-            return '';
-        }
-        if ($this->primed) {
-            $this->source->next();
-        }
-        $this->primed = true;
-
-        return $this->source->valid() ? $this->source->current() : '';
-    }
-
-    public function eof(): bool
-    {
-        return null === $this->source || ($this->primed && !$this->source->valid());
-    }
-
-    public function isReadable(): bool
-    {
-        return true;
-    }
-
-    public function close(): void
-    {
-        $this->source = null;
-        $this->inner->close();
-    }
-
-    public function detach()
-    {
-        $this->source = null;
-
-        return $this->inner->detach();
-    }
-
-    public function getSize(): ?int
-    {
-        return null;
-    }
-
-    public function tell(): int
-    {
-        throw new \RuntimeException('Stream is not seekable.');
-    }
-
-    public function isSeekable(): bool
-    {
-        return false;
-    }
-
-    public function seek($offset, $whence = SEEK_SET): void
-    {
-        throw new \RuntimeException('Stream is not seekable.');
-    }
-
-    public function rewind(): void
-    {
-        throw new \RuntimeException('Stream is not seekable.');
-    }
-
-    public function isWritable(): bool
-    {
-        return false;
-    }
-
-    public function write($string): int
-    {
-        throw new \RuntimeException('Stream is not writable.');
-    }
-
-    public function getContents(): string
-    {
-        $out = '';
-        while (!$this->eof()) {
-            $out .= $this->read(0);
-        }
-
-        return $out;
-    }
-
-    public function getMetadata($key = null)
-    {
-        return null === $key ? [] : null;
     }
 }
 

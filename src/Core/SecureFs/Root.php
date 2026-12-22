@@ -19,6 +19,9 @@ namespace Anthropic\Core\SecureFs;
  * - Terminal-safe text: what a call returns holds no character that a terminal acts on, but for the path from locate.
  * - Windows: it has no owners and none of these modes, so Secrets and modes does not hold. Nor does Read-only
  *   directories for a path that goes through a link. A link or junction in a root is refused, wherever it leads.
+ * - disable_functions: a Root needs readlink, scandir, link and, on some builds, symlink. The calls of SecureFs on a
+ *   single file do not, but without scandir they take a link that loops for a missing file. Without fsync a write is
+ *   not synced. A checked read, and every write but a download, needs posix_geteuid or tmpfile.
  *
  * @internal
  */

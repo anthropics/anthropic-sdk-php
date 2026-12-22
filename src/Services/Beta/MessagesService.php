@@ -26,6 +26,13 @@ use Anthropic\Beta\Messages\BetaRawMessageDeltaEvent;
 use Anthropic\Beta\Messages\BetaRawMessageStartEvent;
 use Anthropic\Beta\Messages\BetaRawMessageStopEvent;
 use Anthropic\Beta\Messages\BetaRequestMCPServerURLDefinition;
+use Anthropic\Beta\Messages\BetaResumptionDisabled;
+use Anthropic\Beta\Messages\BetaResumptionEnabled;
+use Anthropic\Beta\Messages\BetaResumptionRequestChangedException;
+use Anthropic\Beta\Messages\BetaResumptionTokenCheckUnavailableException;
+use Anthropic\Beta\Messages\BetaResumptionTokenInvalidException;
+use Anthropic\Beta\Messages\BetaResumptionTokenRequiredException;
+use Anthropic\Beta\Messages\BetaResumptionTokenUnusableException;
 use Anthropic\Beta\Messages\BetaThinkingConfigAdaptive;
 use Anthropic\Beta\Messages\BetaTextBlock;
 use Anthropic\Beta\Messages\BetaThinkingConfigBetweenTools;
@@ -115,6 +122,7 @@ use Anthropic\UserProfiles\UserProfileRequiredException;
  * @phpstan-import-type BetaMetadataShape from \Anthropic\Beta\Messages\BetaMetadata
  * @phpstan-import-type BetaOutputConfigShape from \Anthropic\Beta\Messages\BetaOutputConfig
  * @phpstan-import-type BetaJSONOutputFormatShape from \Anthropic\Beta\Messages\BetaJSONOutputFormat
+ * @phpstan-import-type BetaResumptionParamShape from \Anthropic\Beta\Messages\BetaResumptionParam
  * @phpstan-import-type SystemShape from \Anthropic\Beta\Messages\MessageCreateParams\System
  * @phpstan-import-type BetaThinkingConfigParamShape from \Anthropic\Beta\Messages\BetaThinkingConfigParam
  * @phpstan-import-type BetaMessageThreadParamShape from \Anthropic\Beta\Messages\BetaMessageThreadParam
@@ -250,6 +258,8 @@ final class MessagesService implements MessagesContract
      * @param BetaMetadata|BetaMetadataShape $metadata Body param: An object describing metadata about the request.
      * @param BetaOutputConfig|BetaOutputConfigShape $outputConfig Body param: Configuration options for the model's output, such as the output format.
      * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat Deprecated: Use `output_config.format` instead. This parameter will be removed in a future release. Body param: A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+     * @param BetaResumptionParamShape|null $resumption Body param: With `{"type": "enabled"}`, a response that stops at `max_tokens`, the server timeout, `pause_turn` or a refusal leaves any incomplete block out of `content`, and `stop_details.resumption` says whether a token continues the turn. After a refusal, the token is for another model. `{"type": "disabled"}`, the default, returns no token.
+     * @param int|null $serverTimeoutMinutes Body param: How many minutes the server works on the request: an integer from 15 to 60. The default is 60. The value is an upper bound and is not precise. A request that is still running at the timeout ends in a `timeout_error`. With `resumption` enabled, it ends with `stop_reason: "server_timeout"` instead, unless it has no new output or the server cannot stop it cleanly. A client that enables `resumption` can set its own timeout to the same value.
      * @param ServiceTier|value-of<ServiceTier> $serviceTier Body param: Determines whether to use priority capacity (if available) or standard capacity for this request.
      *
      * Anthropic offers different levels of service for your API requests. See [service-tiers](https://platform.claude.com/docs/en/api/service-tiers) for details.
@@ -363,6 +373,10 @@ final class MessagesService implements MessagesContract
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws RequestJSONValuesLimitExceededException
+     * @throws BetaResumptionRequestChangedException
+     * @throws BetaResumptionTokenInvalidException
+     * @throws BetaResumptionTokenRequiredException
+     * @throws BetaResumptionTokenUnusableException
      * @throws ThreadAlreadyContinuedException
      * @throws ThreadContinueInFlightException
      * @throws ThreadFingerprintMismatchException
@@ -387,6 +401,7 @@ final class MessagesService implements MessagesContract
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
+     * @throws BetaResumptionTokenCheckUnavailableException
      * @throws APIException
      */
     public function create(
@@ -406,6 +421,8 @@ final class MessagesService implements MessagesContract
         BetaMetadata|array|null $metadata = null,
         BetaOutputConfig|array|null $outputConfig = null,
         BetaJSONOutputFormat|array|null $outputFormat = null,
+        BetaResumptionEnabled|array|BetaResumptionDisabled|null $resumption = null,
+        ?int $serverTimeoutMinutes = null,
         ServiceTier|string|null $serviceTier = null,
         Speed|string|null $speed = null,
         ?array $stopSequences = null,
@@ -440,6 +457,8 @@ final class MessagesService implements MessagesContract
                 'metadata' => $metadata,
                 'outputConfig' => $outputConfig,
                 'outputFormat' => $outputFormat,
+                'resumption' => $resumption,
+                'serverTimeoutMinutes' => $serverTimeoutMinutes,
                 'serviceTier' => $serviceTier,
                 'speed' => $speed,
                 'stopSequences' => $stopSequences,
@@ -586,6 +605,8 @@ final class MessagesService implements MessagesContract
      * @param BetaMetadata|BetaMetadataShape $metadata Body param: An object describing metadata about the request.
      * @param BetaOutputConfig|BetaOutputConfigShape $outputConfig Body param: Configuration options for the model's output, such as the output format.
      * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat Deprecated: Use `output_config.format` instead. This parameter will be removed in a future release. Body param: A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+     * @param BetaResumptionParamShape|null $resumption Body param: With `{"type": "enabled"}`, a response that stops at `max_tokens`, the server timeout, `pause_turn` or a refusal leaves any incomplete block out of `content`, and `stop_details.resumption` says whether a token continues the turn. After a refusal, the token is for another model. `{"type": "disabled"}`, the default, returns no token.
+     * @param int|null $serverTimeoutMinutes Body param: How many minutes the server works on the request: an integer from 15 to 60. The default is 60. The value is an upper bound and is not precise. A request that is still running at the timeout ends in a `timeout_error`. With `resumption` enabled, it ends with `stop_reason: "server_timeout"` instead, unless it has no new output or the server cannot stop it cleanly. A client that enables `resumption` can set its own timeout to the same value.
      * @param ServiceTier|value-of<ServiceTier> $serviceTier Body param: Determines whether to use priority capacity (if available) or standard capacity for this request.
      *
      * Anthropic offers different levels of service for your API requests. See [service-tiers](https://platform.claude.com/docs/en/api/service-tiers) for details.
@@ -701,6 +722,10 @@ final class MessagesService implements MessagesContract
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws RequestJSONValuesLimitExceededException
+     * @throws BetaResumptionRequestChangedException
+     * @throws BetaResumptionTokenInvalidException
+     * @throws BetaResumptionTokenRequiredException
+     * @throws BetaResumptionTokenUnusableException
      * @throws ThreadAlreadyContinuedException
      * @throws ThreadContinueInFlightException
      * @throws ThreadFingerprintMismatchException
@@ -725,6 +750,7 @@ final class MessagesService implements MessagesContract
      * @throws CMEKKeyUnreachableException
      * @throws StorageNotReadyException
      * @throws CompactionUnavailableException
+     * @throws BetaResumptionTokenCheckUnavailableException
      * @throws APIException
      */
     public function createStream(
@@ -744,6 +770,8 @@ final class MessagesService implements MessagesContract
         BetaMetadata|array|null $metadata = null,
         BetaOutputConfig|array|null $outputConfig = null,
         BetaJSONOutputFormat|array|null $outputFormat = null,
+        BetaResumptionEnabled|array|BetaResumptionDisabled|null $resumption = null,
+        ?int $serverTimeoutMinutes = null,
         ServiceTier|string|null $serviceTier = null,
         Speed|string|null $speed = null,
         ?array $stopSequences = null,
@@ -778,6 +806,8 @@ final class MessagesService implements MessagesContract
                 'metadata' => $metadata,
                 'outputConfig' => $outputConfig,
                 'outputFormat' => $outputFormat,
+                'resumption' => $resumption,
+                'serverTimeoutMinutes' => $serverTimeoutMinutes,
                 'serviceTier' => $serviceTier,
                 'speed' => $speed,
                 'stopSequences' => $stopSequences,
@@ -872,6 +902,7 @@ final class MessagesService implements MessagesContract
      * @param list<BetaRequestMCPServerURLDefinition|BetaRequestMCPServerURLDefinitionShape> $mcpServers Body param: MCP servers to be utilized in this request
      * @param BetaOutputConfig|BetaOutputConfigShape $outputConfig Body param: Configuration options for the model's output, such as the output format.
      * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat Deprecated: Use `output_config.format` instead. This parameter will be removed in a future release. Body param: A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+     * @param BetaResumptionParamShape|null $resumption Body param: Accepted here so that you can count the request that continues a paused turn. The request must match the paused request in the fields that this endpoint accepts. The block that the token stands for is counted. Counting does not use the token up.
      * @param \Anthropic\Beta\Messages\MessageCountTokensParams\Speed|value-of<\Anthropic\Beta\Messages\MessageCountTokensParams\Speed>|null $speed Body param: The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
      *
      * Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.
@@ -968,6 +999,10 @@ final class MessagesService implements MessagesContract
      * @throws RequestBodyEncodingInvalidException
      * @throws RequestBodyEncodingUnsupportedException
      * @throws RequestJSONValuesLimitExceededException
+     * @throws BetaResumptionRequestChangedException
+     * @throws BetaResumptionTokenInvalidException
+     * @throws BetaResumptionTokenRequiredException
+     * @throws BetaResumptionTokenUnusableException
      * @throws ToolNameConflictException
      * @throws ToolReferenceUnresolvedException
      * @throws BetaOrganizationMCPServersDisabledException
@@ -975,6 +1010,7 @@ final class MessagesService implements MessagesContract
      * @throws RequestBodyTooLargeAfterDecodingException
      * @throws EnforcedSpendLimitReachedException
      * @throws CompactionUnavailableException
+     * @throws BetaResumptionTokenCheckUnavailableException
      * @throws APIException
      */
     public function countTokens(
@@ -987,6 +1023,7 @@ final class MessagesService implements MessagesContract
         ?array $mcpServers = null,
         BetaOutputConfig|array|null $outputConfig = null,
         BetaJSONOutputFormat|array|null $outputFormat = null,
+        BetaResumptionEnabled|array|BetaResumptionDisabled|null $resumption = null,
         \Anthropic\Beta\Messages\MessageCountTokensParams\Speed|string|null $speed = null,
         string|array|null $system = null,
         BetaThinkingConfigEnabled|array|BetaThinkingConfigDisabled|BetaThinkingConfigBetweenTools|BetaThinkingConfigAdaptive|null $thinking = null,
@@ -1011,6 +1048,7 @@ final class MessagesService implements MessagesContract
                 'mcpServers' => $mcpServers,
                 'outputConfig' => $outputConfig,
                 'outputFormat' => $outputFormat,
+                'resumption' => $resumption,
                 'speed' => $speed,
                 'system' => $system,
                 'thinking' => $thinking,
@@ -1051,6 +1089,7 @@ final class MessagesService implements MessagesContract
      * @param BetaMetadata|BetaMetadataShape $metadata
      * @param BetaOutputConfig|BetaOutputConfigShape $outputConfig
      * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat
+     * @param BetaResumptionParamShape|null $resumption
      * @param ServiceTier|value-of<ServiceTier> $serviceTier
      * @param Speed|value-of<Speed>|null $speed
      * @param list<string> $stopSequences
@@ -1081,6 +1120,8 @@ final class MessagesService implements MessagesContract
         BetaMetadata|array|null $metadata = null,
         BetaOutputConfig|array|null $outputConfig = null,
         BetaJSONOutputFormat|array|null $outputFormat = null,
+        BetaResumptionEnabled|array|BetaResumptionDisabled|null $resumption = null,
+        ?int $serverTimeoutMinutes = null,
         ServiceTier|string|null $serviceTier = null,
         Speed|string|null $speed = null,
         ?array $stopSequences = null,
@@ -1112,6 +1153,8 @@ final class MessagesService implements MessagesContract
                 'metadata' => $metadata,
                 'outputConfig' => $outputConfig,
                 'outputFormat' => $outputFormat,
+                'resumption' => $resumption,
+                'serverTimeoutMinutes' => $serverTimeoutMinutes,
                 'serviceTier' => $serviceTier,
                 'speed' => $speed,
                 'stopSequences' => $stopSequences,

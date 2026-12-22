@@ -4,10 +4,10 @@ require_once __DIR__.'/../../vendor/autoload.php';
 
 use Anthropic\Vertex;
 
-$client = Vertex\Client::fromEnvironment(region: 'us-east5', projectId: 'my-project-id');
+$client = Vertex\Client::fromEnvironment(region: 'global', projectId: 'my-project-id');
 
 $response = $client->messages->countTokens(
-    model: 'claude-sonnet-5-5',
+    model: 'claude-sonnet-5-6',
     messages: [
         [
             'role' => 'user',

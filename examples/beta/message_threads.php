@@ -40,7 +40,7 @@ $weatherTool = new BetaRunnableTool(
 // Creating a thread sends no request.
 $thread = $client->beta->messages->thread(
     maxTokens: 1024,
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     system: 'You are a friendly travel assistant. Keep your answers short.',
     tools: [$weatherTool],
 );

@@ -618,6 +618,36 @@ class SecureFsTest extends TestCase
     }
 
     #[Test]
+    #[TestWith(['readlink'])]
+    #[TestWith(['scandir'])]
+    #[TestWith(['fsync'])]
+    #[TestWith(['link,symlink'])]
+    public function testASecretIsReadAndWrittenWhereAFunctionIsDisabled(string $function): void
+    {
+        $script = <<<'PHP'
+            namespace Anthropic\Core\SecureFs;
+            require $argv[1].'/vendor/autoload.php';
+            $path = TrustedPath::trust($argv[2]);
+            echo SecureFs::readSecretFile($path) ?? 'none', "\n";
+            SecureFs::writeSecretFile($path, 'old');
+            SecureFs::writeSecretFile($path, 'data');
+            echo SecureFs::readSecretFile($path), "\n";
+            ini_set('open_basedir', $argv[1].PATH_SEPARATOR.sys_get_temp_dir());
+            try {
+                SecureFs::writeSecretFile(TrustedPath::trust('/etc/none/new'), 'data');
+            } catch (SecureFsException $e) {
+                echo $e->errorCode->value;
+            }
+            PHP;
+        $ini = ['-d', 'display_errors=1', '-d', 'disable_functions='.$function];
+        $command = [PHP_BINARY, ...$ini, '-r', $script, '--', dirname(__DIR__, 3), $this->base.'/new'];
+
+        exec(implode(' ', array_map(escapeshellarg(...), $command)), $output);
+
+        $this->assertSame(['none', 'data', 'io'], $output);
+    }
+
+    #[Test]
     #[DataProvider('locales')]
     public function testAWarningInAnotherLanguageIsUnderstoodOrARefusalAndNeverTakenForAbsent(
         bool $sameForAMissingFile,

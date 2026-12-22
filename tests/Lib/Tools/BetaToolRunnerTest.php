@@ -109,6 +109,22 @@ final class BetaToolRunnerTest extends TestCase
         $this->assertSame('text', $messages[1]->content[0]->type);
     }
 
+    #[Test]
+    public function testSendsAStdClassMessageWithoutAThread(): void
+    {
+        $this->transporter->addResponse($this->textResponse('Hello!'));
+
+        $this->client->beta->messages->toolRunner(
+            maxTokens: 1024,
+            // @phpstan-ignore argument.type
+            messages: [(object) self::INITIAL_MESSAGE],
+            model: 'claude-opus-4-6',
+            thread: false,
+        )->runUntilDone();
+
+        $this->assertEquals([self::INITIAL_MESSAGE], $this->sentMessages(0));
+    }
+
     // -------------------------------------------------------------------------
     // Loop stops when no tool_use blocks
     // -------------------------------------------------------------------------
@@ -1479,6 +1495,7 @@ final class BetaToolRunnerTest extends TestCase
             'end_turn' => 'stop',
             'stop_sequence' => 'stop',
             'max_tokens' => 'stop',
+            'server_timeout' => 'stop',
             'model_context_window_exceeded' => 'stop',
             'refusal' => 'stop',
             'schema_enforcement_failed' => 'stop',

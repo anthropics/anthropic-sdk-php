@@ -573,6 +573,29 @@ class ClientTest extends TestCase
         )];
     }
 
+    public function testStackTraceOfARequestThatCannotBeBuiltOmitsItsQueryAndHeaders(): void
+    {
+        $ignoresArguments = (string) ini_set('zend.exception_ignore_args', '0');
+
+        try {
+            $this->makeClient()->request(method: 'get', path: ['v1/thing/%1$s', ''], query: ['key' => 'my-secret'], headers: ['x-key' => 'my-secret']);
+            $this->fail('expected the empty path parameter to be refused');
+        } catch (\InvalidArgumentException $e) {
+            $trace = print_r($e->getTrace(), true);
+            $this->assertStringContainsString('v1/thing', $trace);
+            $this->assertStringNotContainsString('my-secret', $trace);
+        } finally {
+            ini_set('zend.exception_ignore_args', $ignoresArguments);
+        }
+    }
+
+    public function testRawActionUrlsRequestIsSent(): void
+    {
+        $this->makeClient()->request(method: 'post', path: 'v1/user_profiles/uprof_1/action_urls', body: []);
+
+        $this->assertSame('/v1/user_profiles/uprof_1/action_urls', $this->getLastRequest()->getUri()->getPath());
+    }
+
     /**
      * @param \Closure(Client): mixed $call
      */

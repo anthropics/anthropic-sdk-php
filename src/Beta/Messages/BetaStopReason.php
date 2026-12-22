@@ -16,6 +16,8 @@ enum BetaStopReason: string
 
     case PAUSE_TURN = 'pause_turn';
 
+    case SERVER_TIMEOUT = 'server_timeout';
+
     case COMPACTION = 'compaction';
 
     case REFUSAL = 'refusal';

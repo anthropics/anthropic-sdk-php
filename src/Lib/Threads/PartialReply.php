@@ -13,5 +13,5 @@ use Anthropic\Beta\Messages\BetaMessage;
  */
 final class PartialReply
 {
-    public function __construct(public readonly BetaMessage $message) {}
+    public function __construct(public readonly BetaMessage $message, public readonly bool $resumptionEnabled) {}
 }

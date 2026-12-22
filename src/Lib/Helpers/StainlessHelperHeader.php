@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Anthropic\Lib\Helpers;
 
+use Psr\Http\Message\RequestInterface;
+
 /**
  * Single source of truth for the `x-stainless-helper` telemetry header — the
  * key, the closed value vocabulary shared verbatim across SDKs, and the
@@ -24,6 +26,8 @@ final class StainlessHelperHeader
     // telemetry consumers match on them, so renames lose history. New tags are
     // hyphenated lowercase.
     public const BETA_TOOL_RUNNER = 'BetaToolRunner';
+
+    public const AUTO_RESUME_MIDDLEWARE = 'auto-resume-middleware';
 
     public const FALLBACK_REFUSAL_MIDDLEWARE = 'fallback-refusal-middleware';
 
@@ -60,5 +64,15 @@ final class StainlessHelperHeader
         }
 
         return implode(', ', $tokens);
+    }
+
+    public static function append(RequestInterface $request, string $value): RequestInterface
+    {
+        return $request->withHeader(self::HEADER, self::mergedValue([self::HEADER => $request->getHeaderLine(self::HEADER)], $value));
+    }
+
+    public static function has(RequestInterface $request, string $value): bool
+    {
+        return in_array($value, array_map('trim', explode(',', $request->getHeaderLine(self::HEADER))), true);
     }
 }

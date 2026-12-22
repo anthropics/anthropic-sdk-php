@@ -186,7 +186,17 @@ enum ErrorCode: string
 
     case MCP_SERVER_NAME_INVALID = 'mcp_server_name_invalid';
 
+    case RESUMPTION_REQUEST_CHANGED = 'resumption_request_changed';
+
+    case RESUMPTION_TOKEN_INVALID = 'resumption_token_invalid';
+
+    case RESUMPTION_TOKEN_REQUIRED = 'resumption_token_required';
+
+    case RESUMPTION_TOKEN_UNUSABLE = 'resumption_token_unusable';
+
     case ORGANIZATION_MCP_SERVERS_DISABLED = 'organization_mcp_servers_disabled';
+
+    case RESUMPTION_TOKEN_CHECK_UNAVAILABLE = 'resumption_token_check_unavailable';
 
     case ENVIRONMENT_CREATE_DISABLED = 'environment_create_disabled';
 
@@ -366,19 +376,21 @@ enum ErrorCode: string
 
     case SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT = 'slack_channel_set_up_settings_conflict';
 
-    case BUNDLE_ATTACHMENT_NOT_SUPPORTED = 'bundle_attachment_not_supported';
-
-    case BUNDLE_ON_CALL = 'bundle_on_call';
+    case BUNDLE_LIMIT_EXCEEDED = 'bundle_limit_exceeded';
 
     case CMEK_NOT_RULED_OUT = 'cmek_not_ruled_out';
 
     case CMEK_OPERATION_UNSUPPORTED = 'cmek_operation_unsupported';
 
+    case REMOTE_SESSIONS_NOT_ENABLED = 'remote_sessions_not_enabled';
+
+    case BUNDLE_ATTACHMENT_NOT_SUPPORTED = 'bundle_attachment_not_supported';
+
+    case BUNDLE_ON_CALL = 'bundle_on_call';
+
     case PLUGIN_LIMIT_EXCEEDED = 'plugin_limit_exceeded';
 
     case PLUGIN_NOT_AVAILABLE = 'plugin_not_available';
-
-    case REMOTE_SESSIONS_NOT_ENABLED = 'remote_sessions_not_enabled';
 
     case REPOSITORY_LIMIT_EXCEEDED = 'repository_limit_exceeded';
 
@@ -389,4 +401,26 @@ enum ErrorCode: string
     case REPOSITORY_RENAMED = 'repository_renamed';
 
     case REPOSITORY_WRITABLE = 'repository_writable';
+
+    case CREDENTIAL_AUTH_REQUIRED = 'credential_auth_required';
+
+    case CREDENTIAL_HOST_NOT_ALLOWED = 'credential_host_not_allowed';
+
+    case CREDENTIAL_HOST_RESTRICTED = 'credential_host_restricted';
+
+    case CREDENTIAL_LIMIT_EXCEEDED = 'credential_limit_exceeded';
+
+    case CREDENTIAL_ALREADY_EXISTS = 'credential_already_exists';
+
+    case CREDENTIAL_HOST_IN_USE = 'credential_host_in_use';
+
+    case CREDENTIAL_READ_ONLY = 'credential_read_only';
+
+    case CLAUDE_TAG_CREDENTIALS_NOT_ENABLED = 'claude_tag_credentials_not_enabled';
+
+    case DOMAIN_LIMIT_EXCEEDED = 'domain_limit_exceeded';
+
+    case DOMAIN_ALREADY_EXISTS = 'domain_already_exists';
+
+    case DOMAIN_READ_ONLY = 'domain_read_only';
 }

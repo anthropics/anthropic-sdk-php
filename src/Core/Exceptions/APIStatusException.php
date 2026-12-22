@@ -4,6 +4,13 @@ namespace Anthropic\Core\Exceptions;
 
 use Anthropic\Beta\BetaCMEKNotRuledOutException;
 use Anthropic\Beta\BetaCMEKOperationUnsupportedException;
+use Anthropic\Beta\BetaCredentialAlreadyExistsException;
+use Anthropic\Beta\BetaCredentialAuthRequiredException;
+use Anthropic\Beta\BetaCredentialHostInUseException;
+use Anthropic\Beta\BetaCredentialHostNotAllowedException;
+use Anthropic\Beta\BetaCredentialHostRestrictedException;
+use Anthropic\Beta\BetaCredentialLimitExceededException;
+use Anthropic\Beta\BetaCredentialReadOnlyException;
 use Anthropic\Beta\BetaExternalKeyNotFoundException;
 use Anthropic\Beta\BetaExternalKeyProviderMismatchException;
 use Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationException;
@@ -24,6 +31,11 @@ use Anthropic\Beta\Environments\BetaEnvironmentUpdateDisabledException;
 use Anthropic\Beta\Environments\BetaInvalidConfigTypeChangeException;
 use Anthropic\Beta\Environments\BetaInvalidMetadataException;
 use Anthropic\Beta\Environments\Work\HeartbeatPreconditionFailedException;
+use Anthropic\Beta\Messages\BetaResumptionRequestChangedException;
+use Anthropic\Beta\Messages\BetaResumptionTokenCheckUnavailableException;
+use Anthropic\Beta\Messages\BetaResumptionTokenInvalidException;
+use Anthropic\Beta\Messages\BetaResumptionTokenRequiredException;
+use Anthropic\Beta\Messages\BetaResumptionTokenUnusableException;
 use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyArchivedException;
 use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyNotListException;
 use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagValueArchivedException;
@@ -46,9 +58,14 @@ use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaSettingsDocumentL
 use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaSettingsHistoryLimitExceededException;
 use Anthropic\Beta\Organization\ClaudeTag\APIKeyScopeMissingException;
 use Anthropic\Beta\Organization\ClaudeTag\BundleAttachmentNotSupportedException;
+use Anthropic\Beta\Organization\ClaudeTag\BundleLimitExceededException;
 use Anthropic\Beta\Organization\ClaudeTag\BundleOnCallException;
+use Anthropic\Beta\Organization\ClaudeTag\ClaudeTagCredentialsNotEnabledException;
 use Anthropic\Beta\Organization\ClaudeTag\ClaudeTagWritesNotEnabledException;
 use Anthropic\Beta\Organization\ClaudeTag\ComplianceConfigurationRestrictedException;
+use Anthropic\Beta\Organization\ClaudeTag\DomainAlreadyExistsException;
+use Anthropic\Beta\Organization\ClaudeTag\DomainLimitExceededException;
+use Anthropic\Beta\Organization\ClaudeTag\DomainReadOnlyException;
 use Anthropic\Beta\Organization\ClaudeTag\OrganizationLevelScopedAPIKeyRequiredException;
 use Anthropic\Beta\Organization\ClaudeTag\PluginLimitExceededException;
 use Anthropic\Beta\Organization\ClaudeTag\PluginNotAvailableException;
@@ -232,6 +249,7 @@ class APIStatusException extends APIException
         '400 available_tools_limit_exceeded' => AvailableToolsLimitExceededException::class,
         '400 baa_confirmation_required' => BAAConfirmationRequiredException::class,
         '400 bundle_attachment_not_supported' => BundleAttachmentNotSupportedException::class,
+        '400 bundle_limit_exceeded' => BundleLimitExceededException::class,
         '400 bundle_on_call' => BundleOnCallException::class,
         '400 cannot_invite_emails_with_unverified_domains' => CannotInviteEmailsWithUnverifiedDomainsException::class,
         '400 cannot_remove_last_member' => CannotRemoveLastMemberException::class,
@@ -259,7 +277,14 @@ class APIStatusException extends APIException
         '400 connector_request_denied' => ConnectorRequestDeniedException::class,
         '400 connector_requires_setup' => ConnectorRequiresSetupException::class,
         '400 connector_unavailable' => ConnectorUnavailableException::class,
+        '400 credential_auth_required' => BetaCredentialAuthRequiredException::class,
+        '400 credential_host_not_allowed' => BetaCredentialHostNotAllowedException::class,
+        '400 credential_host_restricted' => BetaCredentialHostRestrictedException::class,
+        '400 credential_limit_exceeded' => BetaCredentialLimitExceededException::class,
+        '400 credential_read_only' => BetaCredentialReadOnlyException::class,
         '400 document_text_limit_exceeded' => DocumentTextLimitExceededException::class,
+        '400 domain_limit_exceeded' => DomainLimitExceededException::class,
+        '400 domain_read_only' => DomainReadOnlyException::class,
         '400 email_domain_not_allowed' => EmailDomainNotAllowedException::class,
         '400 environment_archived' => BetaEnvironmentArchivedException::class,
         '400 external_key_in_workspace_policy' => ExternalKeyInWorkspacePolicyException::class,
@@ -318,6 +343,10 @@ class APIStatusException extends APIException
         '400 request_body_encoding_unsupported' => RequestBodyEncodingUnsupportedException::class,
         '400 request_body_timeout' => BetaRequestBodyTimeoutException::class,
         '400 request_json_values_limit_exceeded' => RequestJSONValuesLimitExceededException::class,
+        '400 resumption_request_changed' => BetaResumptionRequestChangedException::class,
+        '400 resumption_token_invalid' => BetaResumptionTokenInvalidException::class,
+        '400 resumption_token_required' => BetaResumptionTokenRequiredException::class,
+        '400 resumption_token_unusable' => BetaResumptionTokenUnusableException::class,
         '400 scan_failed' => ScanFailedException::class,
         '400 settings_document_limit_exceeded' => BetaSettingsDocumentLimitExceededException::class,
         '400 settings_history_limit_exceeded' => BetaSettingsHistoryLimitExceededException::class,
@@ -364,6 +393,7 @@ class APIStatusException extends APIException
         '403 cannot_sign_out_membership_admin' => CannotSignOutMembershipAdminException::class,
         '403 cannot_sign_out_owner' => CannotSignOutOwnerException::class,
         '403 cannot_sign_out_privileged_member' => CannotSignOutPrivilegedMemberException::class,
+        '403 claude_tag_credentials_not_enabled' => ClaudeTagCredentialsNotEnabledException::class,
         '403 claude_tag_writes_not_enabled' => ClaudeTagWritesNotEnabledException::class,
         '403 compliance_configuration_restricted' => ComplianceConfigurationRestrictedException::class,
         '403 environment_create_disabled' => BetaEnvironmentCreateDisabledException::class,
@@ -389,6 +419,9 @@ class APIStatusException extends APIException
         '404 slack_channel_set_up_environment_not_found' => SlackChannelSetUpEnvironmentNotFoundException::class,
         '404 thread_not_found' => ThreadNotFoundException::class,
         '409 concurrent_membership_change' => ConcurrentMembershipChangeException::class,
+        '409 credential_already_exists' => BetaCredentialAlreadyExistsException::class,
+        '409 credential_host_in_use' => BetaCredentialHostInUseException::class,
+        '409 domain_already_exists' => DomainAlreadyExistsException::class,
         '409 external_key_changed' => ExternalKeyChangedException::class,
         '409 gcp_project_controlled_by_another_organization' => BetaGCPProjectControlledByAnotherOrganizationException::class,
         '409 ip_allowlist_busy' => IPAllowlistBusyException::class,
@@ -419,6 +452,7 @@ class APIStatusException extends APIException
         '503 storage_not_ready' => StorageNotReadyException::class,
         '503 workspace_created_incomplete' => WorkspaceCreatedIncompleteException::class,
         '529 compaction_unavailable' => CompactionUnavailableException::class,
+        '529 resumption_token_check_unavailable' => BetaResumptionTokenCheckUnavailableException::class,
     ];
 
     public ?int $status;

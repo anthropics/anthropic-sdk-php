@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Anthropic\Beta;
+
+use Anthropic\Core\Conversion;
+use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\Exceptions\BadRequestException;
+use Anthropic\Core\Util;
+
+/**
+ * The request includes a host that no credential may reach.
+ */
+final class BetaCredentialHostNotAllowedException extends BadRequestException
+{
+    /** @var string */
+    protected const DESC = 'Anthropic Beta Credential Host Not Allowed Exception';
+
+    /**
+     * `error.details.error_code` from the response body.
+     *
+     * @return 'credential_host_not_allowed'
+     */
+    public function getErrorCode(): string
+    {
+        return 'credential_host_not_allowed';
+    }
+
+    /**
+     * `error.details` from the response body.
+     *
+     * @throws AnthropicException
+     */
+    public function getDetails(): BetaCredentialHostNotAllowedErrorDetails
+    {
+        $details = Conversion::coerce(
+            BetaCredentialHostNotAllowedErrorDetails::class,
+            value: Util::dig(Util::dig($this->body, 'error'), 'details'),
+        );
+
+        if (!$details instanceof BetaCredentialHostNotAllowedErrorDetails) {
+            throw new AnthropicException(
+                'The response body has no `error.details` object.'
+            );
+        }
+
+        return $details;
+    }
+}
