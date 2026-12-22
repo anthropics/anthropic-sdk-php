@@ -42,7 +42,7 @@ use Psr\Http\Message\ResponseInterface;
  * a time.
  *
  * ```php
- * $thread = $client->beta->messages->thread(maxTokens: 1024, model: 'claude-opus-5-5');
+ * $thread = $client->beta->messages->thread(maxTokens: 1024, model: 'claude-opus-5-6');
  * $reply = $thread->send(['role' => 'user', 'content' => 'Hello']);
  * $reply = $thread->send(['role' => 'user', 'content' => 'And again']);
  * ```
