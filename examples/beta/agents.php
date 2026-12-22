@@ -30,7 +30,9 @@ $session = $client->beta->sessions->create(
 );
 echo "Created session: {$session->id}\n";
 
-// Send a user message
+// Open the stream first: it only delivers events emitted after it opens.
+echo "Streaming events:\n";
+$stream = $client->beta->sessions->events->streamStream(sessionID: $session->id);
 $client->beta->sessions->events->send(
     sessionID: $session->id,
     events: [
@@ -40,10 +42,6 @@ $client->beta->sessions->events->send(
         ],
     ]
 );
-
-// Stream events until the session goes idle
-echo "Streaming events:\n";
-$stream = $client->beta->sessions->events->streamStream(sessionID: $session->id);
 foreach ($stream as $event) {
     echo json_encode($event, JSON_PRETTY_PRINT)."\n";
     if ($event->type === 'session.status_idle') {

@@ -50,26 +50,25 @@ $session = $client->beta->sessions->create(
         [
             'type' => 'file',
             'file_id' => $file->id,
-            'mount_path' => 'data.csv',
+            'mount_path' => '/data.csv',
         ],
     ]
 );
 echo "Created session: {$session->id}\n";
 
-// Send a user message asking about the file
+// Open the stream first: it only delivers events emitted after it opens.
+// A mount_path of /data.csv is readable at /mnt/session/uploads/data.csv.
+echo "Streaming events:\n";
+$stream = $client->beta->sessions->events->streamStream(sessionID: $session->id);
 $client->beta->sessions->events->send(
     sessionID: $session->id,
     events: [
         [
             'type' => 'user.message',
-            'content' => [['type' => 'text', 'text' => 'What products are in the data.csv file? Summarize the data briefly.']],
+            'content' => [['type' => 'text', 'text' => 'Read /mnt/session/uploads/data.csv and summarize the data briefly.']],
         ],
     ]
 );
-
-// Stream events until the session goes idle
-echo "Streaming events:\n";
-$stream = $client->beta->sessions->events->streamStream(sessionID: $session->id);
 foreach ($stream as $event) {
     echo json_encode($event, JSON_PRETTY_PRINT)."\n";
     if ($event->type === 'session.status_idle') {

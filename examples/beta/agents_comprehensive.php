@@ -111,6 +111,11 @@ echo "Created session: {$session->id}\n";
 
 // ── Send a message and handle the custom tool call ───────────────────────────
 
+// Open the stream first: it only delivers events emitted after it opens.
+echo "Streaming events:\n";
+$pendingToolUseID = null;
+
+$stream = $client->beta->sessions->events->streamStream(sessionID: $session->id);
 $client->beta->sessions->events->send(
     sessionID: $session->id,
     events: [
@@ -120,11 +125,6 @@ $client->beta->sessions->events->send(
         ],
     ]
 );
-
-echo "Streaming events:\n";
-$pendingToolUseID = null;
-
-$stream = $client->beta->sessions->events->streamStream(sessionID: $session->id);
 foreach ($stream as $event) {
     echo "  event.type={$event->type}\n";
 

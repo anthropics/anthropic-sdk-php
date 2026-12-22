@@ -43,7 +43,13 @@ $session = $client->beta->sessions->create(
 );
 echo "Created session: {$session->id}\n";
 
-// Send a user message.
+// Open the stream first: it only delivers events emitted after it opens.
+// `eventDeltas` makes `agent.message` text arrive incrementally as
+// `event_start` / `event_delta` previews before the buffered final event.
+$stream = $client->beta->sessions->events->streamStream(
+    sessionID: $session->id,
+    eventDeltas: ['agent.message']
+);
 $client->beta->sessions->events->send(
     sessionID: $session->id,
     events: [
@@ -52,14 +58,6 @@ $client->beta->sessions->events->send(
             'content' => [['type' => 'text', 'text' => 'Write a short haiku about the ocean.']],
         ],
     ]
-);
-
-// Open the event stream with `eventDeltas` enabled so `agent.message` text
-// arrives incrementally as `event_start` / `event_delta` previews before the
-// buffered final event.
-$stream = $client->beta->sessions->events->streamStream(
-    sessionID: $session->id,
-    eventDeltas: ['agent.message']
 );
 
 function render_text(ManagedAgentsAgentMessageEvent $message): string
