@@ -3,6 +3,10 @@ parameters:
     phpVersion:
         min: 80100
         max: 80499
+    scanFiles:
+        - tests/Fixtures/ExternalCommentedGroupedAliasedPhpDocModel.php.inc
+        - tests/Fixtures/ExternalGroupedAliasedPhpDocModel.php.inc
+        - tests/Fixtures/ExternalGroupedPhpDocModel.php.inc
     paths:
         - src
         - tests
