@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Anthropic\Aws;
 
+use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use Psr\Http\Message\RequestInterface;
@@ -12,17 +13,23 @@ use Psr\Http\Message\RequestInterface;
  * Anthropic AWS gateway client.
  *
  * Connects to the Anthropic AWS gateway at https://aws-external-anthropic.{region}.api.aws
- * with support for x-api-key auth and AWS SigV4 signing.
+ * with support for API key auth and AWS SigV4 signing.
+ *
+ * The gateway serves user profiles but not their action URLs, so
+ * `$userProfiles->actionURLs` and `$beta->userProfiles->actionURLs` throw an
+ * {@see AnthropicException} before any request is sent.
  *
  * Auth is resolved by precedence:
  *  0. $skipAuth (no auth — skips all below)
- *  1. $apiKey arg (x-api-key header)
+ *  1. $apiKey arg (Authorization: Bearer header)
  *  2. $awsAccessKey + $awsSecretAccessKey args (SigV4)
  *  3. $awsProfile arg (SigV4 via named profile)
- *  4. ANTHROPIC_AWS_API_KEY env var (x-api-key header)
+ *  4. ANTHROPIC_AWS_API_KEY env var (Authorization: Bearer header)
  *  5. Default AWS credential chain (SigV4)
  *
+ * @phpstan-import-type NormalizedRequest from \Anthropic\Core\BaseClient
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
+ * @phpstan-import-type OpenTelemetryOptions from \Anthropic\Core\BaseClient
  */
 class Client extends \Anthropic\Client
 {
@@ -32,6 +39,7 @@ class Client extends \Anthropic\Client
 
     /**
      * @param RequestOpts|null $requestOptions
+     * @param OpenTelemetryOptions|null $openTelemetry
      */
     public function __construct(
         ?string $apiKey = null,
@@ -44,6 +52,7 @@ class Client extends \Anthropic\Client
         ?string $baseUrl = null,
         bool $skipAuth = false,
         RequestOptions|array|null $requestOptions = null,
+        array|false|null $openTelemetry = null,
     ) {
         // WorkspaceID: arg > env, required (unless skipAuth)
         $this->resolvedWorkspaceId = $workspaceId ?? Util::getenv('ANTHROPIC_AWS_WORKSPACE_ID');
@@ -69,25 +78,62 @@ class Client extends \Anthropic\Client
             skipAuth: $skipAuth,
         );
 
-        // Pass '' for apiKey and authToken to suppress ANTHROPIC_API_KEY and
+        // Pass '' for apiKey to suppress ANTHROPIC_API_KEY and
         // ANTHROPIC_AUTH_TOKEN env var lookups. Auth is handled entirely by
         // AwsAuth in this class.
         parent::__construct(
             apiKey: '',
-            authToken: '',
             baseUrl: $this->auth->getBaseUrl(),
             requestOptions: $requestOptions,
+            openTelemetry: $openTelemetry,
         );
 
         // Restore the resolved API key so the public field matches what
         // users passed in, rather than the empty string used above.
         $this->apiKey = $this->auth->getResolvedApiKey() ?? '';
+        $this->authToken = '';
     }
 
     /** @return array<string,string> */
     protected function authHeaders(): array
     {
         return $this->auth->getAuthHeaders();
+    }
+
+    /**
+     * @internal
+     *
+     * @param string|list<string> $path
+     * @param array<string,mixed> $query
+     * @param array<string,string|int|list<string|int>|null> $headers
+     * @param RequestOpts|null $opts
+     *
+     * @return array{NormalizedRequest, RequestOptions, string}
+     */
+    protected function buildRequest(
+        string $method,
+        string|array $path,
+        #[\SensitiveParameter]
+        array $query,
+        #[\SensitiveParameter]
+        array $headers,
+        mixed $body,
+        RequestOptions|array|null $opts,
+    ): array {
+        // Only a request of an SDK method has an API call. Any other is sent whatever its path.
+        $route = $opts instanceof RequestOptions ? $opts->apiCall()?->route : null;
+        if (null !== $route && 1 === preg_match('~^(?:/v1/user_profiles/[^/]+/action_urls)$~', $route)) {
+            throw new AnthropicException('This endpoint is not available via the AWS gateway — use new Anthropic\Client() for this resource.');
+        }
+
+        return parent::buildRequest(
+            method: $method,
+            path: $path,
+            query: $query,
+            headers: $headers,
+            body: $body,
+            opts: $opts,
+        );
     }
 
     /**

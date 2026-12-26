@@ -7,6 +7,7 @@ namespace Anthropic\Services\Organization\Workspaces;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Workspaces\Members\MemberAddParams;
 use Anthropic\Organization\Workspaces\Members\MemberListParams;
@@ -16,9 +17,11 @@ use Anthropic\Organization\Workspaces\Members\MemberRetrieveParams;
 use Anthropic\Organization\Workspaces\Members\MemberUpdateParams;
 use Anthropic\Organization\Workspaces\NoBillingWorkspaceRole;
 use Anthropic\Organization\Workspaces\WorkspaceMember;
+use Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededException;
 use Anthropic\Organization\Workspaces\WorkspaceRole;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\Workspaces\MembersRawContract;
 
 /**
@@ -37,7 +40,7 @@ final class MembersRawService implements MembersRawContract
      *
      * Get Workspace Member
      *
-     * @param string $userID ID of the User
+     * @param string $userID ID of the User.
      * @param array{workspaceID: string}|MemberRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -61,9 +64,20 @@ final class MembersRawService implements MembersRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/workspaces/%1$s/members/%2$s', $workspaceID, $userID,
+                'v1/organizations/workspaces/%1$s/members/%2$s',
+                $workspaceID,
+                $userID,
             ],
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.workspaces.members.retrieve',
+                    route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.member.id' => $userID,
+                    ],
+                ),
+            ),
             convert: WorkspaceMember::class,
         );
     }
@@ -73,7 +87,7 @@ final class MembersRawService implements MembersRawContract
      *
      * Update Workspace Member
      *
-     * @param string $userID path param: ID of the User
+     * @param string $userID Path param: ID of the User.
      * @param array{
      *   workspaceID: string, workspaceRole: value-of<WorkspaceRole>
      * }|MemberUpdateParams $params
@@ -81,6 +95,8 @@ final class MembersRawService implements MembersRawContract
      *
      * @return BaseResponse<WorkspaceMember>
      *
+     * @throws WorkspaceMemberLimitExceededException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -99,10 +115,21 @@ final class MembersRawService implements MembersRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/workspaces/%1$s/members/%2$s', $workspaceID, $userID,
+                'v1/organizations/workspaces/%1$s/members/%2$s',
+                $workspaceID,
+                $userID,
             ],
             body: (object) array_diff_key($parsed, array_flip(['workspaceID'])),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.workspaces.members.update',
+                    route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.member.id' => $userID,
+                    ],
+                ),
+            ),
             convert: WorkspaceMember::class,
         );
     }
@@ -112,7 +139,7 @@ final class MembersRawService implements MembersRawContract
      *
      * List Workspace Members
      *
-     * @param string $workspaceID ID of the Workspace
+     * @param string $workspaceID ID of the Workspace.
      * @param array{
      *   afterID?: string, beforeID?: string, limit?: int
      * }|MemberListParams $params
@@ -138,9 +165,18 @@ final class MembersRawService implements MembersRawContract
             path: ['v1/organizations/workspaces/%1$s/members', $workspaceID],
             query: Util::array_transform_keys(
                 $parsed,
-                ['afterID' => 'after_id', 'beforeID' => 'before_id']
+                ['afterID' => 'after_id', 'beforeID' => 'before_id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.workspaces.members.list',
+                    route: '/v1/organizations/workspaces/{workspace_id}/members',
+                    query: ['after_id', 'before_id', 'limit'],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: WorkspaceMember::class,
             page: Page::class,
         );
@@ -151,7 +187,7 @@ final class MembersRawService implements MembersRawContract
      *
      * Create Workspace Member
      *
-     * @param string $workspaceID ID of the Workspace
+     * @param string $workspaceID ID of the Workspace.
      * @param array{
      *   userID: string, workspaceRole: value-of<NoBillingWorkspaceRole>
      * }|MemberAddParams $params
@@ -159,6 +195,8 @@ final class MembersRawService implements MembersRawContract
      *
      * @return BaseResponse<WorkspaceMember>
      *
+     * @throws WorkspaceMemberLimitExceededException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function add(
@@ -176,7 +214,18 @@ final class MembersRawService implements MembersRawContract
             method: 'post',
             path: ['v1/organizations/workspaces/%1$s/members', $workspaceID],
             body: (object) $parsed,
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.workspaces.members.add',
+                    route: '/v1/organizations/workspaces/{workspace_id}/members',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
+                    createdId: [
+                        'anthropic.organization.workspace.member.id' => 'user_id',
+                    ],
+                ),
+            ),
             convert: WorkspaceMember::class,
         );
     }
@@ -186,12 +235,13 @@ final class MembersRawService implements MembersRawContract
      *
      * Delete Workspace Member
      *
-     * @param string $userID ID of the User
+     * @param string $userID ID of the User.
      * @param array{workspaceID: string}|MemberRemoveParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<MemberRemoveResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function remove(
@@ -210,9 +260,20 @@ final class MembersRawService implements MembersRawContract
         return $this->client->request(
             method: 'delete',
             path: [
-                'v1/organizations/workspaces/%1$s/members/%2$s', $workspaceID, $userID,
+                'v1/organizations/workspaces/%1$s/members/%2$s',
+                $workspaceID,
+                $userID,
             ],
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.workspaces.members.remove',
+                    route: '/v1/organizations/workspaces/{workspace_id}/members/{user_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.member.id' => $userID,
+                    ],
+                ),
+            ),
             convert: MemberRemoveResponse::class,
         );
     }

@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Messages;
 
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -34,9 +35,11 @@ final class BetaRequestMCPServerURLDefinition implements BaseModel
     public string $name;
 
     #[Required]
+    #[Sensitive]
     public string $url;
 
     #[Optional('authorization_token', nullable: true)]
+    #[Sensitive]
     public ?string $authorizationToken;
 
     #[Optional('tool_configuration', nullable: true)]

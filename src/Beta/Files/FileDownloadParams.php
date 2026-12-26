@@ -11,7 +11,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Download File.
+ * Download File
  *
  * @see Anthropic\Services\Beta\FilesService::download()
  *
@@ -56,7 +56,7 @@ final class FileDownloadParams implements BaseModel
      */
     public static function with(
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

@@ -62,7 +62,7 @@ final class BetaBrowserStateBlockParam implements BaseModel
     #[Optional(
         'state_changes',
         list: BetaBrowserStateChange::class,
-        nullable: true
+        nullable: true,
     )]
     public ?array $stateChanges;
 

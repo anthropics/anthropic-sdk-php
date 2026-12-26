@@ -7,6 +7,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 use Anthropic\Beta\Vaults\Credentials\ManagedAgentsMCPOAuthRefreshParams\TokenEndpointAuth;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 
@@ -31,21 +32,23 @@ final class ManagedAgentsMCPOAuthRefreshParams implements BaseModel
     use SdkModel;
 
     /**
-     * OAuth client ID.
+     * The OAuth client ID to use when refreshing the access token. It can't be changed after the credential is created.
      */
     #[Required('client_id')]
     public string $clientID;
 
     /**
-     * OAuth refresh token.
+     * The OAuth refresh token that the API uses to get a new access token when the current one expires.
      */
     #[Required('refresh_token')]
+    #[Sensitive]
     public string $refreshToken;
 
     /**
      * Token endpoint URL used to refresh the access token.
      */
     #[Required('token_endpoint')]
+    #[Sensitive]
     public string $tokenEndpoint;
 
     /** @var TokenEndpointAuthVariants $tokenEndpointAuth */
@@ -70,7 +73,10 @@ final class ManagedAgentsMCPOAuthRefreshParams implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsMCPOAuthRefreshParams::with(
-     *   clientID: ..., refreshToken: ..., tokenEndpoint: ..., tokenEndpointAuth: ...
+     *   clientID: ...,
+     *   refreshToken: ...,
+     *   tokenEndpoint: ...,
+     *   tokenEndpointAuth: ...,
      * )
      * ```
      *
@@ -118,7 +124,7 @@ final class ManagedAgentsMCPOAuthRefreshParams implements BaseModel
     }
 
     /**
-     * OAuth client ID.
+     * The OAuth client ID to use when refreshing the access token. It can't be changed after the credential is created.
      */
     public function withClientID(string $clientID): self
     {
@@ -129,7 +135,7 @@ final class ManagedAgentsMCPOAuthRefreshParams implements BaseModel
     }
 
     /**
-     * OAuth refresh token.
+     * The OAuth refresh token that the API uses to get a new access token when the current one expires.
      */
     public function withRefreshToken(string $refreshToken): self
     {

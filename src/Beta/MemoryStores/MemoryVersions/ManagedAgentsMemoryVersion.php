@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\MemoryStores\MemoryVersions;
 
-use Anthropic\Beta\MemoryStores\MemoryVersions\ManagedAgentsMemoryVersion\Type;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * A `memory_version` object: one immutable, attributed row in a memory's append-only history. Every non-no-op mutation to a memory produces a new version. Versions belong to the store (not the individual memory) and are not deleted with the memory; each version is retained for at least the version retention period after it was written, unless the store itself is deleted. Retrieving a redacted version returns 200 with `content`, `path`, `content_size_bytes`, and `content_sha256` set to `null`; branch on `redacted_at`, not HTTP status.
+ * One entry in a memory's history, recording a single change and who made it.
+ *
+ * Every change to a memory adds one version. Only redaction can change a version after that. Versions belong to the memory store and stay after the memory is deleted. Each version is retained for at least the version retention period after it was written, unless the store itself is deleted.
+ *
+ * Retrieving a redacted version succeeds, with `content`, `path`, `content_size_bytes`, and `content_sha256` set to `null`. Check `redacted_at` to find out whether a version was redacted.
+ *
+ * See the [memory guide](https://platform.claude.com/docs/en/managed-agents/memory#audit-memory-changes) to learn more about memory versions.
  *
  * @phpstan-import-type ManagedAgentsActorShape from \Anthropic\Beta\MemoryStores\MemoryVersions\ManagedAgentsActor
  * @phpstan-import-type ManagedAgentsActorVariants from \Anthropic\Beta\MemoryStores\MemoryVersions\ManagedAgentsActor
@@ -22,7 +28,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   memoryID: string,
  *   memoryStoreID: string,
  *   operation: ManagedAgentsMemoryVersionOperation|value-of<ManagedAgentsMemoryVersionOperation>,
- *   type: Type|value-of<Type>,
+ *   type: 'memory_version',
  *   content?: string|null,
  *   contentSha256?: string|null,
  *   contentSizeBytes?: int|null,
@@ -37,6 +43,10 @@ final class ManagedAgentsMemoryVersion implements BaseModel
     /** @use SdkModel<ManagedAgentsMemoryVersionShape> */
     use SdkModel;
 
+    /** @var 'memory_version' $type */
+    #[Required(type: new ConstantOf('memory_version'))]
+    public string $type = 'memory_version';
+
     /**
      * Unique identifier for this version (a `memver_...` value).
      */
@@ -50,7 +60,9 @@ final class ManagedAgentsMemoryVersion implements BaseModel
     public \DateTimeInterface $createdAt;
 
     /**
-     * ID of the memory this version snapshots (a `mem_...` value). Remains valid after the memory is deleted; pass it as `memory_id` to [List memory versions](/en/api/beta/memory_stores/memory_versions/list) to retrieve the memory's retained versions, including the `deleted` row while the lineage is retained.
+     * The ID of the memory that this version belongs to (`mem_...`).
+     *
+     * The ID stays valid after the memory is deleted. Pass it as `memory_id` to [List Memory Versions](https://platform.claude.com/docs/en/api/beta/memory_stores/memory_versions/list) to get the memory's retained versions, including its `deleted` version while the lineage is retained.
      */
     #[Required('memory_id')]
     public string $memoryID;
@@ -68,10 +80,6 @@ final class ManagedAgentsMemoryVersion implements BaseModel
      */
     #[Required(enum: ManagedAgentsMemoryVersionOperation::class)]
     public string $operation;
-
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
 
     /**
      * The memory's UTF-8 text content as of this version. `null` when `view=basic`, when `operation` is `deleted`, or when `redacted_at` is set.
@@ -92,7 +100,11 @@ final class ManagedAgentsMemoryVersion implements BaseModel
     public ?int $contentSizeBytes;
 
     /**
-     * Who performed this write: one of `session_actor`, `api_actor`, `user_actor`, or `service_account_actor`; `null` when no writer is recorded. Captured at write time and preserved through redaction. A `session_actor` is an agent writing through the store's mounted filesystem at `/mnt/memory/`. The API key that created that session is not recorded on agent writes, so attribution names who made the write, not who is ultimately responsible; look up session provenance via the [Sessions API](/en/api/beta/sessions/retrieve).
+     * Who made this change to the memory, or `null` if the author wasn't recorded.
+     *
+     * Redacting the version doesn't change this field. A `session_actor` here is an agent that wrote through the store's mounted filesystem at `/mnt/memory/`. The version doesn't record the API key that created that session. So the author in `created_by` is who made the change, not who is ultimately responsible for it.
+     *
+     * You can [retrieve the session](https://platform.claude.com/docs/en/api/beta/sessions/retrieve) to learn more about where the change came from.
      *
      * @var ManagedAgentsActorVariants|null $createdBy
      */
@@ -106,7 +118,11 @@ final class ManagedAgentsMemoryVersion implements BaseModel
     public ?string $path;
 
     /**
-     * When this version was redacted, in RFC 3339 format, or `null` if it has not been redacted. When set, `content`, `path`, `content_size_bytes`, and `content_sha256` are all `null`. See [Redact a memory version](/en/api/beta/memory_stores/memory_versions/redact).
+     * When the version was redacted, in RFC 3339, or `null` if it hasn't been.
+     *
+     * When set, `content`, `path`, `content_size_bytes`, and `content_sha256` are `null`.
+     *
+     * See the [memory guide](https://platform.claude.com/docs/en/managed-agents/memory#redact-a-version) to learn more about redaction.
      */
     #[Optional('redacted_at', nullable: true)]
     public ?\DateTimeInterface $redactedAt;
@@ -130,7 +146,6 @@ final class ManagedAgentsMemoryVersion implements BaseModel
      *   memoryID: ...,
      *   memoryStoreID: ...,
      *   operation: ...,
-     *   type: ...,
      * )
      * ```
      *
@@ -143,7 +158,6 @@ final class ManagedAgentsMemoryVersion implements BaseModel
      *   ->withMemoryID(...)
      *   ->withMemoryStoreID(...)
      *   ->withOperation(...)
-     *   ->withType(...)
      * ```
      */
     public function __construct()
@@ -157,7 +171,6 @@ final class ManagedAgentsMemoryVersion implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param ManagedAgentsMemoryVersionOperation|value-of<ManagedAgentsMemoryVersionOperation> $operation
-     * @param Type|value-of<Type> $type
      * @param ManagedAgentsActorShape|null $createdBy
      * @param ManagedAgentsActorShape|null $redactedBy
      */
@@ -167,7 +180,6 @@ final class ManagedAgentsMemoryVersion implements BaseModel
         string $memoryID,
         string $memoryStoreID,
         ManagedAgentsMemoryVersionOperation|string $operation,
-        Type|string $type,
         ?string $content = null,
         ?string $contentSha256 = null,
         ?int $contentSizeBytes = null,
@@ -183,7 +195,6 @@ final class ManagedAgentsMemoryVersion implements BaseModel
         $self['memoryID'] = $memoryID;
         $self['memoryStoreID'] = $memoryStoreID;
         $self['operation'] = $operation;
-        $self['type'] = $type;
 
         null !== $content && $self['content'] = $content;
         null !== $contentSha256 && $self['contentSha256'] = $contentSha256;
@@ -219,7 +230,9 @@ final class ManagedAgentsMemoryVersion implements BaseModel
     }
 
     /**
-     * ID of the memory this version snapshots (a `mem_...` value). Remains valid after the memory is deleted; pass it as `memory_id` to [List memory versions](/en/api/beta/memory_stores/memory_versions/list) to retrieve the memory's retained versions, including the `deleted` row while the lineage is retained.
+     * The ID of the memory that this version belongs to (`mem_...`).
+     *
+     * The ID stays valid after the memory is deleted. Pass it as `memory_id` to [List Memory Versions](https://platform.claude.com/docs/en/api/beta/memory_stores/memory_versions/list) to get the memory's retained versions, including its `deleted` version while the lineage is retained.
      */
     public function withMemoryID(string $memoryID): self
     {
@@ -255,9 +268,9 @@ final class ManagedAgentsMemoryVersion implements BaseModel
     }
 
     /**
-     * @param Type|value-of<Type> $type
+     * @param 'memory_version' $type
      */
-    public function withType(Type|string $type): self
+    public function withType(string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;
@@ -299,7 +312,11 @@ final class ManagedAgentsMemoryVersion implements BaseModel
     }
 
     /**
-     * Who performed this write: one of `session_actor`, `api_actor`, `user_actor`, or `service_account_actor`; `null` when no writer is recorded. Captured at write time and preserved through redaction. A `session_actor` is an agent writing through the store's mounted filesystem at `/mnt/memory/`. The API key that created that session is not recorded on agent writes, so attribution names who made the write, not who is ultimately responsible; look up session provenance via the [Sessions API](/en/api/beta/sessions/retrieve).
+     * Who made this change to the memory, or `null` if the author wasn't recorded.
+     *
+     * Redacting the version doesn't change this field. A `session_actor` here is an agent that wrote through the store's mounted filesystem at `/mnt/memory/`. The version doesn't record the API key that created that session. So the author in `created_by` is who made the change, not who is ultimately responsible for it.
+     *
+     * You can [retrieve the session](https://platform.claude.com/docs/en/api/beta/sessions/retrieve) to learn more about where the change came from.
      *
      * @param ManagedAgentsActorShape $createdBy
      */
@@ -324,7 +341,11 @@ final class ManagedAgentsMemoryVersion implements BaseModel
     }
 
     /**
-     * When this version was redacted, in RFC 3339 format, or `null` if it has not been redacted. When set, `content`, `path`, `content_size_bytes`, and `content_sha256` are all `null`. See [Redact a memory version](/en/api/beta/memory_stores/memory_versions/redact).
+     * When the version was redacted, in RFC 3339, or `null` if it hasn't been.
+     *
+     * When set, `content`, `path`, `content_size_bytes`, and `content_sha256` are `null`.
+     *
+     * See the [memory guide](https://platform.claude.com/docs/en/managed-agents/memory#redact-a-version) to learn more about redaction.
      */
     public function withRedactedAt(?\DateTimeInterface $redactedAt): self
     {

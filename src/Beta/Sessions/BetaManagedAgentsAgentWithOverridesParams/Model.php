@@ -11,7 +11,7 @@ use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 
 /**
- * Replacement model. Accepts the model string, e.g. `claude-opus-5`, or a `model_config` object. Omit to use the agent's model.
+ * Replacement model. Accepts the model string, e.g. `claude-opus-5-5`, or a `model_config` object. Omit to use the agent's model.
  *
  * @phpstan-import-type BetaManagedAgentsModelConfigParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsModelConfigParams
  *
@@ -28,7 +28,8 @@ final class Model implements ConverterSource
     public static function variants(): array
     {
         return [
-            BetaManagedAgentsModelConfigParams::class, BetaManagedAgentsModel::class,
+            BetaManagedAgentsModelConfigParams::class,
+            BetaManagedAgentsModel::class,
         ];
     }
 }

@@ -22,7 +22,9 @@ final class ServiceAccountRemoveResponse implements BaseModel
     use SdkModel;
 
     /** @var 'service_account_workspace_member_deleted' $type */
-    #[Required(type: new ConstantOf('service_account_workspace_member_deleted'))]
+    #[Required(
+        type: new ConstantOf('service_account_workspace_member_deleted')
+    )]
     public string $type = 'service_account_workspace_member_deleted';
 
     /**
@@ -65,7 +67,7 @@ final class ServiceAccountRemoveResponse implements BaseModel
      */
     public static function with(
         string $serviceAccountID,
-        string $workspaceID
+        string $workspaceID,
     ): self {
         $self = new self;
 

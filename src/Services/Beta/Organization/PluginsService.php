@@ -7,17 +7,26 @@ namespace Anthropic\Services\Beta\Organization;
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\Organization\Plugins\DeletedPlugin;
 use Anthropic\Beta\Organization\Plugins\Plugin;
-use Anthropic\Beta\Organization\Plugins\PluginListParams\OwnerType;
+use Anthropic\Beta\Organization\Plugins\PluginOwnerType;
 use Anthropic\Client;
+use Anthropic\CMEKKeyDisabledException;
+use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
 use Anthropic\Core\Util;
+use Anthropic\Organization\Plugins\PluginNameTakenException;
+use Anthropic\Organization\Plugins\RegistrationPendingException;
+use Anthropic\Organization\Plugins\ScanFailedException;
+use Anthropic\Organization\Plugins\ScanPendingException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\PluginsContract;
 use Anthropic\Services\Beta\Organization\Plugins\InstallationSettingsService;
 use Anthropic\Services\Beta\Organization\Plugins\SharesService;
 use Anthropic\Services\Beta\Organization\Plugins\VersionsService;
+use Anthropic\SkillNameTakenException;
+use Anthropic\UnsupportedCharsetException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -74,10 +83,9 @@ final class PluginsService implements PluginsContract
      * returns a 409 with `error_code` `plugin_name_taken` and, when a Plugin holds it,
      * that Plugin's ID in `details.plugin_id`. A Plugin going into the organization's
      * library marketplace is also refused with a 409 when one of its skills has the name of
-     * an organization skill (a skill an administrator uploaded for the whole organization
-     * in claude.ai): `error_code` `skill_name_taken`, with that name in
-     * `details.skill_name`; rename the skill, or remove the organization skill in
-     * claude.ai. A 503 with `error_code`
+     * an organization skill that this API does not list: `error_code`
+     * `skill_name_taken`, with that name in `details.skill_name`; rename the skill, or
+     * remove the organization skill in claude.ai. A 503 with `error_code`
      * `registration_pending` means the Plugin and its version were stored (their IDs are
      * in `details`) but are not yet usable in claude.ai: do not retry the create (the
      * retry would return `plugin_name_taken`); create a version on the stored Plugin
@@ -88,14 +96,23 @@ final class PluginsService implements PluginsContract
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * **Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+     *
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
      *
      * @param list<string|FileParam> $files Body param: The version's files: one part per file, the part's filename being the file's path within the Plugin (for example `skills/review-pr/SKILL.md`), or a single `.zip` or `.plugin` archive holding them all. On the wire each part is named `files[]`, and a part named plain `files` is not read; with cURL, `-F 'files[]=@SKILL.md;filename=skills/review-pr/SKILL.md'`. The files must include the manifest, `.claude-plugin/plugin.json`.
      * @param string $marketplaceID Body param: ID of the organization-owned plugin marketplace to create the Plugin in (prefixed `marketplace_`). It must be a `manual` marketplace, one whose Plugins are uploaded rather than synchronized from a repository. When omitted, the Plugin is created in the organization's library marketplace, an organization-owned `manual` marketplace created on first use.
      * @param string $releaseNotes Body param: Release notes stored with the version and shown in its version history in claude.ai; up to 5,000 characters.
-     * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas header param: This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header
+     * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional header to specify the beta version(s) you want to use.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws UnsupportedCharsetException
+     * @throws SandboxEgressRestrictedException
+     * @throws PluginNameTakenException
+     * @throws SkillNameTakenException
+     * @throws RegistrationPendingException
      * @throws APIException
      */
     public function create(
@@ -125,13 +142,15 @@ final class PluginsService implements PluginsContract
      *
      * Retrieve a Plugin by ID.
      *
-     * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+     * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
      *
-     * @param string $pluginID path param: ID of the Plugin (prefixed `plugin_`)
-     * @param string|null $organizationID Query param: For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404.
-     * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas header param: This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     *
+     * @param string $pluginID Path param: ID of the Plugin (prefixed `plugin_`).
+     * @param string|null $organizationID Query param: For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
+     * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional header to specify the beta version(s) you want to use.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -157,35 +176,48 @@ final class PluginsService implements PluginsContract
      *
      * Change which stored version of an organization-owned Plugin is served to members,
      * for example to roll back to an earlier one. This pins the served version: later
-     * uploads are stored but no longer change what is served, and pinning cannot currently
-     * be undone, here or in claude.ai.
+     * uploads through this API are stored but no longer change what is served, and pinning
+     * cannot currently be undone, here or in claude.ai.
+     *
+     * A version from claude.ai might still change what is served: see [Versions and the served version](/docs/en/manage-claude/plugins-api#versions-and-the-served-version)
+     * in the Plugins API guide.
      *
      * Pass the version as `served_version_id`: an earlier one to roll back, a later one to
      * start serving a version that was stored without being served, or the one already
      * served to pin it without changing what is served. No new version is created.
      *
-     * When the organization has content scanning enabled, a version whose scan is still
-     * running is refused with a 409 (`error_code` `scan_pending`; retry once the scan
-     * finishes) and one whose scan failed, errored or reached no verdict with a 400
-     * (`scan_failed`; a `warn` is accepted). When the Plugin is in the organization's
+     * When the organization has content scanning enabled, a version whose
+     * `content_scan.status` is `processing` is refused with a 409 (`error_code`
+     * `scan_pending`; retry once the scan finishes). A version whose `content_scan.status`
+     * is `errored`, or whose `content_scan.assessment` is `fail` or `unknown`, is refused
+     * with a 400 (`error_code` `scan_failed`); a `warn` is accepted. If the scan outcome
+     * cannot be read at that moment, the request fails with a retryable 503 instead.
+     * When the Plugin is in the organization's
      * library marketplace, a version other than the one served is also refused with a 409
-     * when one of its skills has a name that an organization skill (one an administrator
-     * uploaded for the whole organization in claude.ai) has since taken: `error_code`
-     * `skill_name_taken`, with that name in `details.skill_name`. A member-owned Plugin
-     * cannot be updated here (403).
+     * when it would add a skill with the name of an organization skill that this API does
+     * not list: `error_code` `skill_name_taken`, with that name in
+     * `details.skill_name`. A member-owned Plugin cannot be updated here (403).
      *
      * This endpoint does not write installation settings; they are written at
      * `/v1/organizations/plugins/{plugin_id}/installation_settings/{target}`.
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * **Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
      *
-     * @param string $pluginID path param: ID of the Plugin (prefixed `plugin_`)
-     * @param string $servedVersionID body param: Serve this version of the Plugin (prefixed `pluginver_`) and pin the served version to it; `latest` is not accepted
-     * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas header param: This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     *
+     * @param string $pluginID Path param: ID of the Plugin (prefixed `plugin_`).
+     * @param string $servedVersionID Body param: Serve this version of the Plugin (prefixed `pluginver_`) and pin the served version to it; `latest` is not accepted.
+     * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional header to specify the beta version(s) you want to use.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws ScanFailedException
+     * @throws SandboxEgressRestrictedException
+     * @throws ScanPendingException
+     * @throws SkillNameTakenException
      * @throws APIException
      */
     public function update(
@@ -213,25 +245,28 @@ final class PluginsService implements PluginsContract
      *
      * Plugins in members' personal marketplaces are listed with the same detail as the
      * organization's own, and their files can be downloaded through the version archive
-     * endpoint, which records each such download on the Compliance API activity feed.
+     * endpoint. Those downloads can be recorded on the Compliance API activity feed; the
+     * version archive endpoint says when.
      *
-     * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+     * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
      *
-     * @param \DateTimeInterface|null $createdAtGt query param: RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]
-     * @param \DateTimeInterface|null $createdAtGte query param: RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]
-     * @param \DateTimeInterface|null $createdAtLt query param: RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]
-     * @param \DateTimeInterface|null $createdAtLte query param: RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     *
+     * @param \DateTimeInterface|null $createdAtGt Query param: RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt].
+     * @param \DateTimeInterface|null $createdAtGte Query param: RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt].
+     * @param \DateTimeInterface|null $createdAtLt Query param: RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt].
+     * @param \DateTimeInterface|null $createdAtLte Query param: RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt].
      * @param int $limit Query param: Number of items to return per page.
      *
      * Defaults to `20`. Ranges from `1` to `100`.
-     * @param string|null $marketplaceID query param: Only Plugins in this plugin marketplace (prefixed `marketplace_`)
-     * @param string|null $organizationID Query param: For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404.
-     * @param OwnerType|value-of<OwnerType>|null $ownerType query param: `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins in members' personal plugin marketplaces
-     * @param string|null $ownerUserID query param: Only Plugins in this member's personal plugin marketplaces (prefixed `user_`); a removed member's ID is accepted
-     * @param string|null $page query param: Optionally set to the `next_page` token from the previous response
-     * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas header param: This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header
+     * @param string|null $marketplaceID Query param: Only Plugins in this plugin marketplace (prefixed `marketplace_`).
+     * @param string|null $organizationID Query param: For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
+     * @param PluginOwnerType|value-of<PluginOwnerType>|null $ownerType Query param: `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins in members' personal plugin marketplaces.
+     * @param string|null $ownerUserID Query param: Only Plugins in this member's personal plugin marketplaces (prefixed `user_`); a removed member's ID is accepted.
+     * @param string|null $page Query param: Optionally set to the `next_page` token from the previous response.
+     * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional header to specify the beta version(s) you want to use.
      * @param RequestOpts|null $requestOptions
      *
      * @return PageCursor<Plugin>
@@ -246,7 +281,7 @@ final class PluginsService implements PluginsContract
         ?int $limit = null,
         ?string $marketplaceID = null,
         ?string $organizationID = null,
-        OwnerType|string|null $ownerType = null,
+        PluginOwnerType|string|null $ownerType = null,
         ?string $ownerUserID = null,
         ?string $page = null,
         ?array $betas = null,
@@ -279,7 +314,9 @@ final class PluginsService implements PluginsContract
      *
      * Permanently delete a Plugin and every version it holds, exactly as when an
      * administrator deletes it in claude.ai. The Plugin may belong to the organization or
-     * to a member, including a member who has since left the organization.
+     * to a member, including a member who has since left the organization. Do not delete a
+     * Plugin only because your pipeline did not create it: a member or an administrator
+     * might have added it in claude.ai.
      *
      * An organization-owned Plugin's installation settings go with it; a member-owned
      * Plugin's shares are withdrawn and its owner no longer has it.
@@ -292,12 +329,16 @@ final class PluginsService implements PluginsContract
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * **Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
      *
-     * @param string $pluginID ID of the Plugin (prefixed `plugin_`)
-     * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas this endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     *
+     * @param string $pluginID ID of the Plugin (prefixed `plugin_`).
+     * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Optional header to specify the beta version(s) you want to use.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws CMEKKeyDisabledException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(

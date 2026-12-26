@@ -6,14 +6,20 @@ namespace Anthropic\Services\Beta\Organization;
 
 use Anthropic\Beta\Organization\APIKeys\APIKey;
 use Anthropic\Beta\Organization\APIKeys\APIKeyListParams;
+use Anthropic\Beta\Organization\APIKeys\APIKeyType;
 use Anthropic\Beta\Organization\APIKeys\APIKeyUpdateParams;
 use Anthropic\Beta\Organization\APIKeys\APIKeyUpdateParams\Status;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
+use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
+use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededException;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\APIKeysRawContract;
 
 /**
@@ -32,7 +38,7 @@ final class APIKeysRawService implements APIKeysRawContract
      *
      * Get API Key
      *
-     * @param string $apiKeyID ID of the API key
+     * @param string $apiKeyID ID of the API key.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<APIKey>
@@ -41,13 +47,23 @@ final class APIKeysRawService implements APIKeysRawContract
      */
     public function retrieve(
         string $apiKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/api_keys/%1$s?beta=true', $apiKeyID],
-            options: $requestOptions,
+            path: ['v1/organizations/api_keys/%1$s', $apiKeyID],
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.api_keys.retrieve',
+                    route: '/v1/organizations/api_keys/{api_key_id}',
+                    attributes: [
+                        'anthropic.organization.api_key.id' => $apiKeyID,
+                    ],
+                ),
+            ),
             convert: APIKey::class,
         );
     }
@@ -57,7 +73,7 @@ final class APIKeysRawService implements APIKeysRawContract
      *
      * Update API Key
      *
-     * @param string $apiKeyID ID of the API key
+     * @param string $apiKeyID ID of the API key.
      * @param array{
      *   name?: string|null, status?: Status|value-of<Status>|null
      * }|APIKeyUpdateParams $params
@@ -65,6 +81,10 @@ final class APIKeysRawService implements APIKeysRawContract
      *
      * @return BaseResponse<APIKey>
      *
+     * @throws OrgAPIKeyLimitExceededException
+     * @throws WorkspaceAPIKeyLimitExceededException
+     * @throws APIKeyRequesterUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -80,9 +100,17 @@ final class APIKeysRawService implements APIKeysRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/api_keys/%1$s?beta=true', $apiKeyID],
+            path: ['v1/organizations/api_keys/%1$s', $apiKeyID],
             body: (object) $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.api_keys.update',
+                    route: '/v1/organizations/api_keys/{api_key_id}',
+                    attributes: [
+                        'anthropic.organization.api_key.id' => $apiKeyID,
+                    ],
+                ),
+            ),
             convert: APIKey::class,
         );
     }
@@ -96,7 +124,9 @@ final class APIKeysRawService implements APIKeysRawContract
      *   afterID?: string,
      *   beforeID?: string,
      *   createdByUserID?: string|null,
+     *   keyTypes?: list<APIKeyType|value-of<APIKeyType>>,
      *   limit?: int,
+     *   principalIDs?: list<string>,
      *   status?: APIKeyListParams\Status|value-of<APIKeyListParams\Status>|null,
      *   workspaceID?: string|null,
      * }|APIKeyListParams $params
@@ -118,17 +148,34 @@ final class APIKeysRawService implements APIKeysRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/api_keys?beta=true',
+            path: 'v1/organizations/api_keys',
             query: Util::array_transform_keys(
                 $parsed,
                 [
                     'afterID' => 'after_id',
                     'beforeID' => 'before_id',
                     'createdByUserID' => 'created_by_user_id',
+                    'keyTypes' => 'key_types',
+                    'principalIDs' => 'principal_ids',
                     'workspaceID' => 'workspace_id',
                 ],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.api_keys.list',
+                    route: '/v1/organizations/api_keys',
+                    query: [
+                        'after_id',
+                        'before_id',
+                        'created_by_user_id',
+                        'key_types',
+                        'limit',
+                        'principal_ids',
+                        'status',
+                        'workspace_id',
+                    ],
+                ),
+            ),
             convert: APIKey::class,
             page: Page::class,
         );

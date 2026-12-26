@@ -54,7 +54,9 @@ final class BetaManagedAgentsAgentToolset20260401EditInput implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsAgentToolset20260401EditInput::with(
-     *   filePath: ..., newString: ..., oldString: ...
+     *   filePath: ...,
+     *   newString: ...,
+     *   oldString: ...,
      * )
      * ```
      *

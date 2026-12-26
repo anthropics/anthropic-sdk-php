@@ -7,12 +7,13 @@ namespace Anthropic\Beta\Sessions\Resources;
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Update Session Resource.
+ * Update Session Resource
  *
  * @see Anthropic\Services\Beta\Sessions\ResourcesService::update()
  *
@@ -36,10 +37,11 @@ final class ResourceUpdateParams implements BaseModel
      * New authorization token for the resource. Currently only `github_repository` resources support token rotation.
      */
     #[Required('authorization_token')]
+    #[Sensitive]
     public string $authorizationToken;
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -117,7 +119,7 @@ final class ResourceUpdateParams implements BaseModel
     }
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

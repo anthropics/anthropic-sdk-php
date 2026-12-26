@@ -12,8 +12,10 @@ use Anthropic\Beta\Organization\ServiceAccounts\ServiceAccountRetrieveParams;
 use Anthropic\Beta\Organization\ServiceAccounts\ServiceAccountUpdateParams;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -28,6 +30,7 @@ interface ServiceAccountsRawContract
      *
      * @return BaseResponse<ServiceAccount>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -38,7 +41,7 @@ interface ServiceAccountsRawContract
     /**
      * @api
      *
-     * @param string $serviceAccountID ID of the service account
+     * @param string $serviceAccountID ID of the service account.
      * @param array<string,mixed>|ServiceAccountRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -55,12 +58,13 @@ interface ServiceAccountsRawContract
     /**
      * @api
      *
-     * @param string $serviceAccountID path param: ID of the service account to update
+     * @param string $serviceAccountID Path param: ID of the service account to update.
      * @param array<string,mixed>|ServiceAccountUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ServiceAccount>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -87,12 +91,14 @@ interface ServiceAccountsRawContract
     /**
      * @api
      *
-     * @param string $serviceAccountID ID of the service account to archive
+     * @param string $serviceAccountID ID of the service account to archive.
      * @param array<string,mixed>|ServiceAccountArchiveParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ServiceAccount>
      *
+     * @throws APIKeyRequesterUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function archive(

@@ -63,7 +63,10 @@ final class BetaRBACGroupMember implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaRBACGroupMember::with(
-     *   createdAt: ..., email: ..., rbacGroupID: ..., userID: ...
+     *   createdAt: ...,
+     *   email: ...,
+     *   rbacGroupID: ...,
+     *   userID: ...,
      * )
      * ```
      *

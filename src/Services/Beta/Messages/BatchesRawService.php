@@ -15,15 +15,22 @@ use Anthropic\Beta\Messages\Batches\BatchRetrieveParams;
 use Anthropic\Beta\Messages\Batches\DeletedMessageBatch;
 use Anthropic\Beta\Messages\Batches\MessageBatch;
 use Anthropic\Beta\Messages\Batches\MessageBatchIndividualResponse;
+use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\Client;
+use Anthropic\CMEKKeyDisabledException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
+use Anthropic\EnforcedSpendLimitReachedException;
 use Anthropic\JsonLStream;
+use Anthropic\LinkedBillingRequiredException;
+use Anthropic\OrganizationOnHoldException;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Messages\BatchesRawContract;
+use Anthropic\WorkspaceHumanReviewDisabledException;
 
 /**
  * @phpstan-import-type RequestShape from \Anthropic\Beta\Messages\Batches\BatchCreateParams\Request
@@ -56,6 +63,12 @@ final class BatchesRawService implements BatchesRawContract
      *
      * @return BaseResponse<MessageBatch>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws CMEKKeyDisabledException
+     * @throws OrganizationOnHoldException
+     * @throws WorkspaceHumanReviewDisabledException
+     * @throws LinkedBillingRequiredException
+     * @throws EnforcedSpendLimitReachedException
      * @throws APIException
      */
     public function create(
@@ -71,23 +84,31 @@ final class BatchesRawService implements BatchesRawContract
             'userProfileID' => 'anthropic-user-profile-id',
             'workspaceID' => 'anthropic-workspace-id',
         ];
+        $requests = $parsed['requests'] ?? null;
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/messages/batches?beta=true',
+            path: 'v1/messages/batches',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'message-batches-2024-09-24']],
-                $options,
-            ),
+            options: $options->withQualifiers([
+                'beta' => 'true',
+            ])->withAPICall(new APICall(
+                name: 'anthropic.messages.batches.create',
+                route: '/v1/messages/batches',
+                attributes: ['anthropic.message.batch.request_count' => is_array($requests) ? count($requests) : null],
+                createdId: 'anthropic.message.batch.id',
+            )),
             convert: MessageBatch::class,
         );
     }
@@ -99,7 +120,7 @@ final class BatchesRawService implements BatchesRawContract
      *
      * Learn more about the Message Batches API in our [user guide](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
      *
-     * @param string $messageBatchID ID of the Message Batch
+     * @param string $messageBatchID ID of the Message Batch.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      *   workspaceID?: string,
@@ -108,6 +129,8 @@ final class BatchesRawService implements BatchesRawContract
      *
      * @return BaseResponse<MessageBatch>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function retrieve(
@@ -123,16 +146,22 @@ final class BatchesRawService implements BatchesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/messages/batches/%1$s?beta=true', $messageBatchID],
+            path: ['v1/messages/batches/%1$s', $messageBatchID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'message-batches-2024-09-24']],
-                $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.messages.batches.retrieve',
+                    route: '/v1/messages/batches/{message_batch_id}',
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
+                ),
             ),
             convert: MessageBatch::class,
         );
@@ -156,6 +185,8 @@ final class BatchesRawService implements BatchesRawContract
      *
      * @return BaseResponse<Page<MessageBatch>>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function list(
@@ -174,7 +205,7 @@ final class BatchesRawService implements BatchesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/messages/batches?beta=true',
+            path: 'v1/messages/batches',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 ['afterID' => 'after_id', 'beforeID' => 'before_id'],
@@ -182,12 +213,16 @@ final class BatchesRawService implements BatchesRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'message-batches-2024-09-24']],
-                $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.messages.batches.list',
+                    route: '/v1/messages/batches',
+                    query: ['after_id', 'before_id', 'limit'],
+                ),
             ),
             convert: MessageBatch::class,
             page: Page::class,
@@ -203,7 +238,7 @@ final class BatchesRawService implements BatchesRawContract
      *
      * Learn more about the Message Batches API in our [user guide](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
      *
-     * @param string $messageBatchID ID of the Message Batch
+     * @param string $messageBatchID ID of the Message Batch.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      *   workspaceID?: string,
@@ -212,6 +247,8 @@ final class BatchesRawService implements BatchesRawContract
      *
      * @return BaseResponse<DeletedMessageBatch>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function delete(
@@ -227,16 +264,22 @@ final class BatchesRawService implements BatchesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
-            path: ['v1/messages/batches/%1$s?beta=true', $messageBatchID],
+            path: ['v1/messages/batches/%1$s', $messageBatchID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'message-batches-2024-09-24']],
-                $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.messages.batches.delete',
+                    route: '/v1/messages/batches/{message_batch_id}',
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
+                ),
             ),
             convert: DeletedMessageBatch::class,
         );
@@ -251,7 +294,7 @@ final class BatchesRawService implements BatchesRawContract
      *
      * Learn more about the Message Batches API in our [user guide](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
      *
-     * @param string $messageBatchID ID of the Message Batch
+     * @param string $messageBatchID ID of the Message Batch.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      *   workspaceID?: string,
@@ -260,6 +303,8 @@ final class BatchesRawService implements BatchesRawContract
      *
      * @return BaseResponse<MessageBatch>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function cancel(
@@ -275,16 +320,22 @@ final class BatchesRawService implements BatchesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/messages/batches/%1$s/cancel?beta=true', $messageBatchID],
+            path: ['v1/messages/batches/%1$s/cancel', $messageBatchID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'message-batches-2024-09-24']],
-                $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.messages.batches.cancel',
+                    route: '/v1/messages/batches/{message_batch_id}/cancel',
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
+                ),
             ),
             convert: MessageBatch::class,
         );
@@ -293,7 +344,7 @@ final class BatchesRawService implements BatchesRawContract
     /**
      * @api
      *
-     * @param string $messageBatchID ID of the Message Batch
+     * @param string $messageBatchID ID of the Message Batch.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      *   workspaceID?: string,
@@ -302,6 +353,9 @@ final class BatchesRawService implements BatchesRawContract
      *
      * @return BaseResponse<BaseStream<MessageBatchIndividualResponse>>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws CMEKKeyDisabledException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function resultsStream(
@@ -317,16 +371,22 @@ final class BatchesRawService implements BatchesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/messages/batches/%1$s/results?beta=true', $messageBatchID],
+            path: ['v1/messages/batches/%1$s/results', $messageBatchID],
             headers: Util::array_transform_keys(
                 ['Accept' => 'application/x-jsonl', ...$parsed],
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'message-batches-2024-09-24']],
-                $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.messages.batches.results',
+                    route: '/v1/messages/batches/{message_batch_id}/results',
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
+                ),
             ),
             convert: MessageBatchIndividualResponse::class,
             stream: JsonLStream::class,

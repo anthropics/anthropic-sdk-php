@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Vaults\Credentials;
 
-use Anthropic\Beta\Vaults\Credentials\ManagedAgentsTokenEndpointAuthPostUpdateParam\Type;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * Updated POST body authentication parameters for the token endpoint.
  *
  * @phpstan-type ManagedAgentsTokenEndpointAuthPostUpdateParamShape = array{
- *   type: Type|value-of<Type>, clientSecret?: string|null
+ *   type: 'client_secret_post', clientSecret?: string|null
  * }
  */
 final class ManagedAgentsTokenEndpointAuthPostUpdateParam implements BaseModel
@@ -22,30 +23,19 @@ final class ManagedAgentsTokenEndpointAuthPostUpdateParam implements BaseModel
     /** @use SdkModel<ManagedAgentsTokenEndpointAuthPostUpdateParamShape> */
     use SdkModel;
 
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
+    /** @var 'client_secret_post' $type */
+    #[Required(type: new ConstantOf('client_secret_post'))]
+    public string $type = 'client_secret_post';
 
     /**
-     * Updated OAuth client secret.
+     * A new OAuth client secret to replace the stored one.
+     *
+     * The credential must already use `client_secret_basic` or `client_secret_post`. It keeps its current `token_endpoint_auth` type, even if the `type` sent with this secret is the other one.
      */
     #[Optional('client_secret', nullable: true)]
+    #[Sensitive]
     public ?string $clientSecret;
 
-    /**
-     * `new ManagedAgentsTokenEndpointAuthPostUpdateParam()` is missing required properties by the API.
-     *
-     * To enforce required parameters use
-     * ```
-     * ManagedAgentsTokenEndpointAuthPostUpdateParam::with(type: ...)
-     * ```
-     *
-     * Otherwise ensure the following setters are called
-     *
-     * ```
-     * (new ManagedAgentsTokenEndpointAuthPostUpdateParam())->withType(...)
-     * ```
-     */
     public function __construct()
     {
         $this->initialize();
@@ -55,16 +45,10 @@ final class ManagedAgentsTokenEndpointAuthPostUpdateParam implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
-     *
-     * @param Type|value-of<Type> $type
      */
-    public static function with(
-        Type|string $type,
-        ?string $clientSecret = null
-    ): self {
+    public static function with(?string $clientSecret = null): self
+    {
         $self = new self;
-
-        $self['type'] = $type;
 
         null !== $clientSecret && $self['clientSecret'] = $clientSecret;
 
@@ -72,9 +56,9 @@ final class ManagedAgentsTokenEndpointAuthPostUpdateParam implements BaseModel
     }
 
     /**
-     * @param Type|value-of<Type> $type
+     * @param 'client_secret_post' $type
      */
-    public function withType(Type|string $type): self
+    public function withType(string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;
@@ -83,7 +67,9 @@ final class ManagedAgentsTokenEndpointAuthPostUpdateParam implements BaseModel
     }
 
     /**
-     * Updated OAuth client secret.
+     * A new OAuth client secret to replace the stored one.
+     *
+     * The credential must already use `client_secret_basic` or `client_secret_post`. It keeps its current `token_endpoint_auth` type, even if the `type` sent with this secret is the other one.
      */
     public function withClientSecret(?string $clientSecret): self
     {

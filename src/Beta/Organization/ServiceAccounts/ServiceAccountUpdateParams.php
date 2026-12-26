@@ -49,7 +49,7 @@ final class ServiceAccountUpdateParams implements BaseModel
     #[Optional(
         'organization_role',
         enum: OrganizationRole::class,
-        nullable: true
+        nullable: true,
     )]
     public ?string $organizationRole;
 

@@ -6,6 +6,7 @@ namespace Anthropic\Lib\Streaming;
 
 use Anthropic\Beta\Messages\BetaMessage;
 use Anthropic\Core\Conversion;
+use Anthropic\Core\Util;
 use Anthropic\Messages\Message;
 
 /**
@@ -28,6 +29,9 @@ use Anthropic\Messages\Message;
  *   the block's `input` when the block completes; until then the snapshot
  *   keeps the start event's `{}` placeholder.
  * - `citations_delta` appends to the block's `citations` list.
+ * - With `resumption` enabled, a block that stops with `incomplete: true` moves
+ *   from `content` to `incomplete_content`, or is left out if its type has no
+ *   incomplete form.
  * - `message_delta` overwrites `stop_reason`/`stop_sequence`/`stop_details`,
  *   always replaces `usage.output_tokens` (the API streams cumulative
  *   totals), and replaces `container`, `context_management`,
@@ -35,9 +39,12 @@ use Anthropic\Messages\Message;
  *   carries them — those keys are omitted when they do not apply, so what
  *   `message_start` reported is preserved.
  *
- * Event-order violations throw: an event before `message_start`, a second
- * `message_start`, a `content_block_start` that skips an index, or a delta
- * addressing a block that does not exist.
+ * Events before `message_start`, and event types this version does not know,
+ * are ignored.
+ *
+ * Event-order violations throw: a second `message_start`, a
+ * `content_block_start` that skips an index, or a delta addressing a block
+ * that does not exist.
  */
 final class MessageAccumulator
 {
@@ -89,12 +96,8 @@ final class MessageAccumulator
             return $this;
         }
 
-        if ('ping' === $type) {
-            return $this;
-        }
-
         if (is_null($this->snapshot)) {
-            throw new \LogicException("unexpected event order: got \"{$type}\" before \"message_start\"");
+            return $this;
         }
 
         match ($type) {
@@ -126,20 +129,35 @@ final class MessageAccumulator
             foreach ($this->inputBuffers as $index => $buffer) {
                 // an incomplete buffer (stream still mid-block) decodes to
                 // null and the start event's placeholder stays
-                $decoded = json_decode($buffer, associative: true);
+                $decoded = self::decodeInput($buffer);
                 $block = $content[$index] ?? null;
                 if (!is_null($decoded) && is_array($block)) {
                     $block['input'] = $decoded;
                     $content[$index] = $block;
                 }
             }
+            foreach ($content as $index => $block) {
+                if (is_array($block) && isset($block['input']) && [] === (array) $block['input']) {
+                    $content[$index] = [...$block, 'input' => []];
+                }
+            }
             $snapshot['content'] = $content;
         }
 
-        $message = Conversion::coerce($this->convert, value: $snapshot);
+        $message = Conversion::coerce($this->convert, value: Util::keepObjects($snapshot));
         assert($message instanceof Message || $message instanceof BetaMessage);
 
         return $message;
+    }
+
+    /**
+     * @internal
+     *
+     * @return array<string,mixed>
+     */
+    public function wireMessage(): array
+    {
+        return $this->snapshot ?? [];
     }
 
     /**
@@ -199,8 +217,6 @@ final class MessageAccumulator
         $content = $this->contentBlocks();
         $index = $event['index'] ?? null;
 
-        // starts arrive in index order with no gaps: a start always
-        // addresses the slot right after the previous block
         if ($index !== count($content)) {
             $expected = count($content);
 
@@ -211,6 +227,9 @@ final class MessageAccumulator
         $content[] = $block;
         $snapshot = $this->snapshot ?? [];
         $snapshot['content'] = $content;
+        if (isset($snapshot['incomplete_content'])) {
+            $snapshot['incomplete_content'] = [];
+        }
 
         // the accumulated model is the SERVED model: relabel from each
         // fallback seam block's to.model, last block wins
@@ -266,7 +285,7 @@ final class MessageAccumulator
                 break;
 
             case 'compaction_delta':
-                $block['content'] = self::str($block['content'] ?? null).self::str($delta['content'] ?? null);
+                $block['content'] = $delta['content'] ?? null;
                 $block['encrypted_content'] = $delta['encrypted_content'] ?? null;
 
                 break;
@@ -283,12 +302,20 @@ final class MessageAccumulator
         $index = $this->checkedIndex($event, type: 'content_block_stop');
 
         $buffer = $this->inputBuffers[$index] ?? null;
+        unset($this->inputBuffers[$index]);
+        if ($event['incomplete'] ?? false) {
+            $content = $this->contentBlocks();
+            [$block] = array_splice($content, $index, 1);
+            $this->snapshot['content'] = $content;
+            $this->snapshot['incomplete_content'] = self::incompleteContent(self::wireShape($block) ?? [], partialJson: $buffer ?? '');
+
+            return;
+        }
         if (is_null($buffer)) {
             return;
         }
-        unset($this->inputBuffers[$index]);
 
-        $decoded = json_decode($buffer, associative: true);
+        $decoded = self::decodeInput($buffer);
         if (is_null($decoded)) {
             // a block cut open by a refusal can complete with an incomplete
             // buffer; the start event's placeholder stays
@@ -298,6 +325,47 @@ final class MessageAccumulator
         $block = self::wireShape($this->contentBlocks()[$index] ?? null) ?? [];
         $block['input'] = $decoded;
         $this->setContentBlock($index, block: $block);
+    }
+
+    /**
+     * @param array<string,mixed> $block
+     *
+     * @return list<array<string,mixed>> empty when the block's type has no `incomplete_` form
+     */
+    private static function incompleteContent(array $block, string $partialJson): array
+    {
+        $type = self::str($block['type'] ?? null);
+
+        switch ($type) {
+            case 'text':
+                $block['citations'] = ($block['citations'] ?? null) ?: null;
+
+                break;
+
+            case 'thinking':
+                unset($block['signature']);
+
+                break;
+
+            case 'tool_use':
+            case 'server_tool_use':
+            case 'mcp_tool_use':
+                $block['partial_json'] = $partialJson;
+                $block['tool_use_id'] = $block['id'];
+                unset($block['id'], $block['input']);
+                if ('tool_use' === $type) {
+                    $block['toolset_name'] ??= null;
+                }
+
+                break;
+
+            default:
+                return [];
+        }
+
+        $block['type'] = 'incomplete_'.$type;
+
+        return [$block];
     }
 
     /** @param array<string,mixed> $block */
@@ -310,6 +378,15 @@ final class MessageAccumulator
             $snapshot['content'] = $content;
         }
         $this->snapshot = $snapshot;
+    }
+
+    private static function decodeInput(string $buffer): mixed
+    {
+        try {
+            return Util::decodeJson($buffer);
+        } catch (\JsonException) {
+            return null;
+        }
     }
 
     private static function str(mixed $value): string

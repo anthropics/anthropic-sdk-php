@@ -11,13 +11,14 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * List Session Threads.
+ * List Session Threads
  *
  * @see Anthropic\Services\Beta\Sessions\ThreadsService::list()
  *
  * @phpstan-type ThreadListParamsShape = array{
  *   limit?: int|null,
  *   page?: string|null,
+ *   statuses?: list<ManagedAgentsSessionThreadStatus|value-of<ManagedAgentsSessionThreadStatus>>|null,
  *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>|null,
  *   workspaceID?: string|null,
  * }
@@ -41,7 +42,17 @@ final class ThreadListParams implements BaseModel
     public ?string $page;
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * Return only threads that have one of these statuses.
+     *
+     * Repeat the parameter to give more than one status. Leave it out to return threads of every status.
+     *
+     * @var list<value-of<ManagedAgentsSessionThreadStatus>>|null $statuses
+     */
+    #[Optional(list: ManagedAgentsSessionThreadStatus::class)]
+    public ?array $statuses;
+
+    /**
+     * This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -66,11 +77,13 @@ final class ThreadListParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param list<ManagedAgentsSessionThreadStatus|value-of<ManagedAgentsSessionThreadStatus>>|null $statuses
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
      */
     public static function with(
         ?int $limit = null,
         ?string $page = null,
+        ?array $statuses = null,
         ?array $betas = null,
         ?string $workspaceID = null,
     ): self {
@@ -78,6 +91,7 @@ final class ThreadListParams implements BaseModel
 
         null !== $limit && $self['limit'] = $limit;
         null !== $page && $self['page'] = $page;
+        null !== $statuses && $self['statuses'] = $statuses;
         null !== $betas && $self['betas'] = $betas;
         null !== $workspaceID && $self['workspaceID'] = $workspaceID;
 
@@ -107,7 +121,22 @@ final class ThreadListParams implements BaseModel
     }
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * Return only threads that have one of these statuses.
+     *
+     * Repeat the parameter to give more than one status. Leave it out to return threads of every status.
+     *
+     * @param list<ManagedAgentsSessionThreadStatus|value-of<ManagedAgentsSessionThreadStatus>> $statuses
+     */
+    public function withStatuses(array $statuses): self
+    {
+        $self = clone $this;
+        $self['statuses'] = $statuses;
+
+        return $self;
+    }
+
+    /**
+     * This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

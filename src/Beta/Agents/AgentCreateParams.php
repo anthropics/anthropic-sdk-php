@@ -15,16 +15,19 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Create Agent.
+ * Create Agent
  *
  * @see Anthropic\Services\Beta\AgentsService::create()
  *
  * @phpstan-import-type ModelShape from \Anthropic\Beta\Agents\AgentCreateParams\Model
+ * @phpstan-import-type BetaManagedAgentsExecutionIdentityParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsExecutionIdentityParams
  * @phpstan-import-type BetaManagedAgentsURLMCPServerParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsURLMCPServerParams
  * @phpstan-import-type BetaManagedAgentsMultiagentParamsShape from \Anthropic\Beta\Sessions\BetaManagedAgentsMultiagentParams
  * @phpstan-import-type BetaManagedAgentsSkillParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsSkillParams
  * @phpstan-import-type ToolShape from \Anthropic\Beta\Agents\AgentCreateParams\Tool
  * @phpstan-import-type ModelVariants from \Anthropic\Beta\Agents\AgentCreateParams\Model
+ * @phpstan-import-type BetaManagedAgentsExecutionIdentityParamsVariants from \Anthropic\Beta\Agents\BetaManagedAgentsExecutionIdentityParams
+ * @phpstan-import-type BetaManagedAgentsMultiagentParamsVariants from \Anthropic\Beta\Sessions\BetaManagedAgentsMultiagentParams
  * @phpstan-import-type BetaManagedAgentsSkillParamsVariants from \Anthropic\Beta\Agents\BetaManagedAgentsSkillParams
  * @phpstan-import-type ToolVariants from \Anthropic\Beta\Agents\AgentCreateParams\Tool
  *
@@ -32,9 +35,10 @@ use Anthropic\Core\Contracts\BaseModel;
  *   model: ModelShape,
  *   name: string,
  *   description?: string|null,
+ *   executionIdentity?: BetaManagedAgentsExecutionIdentityParamsShape|null,
  *   mcpServers?: list<BetaManagedAgentsURLMCPServerParams|BetaManagedAgentsURLMCPServerParamsShape>|null,
  *   metadata?: array<string,string>|null,
- *   multiagent?: null|BetaManagedAgentsMultiagentParams|BetaManagedAgentsMultiagentParamsShape,
+ *   multiagent?: BetaManagedAgentsMultiagentParamsShape|null,
  *   skills?: list<BetaManagedAgentsSkillParamsShape>|null,
  *   system?: string|null,
  *   tools?: list<ToolShape>|null,
@@ -49,7 +53,7 @@ final class AgentCreateParams implements BaseModel
     use SdkParams;
 
     /**
-     * Model identifier. Accepts the [model string](https://platform.claude.com/docs/en/about-claude/models/overview#latest-models-comparison), e.g. `claude-opus-5`, or a `model_config` object for additional configuration control.
+     * Model identifier. Accepts the [model string](https://platform.claude.com/docs/en/about-claude/models/overview#latest-models-comparison), e.g. `claude-opus-5-5`, or a `model_config` object for additional configuration control
      *
      * @var ModelVariants $model
      */
@@ -69,6 +73,18 @@ final class AgentCreateParams implements BaseModel
     public ?string $description;
 
     /**
+     * Execution principal for runs of this agent. Omitting it, sending null, or sending `{"type": "service_account"}` stores the default.
+     *
+     * @var BetaManagedAgentsExecutionIdentityParamsVariants|null $executionIdentity
+     */
+    #[Optional(
+        'execution_identity',
+        union: BetaManagedAgentsExecutionIdentityParams::class,
+        nullable: true,
+    )]
+    public BetaManagedAgentsAWSRoleExecutionIdentityParams|BetaManagedAgentsServiceAccountExecutionIdentityParams|null $executionIdentity;
+
+    /**
      * MCP servers this agent connects to. Maximum 20. Names must be unique within the array. Every server must be referenced by an `mcp_toolset` in `tools`; unreferenced servers are rejected. See the [MCP connector guide](https://platform.claude.com/docs/en/managed-agents/mcp-connector).
      *
      * @var list<BetaManagedAgentsURLMCPServerParams>|null $mcpServers
@@ -85,10 +101,12 @@ final class AgentCreateParams implements BaseModel
     public ?array $metadata;
 
     /**
-     * Multiagent orchestration configuration. Currently supports the `coordinator` topology with a roster of 1-20 agents.
+     * Multiagent orchestration configuration.
+     *
+     * @var BetaManagedAgentsMultiagentParamsVariants|null $multiagent
      */
-    #[Optional(nullable: true)]
-    public ?BetaManagedAgentsMultiagentParams $multiagent;
+    #[Optional(union: BetaManagedAgentsMultiagentParams::class, nullable: true)]
+    public BetaManagedAgentsMultiagentCoordinatorParams|BetaManagedAgentsMultiagent20261001Params|null $multiagent;
 
     /**
      * Skills available to the agent.
@@ -113,7 +131,7 @@ final class AgentCreateParams implements BaseModel
     public ?array $tools;
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -153,9 +171,10 @@ final class AgentCreateParams implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param ModelShape $model
+     * @param BetaManagedAgentsExecutionIdentityParamsShape|null $executionIdentity
      * @param list<BetaManagedAgentsURLMCPServerParams|BetaManagedAgentsURLMCPServerParamsShape>|null $mcpServers
      * @param array<string,string>|null $metadata
-     * @param BetaManagedAgentsMultiagentParams|BetaManagedAgentsMultiagentParamsShape|null $multiagent
+     * @param BetaManagedAgentsMultiagentParamsShape|null $multiagent
      * @param list<BetaManagedAgentsSkillParamsShape>|null $skills
      * @param list<ToolShape>|null $tools
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
@@ -164,9 +183,10 @@ final class AgentCreateParams implements BaseModel
         BetaManagedAgentsModel|BetaManagedAgentsModelConfigParams|array|string $model,
         string $name,
         ?string $description = null,
+        BetaManagedAgentsAWSRoleExecutionIdentityParams|array|BetaManagedAgentsServiceAccountExecutionIdentityParams|null $executionIdentity = null,
         ?array $mcpServers = null,
         ?array $metadata = null,
-        BetaManagedAgentsMultiagentParams|array|null $multiagent = null,
+        BetaManagedAgentsMultiagentCoordinatorParams|array|BetaManagedAgentsMultiagent20261001Params|null $multiagent = null,
         ?array $skills = null,
         ?string $system = null,
         ?array $tools = null,
@@ -179,6 +199,7 @@ final class AgentCreateParams implements BaseModel
         $self['name'] = $name;
 
         null !== $description && $self['description'] = $description;
+        null !== $executionIdentity && $self['executionIdentity'] = $executionIdentity;
         null !== $mcpServers && $self['mcpServers'] = $mcpServers;
         null !== $metadata && $self['metadata'] = $metadata;
         null !== $multiagent && $self['multiagent'] = $multiagent;
@@ -192,7 +213,7 @@ final class AgentCreateParams implements BaseModel
     }
 
     /**
-     * Model identifier. Accepts the [model string](https://platform.claude.com/docs/en/about-claude/models/overview#latest-models-comparison), e.g. `claude-opus-5`, or a `model_config` object for additional configuration control.
+     * Model identifier. Accepts the [model string](https://platform.claude.com/docs/en/about-claude/models/overview#latest-models-comparison), e.g. `claude-opus-5-5`, or a `model_config` object for additional configuration control
      *
      * @param ModelShape $model
      */
@@ -228,6 +249,20 @@ final class AgentCreateParams implements BaseModel
     }
 
     /**
+     * Execution principal for runs of this agent. Omitting it, sending null, or sending `{"type": "service_account"}` stores the default.
+     *
+     * @param BetaManagedAgentsExecutionIdentityParamsShape|null $executionIdentity
+     */
+    public function withExecutionIdentity(
+        BetaManagedAgentsAWSRoleExecutionIdentityParams|array|BetaManagedAgentsServiceAccountExecutionIdentityParams|null $executionIdentity,
+    ): self {
+        $self = clone $this;
+        $self['executionIdentity'] = $executionIdentity;
+
+        return $self;
+    }
+
+    /**
      * MCP servers this agent connects to. Maximum 20. Names must be unique within the array. Every server must be referenced by an `mcp_toolset` in `tools`; unreferenced servers are rejected. See the [MCP connector guide](https://platform.claude.com/docs/en/managed-agents/mcp-connector).
      *
      * @param list<BetaManagedAgentsURLMCPServerParams|BetaManagedAgentsURLMCPServerParamsShape> $mcpServers
@@ -254,12 +289,12 @@ final class AgentCreateParams implements BaseModel
     }
 
     /**
-     * Multiagent orchestration configuration. Currently supports the `coordinator` topology with a roster of 1-20 agents.
+     * Multiagent orchestration configuration.
      *
-     * @param BetaManagedAgentsMultiagentParams|BetaManagedAgentsMultiagentParamsShape|null $multiagent
+     * @param BetaManagedAgentsMultiagentParamsShape|null $multiagent
      */
     public function withMultiagent(
-        BetaManagedAgentsMultiagentParams|array|null $multiagent
+        BetaManagedAgentsMultiagentCoordinatorParams|array|BetaManagedAgentsMultiagent20261001Params|null $multiagent,
     ): self {
         $self = clone $this;
         $self['multiagent'] = $multiagent;
@@ -305,7 +340,7 @@ final class AgentCreateParams implements BaseModel
     }
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

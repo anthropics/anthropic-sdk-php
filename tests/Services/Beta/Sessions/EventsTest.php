@@ -33,7 +33,8 @@ final class EventsTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->beta->sessions->events->list(
-            'sesn_011CZkZAtmR3yMPDzynEDxu7'
+            'sesn_011CZkZAtmR3yMPDzynEDxu7',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -53,11 +54,15 @@ final class EventsTest extends TestCase
             events: [
                 [
                     'content' => [
-                        ['text' => 'Where is my order #1234?', 'type' => 'text'],
+                        [
+                            'text' => 'Where is my order #1234?',
+                            'type' => 'text',
+                        ],
                     ],
                     'type' => 'user.message',
                 ],
             ],
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -72,13 +77,17 @@ final class EventsTest extends TestCase
             events: [
                 [
                     'content' => [
-                        ['text' => 'Where is my order #1234?', 'type' => 'text'],
+                        [
+                            'text' => 'Where is my order #1234?',
+                            'type' => 'text',
+                        ],
                     ],
                     'type' => 'user.message',
                 ],
             ],
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

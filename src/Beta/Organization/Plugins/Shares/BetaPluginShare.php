@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Organization\Plugins\Shares;
 
+use Anthropic\Beta\Organization\Plugins\PluginShareTarget;
 use Anthropic\Beta\Organization\Plugins\PluginTargetOrganization;
 use Anthropic\Beta\Organization\Plugins\PluginTargetOrganizationMember;
 use Anthropic\Beta\Organization\Plugins\PluginTargetRBACGroup;
-use Anthropic\Beta\Organization\Plugins\Shares\BetaPluginShare\Target;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
@@ -15,16 +15,16 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * One share the owner of a member-owned Plugin has given. Shares are
- * read-only in this API and have no ID of their own; who gave a share is
- * recorded on the Compliance API activity feed, not here.
+ * read-only in this API and have no ID of their own. The Plugin's `owner` is
+ * the member who gave the share.
  *
- * @phpstan-import-type TargetShape from \Anthropic\Beta\Organization\Plugins\Shares\BetaPluginShare\Target
- * @phpstan-import-type TargetVariants from \Anthropic\Beta\Organization\Plugins\Shares\BetaPluginShare\Target
+ * @phpstan-import-type PluginShareTargetShape from \Anthropic\Beta\Organization\Plugins\PluginShareTarget
+ * @phpstan-import-type PluginShareTargetVariants from \Anthropic\Beta\Organization\Plugins\PluginShareTarget
  *
  * @phpstan-type BetaPluginShareShape = array{
  *   grantedAt: \DateTimeInterface,
  *   pluginID: string,
- *   target: TargetShape,
+ *   target: PluginShareTargetShape,
  *   type: 'plugin_share',
  * }
  */
@@ -56,9 +56,9 @@ final class BetaPluginShare implements BaseModel
     /**
      * Who the Plugin is shared with: `organization` (every member), `rbac_group` (one RBAC Group), or `organization_member` (one member).
      *
-     * @var TargetVariants $target
+     * @var PluginShareTargetVariants $target
      */
-    #[Required(union: Target::class)]
+    #[Required(union: PluginShareTarget::class)]
     public PluginTargetOrganization|PluginTargetRBACGroup|PluginTargetOrganizationMember $target;
 
     /**
@@ -85,7 +85,7 @@ final class BetaPluginShare implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param TargetShape $target
+     * @param PluginShareTargetShape $target
      */
     public static function with(
         \DateTimeInterface $grantedAt,
@@ -126,7 +126,7 @@ final class BetaPluginShare implements BaseModel
     /**
      * Who the Plugin is shared with: `organization` (every member), `rbac_group` (one RBAC Group), or `organization_member` (one member).
      *
-     * @param TargetShape $target
+     * @param PluginShareTargetShape $target
      */
     public function withTarget(
         PluginTargetOrganization|array|PluginTargetRBACGroup|PluginTargetOrganizationMember $target,

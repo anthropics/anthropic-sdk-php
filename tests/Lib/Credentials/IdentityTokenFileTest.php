@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Lib\Credentials;
 
 use Anthropic\Lib\Credentials\IdentityTokenFile;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,9 +44,11 @@ class IdentityTokenFileTest extends TestCase
         $this->assertSame('eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.test', $token);
     }
 
-    public function testThrowsOnMissingFile(): void
+    #[TestWith(['/missing'])]
+    #[TestWith([''])]
+    public function testThrowsIfNotAFile(string $name): void
     {
-        $provider = new IdentityTokenFile('/nonexistent/path/token');
+        $provider = new IdentityTokenFile($this->tmpDir.$name);
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Failed to read identity token');

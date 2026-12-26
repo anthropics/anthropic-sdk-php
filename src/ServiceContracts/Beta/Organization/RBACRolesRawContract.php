@@ -8,7 +8,10 @@ use Anthropic\Beta\Organization\RBACRoles\RBACRole;
 use Anthropic\Beta\Organization\RBACRoles\RBACRoleListParams;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\RBACRoleNotFoundException;
+use Anthropic\OrganizationTypeNotSupportedException;
 use Anthropic\PageCursor;
+use Anthropic\ParentOrganizationRequiredException;
 use Anthropic\RequestOptions;
 
 /**
@@ -19,16 +22,19 @@ interface RBACRolesRawContract
     /**
      * @api
      *
-     * @param string $rbacRoleID ID of the RBAC Role
+     * @param string $rbacRoleID ID of the RBAC Role.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<RBACRole>
      *
+     * @throws OrganizationTypeNotSupportedException
+     * @throws ParentOrganizationRequiredException
+     * @throws RBACRoleNotFoundException
      * @throws APIException
      */
     public function retrieve(
         string $rbacRoleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
@@ -39,6 +45,8 @@ interface RBACRolesRawContract
      *
      * @return BaseResponse<PageCursor<RBACRole>>
      *
+     * @throws OrganizationTypeNotSupportedException
+     * @throws ParentOrganizationRequiredException
      * @throws APIException
      */
     public function list(

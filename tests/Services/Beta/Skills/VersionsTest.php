@@ -37,8 +37,12 @@ final class VersionsTest extends TestCase
         $result = $this->client->beta->skills->versions->create(
             'skill_id',
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true),
+                ),
             ],
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -51,10 +55,14 @@ final class VersionsTest extends TestCase
         $result = $this->client->beta->skills->versions->create(
             'skill_id',
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true),
+                ),
             ],
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -66,7 +74,8 @@ final class VersionsTest extends TestCase
     {
         $result = $this->client->beta->skills->versions->retrieve(
             'version',
-            skillID: 'skill_id'
+            skillID: 'skill_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -79,8 +88,9 @@ final class VersionsTest extends TestCase
         $result = $this->client->beta->skills->versions->retrieve(
             'version',
             skillID: 'skill_id',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -90,7 +100,10 @@ final class VersionsTest extends TestCase
     #[Test]
     public function testList(): void
     {
-        $page = $this->client->beta->skills->versions->list('skill_id');
+        $page = $this->client->beta->skills->versions->list(
+            'skill_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(PageCursor::class, $page);
@@ -106,7 +119,8 @@ final class VersionsTest extends TestCase
     {
         $result = $this->client->beta->skills->versions->delete(
             'version',
-            skillID: 'skill_id'
+            skillID: 'skill_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -119,8 +133,9 @@ final class VersionsTest extends TestCase
         $result = $this->client->beta->skills->versions->delete(
             'version',
             skillID: 'skill_id',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -132,7 +147,8 @@ final class VersionsTest extends TestCase
     {
         $result = $this->client->beta->skills->versions->download(
             'version',
-            skillID: 'skill_id'
+            skillID: 'skill_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -145,8 +161,9 @@ final class VersionsTest extends TestCase
         $result = $this->client->beta->skills->versions->download(
             'version',
             skillID: 'skill_id',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

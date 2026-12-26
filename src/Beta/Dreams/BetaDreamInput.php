@@ -50,18 +50,22 @@ final class BetaDreamInput implements ConverterSource
     public static function with(
         Type|string $type,
         ?string $memoryStoreID = null,
-        ?array $sessionIDs = null
+        ?array $sessionIDs = null,
     ): BetaDreamMemoryStoreInput|BetaDreamSessionsInput {
         return match ($type) {
             Type::MEMORY_STORE, 'memory_store' => BetaDreamMemoryStoreInput::with(
-                type: 'memory_store',
-                memoryStoreID: $memoryStoreID ?? throw new \ArgumentCountError('$memoryStoreID is required'),
+                memoryStoreID: $memoryStoreID ?? throw new \ArgumentCountError(
+                    '$memoryStoreID is required'
+                ),
             ),
             Type::SESSIONS, 'sessions' => BetaDreamSessionsInput::with(
-                type: 'sessions',
-                sessionIDs: $sessionIDs ?? throw new \ArgumentCountError('$sessionIDs is required'),
+                sessionIDs: $sessionIDs ?? throw new \ArgumentCountError(
+                    '$sessionIDs is required'
+                ),
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

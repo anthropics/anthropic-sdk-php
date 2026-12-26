@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Anthropic\Services\Beta\Organization\Analytics;
 
+use Anthropic\Beta\Organization\Analytics\AnalyticsOrder;
 use Anthropic\Beta\Organization\Analytics\AnalyticsSkillActivity;
+use Anthropic\Beta\Organization\Analytics\AnalyticsSkillGroupBy;
 use Anthropic\Beta\Organization\Analytics\Skills\SkillListParams;
-use Anthropic\Beta\Organization\Analytics\Skills\SkillListParams\GroupBy;
-use Anthropic\Beta\Organization\Analytics\Skills\SkillListParams\Order;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -43,9 +44,9 @@ final class SkillsRawService implements SkillsRawContract
      *   date?: string|null,
      *   endingDate?: string|null,
      *   filter?: list<string>|null,
-     *   groupBy?: list<GroupBy|value-of<GroupBy>>|null,
+     *   groupBy?: list<AnalyticsSkillGroupBy|value-of<AnalyticsSkillGroupBy>>|null,
      *   limit?: int|null,
-     *   order?: Order|value-of<Order>|null,
+     *   order?: AnalyticsOrder|value-of<AnalyticsOrder>|null,
      *   orderBy?: string|null,
      *   page?: string|null,
      *   startingDate?: string|null,
@@ -68,7 +69,7 @@ final class SkillsRawService implements SkillsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/analytics/skills?beta=true',
+            path: 'v1/organizations/analytics/skills',
             query: Util::array_transform_keys(
                 $parsed,
                 [
@@ -78,7 +79,24 @@ final class SkillsRawService implements SkillsRawContract
                     'startingDate' => 'starting_date',
                 ],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.analytics.skills.list',
+                    route: '/v1/organizations/analytics/skills',
+                    query: [
+                        'date',
+                        'ending_date',
+                        'filter',
+                        'group_by',
+                        'limit',
+                        'order',
+                        'order_by',
+                        'page',
+                        'starting_date',
+                    ],
+                    contentQuery: ['filter'],
+                ),
+            ),
             convert: AnalyticsSkillActivity::class,
             page: PageCursor::class,
         );

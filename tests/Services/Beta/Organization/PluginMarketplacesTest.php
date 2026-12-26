@@ -5,6 +5,7 @@ namespace Tests\Services\Beta\Organization;
 use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplace;
 use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceValidationReport;
+use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
 use Anthropic\Client;
 use Anthropic\Core\FileParam;
 use Anthropic\Core\Util;
@@ -34,9 +35,16 @@ final class PluginMarketplacesTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->beta->organization->pluginMarketplaces->retrieve(
-            'marketplace_id'
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->pluginMarketplaces
+            ->retrieve(
+                'marketplace_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(PluginMarketplace::class, $result);
@@ -47,7 +55,8 @@ final class PluginMarketplacesTest extends TestCase
     {
         $result = $this->client->beta->organization->pluginMarketplaces->update(
             'marketplace_id',
-            defaultInstallationPreference: 'available'
+            defaultInstallationPreference: PluginInstallationPreference::AVAILABLE,
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -59,8 +68,9 @@ final class PluginMarketplacesTest extends TestCase
     {
         $result = $this->client->beta->organization->pluginMarketplaces->update(
             'marketplace_id',
-            defaultInstallationPreference: 'available',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            defaultInstallationPreference: PluginInstallationPreference::AVAILABLE,
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -70,7 +80,9 @@ final class PluginMarketplacesTest extends TestCase
     #[Test]
     public function testList(): void
     {
-        $page = $this->client->beta->organization->pluginMarketplaces->list();
+        $page = $this->client->beta->organization->pluginMarketplaces->list(
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(PageCursor::class, $page);
@@ -90,12 +102,19 @@ final class PluginMarketplacesTest extends TestCase
             ->organization
             ->pluginMarketplaces
             ->validateArchive(
-                archive: FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                archive: FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true),
+                ),
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(PluginMarketplaceValidationReport::class, $result);
+        $this->assertInstanceOf(
+            PluginMarketplaceValidationReport::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -107,13 +126,20 @@ final class PluginMarketplacesTest extends TestCase
             ->organization
             ->pluginMarketplaces
             ->validateArchive(
-                archive: FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
-                betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+                archive: FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true),
+                ),
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(PluginMarketplaceValidationReport::class, $result);
+        $this->assertInstanceOf(
+            PluginMarketplaceValidationReport::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -125,12 +151,16 @@ final class PluginMarketplacesTest extends TestCase
             ->organization
             ->pluginMarketplaces
             ->validateRepository(
-                repositoryURL: 'https://github.com/example-org/example-marketplace'
+                repositoryURL: 'https://github.com/example-org/example-marketplace',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(PluginMarketplaceValidationReport::class, $result);
+        $this->assertInstanceOf(
+            PluginMarketplaceValidationReport::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -144,11 +174,15 @@ final class PluginMarketplacesTest extends TestCase
             ->validateRepository(
                 repositoryURL: 'https://github.com/example-org/example-marketplace',
                 ref: 'main',
-                betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(PluginMarketplaceValidationReport::class, $result);
+        $this->assertInstanceOf(
+            PluginMarketplaceValidationReport::class,
+            $result,
+        );
     }
 }

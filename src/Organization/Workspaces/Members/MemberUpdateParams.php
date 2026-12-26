@@ -11,7 +11,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Organization\Workspaces\WorkspaceRole;
 
 /**
- * Update Workspace Member.
+ * Update Workspace Member
  *
  * @see Anthropic\Services\Organization\Workspaces\MembersService::update()
  *
@@ -67,7 +67,7 @@ final class MemberUpdateParams implements BaseModel
      */
     public static function with(
         string $workspaceID,
-        WorkspaceRole|string $workspaceRole
+        WorkspaceRole|string $workspaceRole,
     ): self {
         $self = new self;
 

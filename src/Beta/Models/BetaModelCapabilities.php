@@ -19,6 +19,7 @@ use Anthropic\Core\Contracts\BaseModel;
  * @phpstan-import-type BetaThinkingCapabilityShape from \Anthropic\Beta\Models\BetaThinkingCapability
  *
  * @phpstan-type BetaModelCapabilitiesShape = array{
+ *   asyncTools: BetaCapabilitySupport|BetaCapabilitySupportShape,
  *   batch: BetaCapabilitySupport|BetaCapabilitySupportShape,
  *   citations: BetaCapabilitySupport|BetaCapabilitySupportShape,
  *   codeExecution: BetaCapabilitySupport|BetaCapabilitySupportShape,
@@ -36,6 +37,12 @@ final class BetaModelCapabilities implements BaseModel
 {
     /** @use SdkModel<BetaModelCapabilitiesShape> */
     use SdkModel;
+
+    /**
+     * Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
+     */
+    #[Required('async_tools')]
+    public BetaCapabilitySupport $asyncTools;
 
     /**
      * Whether the model supports the Batch API.
@@ -109,6 +116,7 @@ final class BetaModelCapabilities implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaModelCapabilities::with(
+     *   asyncTools: ...,
      *   batch: ...,
      *   citations: ...,
      *   codeExecution: ...,
@@ -127,6 +135,7 @@ final class BetaModelCapabilities implements BaseModel
      *
      * ```
      * (new BetaModelCapabilities())
+     *   ->withAsyncTools(...)
      *   ->withBatch(...)
      *   ->withCitations(...)
      *   ->withCodeExecution(...)
@@ -150,6 +159,7 @@ final class BetaModelCapabilities implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param BetaCapabilitySupport|BetaCapabilitySupportShape $asyncTools
      * @param BetaCapabilitySupport|BetaCapabilitySupportShape $batch
      * @param BetaCapabilitySupport|BetaCapabilitySupportShape $citations
      * @param BetaCapabilitySupport|BetaCapabilitySupportShape $codeExecution
@@ -163,6 +173,7 @@ final class BetaModelCapabilities implements BaseModel
      * @param BetaThinkingCapability|BetaThinkingCapabilityShape $thinking
      */
     public static function with(
+        BetaCapabilitySupport|array $asyncTools,
         BetaCapabilitySupport|array $batch,
         BetaCapabilitySupport|array $citations,
         BetaCapabilitySupport|array $codeExecution,
@@ -177,6 +188,7 @@ final class BetaModelCapabilities implements BaseModel
     ): self {
         $self = new self;
 
+        $self['asyncTools'] = $asyncTools;
         $self['batch'] = $batch;
         $self['citations'] = $citations;
         $self['codeExecution'] = $codeExecution;
@@ -188,6 +200,20 @@ final class BetaModelCapabilities implements BaseModel
         $self['serverTools'] = $serverTools;
         $self['structuredOutputs'] = $structuredOutputs;
         $self['thinking'] = $thinking;
+
+        return $self;
+    }
+
+    /**
+     * Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
+     *
+     * @param BetaCapabilitySupport|BetaCapabilitySupportShape $asyncTools
+     */
+    public function withAsyncTools(
+        BetaCapabilitySupport|array $asyncTools
+    ): self {
+        $self = clone $this;
+        $self['asyncTools'] = $asyncTools;
 
         return $self;
     }

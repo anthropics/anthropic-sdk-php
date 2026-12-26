@@ -12,6 +12,7 @@ use Anthropic\Organization\Workspaces\NoBillingWorkspaceRole;
 use Anthropic\Organization\Workspaces\ServiceAccounts\ServiceAccountRemoveResponse;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\Workspaces\ServiceAccountsContract;
 
 /**
@@ -46,8 +47,8 @@ final class ServiceAccountsService implements ServiceAccountsContract
      * membership is returned with its assigned role. An archived service
      * account returns 404.
      *
-     * @param string $serviceAccountID ID of the service account
-     * @param string $workspaceID ID of the workspace
+     * @param string $serviceAccountID ID of the service account.
+     * @param string $workspaceID ID of the workspace.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -79,11 +80,12 @@ final class ServiceAccountsService implements ServiceAccountsContract
      * return 400. Archived service accounts cannot be updated and are
      * rejected.
      *
-     * @param string $serviceAccountID path param: ID of the service account
-     * @param string $workspaceID path param: ID of the workspace
-     * @param NoBillingWorkspaceRole|value-of<NoBillingWorkspaceRole> $workspaceRole body param: New role for the service account in this workspace
+     * @param string $serviceAccountID Path param: ID of the service account.
+     * @param string $workspaceID Path param: ID of the workspace.
+     * @param NoBillingWorkspaceRole|value-of<NoBillingWorkspaceRole> $workspaceRole Body param: New role for the service account in this workspace.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -116,9 +118,9 @@ final class ServiceAccountsService implements ServiceAccountsContract
      * included in this list. Memberships of archived service accounts are
      * omitted from the results.
      *
-     * @param string $workspaceID ID of the workspace
-     * @param int $limit number of results per page
-     * @param string|null $page opaque cursor from a previous response's `next_page`
+     * @param string $workspaceID ID of the workspace.
+     * @param int $limit Number of results per page.
+     * @param string|null $page Opaque cursor from a previous response's `next_page`.
      * @param RequestOpts|null $requestOptions
      *
      * @return PageCursor<ServiceAccountWorkspaceMember>
@@ -155,11 +157,12 @@ final class ServiceAccountsService implements ServiceAccountsContract
      * value supplied here. Archived workspaces return 400. Archived service
      * accounts cannot be added and are rejected.
      *
-     * @param string $workspaceID ID of the workspace
-     * @param string $serviceAccountID tagged service account ID to add
-     * @param NoBillingWorkspaceRole|value-of<NoBillingWorkspaceRole> $workspaceRole role to assign to the service account in this workspace
+     * @param string $workspaceID ID of the workspace.
+     * @param string $serviceAccountID Tagged service account ID to add.
+     * @param NoBillingWorkspaceRole|value-of<NoBillingWorkspaceRole> $workspaceRole Role to assign to the service account in this workspace.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function add(
@@ -194,10 +197,11 @@ final class ServiceAccountsService implements ServiceAccountsContract
      * explicit default-workspace row reverts to the implicit `workspace_user`
      * membership. Archived workspaces return 400.
      *
-     * @param string $serviceAccountID ID of the service account
-     * @param string $workspaceID ID of the workspace
+     * @param string $serviceAccountID ID of the service account.
+     * @param string $workspaceID ID of the workspace.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function remove(

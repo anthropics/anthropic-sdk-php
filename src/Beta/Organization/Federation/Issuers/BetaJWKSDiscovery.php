@@ -50,7 +50,7 @@ final class BetaJWKSDiscovery implements BaseModel
      */
     public static function with(
         ?string $caCertPEM = null,
-        ?string $discoveryBase = null
+        ?string $discoveryBase = null,
     ): self {
         $self = new self;
 

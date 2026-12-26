@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace Anthropic\Services\Beta\Organization;
 
+use Anthropic\Beta\Organization\RBACGroups\DeletedRBACGroup;
 use Anthropic\Beta\Organization\RBACGroups\RBACGroup;
 use Anthropic\Beta\Organization\RBACGroups\RBACGroupCreateParams;
-use Anthropic\Beta\Organization\RBACGroups\RBACGroupDeleteResponse;
 use Anthropic\Beta\Organization\RBACGroups\RBACGroupListParams;
 use Anthropic\Beta\Organization\RBACGroups\RBACGroupUpdateParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
+use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
+use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\RBACGroupsRawContract;
 
 /**
@@ -39,6 +43,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
      *
      * @return BaseResponse<RBACGroup>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -53,9 +58,15 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/organizations/rbac_groups?beta=true',
+            path: 'v1/organizations/rbac_groups',
             body: (object) $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.rbac_groups.create',
+                    route: '/v1/organizations/rbac_groups',
+                    createdId: 'anthropic.organization.rbac_group.id',
+                ),
+            ),
             convert: RBACGroup::class,
         );
     }
@@ -67,7 +78,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
      *
      * The RBAC Groups API is available to Claude Enterprise organizations only.
      *
-     * @param string $rbacGroupID ID of the RBAC Group
+     * @param string $rbacGroupID ID of the RBAC Group.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<RBACGroup>
@@ -76,13 +87,23 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
      */
     public function retrieve(
         string $rbacGroupID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/rbac_groups/%1$s?beta=true', $rbacGroupID],
-            options: $requestOptions,
+            path: ['v1/organizations/rbac_groups/%1$s', $rbacGroupID],
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.rbac_groups.retrieve',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}',
+                    attributes: [
+                        'anthropic.organization.rbac_group.id' => $rbacGroupID,
+                    ],
+                ),
+            ),
             convert: RBACGroup::class,
         );
     }
@@ -90,16 +111,17 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     /**
      * @api
      *
-     * Update an RBAC Group's name. Groups provisioned by an identity provider (source type `"scim"`) cannot be modified via the API while an organization in the tenant uses SCIM provisioning.
+     * Update an RBAC Group's name. Groups provisioned by an identity provider (source type `"scim"`) cannot be modified via the API.
      *
      * The RBAC Groups API is available to Claude Enterprise organizations only.
      *
-     * @param string $rbacGroupID ID of the RBAC Group
+     * @param string $rbacGroupID ID of the RBAC Group.
      * @param array{name?: string|null}|RBACGroupUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<RBACGroup>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -115,9 +137,17 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/rbac_groups/%1$s?beta=true', $rbacGroupID],
+            path: ['v1/organizations/rbac_groups/%1$s', $rbacGroupID],
             body: (object) $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.rbac_groups.update',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}',
+                    attributes: [
+                        'anthropic.organization.rbac_group.id' => $rbacGroupID,
+                    ],
+                ),
+            ),
             convert: RBACGroup::class,
         );
     }
@@ -148,9 +178,15 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/rbac_groups?beta=true',
+            path: 'v1/organizations/rbac_groups',
             query: $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.rbac_groups.list',
+                    route: '/v1/organizations/rbac_groups',
+                    query: ['limit', 'page'],
+                ),
+            ),
             convert: RBACGroup::class,
             page: PageCursor::class,
         );
@@ -159,27 +195,40 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
     /**
      * @api
      *
-     * Delete an RBAC Group. Groups provisioned by an identity provider (source type `"scim"`) cannot be deleted via the API while an organization in the tenant uses SCIM provisioning.
+     * Delete an RBAC Group. Groups provisioned by an identity provider (source type `"scim"`) cannot be deleted via the API while a directory is connected.
      *
      * The RBAC Groups API is available to Claude Enterprise organizations only.
      *
-     * @param string $rbacGroupID ID of the RBAC Group
+     * @param string $rbacGroupID ID of the RBAC Group.
      * @param RequestOpts|null $requestOptions
      *
-     * @return BaseResponse<RBACGroupDeleteResponse>
+     * @return BaseResponse<DeletedRBACGroup>
      *
+     * @throws RBACGroupGrantsOwnerAccessException
+     * @throws RBACGroupOwnerAccessUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(
         string $rbacGroupID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
-            path: ['v1/organizations/rbac_groups/%1$s?beta=true', $rbacGroupID],
-            options: $requestOptions,
-            convert: RBACGroupDeleteResponse::class,
+            path: ['v1/organizations/rbac_groups/%1$s', $rbacGroupID],
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.rbac_groups.delete',
+                    route: '/v1/organizations/rbac_groups/{rbac_group_id}',
+                    attributes: [
+                        'anthropic.organization.rbac_group.id' => $rbacGroupID,
+                    ],
+                ),
+            ),
+            convert: DeletedRBACGroup::class,
         );
     }
 }

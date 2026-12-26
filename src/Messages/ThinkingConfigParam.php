@@ -11,11 +11,11 @@ use Anthropic\Messages\ThinkingConfigEnabled\Display;
 use Anthropic\Messages\ThinkingConfigParam\Type;
 
 /**
- * Configuration for enabling Claude's extended thinking.
+ * Configuration for Claude's thinking.
  *
- * When enabled, responses include `thinking` content blocks showing Claude's thinking process before the final answer. Requires a minimum budget of 1,024 tokens and counts towards your `max_tokens` limit.
+ * With `{"type": "adaptive"}`, Claude decides when and how much to think. With `{"type": "enabled"}` (manual extended thinking), you set a `budget_tokens` of at least 1,024. Thinking tokens count toward your `max_tokens` limit.
  *
- * See [extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) for details.
+ * Which `type` values are accepted, and what happens when you omit `thinking`, depend on the model. See [thinking](https://platform.claude.com/docs/en/build-with-claude/thinking#configuring-thinking) for each model's behavior.
  *
  * @phpstan-import-type ThinkingConfigEnabledShape from \Anthropic\Messages\ThinkingConfigEnabled
  * @phpstan-import-type ThinkingConfigDisabledShape from \Anthropic\Messages\ThinkingConfigDisabled
@@ -63,18 +63,21 @@ final class ThinkingConfigParam implements ConverterSource
     ): ThinkingConfigEnabled|ThinkingConfigDisabled|ThinkingConfigBetweenTools|ThinkingConfigAdaptive {
         return match ($type) {
             Type::ENABLED, 'enabled' => ThinkingConfigEnabled::with(
-                budgetTokens: $budgetTokens ?? throw new \ArgumentCountError('$budgetTokens is required'),
+                budgetTokens: $budgetTokens ?? throw new \ArgumentCountError(
+                    '$budgetTokens is required'
+                ),
                 // @phpstan-ignore argument.type
                 display: $display,
             ),
             Type::DISABLED, 'disabled' => ThinkingConfigDisabled::with(),
-            Type::BETWEEN_TOOLS, 'between_tools' => ThinkingConfigBetweenTools::with(
-            ),
+            Type::BETWEEN_TOOLS, 'between_tools' => ThinkingConfigBetweenTools::with(),
             Type::ADAPTIVE, 'adaptive' => ThinkingConfigAdaptive::with(
                 // @phpstan-ignore argument.type
                 display: $display,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

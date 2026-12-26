@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Anthropic\Core;
 
+use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -28,11 +30,34 @@ final class Util
     public const STREAMING_CONTENT_TYPE = ['/^text\/event-stream/', self::JSONL_CONTENT_TYPE];
 
     /**
+     * @internal
+     *
+     * Headers that hold a credential.
+     */
+    public const SENSITIVE_HEADERS = [
+        'authorization',
+        'proxy-authorization',
+        'api-key',
+        'x-api-key',
+        'x-amz-security-token',
+        'cookie',
+        'set-cookie',
+    ];
+
+    /**
      * Matches `scheme://...` and `//...`, the only URI references that carry an authority (RFC 3986 section 3).
      *
      * parse_url() is trusted only on strings this matches, because it reads `host:8080/path` and `a/b:80/c` as a host and port.
      */
     private const URI_WITH_AUTHORITY = '#^([A-Za-z][A-Za-z0-9+.-]*:)?//#';
+
+    /**
+     * Characters that rawurlencode() escapes but RFC 3986 section 3.3 allows in a path segment, keyed by their escaped form.
+     */
+    private const PATH_PARAM_UNESCAPED = [
+        '%21' => '!', '%24' => '$', '%26' => '&', '%27' => '\'', '%28' => '(', '%29' => ')',
+        '%2A' => '*', '%2B' => '+', '%2C' => ',', '%3A' => ':', '%3B' => ';', '%3D' => '=', '%40' => '@',
+    ];
 
     public static function getenv(string $key): ?string
     {
@@ -111,7 +136,7 @@ final class Util
         }
 
         if (is_object($value) && is_a($value, class: \DateTimeInterface::class)) {
-            return date_format($value, format: \DateTimeInterface::RFC3339);
+            return date_format($value, format: '000000' === date_format($value, format: 'u') ? \DateTimeInterface::RFC3339 : 'Y-m-d\TH:i:s.uP');
         }
 
         // @phpstan-ignore-next-line argument.type
@@ -131,27 +156,21 @@ final class Util
         return $callback($mapped);
     }
 
-    public static function removeNulls(mixed $value): mixed
+    /**
+     * @param list<string> $except
+     */
+    public static function removeNulls(mixed $value, array $except = []): mixed
     {
-        $mapped = self::mapRecursive(
-            static fn ($vs) => is_array($vs) && !array_is_list($vs) ? array_filter($vs, callback: static fn ($v) => !is_null($v)) : $vs,
-            value: $value
-        );
-
-        return $mapped;
+        return is_array($value)
+            ? array_filter($value, static fn ($v, $k) => !is_null($v) || in_array($k, haystack: $except, strict: true), ARRAY_FILTER_USE_BOTH)
+            : $value;
     }
 
     /**
-     * @param string|int|list<string|int>|callable $key
+     * @param string|int|list<string|int> $key
      */
-    public static function dig(
-        mixed $array,
-        string|int|array|callable $key
-    ): mixed {
-        if (is_callable($key)) {
-            return $key($array);
-        }
-
+    public static function dig(mixed $array, string|int|array $key): mixed
+    {
         if (is_array($array)) {
             if ((is_string($key) || is_int($key)) && array_key_exists($key, array: $array)) {
                 return $array[$key];
@@ -220,9 +239,20 @@ final class Util
         }
 
         [$template] = $path;
-        $mapped = array_map(static fn ($s) => rawurlencode(self::strVal($s)), array: array_slice($path, 1));
+        $mapped = array_map(static fn ($s) => strtr(rawurlencode(self::strVal($s)), self::PATH_PARAM_UNESCAPED), array: array_slice($path, 1));
+        $parsed = sprintf($template, ...$mapped);
 
-        return sprintf($template, ...$mapped);
+        foreach ($mapped as $segment) {
+            [$beforeSemicolon] = explode(';', $segment, 2);
+            if ('.' === $beforeSemicolon || '..' === $beforeSemicolon) {
+                throw new \InvalidArgumentException(sprintf('The path "%s" has the dot segment "%s", which would send the request to a different URL. A path parameter cannot be "." or "..", on its own or before a ";".', $parsed, $segment));
+            }
+            if ('' === $beforeSemicolon) {
+                throw new \InvalidArgumentException(sprintf('The path "%s" has an empty path parameter, which would send the request to a different URL. A path parameter cannot be empty, on its own or before a ";".', $parsed));
+            }
+        }
+
+        return $parsed;
     }
 
     /**
@@ -336,8 +366,10 @@ final class Util
      * @param array<string,string|int|list<string|int>|null> $headers
      */
     public static function withSetHeaders(
+        #[\SensitiveParameter]
         RequestInterface $req,
-        array $headers
+        #[\SensitiveParameter]
+        array $headers,
     ): RequestInterface {
         foreach ($headers as $name => $value) {
             if (is_null($value)) {
@@ -345,6 +377,16 @@ final class Util
                 $req = $req->withoutHeader($name);
             } elseif ([] !== $value) {
                 $value = is_array($value) ? implode(',', array_map(static fn ($v) => self::strVal($v), array: $value)) : self::strVal($value);
+
+                if (in_array(strtolower($name), self::SENSITIVE_HEADERS, strict: true)) {
+                    // A credential that is read from a file often ends in a line break. One that starts with a line break has it after a scheme such as `Bearer`.
+                    $value = preg_replace('/^([A-Za-z]+ )\s*[\r\n]\s*/', replacement: '$1', subject: array_map(trim(...), array: (array) $value));
+
+                    // PSR-7 libraries reject these too, but their exceptions can hold the value.
+                    if (preg_grep('/[\x00-\x08\x0a-\x1f\x7f]/', array: $value)) {
+                        throw new \InvalidArgumentException("The credential for the `{$name}` header contains a line break or control character.");
+                    }
+                }
 
                 /** @var RequestInterface */
                 $req = $req->withHeader($name, $value);
@@ -357,38 +399,85 @@ final class Util
     /**
      * @return \Iterator<string>
      */
-    public static function streamIterator(StreamInterface $stream): \Iterator
-    {
+    public static function streamIterator(
+        StreamInterface $stream,
+        #[\SensitiveParameter]
+        ?RequestInterface $req = null,
+        ?int $length = null,
+    ): \Iterator {
         if (!$stream->isReadable()) {
             return;
         }
 
-        // PHP's HTTP wrapper (http:// and https://) holds a read of N bytes from a chunked response until all N arrive,
-        // so take one byte and then only what is already buffered.
-        $http = 'http' === $stream->getMetadata('wrapper_type');
+        // PHP's HTTP wrapper (http:// and https://) holds a read of N bytes from a chunked response until all N arrive, so take
+        // one byte and then only what is already buffered. Guzzle 8.3+ reports that wrapper but never holds such a read.
+        $http = 'http' === $stream->getMetadata('wrapper_type')
+            && !is_a($stream, '\GuzzleHttp\Handler\ChunkedBodyStream');
 
-        try {
-            while (!$stream->eof()) {
+        // Closes the stream once this generator ends or is destroyed. Not a `finally`: PHP 8.3.30+, 8.4.17+ and 8.5.2+
+        // can crash when they destroy a suspended generator that has one while an exception is in flight.
+        $closer = new class($stream) {
+            public function __construct(private StreamInterface $stream) {}
+
+            public function __destruct()
+            {
+                // No longer readable: something else has closed it.
+                if ($this->stream->isReadable()) {
+                    $this->stream->close();
+                }
+            }
+        };
+
+        $read = 0;
+        while (!$stream->eof()) {
+            try {
                 $chunk = $stream->read($http ? 1 : self::BUF_SIZE);
                 $buffered = $http ? $stream->getMetadata('unread_bytes') : 0;
                 if (is_int($buffered) && $buffered > 0) {
                     $chunk .= $stream->read($buffered);
                 }
+            } catch (\RuntimeException $e) {
+                if (false === $stream->getMetadata('reads_network')) {
+                    throw $e;
+                }
 
-                yield $chunk;
+                // A stream that cannot be read is a connection that dropped or timed out. The error needs the request.
+                throw is_null($req) ? $e : DiscoveredHttpClient::readError($stream, $req, $e);
             }
-        } finally {
-            $stream->close();
+            $read += strlen($chunk);
+
+            yield $chunk;
+        }
+
+        // A connection that closes early reads as the end of the stream, so compare with the length the response declared.
+        if (!is_null($req) && !is_null($length) && $read < $length) {
+            throw new APIConnectionException($req, message: "Connection closed after {$read} of {$length} bytes");
         }
     }
 
     /**
-     * @param bool|int|float|string|resource|\Traversable<mixed,>|array<string,mixed>|null $body
+     * @return \Iterator<string>
+     */
+    public static function bodyIterator(
+        ResponseInterface $rsp,
+        #[\SensitiveParameter]
+        ?RequestInterface $req = null
+    ): \Iterator {
+        $stream = $rsp->getBody();
+        // PHP's HTTP wrapper takes a connection that closes early for the end of the body. Other clients throw, and a middleware may have replaced their body.
+        $length = 'http' === $stream->getMetadata('wrapper_type') ? self::declaredLength($rsp) : null;
+
+        return self::streamIterator($stream, $req, $length);
+    }
+
+    /**
+     * @param bool|int|float|string|resource|\Traversable<mixed>|array<string,mixed>|null $body
      */
     public static function withSetBody(
         StreamFactoryInterface $factory,
+        #[\SensitiveParameter]
         RequestInterface $req,
-        mixed $body
+        mixed $body,
     ): RequestInterface {
         if ($body instanceof StreamInterface) {
             return $req->withBody($body);
@@ -432,7 +521,7 @@ final class Util
     /**
      * @internal
      *
-     * Whether any file part in the body reads from a stream that cannot seek back, so the body can be encoded and sent only once
+     * Whether any file part in the body reads from a stream that cannot seek back, so the body can be encoded and sent only once.
      */
     public static function hasNonSeekableFilePart(mixed $body): bool
     {
@@ -463,10 +552,13 @@ final class Util
     {
         $buf = '';
         foreach ($stream as $chunk) {
+            // What was buffered before holds no newline.
+            $from = strlen($buf);
             $buf .= $chunk;
-            while (($pos = strpos($buf, "\n")) !== false) {
+            while (($pos = strpos($buf, "\n", $from)) !== false) {
                 yield substr($buf, 0, $pos);
                 $buf = substr($buf, $pos + 1);
+                $from = 0;
             }
         }
         if ('' !== $buf) {
@@ -538,11 +630,31 @@ final class Util
 
     public static function decodeJson(string $json): mixed
     {
-        return json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
+        // The fallback reports invalid JSON, and reads keys that start with a NUL byte, which PHP objects can't hold.
+        return self::keepObjects(json_decode($json)) ?? json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
     }
 
-    public static function decodeContent(ResponseInterface $rsp): mixed
+    public static function keepObjects(mixed $value): mixed
     {
+        if (!is_array($value) && !$value instanceof \stdClass) {
+            return $value;
+        }
+        $array = array_map(self::keepObjects(...), array: (array) $value);
+
+        return is_object($value) && array_is_list($array) ? new JsonObject($array) : $array;
+    }
+
+    public static function plainArrays(mixed $value): mixed
+    {
+        return is_array($value) || $value instanceof JsonObject ? array_map(self::plainArrays(...), array: (array) $value) : $value;
+    }
+
+    public static function decodeContent(
+        ResponseInterface $rsp,
+        #[\SensitiveParameter]
+        ?RequestInterface $req = null,
+        bool $needsValue = false,
+    ): mixed {
         if (204 == $rsp->getStatusCode()) {
             return null;
         }
@@ -550,36 +662,40 @@ final class Util
         $content_type = $rsp->getHeaderLine('Content-Type');
         $body = $rsp->getBody();
 
-        if (preg_match(self::JSON_CONTENT_TYPE, subject: $content_type)) {
-            $json = $body->getContents();
+        $json = (bool) preg_match(self::JSON_CONTENT_TYPE, subject: $content_type);
 
-            return self::decodeJson($json);
+        if ($json || ($needsValue && '' === $content_type)) {
+            $content = self::readBody($rsp, $req);
+            // Symfony's client takes a connection that closes inside the headers for an empty response.
+            if ('' === $content && !is_null($req) && '0' !== $rsp->getHeaderLine('Content-Length')) {
+                throw new APIConnectionException($req, message: 'Connection closed before the response body arrived');
+            }
+
+            return $json ? self::decodeJson($content) : new \ArrayIterator([$content]);
         }
 
+        $length = self::declaredLength($rsp);
+
         if (preg_match(self::JSONL_CONTENT_TYPE, subject: $content_type)) {
-            $it = self::streamIterator($body);
+            $it = self::streamIterator($body, $req, $length);
             $lines = self::decodeLines($it);
 
-            return (function () use ($lines) {
-                foreach ($lines as $line) {
-                    yield static::decodeJson($line);
-                }
-            })();
+            return self::decodeJsonLines($lines);
         }
 
         if (str_contains($content_type, needle: 'text/event-stream')) {
-            $it = self::streamIterator($body);
+            $it = self::streamIterator($body, $req, $length);
             $lines = self::decodeLines($it);
 
             return self::decodeSSE($lines);
         }
 
-        return self::streamIterator($body);
+        return self::streamIterator($body, $req, $length);
     }
 
     public static function prettyEncodeJson(mixed $obj): string
     {
-        return json_encode($obj, flags: JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) ?: '';
+        return json_encode($obj, flags: JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) ?: '';
     }
 
     /**
@@ -640,6 +756,31 @@ final class Util
 
         // "a/b/." and "a/b/.." name directories, so keep the trailing slash.
         return '' !== $result && ('.' === $last || '..' === $last) ? $result.'/' : $result;
+    }
+
+    private static function readBody(
+        ResponseInterface $rsp,
+        #[\SensitiveParameter]
+        ?RequestInterface $req = null
+    ): string {
+        $stream = $rsp->getBody();
+        if ('http' === $stream->getMetadata('wrapper_type')) {
+            return implode('', iterator_to_array(self::bodyIterator($rsp, $req), preserve_keys: false));
+        }
+
+        try {
+            return $stream->getContents();
+        } catch (\RuntimeException $e) {
+            throw is_null($req) ? $e : DiscoveredHttpClient::readError($stream, $req, $e);
+        }
+    }
+
+    private static function declaredLength(ResponseInterface $rsp): ?int
+    {
+        // The declared length counts the bytes on the wire, so it says nothing about a body that was decoded.
+        $declared = $rsp->getHeaderLine('Content-Length');
+
+        return ctype_digit($declared) && !$rsp->hasHeader('Content-Encoding') ? (int) $declared : null;
     }
 
     /**
@@ -751,7 +892,7 @@ final class Util
     }
 
     /**
-     * @param bool|int|float|string|resource|\Traversable<mixed,>|array<string,mixed>|null $body
+     * @param bool|int|float|string|resource|\Traversable<mixed>|array<string,mixed>|null $body
      *
      * @return array{string, \Generator<string>}
      */
@@ -779,5 +920,24 @@ final class Util
         })();
 
         return [$boundary, $gen];
+    }
+
+    /**
+     * A method and not a closure: PHP 8.4+ holds what a closure uses until its generator is freed,
+     * so closing the generator would leave the stream open.
+     *
+     * @param \Iterator<string> $lines
+     *
+     * @return \Generator<mixed>
+     */
+    private static function decodeJsonLines(\Iterator $lines): \Generator
+    {
+        // Out of the parameter, so that the trace of a decoding error does not keep the stream open.
+        $rows = $lines;
+        unset($lines);
+
+        foreach ($rows as $row) {
+            yield self::decodeJson($row);
+        }
     }
 }

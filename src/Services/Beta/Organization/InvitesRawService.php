@@ -13,9 +13,18 @@ use Anthropic\Beta\Organization\Invites\OrganizationInvite;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
+use Anthropic\Organization\Invites\AlreadyMemberException;
+use Anthropic\Organization\Invites\CannotInviteEmailsWithUnverifiedDomainsException;
+use Anthropic\Organization\Invites\EmailDomainNotAllowedException;
+use Anthropic\Organization\Invites\InviteAlreadyExistsException;
+use Anthropic\Organization\OrgMemberLimitExceededException;
+use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
+use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\InvitesRawContract;
 
 /**
@@ -43,6 +52,14 @@ final class InvitesRawService implements InvitesRawContract
      *
      * @return BaseResponse<OrganizationInvite>
      *
+     * @throws AlreadyMemberException
+     * @throws CannotInviteEmailsWithUnverifiedDomainsException
+     * @throws EmailDomainNotAllowedException
+     * @throws InviteAlreadyExistsException
+     * @throws OrgMemberLimitExceededException
+     * @throws RBACGroupGrantsOwnerAccessException
+     * @throws RBACGroupOwnerAccessUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -57,9 +74,15 @@ final class InvitesRawService implements InvitesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/organizations/invites?beta=true',
+            path: 'v1/organizations/invites',
             body: (object) $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.invites.create',
+                    route: '/v1/organizations/invites',
+                    createdId: 'anthropic.organization.invite.id',
+                ),
+            ),
             convert: OrganizationInvite::class,
         );
     }
@@ -69,7 +92,7 @@ final class InvitesRawService implements InvitesRawContract
      *
      * Retrieve an invite by ID.
      *
-     * @param string $inviteID ID of the Invite
+     * @param string $inviteID ID of the Invite.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<OrganizationInvite>
@@ -78,13 +101,23 @@ final class InvitesRawService implements InvitesRawContract
      */
     public function retrieve(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/invites/%1$s?beta=true', $inviteID],
-            options: $requestOptions,
+            path: ['v1/organizations/invites/%1$s', $inviteID],
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.invites.retrieve',
+                    route: '/v1/organizations/invites/{invite_id}',
+                    attributes: [
+                        'anthropic.organization.invite.id' => $inviteID,
+                    ],
+                ),
+            ),
             convert: OrganizationInvite::class,
         );
     }
@@ -120,12 +153,25 @@ final class InvitesRawService implements InvitesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/invites?beta=true',
+            path: 'v1/organizations/invites',
             query: Util::array_transform_keys(
                 $parsed,
-                ['afterID' => 'after_id', 'beforeID' => 'before_id']
+                ['afterID' => 'after_id', 'beforeID' => 'before_id'],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.invites.list',
+                    route: '/v1/organizations/invites',
+                    query: [
+                        'after_id',
+                        'before_id',
+                        'email',
+                        'limit',
+                        'roles',
+                        'statuses',
+                    ],
+                ),
+            ),
             convert: OrganizationInvite::class,
             page: Page::class,
         );
@@ -136,22 +182,33 @@ final class InvitesRawService implements InvitesRawContract
      *
      * Delete a pending invite.
      *
-     * @param string $inviteID ID of the Invite
+     * @param string $inviteID ID of the Invite.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<InviteDeleteResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
-            path: ['v1/organizations/invites/%1$s?beta=true', $inviteID],
-            options: $requestOptions,
+            path: ['v1/organizations/invites/%1$s', $inviteID],
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.invites.delete',
+                    route: '/v1/organizations/invites/{invite_id}',
+                    attributes: [
+                        'anthropic.organization.invite.id' => $inviteID,
+                    ],
+                ),
+            ),
             convert: InviteDeleteResponse::class,
         );
     }

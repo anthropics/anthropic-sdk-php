@@ -11,7 +11,7 @@ use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 
 /**
- * Model identifier. Accepts the [model string](https://platform.claude.com/docs/en/about-claude/models/overview#latest-models-comparison), e.g. `claude-opus-5`, or a `model_config` object for additional configuration control.
+ * Model identifier. Accepts the [model string](https://platform.claude.com/docs/en/about-claude/models/overview#latest-models-comparison), e.g. `claude-opus-5-5`, or a `model_config` object for additional configuration control
  *
  * @phpstan-import-type BetaManagedAgentsModelConfigParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsModelConfigParams
  *
@@ -28,7 +28,8 @@ final class Model implements ConverterSource
     public static function variants(): array
     {
         return [
-            BetaManagedAgentsModelConfigParams::class, BetaManagedAgentsModel::class,
+            BetaManagedAgentsModelConfigParams::class,
+            BetaManagedAgentsModel::class,
         ];
     }
 }

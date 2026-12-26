@@ -12,7 +12,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Retrieve a memory.
+ * Retrieve a Memory
  *
  * @see Anthropic\Services\Beta\MemoryStores\MemoriesService::retrieve()
  *
@@ -36,7 +36,9 @@ final class MemoryRetrieveParams implements BaseModel
     public string $memoryStoreID;
 
     /**
-     * Selects which projection of a `memory` or `memory_version` the server returns. `basic` returns the object with `content` set to `null`; `full` populates `content`. When omitted, the default is endpoint-specific: retrieve operations default to `full`; list, create, and update operations default to `basic`. Listing with `view=full` caps `limit` at 20.
+     * Whether a `memory` or `memory_version` in the response includes its `content`. Defaults to `full` on retrieve operations and to `basic` on list, create, and update operations.
+     *
+     * With `full`, list operations return at most 20 items per page.
      *
      * @var value-of<ManagedAgentsMemoryView>|null $view
      */
@@ -44,7 +46,7 @@ final class MemoryRetrieveParams implements BaseModel
     public ?string $view;
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `agent-memory-2026-07-22` or `managed-agents-2026-04-01` in this header.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -115,7 +117,9 @@ final class MemoryRetrieveParams implements BaseModel
     }
 
     /**
-     * Selects which projection of a `memory` or `memory_version` the server returns. `basic` returns the object with `content` set to `null`; `full` populates `content`. When omitted, the default is endpoint-specific: retrieve operations default to `full`; list, create, and update operations default to `basic`. Listing with `view=full` caps `limit` at 20.
+     * Whether a `memory` or `memory_version` in the response includes its `content`. Defaults to `full` on retrieve operations and to `basic` on list, create, and update operations.
+     *
+     * With `full`, list operations return at most 20 items per page.
      *
      * @param ManagedAgentsMemoryView|value-of<ManagedAgentsMemoryView> $view
      */
@@ -128,7 +132,7 @@ final class MemoryRetrieveParams implements BaseModel
     }
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `agent-memory-2026-07-22` or `managed-agents-2026-04-01` in this header.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

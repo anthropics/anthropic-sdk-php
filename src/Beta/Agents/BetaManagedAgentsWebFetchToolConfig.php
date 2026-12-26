@@ -76,7 +76,9 @@ final class BetaManagedAgentsWebFetchToolConfig implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaManagedAgentsWebFetchToolConfig::with(
-     *   enabled: ..., permissionPolicy: ..., urlSources: ...
+     *   enabled: ...,
+     *   permissionPolicy: ...,
+     *   urlSources: ...,
      * )
      * ```
      *

@@ -9,7 +9,6 @@ use Anthropic\Lib\Credentials\Contracts\Closeable;
 use Http\Discovery\Exception\NotFoundException;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Discovery\Psr18ClientDiscovery;
-use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -87,19 +86,20 @@ final class WorkloadIdentityCredentials implements AccessTokenProvider, Closeabl
         $jsonBody = json_encode($body, flags: Util::JSON_ENCODE_FLAGS);
         $url = rtrim($this->tokenEndpointBaseUrl, '/').self::TOKEN_PATH;
 
-        $request = $this->requestFactory->createRequest('POST', $url);
-        $request = $request->withHeader('Content-Type', 'application/json');
-        $request = $request->withHeader('anthropic-beta', self::BETA_HEADER);
-        $request = $request->withBody($this->streamFactory->createStream($jsonBody));
-
         try {
-            $response = $this->httpClient->sendRequest($request);
-        } catch (ClientExceptionInterface $e) {
-            throw new OAuthException(0, 'Token exchange request failed: '.$e->getMessage(), $e);
-        }
+            $request = $this->requestFactory->createRequest('POST', $url);
+            $request = $request->withHeader('Content-Type', 'application/json');
+            $request = $request->withHeader('anthropic-beta', self::BETA_HEADER);
+            $request = $request->withBody($this->streamFactory->createStream($jsonBody));
 
-        $statusCode = $response->getStatusCode();
-        $responseBody = (string) $response->getBody();
+            [$statusCode, $responseBody] = TokenRequest::send($this->httpClient, $request, $this->streamFactory, 'Token exchange request failed');
+        } catch (\InvalidArgumentException $e) {
+            $reason = str_contains($this->tokenEndpointBaseUrl, '@') || str_contains($e->getMessage(), '@')
+                ? ' (the reason is left out because the URL may hold a password)'
+                : ': '.$e->getMessage();
+
+            throw new OAuthException(0, "Token exchange request failed{$reason}", $e);
+        }
 
         if ($statusCode < 200 || $statusCode >= 300) {
             $message = self::redactErrorBody($statusCode, $responseBody);
@@ -160,8 +160,10 @@ final class WorkloadIdentityCredentials implements AccessTokenProvider, Closeabl
             return;
         }
 
+        $got = str_contains($url, '@') ? 'the URL is left out because it may hold a password' : "got: {$url}";
+
         throw new \InvalidArgumentException(
-            "Token endpoint URL must use HTTPS (got: {$url}). HTTP is only allowed for localhost."
+            "Token endpoint URL must use HTTPS ({$got}). HTTP is only allowed for localhost."
         );
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Tunnels;
 
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
@@ -35,6 +36,7 @@ final class BetaTunnelToken implements BaseModel
      * The connector token used to run the tunnel. Treat as a credential.
      */
     #[Required('tunnel_token')]
+    #[Sensitive]
     public string $tunnelToken;
 
     /**

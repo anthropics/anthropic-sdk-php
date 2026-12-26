@@ -15,14 +15,15 @@ use Anthropic\Core\Contracts\BaseModel;
  * List the shares the owner of a member-owned Plugin has given — to every member of
  * the organization, to an RBAC Group, or to one member — most recently granted first.
  *
- * Shares are read-only in this API: members give and withdraw them in claude.ai, and
- * who gave a share is recorded on the Compliance API activity feed rather than on the
- * share. An organization-owned Plugin has installation settings instead, so this path
- * returns 404 for one.
+ * Shares are read-only in this API: members give and withdraw them in claude.ai. The
+ * Plugin's `owner` gave each share listed. An organization-owned Plugin has installation
+ * settings instead of shares, so this path returns 404 for one.
  *
- * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+ * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+ *
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
  *
  * @see Anthropic\Services\Beta\Organization\Plugins\SharesService::list()
  *
@@ -49,7 +50,7 @@ final class ShareListParams implements BaseModel
     public ?int $limit;
 
     /**
-     * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404.
+     * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
      */
     #[Optional(nullable: true)]
     public ?string $organizationID;
@@ -69,7 +70,7 @@ final class ShareListParams implements BaseModel
     public ?string $targetType;
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -121,7 +122,7 @@ final class ShareListParams implements BaseModel
     }
 
     /**
-     * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404.
+     * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
      */
     public function withOrganizationID(?string $organizationID): self
     {
@@ -156,7 +157,7 @@ final class ShareListParams implements BaseModel
     }
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

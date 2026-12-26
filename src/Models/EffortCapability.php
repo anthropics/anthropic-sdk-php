@@ -69,7 +69,12 @@ final class EffortCapability implements BaseModel
      * To enforce required parameters use
      * ```
      * EffortCapability::with(
-     *   high: ..., low: ..., max: ..., medium: ..., supported: ..., xhigh: ...
+     *   high: ...,
+     *   low: ...,
+     *   max: ...,
+     *   medium: ...,
+     *   supported: ...,
+     *   xhigh: ...,
      * )
      * ```
      *

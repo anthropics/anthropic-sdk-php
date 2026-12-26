@@ -20,7 +20,7 @@ final class BetaMemoryTool20250818StrReplaceCommand implements BaseModel
     use SdkModel;
 
     /**
-     * Command type identifier.
+     * Command type identifier
      *
      * @var 'str_replace' $command
      */
@@ -28,19 +28,19 @@ final class BetaMemoryTool20250818StrReplaceCommand implements BaseModel
     public string $command = 'str_replace';
 
     /**
-     * Text to replace with.
+     * Text to replace with
      */
     #[Required('new_str')]
     public string $newStr;
 
     /**
-     * Text to search for and replace.
+     * Text to search for and replace
      */
     #[Required('old_str')]
     public string $oldStr;
 
     /**
-     * Path to the file where text should be replaced.
+     * Path to the file where text should be replaced
      */
     #[Required]
     public string $path;
@@ -51,7 +51,9 @@ final class BetaMemoryTool20250818StrReplaceCommand implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaMemoryTool20250818StrReplaceCommand::with(
-     *   newStr: ..., oldStr: ..., path: ...
+     *   newStr: ...,
+     *   oldStr: ...,
+     *   path: ...,
      * )
      * ```
      *
@@ -77,7 +79,7 @@ final class BetaMemoryTool20250818StrReplaceCommand implements BaseModel
     public static function with(
         string $newStr,
         string $oldStr,
-        string $path
+        string $path,
     ): self {
         $self = new self;
 
@@ -89,7 +91,7 @@ final class BetaMemoryTool20250818StrReplaceCommand implements BaseModel
     }
 
     /**
-     * Command type identifier.
+     * Command type identifier
      *
      * @param 'str_replace' $command
      */
@@ -102,7 +104,7 @@ final class BetaMemoryTool20250818StrReplaceCommand implements BaseModel
     }
 
     /**
-     * Text to replace with.
+     * Text to replace with
      */
     public function withNewStr(string $newStr): self
     {
@@ -113,7 +115,7 @@ final class BetaMemoryTool20250818StrReplaceCommand implements BaseModel
     }
 
     /**
-     * Text to search for and replace.
+     * Text to search for and replace
      */
     public function withOldStr(string $oldStr): self
     {
@@ -124,7 +126,7 @@ final class BetaMemoryTool20250818StrReplaceCommand implements BaseModel
     }
 
     /**
-     * Path to the file where text should be replaced.
+     * Path to the file where text should be replaced
      */
     public function withPath(string $path): self
     {

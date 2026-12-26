@@ -13,6 +13,7 @@ use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -22,7 +23,7 @@ interface IncreaseRequestsRawContract
     /**
      * @api
      *
-     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request
+     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<BetaSpendLimitIncreaseRequest>
@@ -52,12 +53,13 @@ interface IncreaseRequestsRawContract
     /**
      * @api
      *
-     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request
+     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request.
      * @param array<string,mixed>|IncreaseRequestApproveParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<IncreaseRequestApproveResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function approve(
@@ -69,12 +71,13 @@ interface IncreaseRequestsRawContract
     /**
      * @api
      *
-     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request
+     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request.
      * @param array<string,mixed>|IncreaseRequestDenyParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<BetaSpendLimitIncreaseRequest>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function deny(

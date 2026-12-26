@@ -44,7 +44,7 @@ final class BrowserGetPageTextConfig implements BaseModel
      */
     public static function with(
         ?bool $deferLoading = null,
-        ?bool $enabled = null
+        ?bool $enabled = null,
     ): self {
         $self = new self;
 

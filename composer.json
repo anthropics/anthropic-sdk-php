@@ -1,6 +1,6 @@
 {
   "$schema": "https://getcomposer.org/schema.json",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "autoload": {
     "files": [
       "src/Version.php"
@@ -30,6 +30,7 @@
   "name": "anthropic-ai/sdk",
   "require": {
     "php": "^8.1",
+    "open-telemetry/api": "^1.0",
     "php-http/discovery": "^1",
     "psr/http-client": "^1",
     "psr/http-client-implementation": "^1",
@@ -44,10 +45,11 @@
     "guzzlehttp/guzzle": "^7",
     "mcp/sdk": "^0.7.1",
     "nyholm/psr7": "^1",
+    "open-telemetry/sdk": "^1.0",
     "pestphp/pest": "^3",
     "php-http/mock-client": "^1",
     "phpstan/extension-installer": "^1",
-    "phpstan/phpstan": "2.2.1",
+    "phpstan/phpstan": "2.2.13",
     "phpstan/phpstan-phpunit": "^2",
     "phpunit/phpunit": "^11",
     "symfony/http-client": "^7"

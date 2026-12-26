@@ -55,7 +55,10 @@ final class AnalyticsConnectorOfficeMetrics implements BaseModel
      * To enforce required parameters use
      * ```
      * AnalyticsConnectorOfficeMetrics::with(
-     *   excel: ..., outlook: ..., powerpoint: ..., word: ...
+     *   excel: ...,
+     *   outlook: ...,
+     *   powerpoint: ...,
+     *   word: ...,
      * )
      * ```
      *

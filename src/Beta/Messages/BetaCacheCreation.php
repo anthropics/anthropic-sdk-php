@@ -36,7 +36,8 @@ final class BetaCacheCreation implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaCacheCreation::with(
-     *   ephemeral1hInputTokens: ..., ephemeral5mInputTokens: ...
+     *   ephemeral1hInputTokens: ...,
+     *   ephemeral5mInputTokens: ...,
      * )
      * ```
      *
@@ -60,7 +61,7 @@ final class BetaCacheCreation implements BaseModel
      */
     public static function with(
         int $ephemeral1hInputTokens = 0,
-        int $ephemeral5mInputTokens = 0
+        int $ephemeral5mInputTokens = 0,
     ): self {
         $self = new self;
 

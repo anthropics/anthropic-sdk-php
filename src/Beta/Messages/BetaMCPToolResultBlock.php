@@ -72,7 +72,7 @@ final class BetaMCPToolResultBlock implements BaseModel
     public static function with(
         string|array $content,
         string $toolUseID,
-        bool $isError = false
+        bool $isError = false,
     ): self {
         $self = new self;
 

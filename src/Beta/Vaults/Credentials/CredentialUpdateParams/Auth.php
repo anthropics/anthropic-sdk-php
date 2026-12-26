@@ -17,7 +17,7 @@ use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 
 /**
- * Updated authentication configuration. The `type` is immutable; the variant sent must match the stored credential's type.
+ * New authentication settings for the credential. The `type` must match the credential's current type, which can't be changed.
  *
  * @phpstan-import-type ManagedAgentsMCPOAuthUpdateParamsShape from \Anthropic\Beta\Vaults\Credentials\ManagedAgentsMCPOAuthUpdateParams
  * @phpstan-import-type ManagedAgentsStaticBearerUpdateParamsShape from \Anthropic\Beta\Vaults\Credentials\ManagedAgentsStaticBearerUpdateParams
@@ -73,22 +73,21 @@ final class Auth implements ConverterSource
     ): ManagedAgentsMCPOAuthUpdateParams|ManagedAgentsStaticBearerUpdateParams|ManagedAgentsEnvironmentVariableUpdateParams {
         return match ($type) {
             Type::MCP_OAUTH, 'mcp_oauth' => ManagedAgentsMCPOAuthUpdateParams::with(
-                type: 'mcp_oauth',
                 accessToken: $accessToken,
                 expiresAt: $expiresAt,
                 refresh: $refresh,
             ),
             Type::STATIC_BEARER, 'static_bearer' => ManagedAgentsStaticBearerUpdateParams::with(
-                type: 'static_bearer',
                 token: $token
             ),
             Type::ENVIRONMENT_VARIABLE, 'environment_variable' => ManagedAgentsEnvironmentVariableUpdateParams::with(
-                type: 'environment_variable',
                 injectionLocation: $injectionLocation,
                 networking: $networking,
                 secretValue: $secretValue,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

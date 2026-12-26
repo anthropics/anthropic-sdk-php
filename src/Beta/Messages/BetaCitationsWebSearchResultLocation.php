@@ -45,7 +45,10 @@ final class BetaCitationsWebSearchResultLocation implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaCitationsWebSearchResultLocation::with(
-     *   citedText: ..., encryptedIndex: ..., title: ..., url: ...
+     *   citedText: ...,
+     *   encryptedIndex: ...,
+     *   title: ...,
+     *   url: ...,
      * )
      * ```
      *
@@ -73,7 +76,7 @@ final class BetaCitationsWebSearchResultLocation implements BaseModel
         string $citedText,
         string $encryptedIndex,
         ?string $title,
-        string $url
+        string $url,
     ): self {
         $self = new self;
 

@@ -101,7 +101,7 @@ final class BetaWebFetchToolResultBlockParam implements BaseModel
      * @param ContentShape $content
      */
     public function withContent(
-        BetaWebFetchToolResultErrorBlockParam|array|BetaWebFetchBlockParam $content
+        BetaWebFetchToolResultErrorBlockParam|array|BetaWebFetchBlockParam $content,
     ): self {
         $self = clone $this;
         $self['content'] = $content;

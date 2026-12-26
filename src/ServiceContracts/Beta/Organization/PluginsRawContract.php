@@ -11,10 +11,19 @@ use Anthropic\Beta\Organization\Plugins\PluginDeleteParams;
 use Anthropic\Beta\Organization\Plugins\PluginListParams;
 use Anthropic\Beta\Organization\Plugins\PluginRetrieveParams;
 use Anthropic\Beta\Organization\Plugins\PluginUpdateParams;
+use Anthropic\CMEKKeyDisabledException;
+use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\Plugins\PluginNameTakenException;
+use Anthropic\Organization\Plugins\RegistrationPendingException;
+use Anthropic\Organization\Plugins\ScanFailedException;
+use Anthropic\Organization\Plugins\ScanPendingException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
+use Anthropic\SkillNameTakenException;
+use Anthropic\UnsupportedCharsetException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -29,6 +38,13 @@ interface PluginsRawContract
      *
      * @return BaseResponse<Plugin>
      *
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws UnsupportedCharsetException
+     * @throws SandboxEgressRestrictedException
+     * @throws PluginNameTakenException
+     * @throws SkillNameTakenException
+     * @throws RegistrationPendingException
      * @throws APIException
      */
     public function create(
@@ -39,7 +55,7 @@ interface PluginsRawContract
     /**
      * @api
      *
-     * @param string $pluginID path param: ID of the Plugin (prefixed `plugin_`)
+     * @param string $pluginID Path param: ID of the Plugin (prefixed `plugin_`).
      * @param array<string,mixed>|PluginRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -56,12 +72,18 @@ interface PluginsRawContract
     /**
      * @api
      *
-     * @param string $pluginID path param: ID of the Plugin (prefixed `plugin_`)
+     * @param string $pluginID Path param: ID of the Plugin (prefixed `plugin_`).
      * @param array<string,mixed>|PluginUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<Plugin>
      *
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws ScanFailedException
+     * @throws SandboxEgressRestrictedException
+     * @throws ScanPendingException
+     * @throws SkillNameTakenException
      * @throws APIException
      */
     public function update(
@@ -88,12 +110,14 @@ interface PluginsRawContract
     /**
      * @api
      *
-     * @param string $pluginID ID of the Plugin (prefixed `plugin_`)
+     * @param string $pluginID ID of the Plugin (prefixed `plugin_`).
      * @param array<string,mixed>|PluginDeleteParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<DeletedPlugin>
      *
+     * @throws CMEKKeyDisabledException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(

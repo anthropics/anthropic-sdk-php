@@ -10,7 +10,9 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * @phpstan-type DeletedPluginShape = array{id: string, type: 'plugin_deleted'}
+ * @phpstan-type DeletedPluginShape = array{
+ *   id: string, pluginID: string, type: 'plugin_deleted'
+ * }
  */
 final class DeletedPlugin implements BaseModel
 {
@@ -26,23 +28,31 @@ final class DeletedPlugin implements BaseModel
     public string $type = 'plugin_deleted';
 
     /**
+     * @deprecated Use `plugin_id` instead; `id` always has the same value.
+     *
      * The deleted Plugin's ID.
      */
     #[Required]
     public string $id;
 
     /**
+     * The deleted Plugin's ID.
+     */
+    #[Required('plugin_id')]
+    public string $pluginID;
+
+    /**
      * `new DeletedPlugin()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * DeletedPlugin::with(id: ...)
+     * DeletedPlugin::with(id: ..., pluginID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new DeletedPlugin())->withID(...)
+     * (new DeletedPlugin())->withID(...)->withPluginID(...)
      * ```
      */
     public function __construct()
@@ -55,11 +65,12 @@ final class DeletedPlugin implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $pluginID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['pluginID'] = $pluginID;
 
         return $self;
     }
@@ -71,6 +82,17 @@ final class DeletedPlugin implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * The deleted Plugin's ID.
+     */
+    public function withPluginID(string $pluginID): self
+    {
+        $self = clone $this;
+        $self['pluginID'] = $pluginID;
 
         return $self;
     }

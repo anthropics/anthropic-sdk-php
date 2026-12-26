@@ -44,7 +44,7 @@ final class BetaManagedAgentsCacheCreationUsage implements BaseModel
      */
     public static function with(
         ?int $ephemeral1hInputTokens = null,
-        ?int $ephemeral5mInputTokens = null
+        ?int $ephemeral5mInputTokens = null,
     ): self {
         $self = new self;
 

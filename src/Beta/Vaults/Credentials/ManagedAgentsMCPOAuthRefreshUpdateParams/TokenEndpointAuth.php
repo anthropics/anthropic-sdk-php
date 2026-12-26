@@ -47,18 +47,18 @@ final class TokenEndpointAuth implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        ?string $clientSecret = null
+        ?string $clientSecret = null,
     ): ManagedAgentsTokenEndpointAuthBasicUpdateParam|ManagedAgentsTokenEndpointAuthPostUpdateParam {
         return match ($type) {
             Type::CLIENT_SECRET_BASIC, 'client_secret_basic' => ManagedAgentsTokenEndpointAuthBasicUpdateParam::with(
-                type: 'client_secret_basic',
                 clientSecret: $clientSecret
             ),
             Type::CLIENT_SECRET_POST, 'client_secret_post' => ManagedAgentsTokenEndpointAuthPostUpdateParam::with(
-                type: 'client_secret_post',
                 clientSecret: $clientSecret
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

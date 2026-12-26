@@ -13,12 +13,16 @@ use Anthropic\Core\Conversion\ConstantOf;
 /**
  * Structured information about a refusal.
  *
+ * @phpstan-import-type BetaRefusalStopDetailsResumptionShape from \Anthropic\Beta\Messages\BetaRefusalStopDetailsResumption
+ * @phpstan-import-type BetaRefusalStopDetailsResumptionVariants from \Anthropic\Beta\Messages\BetaRefusalStopDetailsResumption
+ *
  * @phpstan-type BetaRefusalStopDetailsShape = array{
  *   category: null|Category|value-of<Category>,
  *   explanation: string|null,
  *   fallbackCreditToken: string|null,
  *   fallbackHasPrefillClaim: bool|null,
  *   recommendedModel: string|null,
+ *   resumption: BetaRefusalStopDetailsResumptionShape|null,
  *   type: 'refusal',
  * }
  */
@@ -105,6 +109,14 @@ final class BetaRefusalStopDetails implements BaseModel
     public ?string $recommendedModel;
 
     /**
+     * Whether another model can take over the turn with a token. `null` when the request does not enable `resumption`. When it is set, `fallback_credit_token` and `fallback_has_prefill_claim` are `null`.
+     *
+     * @var BetaRefusalStopDetailsResumptionVariants|null $resumption
+     */
+    #[Required(union: BetaRefusalStopDetailsResumption::class)]
+    public BetaResumptionAvailableOnOtherModel|BetaResumptionUnavailable|null $resumption;
+
+    /**
      * `new BetaRefusalStopDetails()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -115,6 +127,7 @@ final class BetaRefusalStopDetails implements BaseModel
      *   fallbackCreditToken: ...,
      *   fallbackHasPrefillClaim: ...,
      *   recommendedModel: ...,
+     *   resumption: ...,
      * )
      * ```
      *
@@ -127,6 +140,7 @@ final class BetaRefusalStopDetails implements BaseModel
      *   ->withFallbackCreditToken(...)
      *   ->withFallbackHasPrefillClaim(...)
      *   ->withRecommendedModel(...)
+     *   ->withResumption(...)
      * ```
      */
     public function __construct()
@@ -140,6 +154,7 @@ final class BetaRefusalStopDetails implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param Category|value-of<Category>|null $category
+     * @param BetaRefusalStopDetailsResumptionShape|null $resumption
      */
     public static function with(
         Category|string|null $category,
@@ -147,6 +162,7 @@ final class BetaRefusalStopDetails implements BaseModel
         ?string $fallbackCreditToken,
         ?bool $fallbackHasPrefillClaim,
         ?string $recommendedModel,
+        BetaResumptionAvailableOnOtherModel|array|BetaResumptionUnavailable|null $resumption,
     ): self {
         $self = new self;
 
@@ -155,6 +171,7 @@ final class BetaRefusalStopDetails implements BaseModel
         $self['fallbackCreditToken'] = $fallbackCreditToken;
         $self['fallbackHasPrefillClaim'] = $fallbackHasPrefillClaim;
         $self['recommendedModel'] = $recommendedModel;
+        $self['resumption'] = $resumption;
 
         return $self;
     }
@@ -254,6 +271,20 @@ final class BetaRefusalStopDetails implements BaseModel
     {
         $self = clone $this;
         $self['recommendedModel'] = $recommendedModel;
+
+        return $self;
+    }
+
+    /**
+     * Whether another model can take over the turn with a token. `null` when the request does not enable `resumption`. When it is set, `fallback_credit_token` and `fallback_has_prefill_claim` are `null`.
+     *
+     * @param BetaRefusalStopDetailsResumptionShape|null $resumption
+     */
+    public function withResumption(
+        BetaResumptionAvailableOnOtherModel|array|BetaResumptionUnavailable|null $resumption,
+    ): self {
+        $self = clone $this;
+        $self['resumption'] = $resumption;
 
         return $self;
     }

@@ -11,7 +11,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Delete Skill.
+ * Delete Skill
  *
  * @see Anthropic\Services\Beta\SkillsService::delete()
  *
@@ -56,7 +56,7 @@ final class SkillDeleteParams implements BaseModel
      */
     public static function with(
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

@@ -15,6 +15,7 @@ use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -24,7 +25,7 @@ interface ServiceAccountsRawContract
     /**
      * @api
      *
-     * @param string $serviceAccountID path param: ID of the service account
+     * @param string $serviceAccountID Path param: ID of the service account.
      * @param array<string,mixed>|ServiceAccountRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -41,12 +42,13 @@ interface ServiceAccountsRawContract
     /**
      * @api
      *
-     * @param string $serviceAccountID path param: ID of the service account
+     * @param string $serviceAccountID Path param: ID of the service account.
      * @param array<string,mixed>|ServiceAccountUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ServiceAccountWorkspaceMember>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -58,7 +60,7 @@ interface ServiceAccountsRawContract
     /**
      * @api
      *
-     * @param string $workspaceID path param: ID of the workspace
+     * @param string $workspaceID Path param: ID of the workspace.
      * @param array<string,mixed>|ServiceAccountListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -75,12 +77,13 @@ interface ServiceAccountsRawContract
     /**
      * @api
      *
-     * @param string $workspaceID path param: ID of the workspace
+     * @param string $workspaceID Path param: ID of the workspace.
      * @param array<string,mixed>|ServiceAccountAddParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ServiceAccountWorkspaceMember>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function add(
@@ -92,12 +95,13 @@ interface ServiceAccountsRawContract
     /**
      * @api
      *
-     * @param string $serviceAccountID path param: ID of the service account
+     * @param string $serviceAccountID Path param: ID of the service account.
      * @param array<string,mixed>|ServiceAccountRemoveParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ServiceAccountRemoveResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function remove(

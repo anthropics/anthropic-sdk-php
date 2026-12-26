@@ -13,8 +13,10 @@ use Anthropic\Organization\Workspaces\Members\MemberRemoveResponse;
 use Anthropic\Organization\Workspaces\Members\MemberRetrieveParams;
 use Anthropic\Organization\Workspaces\Members\MemberUpdateParams;
 use Anthropic\Organization\Workspaces\WorkspaceMember;
+use Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededException;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -24,7 +26,7 @@ interface MembersRawContract
     /**
      * @api
      *
-     * @param string $userID ID of the User
+     * @param string $userID ID of the User.
      * @param array<string,mixed>|MemberRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -41,12 +43,14 @@ interface MembersRawContract
     /**
      * @api
      *
-     * @param string $userID path param: ID of the User
+     * @param string $userID Path param: ID of the User.
      * @param array<string,mixed>|MemberUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<WorkspaceMember>
      *
+     * @throws WorkspaceMemberLimitExceededException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -58,7 +62,7 @@ interface MembersRawContract
     /**
      * @api
      *
-     * @param string $workspaceID ID of the Workspace
+     * @param string $workspaceID ID of the Workspace.
      * @param array<string,mixed>|MemberListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -75,12 +79,14 @@ interface MembersRawContract
     /**
      * @api
      *
-     * @param string $workspaceID ID of the Workspace
+     * @param string $workspaceID ID of the Workspace.
      * @param array<string,mixed>|MemberAddParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<WorkspaceMember>
      *
+     * @throws WorkspaceMemberLimitExceededException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function add(
@@ -92,12 +98,13 @@ interface MembersRawContract
     /**
      * @api
      *
-     * @param string $userID ID of the User
+     * @param string $userID ID of the User.
      * @param array<string,mixed>|MemberRemoveParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<MemberRemoveResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function remove(

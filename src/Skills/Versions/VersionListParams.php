@@ -10,7 +10,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * List Skill Versions.
+ * List Skill Versions
  *
  * @see Anthropic\Services\Skills\VersionsService::list()
  *
@@ -59,7 +59,7 @@ final class VersionListParams implements BaseModel
     public static function with(
         ?int $limit = null,
         ?string $page = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

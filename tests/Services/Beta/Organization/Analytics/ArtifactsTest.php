@@ -3,6 +3,7 @@
 namespace Tests\Services\Beta\Organization\Analytics;
 
 use Anthropic\Beta\Organization\Analytics\AnalyticsArtifactActivity;
+use Anthropic\Beta\Organization\Analytics\AnalyticsArtifactGroupBy;
 use Anthropic\Client;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
@@ -32,7 +33,8 @@ final class ArtifactsTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->beta->organization->analytics->artifacts->list(
-            date: '2019-12-27'
+            date: '2026-09-01',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -48,11 +50,12 @@ final class ArtifactsTest extends TestCase
     public function testListWithOptionalParams(): void
     {
         $page = $this->client->beta->organization->analytics->artifacts->list(
-            date: '2019-12-27',
+            date: '2026-09-01',
             filter: ['string'],
-            groupBy: ['product'],
+            groupBy: [AnalyticsArtifactGroupBy::PRODUCT],
             limit: 1,
             page: 'page',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

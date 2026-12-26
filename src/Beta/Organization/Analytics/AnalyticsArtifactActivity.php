@@ -45,13 +45,13 @@ final class AnalyticsArtifactActivity implements BaseModel
     public string $artifactType;
 
     /**
-     * Number of artifacts created in this bucket on the requested day.
+     * Number of artifacts created in this bucket on the requested day
      */
     #[Required('artifacts_created_count')]
     public int $artifactsCreatedCount;
 
     /**
-     * Number of distinct users who created artifacts in this bucket on the requested day.
+     * Number of distinct users who created artifacts in this bucket on the requested day
      */
     #[Required('distinct_user_count')]
     public int $distinctUserCount;
@@ -63,13 +63,13 @@ final class AnalyticsArtifactActivity implements BaseModel
     public bool $isShared;
 
     /**
-     * Number of those artifacts that have been published (for Claude Code / Cowork artifacts: open to anyone with the link); never exceeds `artifacts_created_count`.
+     * Number of those artifacts that have been published (for Claude Code / Cowork artifacts: open to anyone with the link); never exceeds `artifacts_created_count`
      */
     #[Required('published_artifacts_created_count')]
     public int $publishedArtifactsCreatedCount;
 
     /**
-     * Product that produced this row's activity: one of `chat`, `claude_code`, `cowork`, or `office_agent` (the canonical Cost & Usage product naming; an `office_agent` row's per-surface breakdown is in its `office_metrics`). On `/plugins` only `cowork` and `claude_code` occur (the only surfaces with plugin attribution); on `/artifacts` only `chat`, `claude_code`, and `cowork` occur (the surfaces that create artifacts); `/apps/chat/projects` does not support the product dimension (a `product` entry in `group_by[]` or `filter[]` there is rejected). Present only when the request grouped by `product`.
+     * Product that produced this row's activity: one of `chat`, `claude_code`, `cowork`, `office_agent`, or `chat_cowork_unified` (Chat and Cowork unified). These are the canonical Cost & Usage product names; an `office_agent` row's per-surface breakdown is in its `office_metrics`. On `/plugins` only `cowork`, `claude_code` and `chat_cowork_unified` occur (the only surfaces with plugin attribution); on `/artifacts` only `chat`, `claude_code`, `cowork` and `chat_cowork_unified` occur (the surfaces that create artifacts); `/apps/chat/projects` does not support the product dimension (a `product` entry in `group_by[]` or `filter[]` there is rejected). Present only when the request grouped by `product`.
      */
     #[Optional(nullable: true)]
     public ?string $product;
@@ -166,7 +166,7 @@ final class AnalyticsArtifactActivity implements BaseModel
     }
 
     /**
-     * Number of artifacts created in this bucket on the requested day.
+     * Number of artifacts created in this bucket on the requested day
      */
     public function withArtifactsCreatedCount(int $artifactsCreatedCount): self
     {
@@ -177,7 +177,7 @@ final class AnalyticsArtifactActivity implements BaseModel
     }
 
     /**
-     * Number of distinct users who created artifacts in this bucket on the requested day.
+     * Number of distinct users who created artifacts in this bucket on the requested day
      */
     public function withDistinctUserCount(int $distinctUserCount): self
     {
@@ -199,7 +199,7 @@ final class AnalyticsArtifactActivity implements BaseModel
     }
 
     /**
-     * Number of those artifacts that have been published (for Claude Code / Cowork artifacts: open to anyone with the link); never exceeds `artifacts_created_count`.
+     * Number of those artifacts that have been published (for Claude Code / Cowork artifacts: open to anyone with the link); never exceeds `artifacts_created_count`
      */
     public function withPublishedArtifactsCreatedCount(
         int $publishedArtifactsCreatedCount
@@ -211,7 +211,7 @@ final class AnalyticsArtifactActivity implements BaseModel
     }
 
     /**
-     * Product that produced this row's activity: one of `chat`, `claude_code`, `cowork`, or `office_agent` (the canonical Cost & Usage product naming; an `office_agent` row's per-surface breakdown is in its `office_metrics`). On `/plugins` only `cowork` and `claude_code` occur (the only surfaces with plugin attribution); on `/artifacts` only `chat`, `claude_code`, and `cowork` occur (the surfaces that create artifacts); `/apps/chat/projects` does not support the product dimension (a `product` entry in `group_by[]` or `filter[]` there is rejected). Present only when the request grouped by `product`.
+     * Product that produced this row's activity: one of `chat`, `claude_code`, `cowork`, `office_agent`, or `chat_cowork_unified` (Chat and Cowork unified). These are the canonical Cost & Usage product names; an `office_agent` row's per-surface breakdown is in its `office_metrics`. On `/plugins` only `cowork`, `claude_code` and `chat_cowork_unified` occur (the only surfaces with plugin attribution); on `/artifacts` only `chat`, `claude_code`, `cowork` and `chat_cowork_unified` occur (the surfaces that create artifacts); `/apps/chat/projects` does not support the product dimension (a `product` entry in `group_by[]` or `filter[]` there is rejected). Present only when the request grouped by `product`.
      */
     public function withProduct(?string $product): self
     {

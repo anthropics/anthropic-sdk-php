@@ -48,7 +48,10 @@ final class BetaBashCodeExecutionResultBlockParam implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaBashCodeExecutionResultBlockParam::with(
-     *   content: ..., returnCode: ..., stderr: ..., stdout: ...
+     *   content: ...,
+     *   returnCode: ...,
+     *   stderr: ...,
+     *   stdout: ...,
      * )
      * ```
      *
@@ -78,7 +81,7 @@ final class BetaBashCodeExecutionResultBlockParam implements BaseModel
         array $content,
         int $returnCode,
         string $stderr,
-        string $stdout
+        string $stdout,
     ): self {
         $self = new self;
 

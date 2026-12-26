@@ -63,7 +63,7 @@ final class WorkspaceRemoveResponse implements BaseModel
      */
     public static function with(
         string $federationRuleID,
-        string $workspaceID
+        string $workspaceID,
     ): self {
         $self = new self;
 

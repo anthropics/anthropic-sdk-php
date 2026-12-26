@@ -12,6 +12,7 @@ use Anthropic\Beta\DeploymentRuns\DeploymentRunRetrieveParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -33,7 +34,7 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
      *
      * Get Deployment Run
      *
-     * @param string $deploymentRunID unique identifier of the deployment run
+     * @param string $deploymentRunID Unique identifier of the deployment run.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      *   workspaceID?: string,
@@ -57,16 +58,29 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/deployment_runs/%1$s?beta=true', $deploymentRunID],
+            path: ['v1/deployment_runs/%1$s', $deploymentRunID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.deployment_runs.retrieve',
+                    route: '/v1/deployment_runs/{deployment_run_id}',
+                    attributes: [
+                        'anthropic.deployment_run.id' => $deploymentRunID,
+                    ],
+                ),
             ),
             convert: BetaManagedAgentsDeploymentRun::class,
         );
@@ -124,7 +138,7 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/deployment_runs?beta=true',
+            path: 'v1/deployment_runs',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 [
@@ -140,12 +154,33 @@ final class DeploymentRunsRawService implements DeploymentRunsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.deployment_runs.list',
+                    route: '/v1/deployment_runs',
+                    query: [
+                        'created_at[gt]',
+                        'created_at[gte]',
+                        'created_at[lt]',
+                        'created_at[lte]',
+                        'deployment_id',
+                        'has_error',
+                        'limit',
+                        'page',
+                        'trigger_type',
+                    ],
+                ),
             ),
             convert: BetaManagedAgentsDeploymentRun::class,
             page: PageCursor::class,

@@ -9,6 +9,7 @@ use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Messages\MessageCountTokensParams\Speed;
 use Anthropic\Messages\MessageCountTokensParams\System;
 
 /**
@@ -27,16 +28,18 @@ use Anthropic\Messages\MessageCountTokensParams\System;
  * @phpstan-import-type ThinkingConfigParamShape from \Anthropic\Messages\ThinkingConfigParam
  * @phpstan-import-type ToolChoiceShape from \Anthropic\Messages\ToolChoice
  * @phpstan-import-type MessageCountTokensToolShape from \Anthropic\Messages\MessageCountTokensTool
+ * @phpstan-import-type MessageParamVariants from \Anthropic\Messages\MessageParam
  * @phpstan-import-type SystemVariants from \Anthropic\Messages\MessageCountTokensParams\System
  * @phpstan-import-type ThinkingConfigParamVariants from \Anthropic\Messages\ThinkingConfigParam
  * @phpstan-import-type ToolChoiceVariants from \Anthropic\Messages\ToolChoice
  * @phpstan-import-type MessageCountTokensToolVariants from \Anthropic\Messages\MessageCountTokensTool
  *
  * @phpstan-type MessageCountTokensParamsShape = array{
- *   messages: list<MessageParam|MessageParamShape>,
+ *   messages: list<MessageParamShape>,
  *   model: string|Model|value-of<Model>,
  *   cacheControl?: null|CacheControlEphemeral|CacheControlEphemeralShape,
  *   outputConfig?: null|OutputConfig|OutputConfigShape,
+ *   speed?: null|Speed|value-of<Speed>,
  *   system?: SystemShape|null,
  *   thinking?: ThinkingConfigParamShape|null,
  *   toolChoice?: ToolChoiceShape|null,
@@ -58,7 +61,7 @@ final class MessageCountTokensParams implements BaseModel
      *
      * Each input message must be an object with a `role` and `content`. You can specify a single `user`-role message, or you can include multiple `user` and `assistant` messages.
      *
-     * If the final message uses the `assistant` role, the response content will continue immediately from the content in that message. This can be used to constrain part of the model's response.
+     * If the final message uses the `assistant` role, the response content will continue immediately from the content in that message. This can be used to constrain part of the model's response. This is called prefill. On models that don't support prefill, creating a message that ends with a partial `assistant` response returns a 400 error. See [Prefill not supported](https://platform.claude.com/docs/en/api/errors#prefill-not-supported).
      *
      * Example with a single `user` message:
      *
@@ -76,7 +79,7 @@ final class MessageCountTokensParams implements BaseModel
      * ]
      * ```
      *
-     * Example with a partially-filled response from Claude:
+     * Example with a partially-filled response from Claude, for models that support prefill:
      *
      * ```json
      * [
@@ -97,11 +100,11 @@ final class MessageCountTokensParams implements BaseModel
      *
      * See [input examples](https://platform.claude.com/docs/en/build-with-claude/working-with-messages).
      *
-     * Note that if you want to include a [system prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role), you can use the top-level `system` parameter — there is no `"system"` role for input messages in the Messages API.
+     * Note that if you want to include a [system prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role), you can use the top-level `system` parameter.
      *
      * There is a limit of 100,000 messages in a single request.
      *
-     * @var list<MessageParam> $messages
+     * @var list<MessageParamVariants> $messages
      */
     #[Required(list: MessageParam::class)]
     public array $messages;
@@ -129,6 +132,16 @@ final class MessageCountTokensParams implements BaseModel
     public ?OutputConfig $outputConfig;
 
     /**
+     * The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
+     *
+     * Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.
+     *
+     * @var value-of<Speed>|null $speed
+     */
+    #[Optional(enum: Speed::class, nullable: true)]
+    public ?string $speed;
+
+    /**
      * System prompt.
      *
      * A system prompt is a way of providing context and instructions to Claude, such as specifying a particular goal or role. See our [guide to system prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role).
@@ -139,11 +152,11 @@ final class MessageCountTokensParams implements BaseModel
     public string|array|null $system;
 
     /**
-     * Configuration for enabling Claude's extended thinking.
+     * Configuration for Claude's thinking.
      *
-     * When enabled, responses include `thinking` content blocks showing Claude's thinking process before the final answer. Requires a minimum budget of 1,024 tokens and counts towards your `max_tokens` limit.
+     * With `{"type": "adaptive"}`, Claude decides when and how much to think. With `{"type": "enabled"}` (manual extended thinking), you set a `budget_tokens` of at least 1,024. Thinking tokens count toward your `max_tokens` limit.
      *
-     * See [extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) for details.
+     * Which `type` values are accepted, and what happens when you omit `thinking`, depend on the model. See [thinking](https://platform.claude.com/docs/en/build-with-claude/thinking#configuring-thinking) for each model's behavior.
      *
      * @var ThinkingConfigParamVariants|null $thinking
      */
@@ -227,7 +240,7 @@ final class MessageCountTokensParams implements BaseModel
     public ?array $tools;
 
     /**
-     * The user profile ID to attribute this request to. Use when acting on behalf of a party other than your organization. Requires the `user-profiles` beta header.
+     * The user profile ID to attribute this request to. Use when acting on behalf of a party other than your organization.
      */
     #[Optional]
     public ?string $userProfileID;
@@ -264,10 +277,11 @@ final class MessageCountTokensParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param list<MessageParam|MessageParamShape> $messages
+     * @param list<MessageParamShape> $messages
      * @param string|Model|value-of<Model> $model
      * @param CacheControlEphemeral|CacheControlEphemeralShape|null $cacheControl
      * @param OutputConfig|OutputConfigShape|null $outputConfig
+     * @param Speed|value-of<Speed>|null $speed
      * @param SystemShape|null $system
      * @param ThinkingConfigParamShape|null $thinking
      * @param ToolChoiceShape|null $toolChoice
@@ -278,6 +292,7 @@ final class MessageCountTokensParams implements BaseModel
         Model|string $model,
         CacheControlEphemeral|array|null $cacheControl = null,
         OutputConfig|array|null $outputConfig = null,
+        Speed|string|null $speed = null,
         string|array|null $system = null,
         ThinkingConfigEnabled|array|ThinkingConfigDisabled|ThinkingConfigBetweenTools|ThinkingConfigAdaptive|null $thinking = null,
         ToolChoiceAuto|array|ToolChoiceAny|ToolChoiceTool|ToolChoiceNone|null $toolChoice = null,
@@ -292,6 +307,7 @@ final class MessageCountTokensParams implements BaseModel
 
         null !== $cacheControl && $self['cacheControl'] = $cacheControl;
         null !== $outputConfig && $self['outputConfig'] = $outputConfig;
+        null !== $speed && $self['speed'] = $speed;
         null !== $system && $self['system'] = $system;
         null !== $thinking && $self['thinking'] = $thinking;
         null !== $toolChoice && $self['toolChoice'] = $toolChoice;
@@ -309,7 +325,7 @@ final class MessageCountTokensParams implements BaseModel
      *
      * Each input message must be an object with a `role` and `content`. You can specify a single `user`-role message, or you can include multiple `user` and `assistant` messages.
      *
-     * If the final message uses the `assistant` role, the response content will continue immediately from the content in that message. This can be used to constrain part of the model's response.
+     * If the final message uses the `assistant` role, the response content will continue immediately from the content in that message. This can be used to constrain part of the model's response. This is called prefill. On models that don't support prefill, creating a message that ends with a partial `assistant` response returns a 400 error. See [Prefill not supported](https://platform.claude.com/docs/en/api/errors#prefill-not-supported).
      *
      * Example with a single `user` message:
      *
@@ -327,7 +343,7 @@ final class MessageCountTokensParams implements BaseModel
      * ]
      * ```
      *
-     * Example with a partially-filled response from Claude:
+     * Example with a partially-filled response from Claude, for models that support prefill:
      *
      * ```json
      * [
@@ -348,11 +364,11 @@ final class MessageCountTokensParams implements BaseModel
      *
      * See [input examples](https://platform.claude.com/docs/en/build-with-claude/working-with-messages).
      *
-     * Note that if you want to include a [system prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role), you can use the top-level `system` parameter — there is no `"system"` role for input messages in the Messages API.
+     * Note that if you want to include a [system prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role), you can use the top-level `system` parameter.
      *
      * There is a limit of 100,000 messages in a single request.
      *
-     * @param list<MessageParam|MessageParamShape> $messages
+     * @param list<MessageParamShape> $messages
      */
     public function withMessages(array $messages): self
     {
@@ -405,6 +421,21 @@ final class MessageCountTokensParams implements BaseModel
     }
 
     /**
+     * The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
+     *
+     * Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.
+     *
+     * @param Speed|value-of<Speed>|null $speed
+     */
+    public function withSpeed(Speed|string|null $speed): self
+    {
+        $self = clone $this;
+        $self['speed'] = $speed;
+
+        return $self;
+    }
+
+    /**
      * System prompt.
      *
      * A system prompt is a way of providing context and instructions to Claude, such as specifying a particular goal or role. See our [guide to system prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role).
@@ -420,11 +451,11 @@ final class MessageCountTokensParams implements BaseModel
     }
 
     /**
-     * Configuration for enabling Claude's extended thinking.
+     * Configuration for Claude's thinking.
      *
-     * When enabled, responses include `thinking` content blocks showing Claude's thinking process before the final answer. Requires a minimum budget of 1,024 tokens and counts towards your `max_tokens` limit.
+     * With `{"type": "adaptive"}`, Claude decides when and how much to think. With `{"type": "enabled"}` (manual extended thinking), you set a `budget_tokens` of at least 1,024. Thinking tokens count toward your `max_tokens` limit.
      *
-     * See [extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) for details.
+     * Which `type` values are accepted, and what happens when you omit `thinking`, depend on the model. See [thinking](https://platform.claude.com/docs/en/build-with-claude/thinking#configuring-thinking) for each model's behavior.
      *
      * @param ThinkingConfigParamShape $thinking
      */
@@ -443,7 +474,7 @@ final class MessageCountTokensParams implements BaseModel
      * @param ToolChoiceShape $toolChoice
      */
     public function withToolChoice(
-        ToolChoiceAuto|array|ToolChoiceAny|ToolChoiceTool|ToolChoiceNone $toolChoice
+        ToolChoiceAuto|array|ToolChoiceAny|ToolChoiceTool|ToolChoiceNone $toolChoice,
     ): self {
         $self = clone $this;
         $self['toolChoice'] = $toolChoice;
@@ -525,7 +556,7 @@ final class MessageCountTokensParams implements BaseModel
     }
 
     /**
-     * The user profile ID to attribute this request to. Use when acting on behalf of a party other than your organization. Requires the `user-profiles` beta header.
+     * The user profile ID to attribute this request to. Use when acting on behalf of a party other than your organization.
      */
     public function withUserProfileID(string $userProfileID): self
     {

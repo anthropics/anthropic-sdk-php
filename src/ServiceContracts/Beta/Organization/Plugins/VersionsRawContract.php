@@ -9,10 +9,16 @@ use Anthropic\Beta\Organization\Plugins\Versions\VersionCreateParams;
 use Anthropic\Beta\Organization\Plugins\Versions\VersionDownloadParams;
 use Anthropic\Beta\Organization\Plugins\Versions\VersionListParams;
 use Anthropic\Beta\Organization\Plugins\Versions\VersionRetrieveParams;
+use Anthropic\CMEKKeyDisabledException;
+use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\Plugins\RegistrationPendingException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
+use Anthropic\SkillNameTakenException;
+use Anthropic\UnsupportedCharsetException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -22,12 +28,18 @@ interface VersionsRawContract
     /**
      * @api
      *
-     * @param string $pluginID path param: ID of the Plugin (prefixed `plugin_`)
+     * @param string $pluginID Path param: ID of the Plugin (prefixed `plugin_`).
      * @param array<string,mixed>|VersionCreateParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<BetaPluginVersion>
      *
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws UnsupportedCharsetException
+     * @throws SandboxEgressRestrictedException
+     * @throws SkillNameTakenException
+     * @throws RegistrationPendingException
      * @throws APIException
      */
     public function create(
@@ -39,7 +51,7 @@ interface VersionsRawContract
     /**
      * @api
      *
-     * @param string $version path param: ID of the Plugin Version (prefixed `pluginver_`), or `latest` for the newest one
+     * @param string $version Path param: ID of the Plugin Version (prefixed `pluginver_`), or `latest` for the newest one.
      * @param array<string,mixed>|VersionRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -56,7 +68,7 @@ interface VersionsRawContract
     /**
      * @api
      *
-     * @param string $pluginID path param: ID of the Plugin (prefixed `plugin_`)
+     * @param string $pluginID Path param: ID of the Plugin (prefixed `plugin_`).
      * @param array<string,mixed>|VersionListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -79,6 +91,9 @@ interface VersionsRawContract
      *
      * @return BaseResponse<string>
      *
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function download(

@@ -7,10 +7,12 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Util;
+use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseException;
 use Anthropic\Organization\ComplianceSettings\ComplianceSettingsStateDisabledParam;
 use Anthropic\Organization\ComplianceSettings\ComplianceSettingsStateEnabledParam;
 use Anthropic\Organization\ComplianceSettings\OrganizationComplianceSettings;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\ComplianceSettingsContract;
 
 /**
@@ -62,20 +64,24 @@ final class ComplianceSettingsService implements ComplianceSettingsContract
      *
      * Setting `state` to `enabled` turns on the Compliance API and begins
      * capturing organization activity events. Setting it to `disabled` turns
-     * both off. `state` reflects whether the Compliance API is enabled.
+     * both off. Access Transparency events are an exception: they are still
+     * captured while the Compliance API is disabled, and the Compliance API
+     * activity feed returns them once it is enabled again. `state` reflects
+     * whether the Compliance API is enabled.
      *
      * A request that sets `state` to its current value succeeds and leaves the
-     * resource unchanged. A `disabled` request stays in effect until a later
-     * `enabled` request or the organization's next provisioning action that
-     * enables Access Transparency: enabling Access Transparency also enables
-     * the Compliance API, which serves its activity events, so such
-     * provisioning (including re-runs) re-enables the Compliance API even
-     * after a `disabled` request. Automated provisioning never disables
-     * compliance settings.
+     * resource unchanged. Automated provisioning never disables compliance
+     * settings.
+     *
+     * A `disabled` request that would turn the Compliance API off can be refused
+     * with a 400 error (`error_code` `compliance_api_in_use`) if the organization
+     * has a feature that requires it. The error message says which feature.
      *
      * @param ComplianceSettingsStateParamShape $state Desired state. Accepts the string shorthand "enabled" or "disabled" in place of the object form; the response always returns the canonical object form.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws ComplianceAPIInUseException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(

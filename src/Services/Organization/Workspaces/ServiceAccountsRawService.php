@@ -7,6 +7,7 @@ namespace Anthropic\Services\Organization\Workspaces;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Organization\ServiceAccounts\ServiceAccountWorkspaceMember;
 use Anthropic\Organization\Workspaces\NoBillingWorkspaceRole;
 use Anthropic\Organization\Workspaces\ServiceAccounts\ServiceAccountAddParams;
@@ -17,6 +18,7 @@ use Anthropic\Organization\Workspaces\ServiceAccounts\ServiceAccountRetrievePara
 use Anthropic\Organization\Workspaces\ServiceAccounts\ServiceAccountUpdateParams;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\Workspaces\ServiceAccountsRawContract;
 
 /**
@@ -44,7 +46,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      * membership is returned with its assigned role. An archived service
      * account returns 404.
      *
-     * @param string $serviceAccountID ID of the service account
+     * @param string $serviceAccountID ID of the service account.
      * @param array{workspaceID: string}|ServiceAccountRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -72,7 +74,16 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $workspaceID,
                 $serviceAccountID,
             ],
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.workspaces.service_accounts.retrieve',
+                    route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccountWorkspaceMember::class,
         );
     }
@@ -91,7 +102,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      * return 400. Archived service accounts cannot be updated and are
      * rejected.
      *
-     * @param string $serviceAccountID path param: ID of the service account
+     * @param string $serviceAccountID Path param: ID of the service account.
      * @param array{
      *   workspaceID: string, workspaceRole: value-of<NoBillingWorkspaceRole>
      * }|ServiceAccountUpdateParams $params
@@ -99,6 +110,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      *
      * @return BaseResponse<ServiceAccountWorkspaceMember>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -122,7 +134,16 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $serviceAccountID,
             ],
             body: (object) array_diff_key($parsed, array_flip(['workspaceID'])),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.workspaces.service_accounts.update',
+                    route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccountWorkspaceMember::class,
         );
     }
@@ -141,7 +162,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      * included in this list. Memberships of archived service accounts are
      * omitted from the results.
      *
-     * @param string $workspaceID ID of the workspace
+     * @param string $workspaceID ID of the workspace.
      * @param array{limit?: int, page?: string|null}|ServiceAccountListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -162,9 +183,21 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/workspaces/%1$s/service_accounts', $workspaceID],
+            path: [
+                'v1/organizations/workspaces/%1$s/service_accounts',
+                $workspaceID,
+            ],
             query: $parsed,
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.workspaces.service_accounts.list',
+                    route: '/v1/organizations/workspaces/{workspace_id}/service_accounts',
+                    query: ['limit', 'page'],
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: ServiceAccountWorkspaceMember::class,
             page: PageCursor::class,
         );
@@ -186,7 +219,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      * value supplied here. Archived workspaces return 400. Archived service
      * accounts cannot be added and are rejected.
      *
-     * @param string $workspaceID ID of the workspace
+     * @param string $workspaceID ID of the workspace.
      * @param array{
      *   serviceAccountID: string, workspaceRole: value-of<NoBillingWorkspaceRole>
      * }|ServiceAccountAddParams $params
@@ -194,6 +227,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      *
      * @return BaseResponse<ServiceAccountWorkspaceMember>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function add(
@@ -209,9 +243,23 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/workspaces/%1$s/service_accounts', $workspaceID],
+            path: [
+                'v1/organizations/workspaces/%1$s/service_accounts',
+                $workspaceID,
+            ],
             body: (object) $parsed,
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.workspaces.service_accounts.add',
+                    route: '/v1/organizations/workspaces/{workspace_id}/service_accounts',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                    ],
+                    createdId: [
+                        'anthropic.organization.workspace.service_account.id' => 'service_account_id',
+                    ],
+                ),
+            ),
             convert: ServiceAccountWorkspaceMember::class,
         );
     }
@@ -229,12 +277,13 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      * explicit default-workspace row reverts to the implicit `workspace_user`
      * membership. Archived workspaces return 400.
      *
-     * @param string $serviceAccountID ID of the service account
+     * @param string $serviceAccountID ID of the service account.
      * @param array{workspaceID: string}|ServiceAccountRemoveParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ServiceAccountRemoveResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function remove(
@@ -257,7 +306,16 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
                 $workspaceID,
                 $serviceAccountID,
             ],
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.workspaces.service_accounts.remove',
+                    route: '/v1/organizations/workspaces/{workspace_id}/service_accounts/{service_account_id}',
+                    attributes: [
+                        'anthropic.organization.workspace.id' => $workspaceID,
+                        'anthropic.organization.workspace.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccountRemoveResponse::class,
         );
     }

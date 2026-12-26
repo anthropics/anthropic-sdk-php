@@ -5,18 +5,15 @@ namespace Tests\Core;
 use Anthropic\Aws\Client as AwsClient;
 use Anthropic\Bedrock\BedrockMiddleware;
 use Anthropic\Bedrock\Client as BedrockClient;
+use Anthropic\Bedrock\ReadFillStream;
+use Anthropic\Client;
 use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Messages\RawMessageDeltaEvent;
 use Anthropic\Messages\RawMessageStartEvent;
 use Anthropic\Messages\RawMessageStopEvent;
 use Anthropic\Vertex\Client as VertexClient;
-use Aws\Api\ApiProvider;
-use Aws\Api\Parser\EventParsingIterator;
-use Aws\Api\Parser\RestJsonParser;
-use Aws\Api\Service;
-use Aws\Api\StructureShape;
-use GuzzleHttp\Psr7\NoSeekStream;
+use GuzzleHttp\Psr7\FnStream;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -79,7 +76,23 @@ final class MiddlewareThirdPartyTest extends TestCase
         $this->assertSame('/model/anthropic.claude-haiku-4-5-v1:0/invoke', $sent->getUri()->getPath());
         $this->assertIsArray($sentBody);
         $this->assertArrayNotHasKey('model', $sentBody);
-        $this->assertSame('bedrock-2023-05-31', $sentBody['anthropic_version'] ?? null);
+        $this->assertSame(Client::ANTHROPIC_API_VERSION, $sentBody['anthropic_version'] ?? null);
+    }
+
+    #[Test]
+    public function testBedrockMiddlewareSeesTheUrlABedrockResourceRequestGoesTo(): void
+    {
+        $seen = null;
+        $mw = $this->mw(static function (RequestInterface $req, \Closure $next) use (&$seen): ResponseInterface {
+            $seen = (string) $req->getUri();
+
+            return $next($req);
+        });
+
+        $client = BedrockClient::withApiKey(apiKey: 'test-key', region: 'us-east-1', requestOptions: ['transporter' => $this->transporter(), 'middleware' => [$mw]]);
+        $client->beta->agents->retrieve('agent_123');
+
+        $this->assertSame('https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents/agent_123', $seen);
     }
 
     #[Test]
@@ -124,7 +137,7 @@ final class MiddlewareThirdPartyTest extends TestCase
         $this->assertStringEndsWith('/claude-haiku-4-5:rawPredict', $sent->getUri()->getPath());
         $this->assertIsArray($sentBody);
         $this->assertArrayNotHasKey('model', $sentBody);
-        $this->assertSame('vertex-2023-10-16', $sentBody['anthropic_version'] ?? null);
+        $this->assertSame(Client::ANTHROPIC_API_VERSION, $sentBody['anthropic_version'] ?? null);
     }
 
     #[Test]
@@ -298,8 +311,7 @@ final class MiddlewareThirdPartyTest extends TestCase
             }
             $this->fail('expected APIStatusException');
         } catch (APIStatusException $e) {
-            $this->assertStringContainsString("\"type\": \"{$errorType}\"", $e->getMessage());
-            $this->assertStringContainsString("\"message\": \"{$errorMessage}\"", $e->getMessage());
+            $this->assertSame(['type' => 'error', 'error' => ['type' => $errorType, 'message' => $errorMessage]], $e->body);
         }
 
         $this->assertCount(1, $events);
@@ -307,24 +319,14 @@ final class MiddlewareThirdPartyTest extends TestCase
     }
 
     #[Test]
-    public function testBedrockEventstreamEagerEofBodyYieldsEveryFrame(): void
+    #[DataProvider('bedrockEventstreamReadLengths')]
+    public function testBedrockEventstreamEagerEofBodyYieldsEveryFrame(int $maxReadLength): void
     {
         $bytes = $this->eventstreamChunk($this->messageStartJson())
             .$this->eventstreamChunk('{"type":"message_delta","delta":{},"usage":{}}')
             .$this->eventstreamChunk('{"type":"message_stop"}');
-
-        // Negative: the raw AWS decoder over an eager-EOF body drops the last
-        // frame because valid() = !eof() goes false right after parsing it.
-        $provider = ApiProvider::defaultProvider();
-        $service = new Service(ApiProvider::resolve($provider, 'api', 'bedrock-runtime', '2023-09-30'), $provider);
-        $shape = $service->getShapeMap()->resolve(['shape' => 'ResponseStream']);
-        assert($shape instanceof StructureShape);
-        $raw = new EventParsingIterator(new NoSeekStream($this->eagerEofStream($bytes)), $shape, new RestJsonParser($service));
-        $this->assertCount(2, iterator_to_array($raw, false));
-
-        // Positive: through BedrockMiddleware (which wraps the body in
-        // ReadFillStream), all three frames reach the SDK stream.
-        $transporter = $this->transporter($this->eventstreamResponse($bytes, eagerEof: true));
+        $body = $this->limitReads($this->eagerEofStream($bytes), $maxReadLength);
+        $transporter = $this->transporter($this->eventstreamResponse($body));
         $client = BedrockClient::withApiKey(
             apiKey: 'test-key',
             region: 'us-east-1',
@@ -340,6 +342,42 @@ final class MiddlewareThirdPartyTest extends TestCase
         $this->assertInstanceOf(RawMessageStartEvent::class, $events[0]);
         $this->assertInstanceOf(RawMessageDeltaEvent::class, $events[1]);
         $this->assertInstanceOf(RawMessageStopEvent::class, $events[2]);
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function bedrockEventstreamReadLengths(): iterable
+    {
+        yield 'full reads' => [PHP_INT_MAX];
+
+        yield 'one byte per read' => [1];
+    }
+
+    #[Test]
+    public function testReadFillStreamReportsEofOnlyAfterAnEmptyRead(): void
+    {
+        $source = $this->eagerEofStream('abc');
+        $stream = $this->readFillStream($source);
+
+        $bytes = $stream->read(3);
+
+        $this->assertSame('abc', $bytes);
+        $this->assertTrue($source->eof());
+        $this->assertFalse($stream->eof());
+        $this->assertSame('', $stream->read(1));
+        $this->assertTrue($stream->eof());
+    }
+
+    #[Test]
+    public function testReadFillStreamFillsEachReadFromShortReads(): void
+    {
+        $source = $this->limitReads($this->eagerEofStream('abcde'), 1);
+        $stream = $this->readFillStream($source);
+
+        $this->assertSame('a', $source->read(3));
+        $this->assertSame('bcd', $stream->read(3));
+        $this->assertSame('e', $stream->read(3));
     }
 
     #[Test]
@@ -433,7 +471,7 @@ final class MiddlewareThirdPartyTest extends TestCase
         $this->assertIsString($inner);
         $decoded = json_decode($inner, true);
         $this->assertIsArray($decoded);
-        $this->assertSame('bedrock-2023-05-31', $decoded['anthropic_version'] ?? null);
+        $this->assertSame(Client::ANTHROPIC_API_VERSION, $decoded['anthropic_version'] ?? null);
         $this->assertSame(1024, $decoded['max_tokens'] ?? null);
         $this->assertSame([['role' => 'user', 'content' => 'hi']], $decoded['messages'] ?? null);
         $this->assertArrayNotHasKey('model', $decoded);
@@ -464,7 +502,7 @@ final class MiddlewareThirdPartyTest extends TestCase
         $body = json_decode((string) $sent->getBody(), true);
         $this->assertIsArray($body);
         $this->assertSame('claude-3-7-sonnet@20250219', $body['model'] ?? null);
-        $this->assertSame('vertex-2023-10-16', $body['anthropic_version'] ?? null);
+        $this->assertSame(Client::ANTHROPIC_API_VERSION, $body['anthropic_version'] ?? null);
     }
 
     #[Test]
@@ -493,7 +531,7 @@ final class MiddlewareThirdPartyTest extends TestCase
         $this->assertSame('foo-2025-01-01', $sent->getHeaderLine('anthropic-beta'));
         $body = json_decode((string) $sent->getBody(), true);
         $this->assertIsArray($body);
-        $this->assertSame('vertex-2023-10-16', $body['anthropic_version'] ?? null);
+        $this->assertSame(Client::ANTHROPIC_API_VERSION, $body['anthropic_version'] ?? null);
         $this->assertArrayNotHasKey('model', $body);
     }
 
@@ -549,17 +587,92 @@ final class MiddlewareThirdPartyTest extends TestCase
             messages: [],
             model: 'm:0',
             userProfileID: 'upid-123',
-            requestOptions: ['extraHeaders' => ['anthropic-workspace-id' => 'ws-456']],
+            requestOptions: ['extraHeaders' => ['anthropic-version' => '2030-01-01', 'anthropic-workspace-id' => 'ws-456']],
         );
 
         $sent = $this->lastRequest($transporter);
-        foreach (['anthropic-version', 'anthropic-beta', 'anthropic-user-profile-id', 'anthropic-workspace-id'] as $h) {
+        foreach (['anthropic-beta', 'anthropic-user-profile-id', 'anthropic-version', 'anthropic-workspace-id'] as $h) {
             $this->assertFalse($sent->hasHeader($h), "expected {$h} to be stripped before reaching Bedrock");
         }
     }
 
     #[Test]
-    public function testVertexStripsFirstPartyHeadersEvenWhenCallerSetsThem(): void
+    public function testBedrockSendsUserProfileIdInBody(): void
+    {
+        $transporter = $this->transporter();
+        $client = BedrockClient::withApiKey('test-key', region: 'us-east-1', requestOptions: ['transporter' => $transporter]);
+
+        $client->messages->create(maxTokens: 1, messages: [], model: 'm:0', userProfileID: 'upid-123');
+
+        $sent = $this->lastRequest($transporter);
+        $this->assertFalse($sent->hasHeader('anthropic-user-profile-id'));
+        $body = json_decode((string) $sent->getBody(), true);
+        $this->assertIsArray($body);
+        $this->assertSame('upid-123', $body['user_profile_id'] ?? null);
+    }
+
+    #[Test]
+    public function testBedrockSendsNoUserProfileIdWhenNoneIsGiven(): void
+    {
+        $transporter = $this->transporter();
+        $client = BedrockClient::withApiKey('test-key', region: 'us-east-1', requestOptions: ['transporter' => $transporter]);
+
+        $client->messages->create(maxTokens: 1, messages: [], model: 'm:0');
+
+        $body = json_decode((string) $this->lastRequest($transporter)->getBody(), true);
+        $this->assertIsArray($body);
+        $this->assertArrayNotHasKey('user_profile_id', $body);
+    }
+
+    /**
+     * @param \Closure(VertexClient): mixed $call
+     */
+    #[Test]
+    #[DataProvider('vertexUserProfileCalls')]
+    public function testVertexSendsUserProfileIdAndStripsOtherFirstPartyHeaders(\Closure $call): void
+    {
+        $transporter = $this->transporter();
+        $client = VertexClient::withCredentials(self::fakeCreds('fake-token'),
+            location: 'us-east5',
+            projectId: 'test-project',
+            requestOptions: ['transporter' => $transporter],
+        );
+
+        $call($client);
+
+        $sent = $this->lastRequest($transporter);
+        $this->assertSame('upid-123', $sent->getHeaderLine('anthropic-user-profile-id'));
+        foreach (['anthropic-version', 'anthropic-workspace-id'] as $h) {
+            $this->assertFalse($sent->hasHeader($h), "expected {$h} to be stripped before reaching Vertex");
+        }
+        $this->assertSame('', $sent->getHeaderLine('anthropic-beta'));
+    }
+
+    /**
+     * @return iterable<string, array{\Closure(VertexClient): mixed}>
+     */
+    public static function vertexUserProfileCalls(): iterable
+    {
+        $requestOptions = ['extraHeaders' => ['anthropic-version' => '2030-01-01', 'anthropic-workspace-id' => 'ws-456']];
+
+        yield 'create' => [static fn (VertexClient $client) => $client->messages->create(
+            maxTokens: 1,
+            messages: [],
+            model: 'm@v',
+            userProfileID: 'upid-123',
+            requestOptions: $requestOptions,
+        )];
+
+        yield 'countTokens' => [static fn (VertexClient $client) => $client->messages->countTokens(
+            messages: [],
+            model: 'm@v',
+            userProfileID: 'upid-123',
+            requestOptions: $requestOptions,
+        )];
+    }
+
+    #[Test]
+    public function testVertexKeepsAnthropicVersionTheCallerPutsInTheBody(): void
     {
         $transporter = $this->transporter();
         $client = VertexClient::withCredentials(self::fakeCreds('fake-token'),
@@ -572,15 +685,12 @@ final class MiddlewareThirdPartyTest extends TestCase
             maxTokens: 1,
             messages: [],
             model: 'm@v',
-            userProfileID: 'upid-123',
-            requestOptions: ['extraHeaders' => ['anthropic-workspace-id' => 'ws-456']],
+            requestOptions: ['extraBodyParams' => ['anthropic_version' => 'vertex-2023-10-16']],
         );
 
-        $sent = $this->lastRequest($transporter);
-        foreach (['anthropic-version', 'anthropic-user-profile-id', 'anthropic-workspace-id'] as $h) {
-            $this->assertFalse($sent->hasHeader($h), "expected {$h} to be stripped before reaching Vertex");
-        }
-        $this->assertSame('', $sent->getHeaderLine('anthropic-beta'));
+        $body = json_decode((string) $this->lastRequest($transporter)->getBody(), true);
+        $this->assertIsArray($body);
+        $this->assertSame('vertex-2023-10-16', $body['anthropic_version'] ?? null);
     }
 
     #[Test]
@@ -597,6 +707,24 @@ final class MiddlewareThirdPartyTest extends TestCase
         );
 
         $this->assertSame('Bearer caller-wins', $this->lastRequest($transporter)->getHeaderLine('Authorization'));
+    }
+
+    #[Test]
+    public function testBedrockKeepsAnthropicVersionTheCallerPutsInTheBody(): void
+    {
+        $transporter = $this->transporter();
+        $client = BedrockClient::withApiKey('test-key', region: 'us-east-1', requestOptions: ['transporter' => $transporter]);
+
+        $client->messages->create(
+            maxTokens: 1,
+            messages: [],
+            model: 'm:0',
+            requestOptions: ['extraBodyParams' => ['anthropic_version' => '2000-01-01']],
+        );
+
+        $body = json_decode((string) $this->lastRequest($transporter)->getBody(), true);
+        $this->assertIsArray($body);
+        $this->assertSame('2000-01-01', $body['anthropic_version'] ?? null);
     }
 
     #[Test]
@@ -729,6 +857,81 @@ final class MiddlewareThirdPartyTest extends TestCase
         $client->models->list();
     }
 
+    /**
+     * @param \Closure(VertexClient|BedrockClient): mixed $call
+     */
+    #[Test]
+    #[DataProvider('userProfilesCalls')]
+    public function testVertexUserProfilesThrowsNotSupported(\Closure $call, string $path): void
+    {
+        $transporter = $this->transporter();
+        $client = VertexClient::withCredentials(self::fakeCreds('fake-token'),
+            location: 'us-east5',
+            projectId: 'test-project',
+            requestOptions: ['transporter' => $transporter],
+        );
+
+        $this->assertUserProfilesNotAvailable(fn () => $call($client), $path, 'Vertex', $transporter);
+    }
+
+    /**
+     * @param \Closure(VertexClient|BedrockClient): mixed $call
+     */
+    #[Test]
+    #[DataProvider('userProfilesCalls')]
+    public function testBedrockUserProfilesThrowsNotSupported(\Closure $call, string $path): void
+    {
+        $transporter = $this->transporter();
+        $client = BedrockClient::withApiKey(
+            apiKey: 'test-key',
+            region: 'us-east-1',
+            requestOptions: ['transporter' => $transporter],
+        );
+
+        $this->assertUserProfilesNotAvailable(fn () => $call($client), $path, 'Bedrock', $transporter);
+    }
+
+    /**
+     * @return iterable<string, array{\Closure(VertexClient|BedrockClient): mixed, string}>
+     */
+    public static function userProfilesCalls(): iterable
+    {
+        yield 'create' => [
+            static fn (VertexClient|BedrockClient $client) => $client->userProfiles->create(name: 'Example'),
+            '/v1/user_profiles',
+        ];
+
+        yield 'retrieve' => [
+            static fn (VertexClient|BedrockClient $client) => $client->userProfiles->retrieve('uprof_1'),
+            '/v1/user_profiles/uprof_1',
+        ];
+
+        yield 'update' => [
+            static fn (VertexClient|BedrockClient $client) => $client->userProfiles->update('uprof_1', name: 'Example'),
+            '/v1/user_profiles/uprof_1',
+        ];
+
+        yield 'list' => [
+            static fn (VertexClient|BedrockClient $client) => $client->userProfiles->list(),
+            '/v1/user_profiles',
+        ];
+
+        yield 'delete' => [
+            static fn (VertexClient|BedrockClient $client) => $client->userProfiles->delete('uprof_1'),
+            '/v1/user_profiles/uprof_1',
+        ];
+
+        yield 'actionURLs create' => [
+            static fn (VertexClient|BedrockClient $client) => $client->userProfiles->actionURLs->create('uprof_1', action: ['type' => 'enroll_end_user']),
+            '/v1/user_profiles/uprof_1/action_urls',
+        ];
+
+        yield 'beta create' => [
+            static fn (VertexClient|BedrockClient $client) => $client->beta->userProfiles->create(name: 'Example'),
+            '/v1/user_profiles',
+        ];
+    }
+
     #[Test]
     public function testBedrockNonV1PathPassesThroughUnchanged(): void
     {
@@ -743,6 +946,22 @@ final class MiddlewareThirdPartyTest extends TestCase
         });
 
         $this->assertSame('/health', $seen?->getUri()->getPath());
+    }
+
+    /**
+     * @param \Closure(): mixed $call
+     */
+    private function assertUserProfilesNotAvailable(\Closure $call, string $path, string $platform, MockClient $transporter): void
+    {
+        try {
+            $call();
+            $this->fail("expected {$path} to be refused on {$platform}");
+        } catch (AnthropicException $e) {
+            $this->assertStringContainsString("{$path} is not available via {$platform}", $e->getMessage());
+            $this->assertStringContainsString('Anthropic\Client', $e->getMessage());
+        }
+
+        $this->assertSame([], $transporter->getRequests());
     }
 
     /**
@@ -775,9 +994,9 @@ final class MiddlewareThirdPartyTest extends TestCase
         ;
     }
 
-    private function eventstreamResponse(string $body, bool $eagerEof = false): ResponseInterface
+    private function eventstreamResponse(StreamInterface|string $body): ResponseInterface
     {
-        $stream = $eagerEof ? $this->eagerEofStream($body) : Psr17FactoryDiscovery::findStreamFactory()->createStream($body);
+        $stream = is_string($body) ? Psr17FactoryDiscovery::findStreamFactory()->createStream($body) : $body;
 
         return Psr17FactoryDiscovery::findResponseFactory()
             ->createResponse(200)
@@ -882,6 +1101,21 @@ final class MiddlewareThirdPartyTest extends TestCase
                 return $this->bytes;
             }
         };
+    }
+
+    private function limitReads(StreamInterface $source, int $maxLength): StreamInterface
+    {
+        return FnStream::decorate($source, [
+            'read' => static fn (int $length): string => $source->read(min($length, $maxLength)),
+        ]);
+    }
+
+    private function readFillStream(StreamInterface $source): ReadFillStream
+    {
+        // ReadFillStream shares BedrockMiddleware's file, so the autoloader cannot find it by name.
+        class_exists(BedrockMiddleware::class);
+
+        return new ReadFillStream($source);
     }
 
     private function lastRequest(MockClient $transporter): RequestInterface

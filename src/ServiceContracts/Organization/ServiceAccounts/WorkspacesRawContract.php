@@ -13,6 +13,7 @@ use Anthropic\Organization\ServiceAccounts\Workspaces\WorkspaceRemoveParams;
 use Anthropic\Organization\ServiceAccounts\Workspaces\WorkspaceRemoveResponse;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -22,7 +23,7 @@ interface WorkspacesRawContract
     /**
      * @api
      *
-     * @param string $serviceAccountID ID of the service account
+     * @param string $serviceAccountID ID of the service account.
      * @param array<string,mixed>|WorkspaceListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -39,12 +40,13 @@ interface WorkspacesRawContract
     /**
      * @api
      *
-     * @param string $serviceAccountID ID of the service account
+     * @param string $serviceAccountID ID of the service account.
      * @param array<string,mixed>|WorkspaceAddParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ServiceAccountWorkspaceMember>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function add(
@@ -56,12 +58,13 @@ interface WorkspacesRawContract
     /**
      * @api
      *
-     * @param string $workspaceID ID of the workspace
+     * @param string $workspaceID ID of the workspace.
      * @param array<string,mixed>|WorkspaceRemoveParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<WorkspaceRemoveResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function remove(

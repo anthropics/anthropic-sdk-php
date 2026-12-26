@@ -7,12 +7,20 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Util;
+use Anthropic\Organization\Invites\AlreadyMemberException;
+use Anthropic\Organization\Invites\CannotInviteEmailsWithUnverifiedDomainsException;
+use Anthropic\Organization\Invites\EmailDomainNotAllowedException;
+use Anthropic\Organization\Invites\InviteAlreadyExistsException;
 use Anthropic\Organization\Invites\InviteCreateParams\Role;
 use Anthropic\Organization\Invites\InviteDeleteResponse;
 use Anthropic\Organization\Invites\InviteListParams\Status;
 use Anthropic\Organization\Invites\OrganizationInvite;
+use Anthropic\Organization\OrgMemberLimitExceededException;
+use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
+use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\InvitesContract;
 
 /**
@@ -40,13 +48,21 @@ final class InvitesService implements InvitesContract
      *
      * On plans that draw members from a finite pool of purchased seats, the invite automatically consumes a seat from the lowest tier with availability; there is no seat-tier parameter. When no seat is free the request fails with a 400 error rather than purchasing a seat.
      *
-     * @param string $email email of the User
+     * @param string $email Email of the User.
      * @param Role|value-of<Role> $role Role for the invited User.
      *
-     * The accepted values depend on the organization type. Console and API organizations accept `user`, `developer`, `billing`, and `claude_code_user`; `admin` cannot be assigned through the API. Claude Enterprise organizations accept `user` and `managed`.
+     * The accepted values depend on the organization type. Console and API organizations accept `user`, `developer`, `billing`, and `claude_code_user`; `admin` cannot be assigned through the API. Claude Enterprise organizations accept `user` and `managed`; inviting with the `managed` role requires the `write:rbac_groups` scope in addition to `write:members`.
      * @param list<string> $rbacGroupIDs RBAC group IDs to assign to the User when the Invite is accepted. A non-empty array is accepted only for a Claude Enterprise organization with RBAC groups, and requires the key to carry the `write:rbac_groups` scope.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws AlreadyMemberException
+     * @throws CannotInviteEmailsWithUnverifiedDomainsException
+     * @throws EmailDomainNotAllowedException
+     * @throws InviteAlreadyExistsException
+     * @throws OrgMemberLimitExceededException
+     * @throws RBACGroupGrantsOwnerAccessException
+     * @throws RBACGroupOwnerAccessUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -56,7 +72,11 @@ final class InvitesService implements InvitesContract
         RequestOptions|array|null $requestOptions = null,
     ): OrganizationInvite {
         $params = Util::removeNulls(
-            ['email' => $email, 'role' => $role, 'rbacGroupIDs' => $rbacGroupIDs]
+            [
+                'email' => $email,
+                'role' => $role,
+                'rbacGroupIDs' => $rbacGroupIDs,
+            ],
         );
 
         // @phpstan-ignore-next-line argument.type
@@ -70,14 +90,14 @@ final class InvitesService implements InvitesContract
      *
      * Retrieve an invite by ID.
      *
-     * @param string $inviteID ID of the Invite
+     * @param string $inviteID ID of the Invite.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function retrieve(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): OrganizationInvite {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($inviteID, requestOptions: $requestOptions);
@@ -137,14 +157,15 @@ final class InvitesService implements InvitesContract
      *
      * Delete a pending invite.
      *
-     * @param string $inviteID ID of the Invite
+     * @param string $inviteID ID of the Invite.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(
         string $inviteID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): InviteDeleteResponse {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->delete($inviteID, requestOptions: $requestOptions);

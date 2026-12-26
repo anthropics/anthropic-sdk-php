@@ -15,7 +15,7 @@ $response = $client->messages->countTokens(
             'content' => 'Hello, Claude!',
         ],
     ],
-    model: 'claude-sonnet-5-5',
+    model: 'claude-sonnet-5-6',
 );
 
 var_dump($response->inputTokens);

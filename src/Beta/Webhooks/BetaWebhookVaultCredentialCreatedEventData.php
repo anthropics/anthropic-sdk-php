@@ -14,6 +14,7 @@ use Anthropic\Core\Conversion\ConstantOf;
  *   id: string,
  *   organizationID: string,
  *   type: 'vault_credential.created',
+ *   vaultCredentialID: string,
  *   vaultID: string,
  *   workspaceID: string,
  * }
@@ -28,13 +29,21 @@ final class BetaWebhookVaultCredentialCreatedEventData implements BaseModel
     public string $type = 'vault_credential.created';
 
     /**
-     * ID of the vault credential that triggered the event.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
 
     #[Required('organization_id')]
     public string $organizationID;
+
+    /**
+     * ID of the vault credential that triggered the event.
+     */
+    #[Required('vault_credential_id')]
+    public string $vaultCredentialID;
 
     /**
      * ID of the vault that owns this credential.
@@ -51,7 +60,11 @@ final class BetaWebhookVaultCredentialCreatedEventData implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaWebhookVaultCredentialCreatedEventData::with(
-     *   id: ..., organizationID: ..., vaultID: ..., workspaceID: ...
+     *   id: ...,
+     *   organizationID: ...,
+     *   vaultCredentialID: ...,
+     *   vaultID: ...,
+     *   workspaceID: ...,
      * )
      * ```
      *
@@ -61,6 +74,7 @@ final class BetaWebhookVaultCredentialCreatedEventData implements BaseModel
      * (new BetaWebhookVaultCredentialCreatedEventData())
      *   ->withID(...)
      *   ->withOrganizationID(...)
+     *   ->withVaultCredentialID(...)
      *   ->withVaultID(...)
      *   ->withWorkspaceID(...)
      * ```
@@ -78,13 +92,15 @@ final class BetaWebhookVaultCredentialCreatedEventData implements BaseModel
     public static function with(
         string $id,
         string $organizationID,
+        string $vaultCredentialID,
         string $vaultID,
-        string $workspaceID
+        string $workspaceID,
     ): self {
         $self = new self;
 
         $self['id'] = $id;
         $self['organizationID'] = $organizationID;
+        $self['vaultCredentialID'] = $vaultCredentialID;
         $self['vaultID'] = $vaultID;
         $self['workspaceID'] = $workspaceID;
 
@@ -92,7 +108,7 @@ final class BetaWebhookVaultCredentialCreatedEventData implements BaseModel
     }
 
     /**
-     * ID of the vault credential that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      */
     public function withID(string $id): self
     {
@@ -117,6 +133,17 @@ final class BetaWebhookVaultCredentialCreatedEventData implements BaseModel
     {
         $self = clone $this;
         $self['type'] = $type;
+
+        return $self;
+    }
+
+    /**
+     * ID of the vault credential that triggered the event.
+     */
+    public function withVaultCredentialID(string $vaultCredentialID): self
+    {
+        $self = clone $this;
+        $self['vaultCredentialID'] = $vaultCredentialID;
 
         return $self;
     }

@@ -32,7 +32,7 @@ final class Optional extends Required
         bool $nullable = false,
         mixed $default = null,
     ) {
-        parent::__construct(apiName: $apiName, type: $type, enum: $enum, union: $union, list: $list, map: $map, nullable: $nullable);
+        parent::__construct($apiName, $type, $enum, $union, $list, $map, $nullable);
         $this->optional = true;
         $this->default = $default;
     }

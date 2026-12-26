@@ -36,7 +36,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->workspaces->members->retrieve(
             'user_id',
-            workspaceID: 'workspace_id'
+            workspaceID: 'workspace_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -48,7 +48,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->workspaces->members->retrieve(
             'user_id',
-            workspaceID: 'workspace_id'
+            workspaceID: 'workspace_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -102,7 +102,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->workspaces->members->add(
             'workspace_id',
-            userID: 'user_01WCz1FkmYMm4gnmykNKUu3Q',
+            userID: 'user_01WxYzAbCdEfGhJkMnPqRsTu',
             workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
         );
 
@@ -115,7 +115,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->workspaces->members->add(
             'workspace_id',
-            userID: 'user_01WCz1FkmYMm4gnmykNKUu3Q',
+            userID: 'user_01WxYzAbCdEfGhJkMnPqRsTu',
             workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
         );
 
@@ -128,7 +128,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->workspaces->members->remove(
             'user_id',
-            workspaceID: 'workspace_id'
+            workspaceID: 'workspace_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -140,7 +140,7 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->organization->workspaces->members->remove(
             'user_id',
-            workspaceID: 'workspace_id'
+            workspaceID: 'workspace_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

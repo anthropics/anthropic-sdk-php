@@ -19,13 +19,13 @@ final class PluginMarketplaceValidationPluginWarning implements BaseModel
     use SdkModel;
 
     /**
-     * A stable identifier for the kind of warning.
+     * A stable identifier for the kind of warning. `message` says what to do, if anything. More codes may be added.
      */
     #[Required('error_code')]
     public string $errorCode;
 
     /**
-     * What would be left out, and why.
+     * What the warning is about, such as what would be left out and why.
      */
     #[Required]
     public string $message;
@@ -67,7 +67,7 @@ final class PluginMarketplaceValidationPluginWarning implements BaseModel
     }
 
     /**
-     * A stable identifier for the kind of warning.
+     * A stable identifier for the kind of warning. `message` says what to do, if anything. More codes may be added.
      */
     public function withErrorCode(string $errorCode): self
     {
@@ -78,7 +78,7 @@ final class PluginMarketplaceValidationPluginWarning implements BaseModel
     }
 
     /**
-     * What would be left out, and why.
+     * What the warning is about, such as what would be left out and why.
      */
     public function withMessage(string $message): self
     {

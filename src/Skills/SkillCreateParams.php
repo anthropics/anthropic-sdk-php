@@ -12,7 +12,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\FileParam;
 
 /**
- * Create Skill.
+ * Create Skill
  *
  * @see Anthropic\Services\SkillsService::create()
  *
@@ -83,7 +83,7 @@ final class SkillCreateParams implements BaseModel
     public static function with(
         array $files,
         ?string $displayName = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

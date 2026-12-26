@@ -10,6 +10,7 @@ use Anthropic\Beta\Messages\BetaFallbackCreditTokenParam\Mode as BetaFallbackCre
 use Anthropic\Beta\Messages\BetaFallbackParam;
 use Anthropic\Core\Conversion;
 use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Util;
 use Anthropic\Lib\Helpers\StainlessHelperHeader;
 use Anthropic\Middleware;
@@ -45,18 +46,30 @@ use Psr\Http\Message\StreamInterface;
  * turns skip models that already refused — explicit-state pinning only;
  * history is never consulted.
  *
+ * A `speed: fast` request that falls back to an entry with no `speed`, and is
+ * rejected there with a 429 or 529, is retried once on that entry without
+ * `speed`, as is any later retry of that entry for the same request. Set
+ * `speed` to `fast` on the entry to keep it fast-only.
+ *
  * Streaming requests are retried in place: the retry's events are spliced
  * onto the open stream behind a `fallback` seam block, with one
  * message_start, monotonic block indices, and a merged usage.iterations
  * ledger. A body carrying the server-side `fallbacks` param conflicts with
  * the middleware and errors before any request reaches the wire.
+ *
+ * This middleware does not support `resumption`. A request that enables it
+ * throws an error.
  */
 final class RefusalFallbackMiddleware implements Middleware
 {
+    /** @internal shared with BetaAutoResumeMiddleware */
+    public const RESUMPTION_NOT_SUPPORTED = '`RefusalFallbackMiddleware` does not support `resumption` or `BetaAutoResumeMiddleware`. '
+        .'Either turn resumption off, or remove `RefusalFallbackMiddleware` and send the `fallbacks` request param, '
+        .'where available, to let the API handle refusals.';
+
     /**
-     * Entry keys that merge into a retry leg: the server applies chain
-     * entries through FALLBACK_V2_INFERENCE_PARAM_OVERRIDES, and the client
-     * chain mirrors it. Non-allowlisted entry keys are dropped, not sent.
+     * Entry keys that merge into a retry leg. Non-allowlisted entry keys are
+     * dropped, not sent.
      */
     private const ENTRY_OVERRIDE_ALLOWLIST = [
         'model' => true,
@@ -139,6 +152,9 @@ final class RefusalFallbackMiddleware implements Middleware
     }
 
     /**
+     * Code that calls `handle()` itself has to pass `$options` on: the
+     * middleware ignores a request without them.
+     *
      * @param \Closure(RequestInterface): ResponseInterface $sendRequest
      */
     public function handle(
@@ -157,8 +173,7 @@ final class RefusalFallbackMiddleware implements Middleware
             return $sendRequest($request);
         }
 
-        parse_str($request->getUri()->getQuery(), $query);
-        if ('true' !== ($query['beta'] ?? null)) {
+        if ('true' !== ($options?->qualifiers()['beta'] ?? null)) {
             // Refusals minted by the non-beta surface carry no
             // fallback_credit_token; the middleware handles only
             // beta.messages requests and stands down on everything else.
@@ -180,6 +195,9 @@ final class RefusalFallbackMiddleware implements Middleware
             // A single server-side fallback owns this request; the
             // middleware stands down entirely — no arming, no pin.
             return $sendRequest($request);
+        }
+        if ('enabled' === (self::bodyArray($body['resumption'] ?? null)['type'] ?? null)) {
+            throw new AnthropicException(self::RESUMPTION_NOT_SUPPORTED);
         }
 
         // Registered at both client and request level (an easy mistake —
@@ -205,7 +223,7 @@ final class RefusalFallbackMiddleware implements Middleware
         // Content-Encoding stand-down gates stay as a backstop.
         $request = $request->withHeader('Accept-Encoding', 'identity');
         $request = self::withCreditBeta($request);
-        $request = self::withHelperTag($request);
+        $request = StainlessHelperHeader::append($request, StainlessHelperHeader::FALLBACK_REFUSAL_MIDDLEWARE);
         // orphan tool_use blocks in seam-bearing turns would fail validation
         // when echoed, so the streaming path scrubs them before the strip
         $body = self::withoutSeamBlocks($body, scrubOrphans: $streaming);
@@ -352,14 +370,17 @@ final class RefusalFallbackMiddleware implements Middleware
         int $index,
         ?BetaFallbackState $state,
     ): ResponseInterface {
-        $response = $next($this->withBody($request, body: $attemptBody));
+        $pinned = $this->fallbacks[$index] ?? null;
+        $response = is_null($pinned)
+            ? $next($this->withBody($request, body: $attemptBody))
+            : $this->sendHop($request, next: $next, body: $attemptBody, entry: $pinned)[0];
 
         $seams = [];
         $ledger = [];
         $prevModel = is_string($attemptBody['model'] ?? null) ? $attemptBody['model'] : null;
 
         while ($index < count($this->fallbacks) - 1) {
-            [$response, $refusal] = $this->refusal($response);
+            [$response, $refusal] = $this->refusal($response, request: $request);
             if (is_null($refusal)) {
                 break;
             }
@@ -391,7 +412,7 @@ final class RefusalFallbackMiddleware implements Middleware
                 $legBody['fallback_credit_token'] = self::creditTokenParam($token);
             }
             $response->getBody()->close();
-            $response = $next($this->withBody($request, body: $legBody));
+            [$response, $entry] = $this->sendHop($request, next: $next, body: $legBody, entry: $entry);
 
             if (null !== $token && 400 === $response->getStatusCode()) {
                 // The token contract's documented recovery: one re-send
@@ -399,7 +420,7 @@ final class RefusalFallbackMiddleware implements Middleware
                 // The seam block is tied to the redemption, so the recovered
                 // hop carries none — matching the server's stitching.
                 $response->getBody()->close();
-                $response = $next($this->withBody($request, body: self::mergeEntry($body, entry: $entry)));
+                [$response] = $this->sendHop($request, next: $next, body: self::mergeEntry($body, entry: $entry), entry: $entry);
             } elseif (null !== $token && 200 === $response->getStatusCode()) {
                 // A redeemed hop mirrors the server-side stitched envelope: a
                 // fallback seam block is prepended to the serving content.
@@ -412,7 +433,40 @@ final class RefusalFallbackMiddleware implements Middleware
             $prevModel = is_string($entry['model'] ?? null) ? $entry['model'] : $prevModel;
         }
 
-        return [] === $seams ? $response : $this->withSeamsPrepended($response, seams: $seams, ledger: $ledger, servingModel: $prevModel);
+        return [] === $seams ? $response : $this->withSeamsPrepended($response, request: $request, seams: $seams, ledger: $ledger, servingModel: $prevModel);
+    }
+
+    /**
+     * Sends one hop, re-sending a rate-limited fast one once. `speed` is
+     * removed rather than set to `standard`: a model without fast mode rejects
+     * any explicit `speed`.
+     *
+     * @param \Closure(RequestInterface): ResponseInterface $next
+     * @param array<string,mixed> $body
+     * @param array<string,mixed> $entry the chain entry `$body` was merged from
+     *
+     * @return array{ResponseInterface, array<string,mixed>} the response, and the entry a later re-send of this hop merges: it unsets `speed` once that was dropped
+     */
+    private function sendHop(
+        RequestInterface $request,
+        \Closure $next,
+        array $body,
+        array $entry,
+    ): array {
+        $response = $next($this->withBody($request, body: $body));
+
+        if (
+            array_key_exists('speed', $entry)
+            || 'fast' !== ($body['speed'] ?? null)
+            || !in_array($response->getStatusCode(), [429, 529], strict: true)
+        ) {
+            return [$response, $entry];
+        }
+
+        $response->getBody()->close();
+        unset($body['speed']);
+
+        return [$next($this->withBody($request, body: $body)), [...$entry, 'speed' => null]];
     }
 
     /**
@@ -432,9 +486,10 @@ final class RefusalFallbackMiddleware implements Middleware
             'output_tokens' => 'outputTokens',
             'cache_read_input_tokens' => 'cacheReadInputTokens',
             'cache_creation_input_tokens' => 'cacheCreationInputTokens',
+            'cache_creation' => 'cacheCreation',
         ] as $key => $property) {
             $value = self::field($usage, property: $property, key: $key);
-            if (is_int($value) || is_float($value)) {
+            if (!is_null($value)) {
                 $entry[$key] = $value;
             }
         }
@@ -501,9 +556,10 @@ final class RefusalFallbackMiddleware implements Middleware
         ?BetaFallbackState $state,
     ): ResponseInterface {
         // @phpstan-ignore-next-line argument.type
-        $send = fn (array $b): ResponseInterface => $next($this->withBody($request, body: $b));
+        $send = fn (array $b, array $entry): array => $this->sendHop($request, next: $next, body: $b, entry: $entry);
 
-        $response = $send($attemptBody);
+        $pinned = $this->fallbacks[$startIndex] ?? null;
+        $response = is_null($pinned) ? $next($this->withBody($request, body: $attemptBody)) : $send($attemptBody, $pinned)[0];
         if (!self::isEventStream($response)) {
             return $response;
         }
@@ -605,7 +661,7 @@ final class RefusalFallbackMiddleware implements Middleware
 
             private string $out = '';
 
-            /** @var callable(array<string,mixed>): ResponseInterface */
+            /** @var callable(array<string,mixed>, array<string,mixed>): array{ResponseInterface, array<string,mixed>} */
             private $send;
 
             /** @var callable(int,mixed): void */
@@ -616,7 +672,7 @@ final class RefusalFallbackMiddleware implements Middleware
              *                                  already armed/scrubbed by the middleware
              * @param list<array<string,mixed>> $fallbacks
              * @param int $next index of the first chain entry a refusal would try
-             * @param callable(array<string,mixed>): ResponseInterface $send issues one armed hop request through the chain
+             * @param callable(array<string,mixed>, array<string,mixed>): array{ResponseInterface, array<string,mixed>} $send issues one armed hop request, built from the given entry, through the chain; also returns the entry to re-send the hop from
              * @param callable(int,mixed): void $onHop pin + onFallback bookkeeping, called as each hop is attempted
              */
             public function __construct(
@@ -630,7 +686,7 @@ final class RefusalFallbackMiddleware implements Middleware
                 $model = $this->body['model'] ?? '';
                 $this->effModel = is_string($model) ? $model : '';
                 $this->hopModel = $this->effModel;
-                $this->decoder = new SseDecoder($response->getBody());
+                $this->decoder = new SseDecoder($response);
                 $this->send = $send;
                 $this->onHop = $onHop;
             }
@@ -825,7 +881,7 @@ final class RefusalFallbackMiddleware implements Middleware
                     ++$this->next;
                     ++$attempts;
 
-                    [$response, $lastStatus] = $this->tryHop($entry, continuation: $this->continuation);
+                    [$response, $lastStatus, $entry] = $this->tryHop($entry, continuation: $this->continuation);
                     if (!is_null($response)) {
                         $this->engageWith($response, entry: $entry, continuation: $this->continuation);
 
@@ -845,7 +901,7 @@ final class RefusalFallbackMiddleware implements Middleware
                         : $this->continuation;
 
                     if ($this->lastClaimCount > 0) {
-                        [$response, $lastStatus] = $this->tryHop($lastEntry, continuation: $trimmed);
+                        [$response, $lastStatus, $lastEntry] = $this->tryHop($lastEntry, continuation: $trimmed);
                         if (!is_null($response)) {
                             $this->engageWith($response, entry: $lastEntry, continuation: $trimmed);
 
@@ -857,7 +913,7 @@ final class RefusalFallbackMiddleware implements Middleware
                         // the reprice is lost; this leg is the only one allowed to
                         // drop fallback_credit_token
                         $this->token = '';
-                        [$response, $lastStatus] = $this->tryHop($lastEntry, continuation: $trimmed);
+                        [$response, $lastStatus, $lastEntry] = $this->tryHop($lastEntry, continuation: $trimmed);
                         if (!is_null($response)) {
                             $this->engageWith($response, entry: $lastEntry, continuation: $trimmed);
 
@@ -873,12 +929,13 @@ final class RefusalFallbackMiddleware implements Middleware
              * Issues one hop attempt; a null response means the hop failed over
              * HTTP at the returned status (0 for transport failures) — the token
              * and continuation carry unchanged to the next entry, and no seam is
-             * emitted for a hop that never engaged.
+             * emitted for a hop that never engaged. The returned entry is the one
+             * to re-send this hop from.
              *
              * @param array<string,mixed> $entry
              * @param list<mixed> $continuation
              *
-             * @return array{ResponseInterface|null, int}
+             * @return array{ResponseInterface|null, int, array<string,mixed>}
              */
             private function tryHop(array $entry, array $continuation): array
             {
@@ -894,19 +951,19 @@ final class RefusalFallbackMiddleware implements Middleware
                 }
 
                 try {
-                    $response = ($this->send)($body);
+                    [$response, $entry] = ($this->send)($body, $entry);
                 } catch (ClientExceptionInterface) {
-                    return [null, 0];
+                    return [null, 0, $entry];
                 }
 
                 if (!RefusalFallbackMiddleware::isEventStream($response)) {
                     $status = $response->getStatusCode();
                     $response->getBody()->close();
 
-                    return [null, $status];
+                    return [null, $status, $entry];
                 }
 
-                return [$response, $response->getStatusCode()];
+                return [$response, $response->getStatusCode(), $entry];
             }
 
             /** @param array<string,mixed> $entry */
@@ -932,7 +989,7 @@ final class RefusalFallbackMiddleware implements Middleware
                 $this->startRaw = null;
                 $this->startSuppressed = false;
                 $this->decoder->close();
-                $this->decoder = new SseDecoder($response->getBody());
+                $this->decoder = new SseDecoder($response);
             }
 
             /**
@@ -1060,7 +1117,8 @@ final class RefusalFallbackMiddleware implements Middleware
 
             /**
              * One hop's ledger contribution: the wire's own iterations verbatim when
-             * reported, else one entry synthesized from the delta's usage.
+             * reported, else one entry synthesized from the hop's usage. A final hop
+             * that reported no attempt of its own gets that entry too.
              *
              * @param array<string,mixed> $data
              *
@@ -1073,11 +1131,17 @@ final class RefusalFallbackMiddleware implements Middleware
 
                 /** @var list<array<string,mixed>> $entries */
                 $entries = [];
-                if ([] !== $reported) {
-                    foreach ($reported as $entry) {
-                        $entries[] = self::stringKeys(is_array($entry) ? $entry : []);
+                $lastAttempt = null;
+                foreach ($reported as $i => $entry) {
+                    $entries[] = self::stringKeys(is_array($entry) ? $entry : []);
+                    if (in_array($entries[$i]['type'] ?? '', ['', 'message', 'fallback_message'], true)) {
+                        $lastAttempt = $i;
                     }
-                } else {
+                }
+                if ([] === $entries || ($final && is_null($lastAttempt))) {
+                    $lastAttempt = count($entries);
+                    $startUsage = [] === $entries ? (array) Util::dig($this->startRaw['message'] ?? null, 'usage') : [];
+                    $usage = [...$startUsage, ...array_filter($usage, static fn (mixed $value): bool => !is_null($value))];
                     $entries[] = [
                         'type' => 'message',
                         'input_tokens' => $usage['input_tokens'] ?? 0,
@@ -1088,10 +1152,8 @@ final class RefusalFallbackMiddleware implements Middleware
                     ];
                 }
 
-                $count = count($entries);
                 foreach ($entries as $i => $entry) {
-                    $last = $i === $count - 1;
-                    if ($final && $last) {
+                    if ($final && $i === $lastAttempt) {
                         $entry['type'] = 'fallback_message';
                     } elseif ('fallback_message' === ($entry['type'] ?? null)) {
                         // the envelope's serving hop declined the overall request; it
@@ -1135,10 +1197,8 @@ final class RefusalFallbackMiddleware implements Middleware
                     $finalized[] = self::finalizeBlock($raw);
                 }
 
-                // The echoed partial's final text block is rstripped: the server's
-                // claim hash canonicalizes with a trailing-whitespace strip on both
-                // mint and redeem, and the API 400s a final assistant message that
-                // ends in whitespace — the trimmed echo still redeems.
+                // The echoed partial's final text block is rstripped, because the API
+                // answers 400 to a final assistant message that ends in whitespace.
                 if ([] !== $finalized) {
                     $last = $finalized[count($finalized) - 1];
                     if ('text' === ($last['type'] ?? null) && is_string($last['text'] ?? null)) {
@@ -1187,7 +1247,7 @@ final class RefusalFallbackMiddleware implements Middleware
                 }
 
                 if (array_key_exists('compaction_content', $raw)) {
-                    $block['content'] = self::str($block['content'] ?? null).self::str($raw['compaction_content']);
+                    $block['content'] = $raw['compaction_content'];
                 }
                 if (array_key_exists('compaction_encrypted', $raw)) {
                     $block['encrypted_content'] = $raw['compaction_encrypted'];
@@ -1204,7 +1264,7 @@ final class RefusalFallbackMiddleware implements Middleware
              */
             private static function foldCompaction(array $raw, array $delta): array
             {
-                $raw['compaction_content'] = self::str($raw['compaction_content'] ?? null).self::str($delta['content'] ?? null);
+                $raw['compaction_content'] = $delta['content'] ?? null;
                 if (array_key_exists('encrypted_content', $delta)) {
                     $raw['compaction_encrypted'] = $delta['encrypted_content'];
                 }
@@ -1226,8 +1286,6 @@ final class RefusalFallbackMiddleware implements Middleware
                     'signature_delta' => $raw['signature'] = self::str($raw['signature'] ?? null).self::str($delta['signature'] ?? null),
                     'input_json_delta' => $raw['partial_json'] = self::str($raw['partial_json'] ?? null).self::str($delta['partial_json'] ?? null),
                     'citations_delta' => $raw['citations'] = [...(is_array($raw['citations'] ?? null) ? $raw['citations'] : []), $delta['citation'] ?? null],
-                    // compaction content accumulates like the accumulator's fold —
-                    // a claim that drops it can never match the mint-side hash
                     'compaction_delta' => $raw = self::foldCompaction($raw, delta: $delta),
                     default => null,
                 };
@@ -1514,13 +1572,14 @@ final class RefusalFallbackMiddleware implements Middleware
      * @return array{ResponseInterface, array{mixed,string|null}|null}
      */
     private function refusal(
-        ResponseInterface $response
+        ResponseInterface $response,
+        RequestInterface $request
     ): array {
         if (200 !== $response->getStatusCode() || '' !== $response->getHeaderLine('Content-Encoding')) {
             return [$response, null];
         }
 
-        [$message, $response] = $this->parseResponseBody($response);
+        [$message, $response] = $this->parseResponseBody($response, request: $request);
         if ('refusal' !== self::field($message, property: 'stopReason', key: 'stop_reason')) {
             return [$response, null];
         }
@@ -1625,22 +1684,6 @@ final class RefusalFallbackMiddleware implements Middleware
     }
 
     /**
-     * Tags every leg the middleware sends with the fallback helper telemetry
-     * value, appended to whatever `x-stainless-helper` already carries so it
-     * composes with other helper tags.
-     */
-    private static function withHelperTag(RequestInterface $request): RequestInterface
-    {
-        return $request->withHeader(
-            StainlessHelperHeader::HEADER,
-            StainlessHelperHeader::mergedValue(
-                [StainlessHelperHeader::HEADER => $request->getHeaderLine(StainlessHelperHeader::HEADER)],
-                StainlessHelperHeader::FALLBACK_REFUSAL_MIDDLEWARE,
-            ),
-        );
-    }
-
-    /**
      * Prepends fallback seam blocks to a served message body, mirroring the
      * envelope the server-side fallback chain would have returned. Bodies
      * that don't decode to a message with list content pass through.
@@ -1650,11 +1693,12 @@ final class RefusalFallbackMiddleware implements Middleware
      */
     private function withSeamsPrepended(
         ResponseInterface $response,
+        RequestInterface $request,
         array $seams,
         array $ledger,
         ?string $servingModel
     ): ResponseInterface {
-        $raw = (string) $response->getBody();
+        $raw = self::readBody($response, request: $request);
         $decoded = json_decode($raw, associative: true);
         if (!is_array($decoded) || !is_array($decoded['content'] ?? null) || !array_is_list($decoded['content'])) {
             return $response;
@@ -1721,13 +1765,10 @@ final class RefusalFallbackMiddleware implements Middleware
      *
      * @return array{mixed, ResponseInterface}
      */
-    private function parseResponseBody(ResponseInterface $response): array
+    private function parseResponseBody(ResponseInterface $response, RequestInterface $request): array
     {
         $stream = $response->getBody();
-        if ($stream->isSeekable()) {
-            $stream->rewind();
-        }
-        $raw = $stream->getContents();
+        $raw = self::readBody($response, request: $request);
         if ($stream->isSeekable()) {
             $stream->rewind();
         } else {
@@ -1735,6 +1776,21 @@ final class RefusalFallbackMiddleware implements Middleware
         }
 
         return [json_decode($raw, associative: true), $response];
+    }
+
+    private static function readBody(ResponseInterface $response, RequestInterface $request): string
+    {
+        $stream = $response->getBody();
+
+        try {
+            if ($stream->isSeekable()) {
+                $stream->rewind();
+            }
+
+            return $stream->getContents();
+        } catch (\RuntimeException $e) {
+            throw DiscoveredHttpClient::readError($stream, $request, $e);
+        }
     }
 
     /**
@@ -1807,7 +1863,16 @@ final class SseDecoder
 
     private bool $eof = false;
 
-    public function __construct(private readonly StreamInterface $stream) {}
+    private readonly StreamInterface $stream;
+
+    /** How many bytes of the declared `Content-Length` are still to come. */
+    private int $missing;
+
+    public function __construct(ResponseInterface $response)
+    {
+        $this->stream = $response->getBody();
+        $this->missing = (int) $response->getHeaderLine('Content-Length');
+    }
 
     public function close(): void
     {
@@ -1880,15 +1945,15 @@ final class SseDecoder
                 return null;
             }
 
-            if ($this->stream->eof()) {
-                $this->eof = true;
-
-                continue;
-            }
-            $chunk = $this->stream->read(8192);
+            $chunk = $this->stream->eof() ? '' : $this->stream->read(8192);
             if ('' === $chunk) {
                 $this->eof = true;
+                if ($this->missing > 0) {
+                    // The client raises its connection error for a body that throws this.
+                    throw new \RuntimeException("Connection closed {$this->missing} bytes early");
+                }
             }
+            $this->missing -= strlen($chunk);
             $this->buffer .= $chunk;
         }
     }

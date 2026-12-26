@@ -11,7 +11,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Delete File.
+ * Delete File
  *
  * @see Anthropic\Services\Beta\FilesService::delete()
  *
@@ -56,7 +56,7 @@ final class FileDeleteParams implements BaseModel
      */
     public static function with(
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

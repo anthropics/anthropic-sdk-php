@@ -6,7 +6,10 @@ namespace Anthropic\ServiceContracts\Beta\Organization\RBACRoles;
 
 use Anthropic\Beta\Organization\RBACRoles\Permissions\BetaRBACRolePermission;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\RBACRoleNotFoundException;
+use Anthropic\OrganizationTypeNotSupportedException;
 use Anthropic\PageCursor;
+use Anthropic\ParentOrganizationRequiredException;
 use Anthropic\RequestOptions;
 
 /**
@@ -17,15 +20,18 @@ interface PermissionsContract
     /**
      * @api
      *
-     * @param string $rbacRoleID ID of the RBAC Role
+     * @param string $rbacRoleID ID of the RBAC Role.
      * @param int $limit Number of items to return per page.
      *
      * Defaults to `20`. Ranges from `1` to `1000`.
-     * @param string|null $page optionally set to the `next_page` token from the previous response
+     * @param string|null $page Optionally set to the `next_page` token from the previous response.
      * @param RequestOpts|null $requestOptions
      *
      * @return PageCursor<BetaRBACRolePermission>
      *
+     * @throws OrganizationTypeNotSupportedException
+     * @throws ParentOrganizationRequiredException
+     * @throws RBACRoleNotFoundException
      * @throws APIException
      */
     public function list(

@@ -62,7 +62,9 @@ final class Networking implements ConverterSource
                 allowPackageManagers: $allowPackageManagers,
                 allowedHosts: $allowedHosts,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

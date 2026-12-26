@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Anthropic\Services\Beta\Environments;
 
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Beta\Environments\BetaInvalidMetadataException;
+use Anthropic\Beta\Environments\Work\HeartbeatPreconditionFailedException;
 use Anthropic\Beta\Environments\Work\SelfHostedWork;
 use Anthropic\Beta\Environments\Work\SelfHostedWorkHeartbeatResponse;
 use Anthropic\Beta\Environments\Work\SelfHostedWorkQueueStats;
@@ -16,10 +18,13 @@ use Anthropic\Beta\Environments\Work\WorkRetrieveParams;
 use Anthropic\Beta\Environments\Work\WorkStatsParams;
 use Anthropic\Beta\Environments\Work\WorkStopParams;
 use Anthropic\Beta\Environments\Work\WorkUpdateParams;
+use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
+use Anthropic\OrganizationOnHoldException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Environments\WorkRawContract;
@@ -38,9 +43,9 @@ final class WorkRawService implements WorkRawContract
     /**
      * @api
      *
-     * Note: these endpoints are called automatically by the pre-built environment worker provided in the SDKs and CLI, for orchestrating sessions with self-hosted sandbox environments. They are included here as a reference; you do not need to invoke them directly.
-     *
      * Retrieve detailed information about a specific work item.
+     *
+     * This endpoint accepts a Claude API key. It rejects the environment key and the work item's `secret`. On [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) or [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), use that platform's credentials instead.
      *
      * @param string $workID Path param
      * @param array{
@@ -52,6 +57,8 @@ final class WorkRawService implements WorkRawContract
      *
      * @return BaseResponse<SelfHostedWork>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function retrieve(
@@ -69,18 +76,30 @@ final class WorkRawService implements WorkRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: [
-                'v1/environments/%1$s/work/%2$s?beta=true', $environmentID, $workID,
-            ],
+            path: ['v1/environments/%1$s/work/%2$s', $environmentID, $workID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.environments.work.retrieve',
+                    route: '/v1/environments/{environment_id}/work/{work_id}',
+                    attributes: [
+                        'anthropic.environment.id' => $environmentID,
+                        'anthropic.environment.work.id' => $workID,
+                    ],
+                ),
             ),
             convert: SelfHostedWork::class,
         );
@@ -89,9 +108,9 @@ final class WorkRawService implements WorkRawContract
     /**
      * @api
      *
-     * Note: these endpoints are called automatically by the pre-built environment worker provided in the SDKs and CLI, for orchestrating sessions with self-hosted sandbox environments. They are included here as a reference; you do not need to invoke them directly.
-     *
      * Update work item metadata with merge semantics.
+     *
+     * This endpoint accepts a Claude API key. It rejects the environment key and the work item's `secret`. On [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) or [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), use that platform's credentials instead.
      *
      * @param string $workID Path param
      * @param array{
@@ -104,6 +123,9 @@ final class WorkRawService implements WorkRawContract
      *
      * @return BaseResponse<SelfHostedWork>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws BetaInvalidMetadataException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function update(
@@ -118,17 +140,19 @@ final class WorkRawService implements WorkRawContract
         $environmentID = $parsed['environmentID'];
         unset($parsed['environmentID']);
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: [
-                'v1/environments/%1$s/work/%2$s?beta=true', $environmentID, $workID,
-            ],
+            path: ['v1/environments/%1$s/work/%2$s', $environmentID, $workID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
@@ -136,8 +160,21 @@ final class WorkRawService implements WorkRawContract
                 array_flip(['environmentID']),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.environments.work.update',
+                    route: '/v1/environments/{environment_id}/work/{work_id}',
+                    attributes: [
+                        'anthropic.environment.id' => $environmentID,
+                        'anthropic.environment.work.id' => $workID,
+                    ],
+                ),
             ),
             convert: SelfHostedWork::class,
         );
@@ -146,9 +183,9 @@ final class WorkRawService implements WorkRawContract
     /**
      * @api
      *
-     * Note: these endpoints are called automatically by the pre-built environment worker provided in the SDKs and CLI, for orchestrating sessions with self-hosted sandbox environments. They are included here as a reference; you do not need to invoke them directly.
-     *
      * List work items in an environment.
+     *
+     * This endpoint accepts the environment key as a bearer token. It rejects a Claude API key. On [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) or [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), use that platform's credentials instead.
      *
      * @param string $environmentID Path param
      * @param array{
@@ -179,15 +216,26 @@ final class WorkRawService implements WorkRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/environments/%1$s/work?beta=true', $environmentID],
+            path: ['v1/environments/%1$s/work', $environmentID],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.environments.work.list',
+                    route: '/v1/environments/{environment_id}/work',
+                    query: ['limit', 'page'],
+                    attributes: ['anthropic.environment.id' => $environmentID],
+                ),
             ),
             convert: SelfHostedWork::class,
             page: PageCursor::class,
@@ -228,15 +276,28 @@ final class WorkRawService implements WorkRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/environments/%1$s/work/%2$s/ack?beta=true', $environmentID, $workID,
+                'v1/environments/%1$s/work/%2$s/ack', $environmentID, $workID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.environments.work.ack',
+                    route: '/v1/environments/{environment_id}/work/{work_id}/ack',
+                    attributes: [
+                        'anthropic.environment.id' => $environmentID,
+                        'anthropic.environment.work.id' => $workID,
+                    ],
+                ),
             ),
             convert: SelfHostedWork::class,
         );
@@ -260,6 +321,7 @@ final class WorkRawService implements WorkRawContract
      *
      * @return BaseResponse<SelfHostedWorkHeartbeatResponse>
      *
+     * @throws HeartbeatPreconditionFailedException
      * @throws APIException
      */
     public function heartbeat(
@@ -273,7 +335,9 @@ final class WorkRawService implements WorkRawContract
         );
         $environmentID = $parsed['environmentID'];
         unset($parsed['environmentID']);
-        $query_params = array_flip(['desiredTTLSeconds', 'expectedLastHeartbeat']);
+        $query_params = array_flip(
+            ['desiredTTLSeconds', 'expectedLastHeartbeat']
+        );
 
         /** @var array<string,string> */
         $header_params = array_diff_key($parsed, $query_params);
@@ -282,7 +346,7 @@ final class WorkRawService implements WorkRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/environments/%1$s/work/%2$s/heartbeat?beta=true',
+                'v1/environments/%1$s/work/%2$s/heartbeat',
                 $environmentID,
                 $workID,
             ],
@@ -295,11 +359,25 @@ final class WorkRawService implements WorkRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.environments.work.heartbeat',
+                    route: '/v1/environments/{environment_id}/work/{work_id}/heartbeat',
+                    query: ['desired_ttl_seconds', 'expected_last_heartbeat'],
+                    attributes: [
+                        'anthropic.environment.id' => $environmentID,
+                        'anthropic.environment.work.id' => $workID,
+                    ],
+                ),
             ),
             convert: SelfHostedWorkHeartbeatResponse::class,
         );
@@ -342,7 +420,7 @@ final class WorkRawService implements WorkRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/environments/%1$s/work/poll?beta=true', $environmentID],
+            path: ['v1/environments/%1$s/work/poll', $environmentID],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 [
@@ -358,8 +436,19 @@ final class WorkRawService implements WorkRawContract
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.environments.work.poll',
+                    route: '/v1/environments/{environment_id}/work/poll',
+                    query: ['block_ms', 'reclaim_older_than_ms'],
+                    attributes: ['anthropic.environment.id' => $environmentID],
+                ),
             ),
             convert: SelfHostedWork::class,
         );
@@ -378,6 +467,8 @@ final class WorkRawService implements WorkRawContract
      *
      * @return BaseResponse<SelfHostedWorkQueueStats>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function stats(
@@ -393,16 +484,27 @@ final class WorkRawService implements WorkRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/environments/%1$s/work/stats?beta=true', $environmentID],
+            path: ['v1/environments/%1$s/work/stats', $environmentID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.environments.work.stats',
+                    route: '/v1/environments/{environment_id}/work/stats',
+                    attributes: ['anthropic.environment.id' => $environmentID],
+                ),
             ),
             convert: SelfHostedWorkQueueStats::class,
         );
@@ -410,8 +512,6 @@ final class WorkRawService implements WorkRawContract
 
     /**
      * @api
-     *
-     * Note: these endpoints are called automatically by the pre-built environment worker provided in the SDKs and CLI, for orchestrating sessions with self-hosted sandbox environments. They are included here as a reference; you do not need to invoke them directly.
      *
      * Stop a work item, initiating graceful or forced shutdown.
      *
@@ -426,6 +526,8 @@ final class WorkRawService implements WorkRawContract
      *
      * @return BaseResponse<SelfHostedWork>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function stop(
@@ -440,17 +542,21 @@ final class WorkRawService implements WorkRawContract
         $environmentID = $parsed['environmentID'];
         unset($parsed['environmentID']);
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/environments/%1$s/work/%2$s/stop?beta=true', $environmentID, $workID,
+                'v1/environments/%1$s/work/%2$s/stop', $environmentID, $workID,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
@@ -458,8 +564,21 @@ final class WorkRawService implements WorkRawContract
                 array_flip(['environmentID']),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.environments.work.stop',
+                    route: '/v1/environments/{environment_id}/work/{work_id}/stop',
+                    attributes: [
+                        'anthropic.environment.id' => $environmentID,
+                        'anthropic.environment.work.id' => $workID,
+                    ],
+                ),
             ),
             convert: SelfHostedWork::class,
         );

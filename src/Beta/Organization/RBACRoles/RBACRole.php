@@ -10,11 +10,14 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
+ * @phpstan-import-type RBACRoleSourceShape from \Anthropic\Beta\Organization\RBACRoles\RBACRoleSource
+ * @phpstan-import-type RBACRoleSourceVariants from \Anthropic\Beta\Organization\RBACRoles\RBACRoleSource
+ *
  * @phpstan-type RBACRoleShape = array{
  *   id: string,
  *   createdAt: \DateTimeInterface,
  *   displayName: string,
- *   name: string,
+ *   source: RBACRoleSourceShape,
  *   type: 'rbac_role',
  *   updatedAt: \DateTimeInterface,
  * }
@@ -47,18 +50,18 @@ final class RBACRole implements BaseModel
     public \DateTimeInterface $createdAt;
 
     /**
-     * Name of the RBAC Role. For a role created by Anthropic, this name can differ from the label claude.ai shows, and Anthropic may change the name. To keep a lasting reference to a role, store its `id`.
+     * Name of the RBAC Role. For a built-in role, this is Anthropic's name for the access that the role grants. Anthropic may change this name, so to keep a lasting reference to a role, store its `id`.
      */
     #[Required('display_name')]
     public string $displayName;
 
     /**
-     * @deprecated Use `display_name` instead; `name` always has the same value.
+     * Whether the RBAC Role is built-in or custom. More values of `type` may be added, so do not treat every role that is not `built_in` as `custom`.
      *
-     * Deprecated: use `display_name` instead. Name of the RBAC Role; always the same value as `display_name`.
+     * @var RBACRoleSourceVariants $source
      */
-    #[Required]
-    public string $name;
+    #[Required(union: RBACRoleSource::class)]
+    public RBACRoleSourceBuiltIn|RBACRoleSourceCustom $source;
 
     /**
      * RFC 3339 datetime string indicating when the RBAC Role was last updated.
@@ -72,7 +75,11 @@ final class RBACRole implements BaseModel
      * To enforce required parameters use
      * ```
      * RBACRole::with(
-     *   id: ..., createdAt: ..., displayName: ..., name: ..., updatedAt: ...
+     *   id: ...,
+     *   createdAt: ...,
+     *   displayName: ...,
+     *   source: ...,
+     *   updatedAt: ...,
      * )
      * ```
      *
@@ -83,7 +90,7 @@ final class RBACRole implements BaseModel
      *   ->withID(...)
      *   ->withCreatedAt(...)
      *   ->withDisplayName(...)
-     *   ->withName(...)
+     *   ->withSource(...)
      *   ->withUpdatedAt(...)
      * ```
      */
@@ -96,12 +103,14 @@ final class RBACRole implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
+     *
+     * @param RBACRoleSourceShape $source
      */
     public static function with(
         string $id,
         \DateTimeInterface $createdAt,
         string $displayName,
-        string $name,
+        RBACRoleSourceBuiltIn|array|RBACRoleSourceCustom $source,
         \DateTimeInterface $updatedAt,
     ): self {
         $self = new self;
@@ -109,7 +118,7 @@ final class RBACRole implements BaseModel
         $self['id'] = $id;
         $self['createdAt'] = $createdAt;
         $self['displayName'] = $displayName;
-        $self['name'] = $name;
+        $self['source'] = $source;
         $self['updatedAt'] = $updatedAt;
 
         return $self;
@@ -138,7 +147,7 @@ final class RBACRole implements BaseModel
     }
 
     /**
-     * Name of the RBAC Role. For a role created by Anthropic, this name can differ from the label claude.ai shows, and Anthropic may change the name. To keep a lasting reference to a role, store its `id`.
+     * Name of the RBAC Role. For a built-in role, this is Anthropic's name for the access that the role grants. Anthropic may change this name, so to keep a lasting reference to a role, store its `id`.
      */
     public function withDisplayName(string $displayName): self
     {
@@ -149,12 +158,15 @@ final class RBACRole implements BaseModel
     }
 
     /**
-     * Deprecated: use `display_name` instead. Name of the RBAC Role; always the same value as `display_name`.
+     * Whether the RBAC Role is built-in or custom. More values of `type` may be added, so do not treat every role that is not `built_in` as `custom`.
+     *
+     * @param RBACRoleSourceShape $source
      */
-    public function withName(string $name): self
-    {
+    public function withSource(
+        RBACRoleSourceBuiltIn|array|RBACRoleSourceCustom $source
+    ): self {
         $self = clone $this;
-        $self['name'] = $name;
+        $self['source'] = $source;
 
         return $self;
     }

@@ -31,7 +31,9 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testCreate(): void
     {
-        $result = $this->client->organization->workspaces->create(name: 'x');
+        $result = $this->client->organization->workspaces->create(
+            name: 'Workspace Name'
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(Workspace::class, $result);
@@ -41,7 +43,7 @@ final class WorkspacesTest extends TestCase
     public function testCreateWithOptionalParams(): void
     {
         $result = $this->client->organization->workspaces->create(
-            name: 'x',
+            name: 'Workspace Name',
             dataResidency: [
                 'allowedInferenceGeos' => 'unrestricted',
                 'defaultInferenceGeo' => 'global',
@@ -50,6 +52,7 @@ final class WorkspacesTest extends TestCase
             displayColor: '#6C5BB9',
             externalKeyID: 'ekey_01SDCCSbTxrXDpWc1phhtcfK',
             tags: ['env' => 'prod', 'team' => 'platform'],
+            userProfileID: 'uprof_01SDCCSbTxrXDpWc1phhtcfK',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -59,7 +62,9 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->organization->workspaces->retrieve('workspace_id');
+        $result = $this->client->organization->workspaces->retrieve(
+            'workspace_id'
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(Workspace::class, $result);
@@ -68,7 +73,9 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testUpdate(): void
     {
-        $result = $this->client->organization->workspaces->update('workspace_id');
+        $result = $this->client->organization->workspaces->update(
+            'workspace_id'
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(Workspace::class, $result);
@@ -91,7 +98,9 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testArchive(): void
     {
-        $result = $this->client->organization->workspaces->archive('workspace_id');
+        $result = $this->client->organization->workspaces->archive(
+            'workspace_id'
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(Workspace::class, $result);

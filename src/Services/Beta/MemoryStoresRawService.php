@@ -16,6 +16,7 @@ use Anthropic\Beta\MemoryStores\MemoryStoreUpdateParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -35,7 +36,7 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     /**
      * @api
      *
-     * Create a memory store
+     * Create a Memory Store
      *
      * @param array{
      *   name: string,
@@ -59,24 +60,38 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/memory_stores?beta=true',
+            path: 'v1/memory_stores',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.memory_stores.create',
+                    route: '/v1/memory_stores',
+                    createdId: 'gen_ai.memory.store.id',
+                ),
             ),
             convert: BetaManagedAgentsMemoryStore::class,
         );
@@ -85,9 +100,9 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     /**
      * @api
      *
-     * Retrieve a memory store
+     * Retrieve a Memory Store
      *
-     * @param string $memoryStoreID ID of the memory store to retrieve (a `memstore_...` identifier). Required. Enumerate IDs via `GET /v1/memory_stores`.
+     * @param string $memoryStoreID The ID of the memory store to retrieve (`memstore_...`).
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      *   workspaceID?: string,
@@ -111,16 +126,27 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/memory_stores/%1$s?beta=true', $memoryStoreID],
+            path: ['v1/memory_stores/%1$s', $memoryStoreID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.memory_stores.retrieve',
+                    route: '/v1/memory_stores/{memory_store_id}',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
             ),
             convert: BetaManagedAgentsMemoryStore::class,
         );
@@ -129,9 +155,11 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     /**
      * @api
      *
-     * Update a memory store
+     * Update a Memory Store
      *
-     * @param string $memoryStoreID Path param: ID of the memory store to update (a `memstore_...` identifier). Required. Enumerate IDs via `GET /v1/memory_stores`. Updating an archived store returns 400.
+     * @param string $memoryStoreID Path param: The ID of the memory store to update (`memstore_...`).
+     *
+     * The request fails with HTTP status 400 if the store is archived.
      * @param array{
      *   description?: string|null,
      *   metadata?: array<string,string|null>|null,
@@ -155,24 +183,38 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/memory_stores/%1$s?beta=true', $memoryStoreID],
+            path: ['v1/memory_stores/%1$s', $memoryStoreID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.memory_stores.update',
+                    route: '/v1/memory_stores/{memory_store_id}',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
             ),
             convert: BetaManagedAgentsMemoryStore::class,
         );
@@ -181,7 +223,7 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     /**
      * @api
      *
-     * List memory stores
+     * List Memory Stores
      *
      * @param array{
      *   createdAtGte?: \DateTimeInterface,
@@ -216,7 +258,7 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/memory_stores?beta=true',
+            path: 'v1/memory_stores',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 [
@@ -228,12 +270,29 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.memory_stores.list',
+                    route: '/v1/memory_stores',
+                    query: [
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'include_archived',
+                        'limit',
+                        'page',
+                    ],
+                ),
             ),
             convert: BetaManagedAgentsMemoryStore::class,
             page: PageCursor::class,
@@ -243,9 +302,11 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     /**
      * @api
      *
-     * Delete a memory store
+     * Delete a Memory Store
      *
-     * @param string $memoryStoreID ID of the memory store to permanently delete (a `memstore_...` identifier). Required. Deletion cascades to all memories and memory versions in the store and cannot be undone.
+     * @param string $memoryStoreID The ID of the memory store to delete (`memstore_...`).
+     *
+     * Deleting a store also deletes all its memories and memory versions. It can't be undone.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      *   workspaceID?: string,
@@ -269,16 +330,27 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
-            path: ['v1/memory_stores/%1$s?beta=true', $memoryStoreID],
+            path: ['v1/memory_stores/%1$s', $memoryStoreID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.memory_stores.delete',
+                    route: '/v1/memory_stores/{memory_store_id}',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
             ),
             convert: BetaManagedAgentsDeletedMemoryStore::class,
         );
@@ -287,9 +359,11 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
     /**
      * @api
      *
-     * Archive a memory store
+     * Archive a Memory Store
      *
-     * @param string $memoryStoreID ID of the memory store to archive (a `memstore_...` identifier). Required. Archiving is one-way and idempotent; archived stores cannot be unarchived. Enumerate IDs via `GET /v1/memory_stores`.
+     * @param string $memoryStoreID The ID of the memory store to archive (`memstore_...`).
+     *
+     * Archiving can't be undone. Archiving a store that is already archived returns it unchanged.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      *   workspaceID?: string,
@@ -313,16 +387,27 @@ final class MemoryStoresRawService implements MemoryStoresRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/memory_stores/%1$s/archive?beta=true', $memoryStoreID],
+            path: ['v1/memory_stores/%1$s/archive', $memoryStoreID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'agent-memory-2026-07-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'agent-memory-2026-07-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.memory_stores.archive',
+                    route: '/v1/memory_stores/{memory_store_id}/archive',
+                    attributes: ['gen_ai.memory.store.id' => $memoryStoreID],
+                ),
             ),
             convert: BetaManagedAgentsMemoryStore::class,
         );

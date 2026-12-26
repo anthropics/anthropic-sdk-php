@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Anthropic\Services\Messages;
 
+use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\Client;
+use Anthropic\CMEKKeyDisabledException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Contracts\BaseStream;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
+use Anthropic\EnforcedSpendLimitReachedException;
 use Anthropic\JsonLStream;
+use Anthropic\LinkedBillingRequiredException;
 use Anthropic\Messages\Batches\BatchCancelParams;
 use Anthropic\Messages\Batches\BatchCreateParams;
 use Anthropic\Messages\Batches\BatchCreateParams\Request;
@@ -20,9 +25,11 @@ use Anthropic\Messages\Batches\BatchRetrieveParams;
 use Anthropic\Messages\Batches\DeletedMessageBatch;
 use Anthropic\Messages\Batches\MessageBatch;
 use Anthropic\Messages\Batches\MessageBatchIndividualResponse;
+use Anthropic\OrganizationOnHoldException;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Messages\BatchesRawContract;
+use Anthropic\WorkspaceHumanReviewDisabledException;
 
 /**
  * @phpstan-import-type RequestShape from \Anthropic\Messages\Batches\BatchCreateParams\Request
@@ -54,6 +61,12 @@ final class BatchesRawService implements BatchesRawContract
      *
      * @return BaseResponse<MessageBatch>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws CMEKKeyDisabledException
+     * @throws OrganizationOnHoldException
+     * @throws WorkspaceHumanReviewDisabledException
+     * @throws LinkedBillingRequiredException
+     * @throws EnforcedSpendLimitReachedException
      * @throws APIException
      */
     public function create(
@@ -68,20 +81,29 @@ final class BatchesRawService implements BatchesRawContract
             'userProfileID' => 'anthropic-user-profile-id',
             'workspaceID' => 'anthropic-workspace-id',
         ];
+        $requests = $parsed['requests'] ?? null;
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: 'v1/messages/batches',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options,
+            options: $options->withAPICall(new APICall(
+                name: 'anthropic.messages.batches.create',
+                route: '/v1/messages/batches',
+                attributes: ['anthropic.message.batch.request_count' => is_array($requests) ? count($requests) : null],
+                createdId: 'anthropic.message.batch.id',
+            )),
             convert: MessageBatch::class,
         );
     }
@@ -93,12 +115,14 @@ final class BatchesRawService implements BatchesRawContract
      *
      * Learn more about the Message Batches API in our [user guide](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
      *
-     * @param string $messageBatchID ID of the Message Batch
+     * @param string $messageBatchID ID of the Message Batch.
      * @param array{workspaceID?: string}|BatchRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<MessageBatch>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function retrieve(
@@ -117,9 +141,17 @@ final class BatchesRawService implements BatchesRawContract
             path: ['v1/messages/batches/%1$s', $messageBatchID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.messages.batches.retrieve',
+                    route: '/v1/messages/batches/{message_batch_id}',
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
+                ),
+            ),
             convert: MessageBatch::class,
         );
     }
@@ -138,6 +170,8 @@ final class BatchesRawService implements BatchesRawContract
      *
      * @return BaseResponse<Page<MessageBatch>>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function list(
@@ -163,9 +197,15 @@ final class BatchesRawService implements BatchesRawContract
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.messages.batches.list',
+                    route: '/v1/messages/batches',
+                    query: ['after_id', 'before_id', 'limit'],
+                ),
+            ),
             convert: MessageBatch::class,
             page: Page::class,
         );
@@ -180,12 +220,14 @@ final class BatchesRawService implements BatchesRawContract
      *
      * Learn more about the Message Batches API in our [user guide](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
      *
-     * @param string $messageBatchID ID of the Message Batch
+     * @param string $messageBatchID ID of the Message Batch.
      * @param array{workspaceID?: string}|BatchDeleteParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<DeletedMessageBatch>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function delete(
@@ -204,9 +246,17 @@ final class BatchesRawService implements BatchesRawContract
             path: ['v1/messages/batches/%1$s', $messageBatchID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.messages.batches.delete',
+                    route: '/v1/messages/batches/{message_batch_id}',
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
+                ),
+            ),
             convert: DeletedMessageBatch::class,
         );
     }
@@ -220,12 +270,14 @@ final class BatchesRawService implements BatchesRawContract
      *
      * Learn more about the Message Batches API in our [user guide](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
      *
-     * @param string $messageBatchID ID of the Message Batch
+     * @param string $messageBatchID ID of the Message Batch.
      * @param array{workspaceID?: string}|BatchCancelParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<MessageBatch>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function cancel(
@@ -244,9 +296,17 @@ final class BatchesRawService implements BatchesRawContract
             path: ['v1/messages/batches/%1$s/cancel', $messageBatchID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.messages.batches.cancel',
+                    route: '/v1/messages/batches/{message_batch_id}/cancel',
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
+                ),
+            ),
             convert: MessageBatch::class,
         );
     }
@@ -254,12 +314,15 @@ final class BatchesRawService implements BatchesRawContract
     /**
      * @api
      *
-     * @param string $messageBatchID ID of the Message Batch
+     * @param string $messageBatchID ID of the Message Batch.
      * @param array{workspaceID?: string}|BatchResultsParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<BaseStream<MessageBatchIndividualResponse>>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws CMEKKeyDisabledException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function resultsStream(
@@ -280,7 +343,15 @@ final class BatchesRawService implements BatchesRawContract
                 ['Accept' => 'application/x-jsonl', ...$parsed],
                 ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.messages.batches.results',
+                    route: '/v1/messages/batches/{message_batch_id}/results',
+                    attributes: [
+                        'anthropic.message.batch.id' => $messageBatchID,
+                    ],
+                ),
+            ),
             convert: MessageBatchIndividualResponse::class,
             stream: JsonLStream::class,
         );

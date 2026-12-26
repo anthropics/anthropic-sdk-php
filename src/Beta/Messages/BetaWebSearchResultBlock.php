@@ -45,7 +45,10 @@ final class BetaWebSearchResultBlock implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaWebSearchResultBlock::with(
-     *   encryptedContent: ..., pageAge: ..., title: ..., url: ...
+     *   encryptedContent: ...,
+     *   pageAge: ...,
+     *   title: ...,
+     *   url: ...,
      * )
      * ```
      *
@@ -73,7 +76,7 @@ final class BetaWebSearchResultBlock implements BaseModel
         string $encryptedContent,
         ?string $pageAge,
         string $title,
-        string $url
+        string $url,
     ): self {
         $self = new self;
 

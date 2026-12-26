@@ -12,7 +12,7 @@ use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 
 /**
- * Condition that triggers the context management strategy.
+ * Condition that triggers the context management strategy
  *
  * @phpstan-import-type BetaInputTokensTriggerShape from \Anthropic\Beta\Messages\BetaInputTokensTrigger
  * @phpstan-import-type BetaToolUsesTriggerShape from \Anthropic\Beta\Messages\BetaToolUsesTrigger
@@ -49,7 +49,7 @@ final class Trigger implements ConverterSource
      */
     public static function with(
         Type|string $type,
-        int $value
+        int $value,
     ): BetaInputTokensTrigger|BetaToolUsesTrigger {
         return match ($type) {
             Type::INPUT_TOKENS, 'input_tokens' => BetaInputTokensTrigger::with(
@@ -58,7 +58,9 @@ final class Trigger implements ConverterSource
             Type::TOOL_USES, 'tool_uses' => BetaToolUsesTrigger::with(
                 value: $value
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Anthropic\Lib\Credentials;
 
+use Anthropic\Core\SecureFs\SecureFs;
+use Anthropic\Core\SecureFs\TrustedPath;
+
 /**
  * Reads an access token from a credentials file on every call.
  *
@@ -16,8 +19,8 @@ final class ExternallyRotatedToken implements AccessTokenProvider
 
     public function fetchToken(): AccessToken
     {
-        $content = @file_get_contents($this->credentialsFilePath);
-        if (false === $content) {
+        $content = ProfileFile::read(SecureFs::readSecretFile(...), TrustedPath::trust($this->credentialsFilePath));
+        if (null === $content) {
             throw new \RuntimeException("Failed to read credentials file: {$this->credentialsFilePath}");
         }
 

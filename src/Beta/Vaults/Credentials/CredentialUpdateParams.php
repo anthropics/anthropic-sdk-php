@@ -14,7 +14,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\MapOf;
 
 /**
- * Update Credential.
+ * Update a Credential
  *
  * @see Anthropic\Services\Beta\Vaults\CredentialsService::update()
  *
@@ -43,7 +43,7 @@ final class CredentialUpdateParams implements BaseModel
     public string $vaultID;
 
     /**
-     * Updated authentication configuration. The `type` is immutable; the variant sent must match the stored credential's type.
+     * New authentication settings for the credential. The `type` must match the credential's current type, which can't be changed.
      *
      * @var AuthVariants|null $auth
      */
@@ -65,7 +65,7 @@ final class CredentialUpdateParams implements BaseModel
     public ?array $metadata;
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -141,7 +141,7 @@ final class CredentialUpdateParams implements BaseModel
     }
 
     /**
-     * Updated authentication configuration. The `type` is immutable; the variant sent must match the stored credential's type.
+     * New authentication settings for the credential. The `type` must match the credential's current type, which can't be changed.
      *
      * @param AuthShape $auth
      */
@@ -179,7 +179,7 @@ final class CredentialUpdateParams implements BaseModel
     }
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

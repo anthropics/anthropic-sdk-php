@@ -11,7 +11,9 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Create Enrollment URL.
+ * Create a link that sends the profile's end customer to the Verification Portal from Claude Platform on AWS.
+ *
+ * On the Claude API, create an action URL instead. See [Send an end customer a link to the Verification Portal](https://platform.claude.com/docs/en/manage-claude/user-profiles-verification-portal) for when to create the link and what the end customer sees.
  *
  * @see Anthropic\Services\Beta\UserProfilesService::createEnrollmentURL()
  *
@@ -56,7 +58,7 @@ final class UserProfileCreateEnrollmentURLParams implements BaseModel
      */
     public static function with(
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

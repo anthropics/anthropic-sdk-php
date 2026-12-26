@@ -1,5 +1,1008 @@
 # Changelog
 
+## [1.25.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.24.0...v1.25.0) (2026-12-22)
+
+### Features
+
+* **api:** add schema_enforcement_failed to the beta stop_details types
+* **api:** add support for Claude Tag Bundle credentials and domains
+* **api:** add support for creating and renaming Claude Tag Bundles
+* **api:** add support for resumption and server timeouts
+
+  Send the `resumption-2026-10-08` beta and enable `resumption` to continue a response that stopped at a limit. `server_timeout_minutes` sets how long the server works on a request. In the beta types, `stop_details` is now a union, so check its type before reading a refusal's fields.
+
+* **middleware:** add BetaAutoResumeMiddleware to resume stopped turns
+* **threads:** resume a turn from its token
+
+
+### Bug Fixes
+
+* **client:** correct recent regressions in local file handling
+* **client:** hide a request's headers in the stack traces of the Bedrock, Foundry and Google Cloud clients
+* **client:** hide the methods that a cloud platform lacks from its client
+* **client:** send every `$client->request()` call from the Bedrock, Vertex and AWS clients
+* **tools:** continue a paused turn before a new tool runner sends tool changes or a compaction
+
+
+### Chores
+
+* **docs:** describe how analytics reports round date ranges
+* **internal:** keep the AWS client's refused requests as they are in released versions
+
+
+### Documentation
+
+* **api:** describe who can set Workspace safeguards_storage to none
+* **api:** say when analytics reports withhold a former member's email address
+* use Claude Opus 5.6 and Sonnet 5.6 in examples
+
+## [1.24.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.23.0...v1.24.0) (2026-12-21)
+
+### Features
+
+* **api:** add claude-opus-5-6, claude-sonnet-5-6, the schema_enforcement_failed stop reason, and thinking titles (beta)
+* **api:** add resource-named ID fields to more delete responses and deprecate `id`
+* **api:** add support for Academy enrollments
+* **api:** add the cmek_not_approved error code to message creation
+* **api:** remove the endpoint that deletes Admin API keys
+* **client:** add beta to the Foundry and Bedrock Mantle clients
+
+
+### Chores
+
+* **internal:** check every resource that the Bedrock Mantle client lacks
+
+
+### Documentation
+
+* **api:** note that adjacent AI research can trigger frontier_llm refusals
+* **api:** say which credentials can read a compliance review item
+* **api:** update the frontier_llm refusal category description
+
+## [1.23.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.22.0...v1.23.0) (2026-12-18)
+
+### Features
+
+* **api:** add Claude Science to the product filter of the usage and cost reports
+* **api:** add connector file upload and download counts to user analytics
+* **api:** add each user's tagged request count to the analytics users report
+* **api:** add images in MCP tool results
+
+  Send `mcp-client-2026-11-21` in place of earlier MCP beta headers. In the beta types, the items of `mcp_tool_result` content are now text or image blocks, so code that assumes text needs to check each item's type.
+
+* **api:** add none to Workspace safeguards_storage for zero data retention
+* **api:** add organization_mcp_servers_disabled and organization_media_urls_disabled error codes
+* **api:** add resource-named ID fields to Claude Tag delete responses and deprecate `id`
+* **api:** add the schema_compilation_rate_limit_exceeded error code
+
+
+### Bug Fixes
+
+* **api:** declare organization_mcp_servers_disabled and organization_media_urls_disabled as 403 errors
+* **bedrock:** keep the caller's max_tokens when counting tokens
+
+
+### Chores
+
+* **api:** deprecate five webhook event types that are never sent
+* **api:** remove deprecated beta header values
+
+  Delete `message-batches-2024-09-24`, `prompt-caching-2024-07-31`, `pdfs-2024-09-25`, `token-counting-2024-11-01`, `token-efficient-tools-2025-02-19`, `extended-cache-ttl-2025-04-11`, `cache-diagnosis-2026-04-07` and `ce-user-management-2026-07-13` from your requests. `files-api-2025-04-14` and `skills-2025-10-02` select the beta response shapes, so pass them as strings until you have followed the [Files API](https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14) and [Skills](https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02) migration guides.
+
+* **docs:** clarify sandbox, skill and S3 descriptions on Amazon Bedrock
+* **docs:** reword the transcripts_storage_required error description
+* **internal:** add file system and process modules
+* **internal:** remove unreleased code
+
+
+### Documentation
+
+* **api:** attaching safeguards storage turns retention on with zero data retention
+
+
+### Refactors
+
+* **credentials:** read credential and config files through the internal file system module
+
+  A credentials file is now refused with an `AnthropicException` if anyone but its owner can access it, which used to be a warning, or if it belongs to another user who is not root. So are a config file and an `active_config` that other users can change. A profile name may now contain any character that a file name may, as in `a..b`. `HOME` must be an absolute path. A `..` in a path is resolved before symlinks, and a path can no longer be a stream wrapper URL such as `phar://`.
+
+## [1.22.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.21.0...v1.22.0) (2026-12-16)
+
+### Features
+
+* **api:** add IAM user and root user caller types for Amazon Bedrock
+* **api:** add plugin IDs to organization plugin analytics
+* **api:** add support for telemetry destinations outside beta
+* **api:** remove deprecated fields from beta telemetry destinations
+
+  The beta telemetry destinations resource no longer sends a beta value by default and has the same fields as the generally available API.
+
+  Read `last_error`, `last_error_at` and `last_success_at` under `delivery_health.traces` instead of directly under `delivery_health`. The API's response to a delete has `telemetry_destination_id` instead of `id`.
+
+
+### Bug Fixes
+
+* **api:** hide a webhook's new URL in debug output
+* **client:** correct the token usage reported for server-side and streamed fallbacks, including on OpenTelemetry spans
+* **types:** accept every model on the Foundry and Bedrock Mantle clients
+
+  PHPStan rejected most cases of `Model` as the `model` argument of these clients' Messages methods.
+
+
+### Chores
+
+* **docs:** clarify when Compliance Access Keys are accepted
+* **docs:** describe plugin retry codes, scan findings and rate limits
+* **docs:** name flat fees as a case where the Analytics API model field is null
+* **docs:** update field descriptions for Amazon Bedrock
+* **docs:** use us-east-1 in the External Storage region examples
+* **internal:** let middleware retry a follow-up request
+* **internal:** update code owners
+
+
+### Documentation
+
+* **api:** clarify compaction block descriptions
+
+## [1.21.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.20.0...v1.21.0) (2026-12-14)
+
+### Features
+
+* **api:** add `skill_id`, `message_batch_id` and similar fields to delete responses and deprecate their `id`
+* **api:** add allow_on_chats_and_sessions to Project tag keys
+* **api:** add chat and session tags to the usage and cost reports
+* **api:** add Claude Meetings to the product filter of the usage and cost reports
+* **api:** add named resource IDs such as session_id to webhook event data and deprecate data.id
+* **api:** add read-only repositories to Claude Tag Bundles
+* **api:** add support for plugins and plugin marketplaces outside beta
+
+  The beta plugins methods and commands no longer send the
+  ce-plugins-2026-09-01 beta header, which the API no longer needs.
+
+  In the SDK libraries, for beta callers: the errors and details types for
+  plugin_name_taken, registration_pending, scan_failed, scan_pending,
+  skill_name_taken and unsupported_charset lose their Beta prefix and move out of
+  the beta namespace. Plugin types that were nested under each use are now shared
+  named types. An installation setting's target no longer has an
+  organization_member variant. Names for the gitlab
+  marketplace source and the cli component type now follow each language's
+  spelling of GitLab and CLI.
+
+  content_scan.reason is now an enum, and its values change from kebab-case to
+  snake_case: credential-exposure becomes credential_exposure. Code that
+  compares the old strings stops matching, with no error.
+
+  In the SDK libraries and the CLI, the beta method and command that write a
+  plugin's installation setting are renamed from set to update, the name they
+  have outside beta.
+
+  Names with the word sha now follow each language's spelling of SHA: commit_sha
+  and last_sync_read_sha on plugin marketplaces, and sha on the beta Managed
+  Agents commit checkout.
+
+* **api:** add telemetry_destination_id to the telemetry destination delete response and deprecate id
+* **api:** add the mcp_server_name_invalid error code
+* **api:** filter the API key list by type and principal, list Admin API keys, and add `key_type`
+* **api:** read, update and delete Admin API keys
+* **api:** report automatic approvals of spend-limit increases
+* **client:** add the refusal category to OpenTelemetry spans
+
+
+### Bug Fixes
+
+* **api:** accept null traces when creating telemetry destinations
+* **api:** document the storage_quota_exceeded error on Skills uploads
+* **client:** hide the previous exception in var_dump and print_r
+
+  `print_r($e)` and `var_dump($e)` now show the class name in place of the previous exception, because an HTTP client's exception can hold the request with its credential headers. `$e->getPrevious()` doesn't change.
+
+* **client:** trim the API key and keep it out of header errors
+
+  A value of `apiKey` or `authToken` that starts or ends with a line break now works. For one with a line break inside, the `InvalidArgumentException` no longer contains the key.
+
+
+### Performance Improvements
+
+* **helpers:** look up a structured output property's class only when its value is an array
+
+  `fromArray()` on a `StructuredOutputModel` used to look up the class of every property that had a value, which asked the autoloaders for built-in type names such as `string`. It now does so only for a value that is an array. A `#[Constrained]` attribute with invalid arguments on a property whose value is not an array no longer makes `fromArray()` throw; building the schema from the class still does.
+
+
+### Chores
+
+* **api:** deprecate three delivery_health fields on telemetry destinations
+* **docs:** clarify when thinking deltas include estimated_tokens
+* **docs:** note deprecated fields in doc comments and help text
+* **internal:** rename tracing internals
+
+
+### Documentation
+
+* **examples:** print every text block in the reply
+
+## [1.20.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.19.0...v1.20.0) (2026-12-10)
+
+### Features
+
+* **api:** add claude.ai Project filtering and grouping to the usage and cost reports
+* **api:** add delivery_health.traces to beta telemetry destinations
+* **api:** add Project tag filtering and grouping to the usage and cost reports
+* **api:** add support for Project tags in the Admin API
+* **client:** add `withMiddleware()` to `RequestOptions`
+
+
+### Bug Fixes
+
+* **client:** apply the timeout option and end stalled streams
+
+  `timeout` now limits each attempt, and defaults to 10 minutes. The new `streamIdleTimeout` limits how long a stream may stay silent, and defaults to 5 minutes. When either limit is reached, the SDK throws `APITimeoutException`. Both work with the Guzzle or Symfony client that the SDK finds. Passing either one together with your own `transporter` or `streamingTransporter`, which was ignored before, now throws. With Guzzle, a non-streaming call that takes over 10 minutes now fails unless you set a longer `timeout`.
+
+* **client:** omit the request from the stack trace of a read error
+* **client:** record the created resource's ID on spans for union responses
+* **client:** send nested JSON objects back as objects
+
+  An empty object, or one with keys 0, 1, 2 and so on, inside a response was sent back as a list.
+
+* **threads:** throw when messages cannot be compared
+* **types:** accept enum cases in array parameters that are unions
+
+
+### Chores
+
+* **docs:** clarify plugin usage and unified chat counts in analytics
+* **docs:** correct the descriptions of plugin warnings and `reach`
+
+  A warning in a marketplace validation report can be a note that leaves nothing out of the plugin. The descriptions no longer say that every warning is something left out.
+
+  A shell command marked with `!` in the text of a plugin's skills or commands can make the plugin's `reach` `privileged`. The description of `reach` now says so.
+
+* **docs:** simplify descriptions of analytics counts
+* **docs:** state the 456-day limit on how far back usage reports can start
+* **internal:** change the layout of generated code
+* **internal:** reformat generated code
+* **internal:** support per-branch baselines in breaking change detection
+* **internal:** tell reviewers how public names are cased
+
+
+### Documentation
+
+* **api:** clarify when linked_billing_required is returned
+
+## [1.19.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.18.0...v1.19.0) (2026-12-09)
+
+### Features
+
+* **api:** add async tools and Managed Agents custom tool policies
+
+  Adds `status` on tool results, the `wait_20261101` tool and `capabilities.async_tools`. Managed Agents gains `async_tools` on sessions and deployments, and `permission_policy` on custom tools.
+
+* **api:** add Claude Tag Bundle repositories and plugins endpoints
+* **api:** add compliance_api_in_use error for compliance settings updates
+* **api:** add Connectors, Connector Requests and Connector Request Blocks to the Admin API
+* **api:** add cryptanalysis refusal category
+* **api:** add error codes for JSON value and document text limits
+* **api:** add session error types for images and documents that an agent went on without
+* **api:** add support for reading and replacing the IP allowlist
+* **api:** add the baa_confirmation_required error to workspace create and update
+* **api:** add the inference_geo_required error code to messages
+* **api:** add the linked_billing_required error code
+* **api:** add the media_download_failed and media_processing_failed error codes
+* **api:** name the compliance review case action refusal
+
+
+### Bug Fixes
+
+* **google-cloud:** send compliance routes to the organization endpoint
+* **streaming:** keep the content of a failed compaction null
+* **streaming:** make the input of an accumulated tool call with no arguments readable
+* **threads:** keep threading when `thread_not_found` follows a change to the request
+
+
+### Chores
+
+* **api:** remove retired Claude Mythos Preview model
+* **docs:** add deprecation messages to deprecated fields
+* **docs:** clarify what the Analytics file count includes
+* **docs:** clarify when a plugin's skill name is already taken
+* **docs:** drop workspace removal advice from telemetry destinations
+* **docs:** say that Managed Agents keeps queued messages after an error
+* **docs:** use valid dates in Analytics API examples
+
+
+### Documentation
+
+* **api:** list the supported order_by values for the analytics endpoints
+* **api:** name the action that a compliance review case records
+* **api:** say what to check when storage_not_ready lasts
+* name the current permission for detaching External Storage
+
+
+### Refactors
+
+* **client:** simplify the retries of a RetryableException
+
+## [1.18.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.17.0...v1.18.0) (2026-12-07)
+
+### Features
+
+* **api:** add plugin_id to organization skills analytics
+* **api:** add policy attestations and eligibility lists to beta user profiles
+
+  The beta user profiles resource no longer sends a beta value by default and has the same fields as the generally available resource, plus policy_attestations. It keeps the enrollment URL method.
+
+  Added: policy_attestations, eligibility list methods (list, retrieve, download), programs, enforcement_status, enforcement_actions and a filter on enforcement status when listing.
+
+  Removed: trust_grants and its type, external_id and external_user_onboarded_at. Use programs, external_user_details.reference_id and external_user_details.onboarded_at.
+
+  To read or write policy_attestations, pass the beta value platform-efs-attestation-2026-11-05. Each value is an object, or null to withdraw it. The eligibility list methods send that beta value themselves. Passing user-profiles-2026-08-18 or user-profiles-2026-09-04 returns that older format, which these types do not describe.
+
+* **api:** add storage_capacity_reached error code on workspaces
+* **api:** add typed errors for the eligibility list methods
+* **api:** add user_profile_ids filter to list workspaces
+
+
+### Bug Fixes
+
+* **api:** mark more credentials and credential-bearing URLs as sensitive
+
+  Covers webhook endpoint URLs and signing secrets, the organization tunnel token, the self-hosted work secret, the Messages MCP server URL and token, and user profile URLs.
+
+* **client:** raise APIConnectionException for more dropped connections
+
+  A connection that drops now raises `APIConnectionException` in these places too:
+
+  - A token request, for workload identity federation or with a refresh token. It raised `OAuthException` with status 0, or a plain `RuntimeException` with some HTTP clients, so code that catches `OAuthException` to handle a dropped connection has to catch `APIConnectionException`. A token request that is refused still raises `OAuthException` with its status, even when the body of the response is cut off.
+  - A Bedrock stream, which raised `APIStatusException` with the type `api_error`. An error that Bedrock sends in the stream keeps its type.
+  - A Bedrock `countTokens` call and a message that `RefusalFallbackMiddleware` reads, which raised a plain `RuntimeException` with some HTTP clients.
+  - A stream that `RefusalFallbackMiddleware` reads and that ends short of its `Content-Length`, which ended as if it were complete.
+
+* **client:** raise the connection error when a response body is cut off
+
+  With some HTTP clients, such as Symfony's, a response whose connection dropped raised a plain `RuntimeException`. It now raises `APIConnectionException`. An API error whose body is cut off raises the exception for its status, such as `BadRequestException`, and is retried as that status says.
+  With Guzzle, a stream whose connection drops inside the response's headers is now sent again, and raises `APIConnectionException` if that doesn't help. It used to end with no events.
+
+* **client:** read error fields even when an app function shares their name
+* **pagination:** auto-paging continues past an empty page while last_id is set
+
+
+### Performance Improvements
+
+* **client:** stop running autoloaders on built-in type names
+
+
+### Chores
+
+* **docs:** clarify that a service account's roles limit its org:admin token
+* **docs:** clarify when a user profile can be deleted
+* **docs:** correct the availability note on the project usage endpoint
+* **docs:** reword Claude Code managed settings descriptions
+* **docs:** update telemetry destination descriptions
+* **tests:** use the API examples' values for maps of any values in generated tests
+
+
+### Documentation
+
+* **api:** say which user a compliance review item's actor names
+
+## [1.17.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.16.0...v1.17.0) (2026-12-03)
+
+### Features
+
+* **api:** add the beta analytics list of projects in the new projects experience
+* **api:** add the organization_url_fetch_disabled error code
+
+
+### Bug Fixes
+
+* **bedrock:** report a missing `aws/aws-sdk-php` when a stream starts, not while it is read
+
+  A Bedrock client needs `aws/aws-sdk-php`, with its `bedrock-runtime` service, to decode a streamed response. When the package is not installed, or that service was removed with `Aws\Script\Composer\Composer::removeUnusedServices`, the exception now comes from the call that starts the stream, such as `createStream()`, instead of from the first iteration over the stream. Its class and message are unchanged.
+
+* **client:** hide credential headers in var_dump and print_r of an exception
+
+  `print_r($e)` and `var_dump($e)` now show `REDACTED` in place of the value of `Authorization` and other credential headers of `$e->request`. `$e->request` itself doesn't change.
+
+* **client:** hide secret values when a model is printed
+
+  A property that the API marks as sensitive now prints `REDACTED` in `var_dump`, `print_r` and a string cast. Read the property to get its value.
+
+  A model nested two or more levels deep now prints with its property names, like the levels above it.
+
+* **client:** keep credentials out of stack traces
+
+  On PHP 8.2 and later, a stack trace shows `Object(SensitiveParameterValue)` in place of the client constructor's credentials, of `unwrap()`'s `$secret`, and of the request, its headers and its query parameters while a request is sent or its response is read. With `zend.exception_ignore_args=0`, `serialize()` on an API exception now throws.
+
+* **client:** keep the client's extra headers on calls that set their own
+
+  To leave one of them out of a call, set that header to null in the call's extraHeaders.
+
+* **client:** leave a model unchanged when it is printed
+* **client:** name the host and the cause in connection error messages
+* **client:** use the API's error message, not the whole response body, as the error message
+
+  The message also shows the path of the request. An error from a client that changes the URL before sending, such as the Bedrock and Vertex clients, now has the method, host and path that were sent, and so does the request of a raw response.
+
+* **credentials:** keep a base URL's password out of token endpoint errors
+
+  A token endpoint URL that holds an `@` is left out of the `Token endpoint URL must use HTTPS` error. `Token exchange request failed` and `Refresh token request failed` also leave out the HTTP client's reason when that URL or the reason itself holds an `@`, as a reason that quotes a proxy URL can. The reason is still on the previous exception. A URL that the PSR-17 request factory can't parse now fails with the same `OAuthException`, and the factory's `InvalidArgumentException` is its previous exception.
+
+* **streaming:** raise the connection error when a stream's connection drops
+
+  A stream whose connection drops used to throw the HTTP client's `\RuntimeException`, and now throws `Anthropic\Core\Exceptions\APIConnectionException` with the original exception as `getPrevious()`.
+  `APIConnectionException` does not extend `\RuntimeException`, so code that catches `\RuntimeException` around a stream should catch `APIConnectionException` instead.
+  A stream that ends before the length in its `Content-Length` header now throws `APIConnectionException` too, where it used to end as if it were complete.
+  The request is not sent again.
+
+
+### Chores
+
+* **docs:** clarify what a federation rule's match must contain
+* **docs:** update example request bodies
+* **docs:** use example.com in example email addresses
+* **internal:** add this repository's review rules
+* **tests:** check which request an error has on the Bedrock and Vertex clients
+
+
+### Documentation
+
+* **api:** clarify that max_tokens applies to each model call
+* **api:** clarify when SCIM-provisioned RBAC groups can be changed
+* **api:** say to retry storage_not_ready in a minute
+
+## [1.16.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.15.0...v1.16.0) (2026-12-01)
+
+### Features
+
+* **api:** add support for Claude Managed Agents on Amazon Bedrock
+* **api:** add the storage_not_ready error code
+
+## [1.15.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.14.0...v1.15.0) (2026-11-30)
+
+### Features
+
+* **api:** add api_key_requester_unconfirmed error code to the Admin API
+* **api:** add error codes for cost report size limits
+* **api:** add the user_profile_cleared error code to workspace updates
+
+
+### Chores
+
+* **api:** remove retired Claude Sonnet 4.5 models
+* **docs:** clarify which speed needs the fast mode beta header
+* **docs:** explain the compliance review policy category values
+
+## [1.14.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.13.0...v1.14.0) (2026-11-24)
+
+### Features
+
+* **api:** add Google-managed data controls for Google Cloud projects
+* **api:** add Google-managed data controls for user profiles
+* **api:** add support for compliance review cases, notices, and items
+
+
+### Bug Fixes
+
+* **client:** keep fractional seconds when serializing date-times
+
+
+### Chores
+
+* **docs:** name both causes of the tool use limit error
+* **docs:** update example workspace and API key IDs
+
+## [1.13.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.12.0...v1.13.0) (2026-11-23)
+
+### Features
+
+* **api:** add an error code to Message Batches creation
+* **api:** add External Storage to the Admin API beta
+* **api:** add webhook events for external storage failure and recovery
+
+
+### Bug Fixes
+
+* **client:** read streamed responses in whole chunks on Guzzle 8.3 and later
+* **client:** send a web search result's content as a list
+
+  A web search with no results was sent back as `{}`, and results given as an array kept the SDK's property names.
+
+
+### Chores
+
+* **api:** mark Claude Opus 4.5 as deprecated (end-of-life January 22, 2027)
+* **client:** deprecate the Bedrock and Vertex Claude Opus 4.5 model ids
+* **docs:** clarify when plugin archive downloads are recorded and who gave a share
+* **docs:** correct organization-type notes in usage and cost reports
+* **docs:** describe the user profile endpoints and link to the guide
+* **docs:** use realistic example values in more request bodies
+
+
+### Documentation
+
+* **api:** shorten the human_review description
+
+## [1.12.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.11.0...v1.12.0) (2026-11-20)
+
+### Features
+
+* **api:** add the image_dimensions_too_large error code
+
+
+### Bug Fixes
+
+* **bedrock:** send the user profile ID in the request body
+
+  Amazon Bedrock reads `user_profile_id` from the request body and ignores the `anthropic-user-profile-id` header. `Anthropic\Bedrock\Client` dropped the header, so a profile ID given to it was not applied. `Anthropic\Bedrock\Client` now sends it in the body of Messages requests. Token counting requests still leave it out. A `user_profile_id` already in the body takes priority over the header.
+
+  Some models on Bedrock do not support user profiles. A request to one of them with a profile ID now fails with a 400 error; before, the ID was ignored. Leave the ID off requests to those models.
+
+* **client:** do not retry a dropped response body when x-should-retry is false
+
+
+### Chores
+
+* **docs:** clarify billing_policy in batches and two billing errors
+
+## [1.11.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.10.0...v1.11.0) (2026-11-19)
+
+### Features
+
+* **api:** add Claude Code managed settings to the Admin API
+* **api:** add the sandbox_egress_restricted error to Admin API plugin methods
+
+
+### Bug Fixes
+
+* **client:** return the bytes of downloaded JSON and JSONL files
+* **credentials:** look for saved logins in %APPDATA%\Anthropic on Windows
+
+
+### Chores
+
+* **docs:** explain how the input-token rate limit types differ
+* **docs:** name Claude Security in the usage and cost report descriptions
+* **docs:** note that a Google Cloud external key's provider and key_name can't be changed
+
+## [1.10.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.9.0...v1.10.0) (2026-11-17)
+
+### Features
+
+* **api:** add beta support for the billing_policy request parameter
+* **api:** add contract_spend_limit_reached error code to messages
+* **api:** add error codes for linked billing refusals
+* **api:** add the user_profile_billing_not_authorized error code
+* **api:** add webhook events for external key failure and recovery
+
+
+### Bug Fixes
+
+* **client:** send a null inside an array wherever the API takes one
+
+  If your code puts `null` in an array to mean "not given", leave that key out instead. Where the API takes a `null`, it is now sent, and on an update it clears the field. A required argument that takes `null`, such as `amount` of `beta->organization->spendLimits->set`, now sends it too.
+
+  Arrays keyed by the API's names, such as `input_schema`, are now converted the same way as arrays keyed by the SDK's names.
+
+* **client:** send an array's API property names when one of its values is null
+* **types:** keep deprecated model aliases and the types nested under them working
+
+
+### Chores
+
+* **api:** rename error data models, deprecating the old names
+* **docs:** clarify which AWS KMS keys a workspace can use on Claude Platform on AWS
+* **docs:** clarify which credential work get, update and list accept
+* **docs:** clarify which uploads a plugin pin holds back
+* **docs:** note that a plugin scan's reason also covers errored scans
+
+  `content_scan.reason` on an errored scan now says why there is no verdict. It is not a security finding, so code that treats any `reason` as a concern should also check `status`.
+
+
+### Documentation
+
+* name each SDK's own types in rename deprecations
+
+## [1.9.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.8.0...v1.9.0) (2026-11-16)
+
+### Features
+
+* **api:** add source and error codes to the RBAC Role read endpoints
+* **api:** add Update Bundle, which sets a Claude Tag Bundle's instructions, and return instructions on Bundle
+
+
+### Bug Fixes
+
+* **vertex,google-cloud:** refresh Google access tokens that only report expires_in
+
+
+### Chores
+
+* **api:** deprecate old beta header values
+
+  The API still accepts these values, but a later release removes them from the SDKs. Delete `prompt-caching-2024-07-31`, `pdfs-2024-09-25`, `token-counting-2024-11-01`, `token-efficient-tools-2025-02-19`, `extended-cache-ttl-2025-04-11`, `cache-diagnosis-2026-04-07` and `ce-user-management-2026-07-13` from your requests. `files-api-2025-04-14` and `skills-2025-10-02` select the beta response shapes, so follow the Files API and Skills migration guides before you delete them.
+
+  In C#, the `AnthropicBeta` enum's members have new numbers, so code compiled against an earlier SDK version sends a different beta value, with no error, until you rebuild it.
+
+* **api:** stop sending an old beta header on batch requests
+
+  `beta.messages.batches` no longer sends `message-batches-2024-09-24`, which the API doesn't need. If your client sets a default `anthropic-beta` header, these requests now send it, where in some SDKs the old value replaced it. The API still accepts the old value. If you set it yourself, delete it: a later release removes it from the SDKs.
+
+* **docs:** add an example value for the workspace name
+* **docs:** clarify when the auto permission policy denies a tool call
+* **docs:** clarify which workspaces an external key can be attached to
+* **docs:** recommend multiagent_20261001 over the coordinator type
+* **docs:** say when organization_id is required on plugin reads
+
+## [1.8.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.7.0...v1.8.0) (2026-11-10)
+
+### Features
+
+* **api:** add Claude Tag metrics to the analytics summaries and users reports
+* **api:** add reply_mode to Claude Tag Slack channel settings
+
+
+### Bug Fixes
+
+* **bedrock:** throw when the model has nothing, "." or ".." before its first ";", and send any other ";" in the model as ";" instead of "%3B"
+* **vertex:** throw when the model has nothing, "." or ".." before its first ";"
+
+
+### Chores
+
+* **docs:** clarify display_name for RBAC Roles created by Anthropic
+* **docs:** clarify plugin delete and skill name conflict descriptions
+* **docs:** clarify when to omit user_profile_id on external keys
+* **docs:** note that Claude Tag settings accept self-hosted runner pools
+* **docs:** update model descriptions
+
+
+### Documentation
+
+* **examples:** show multiagent when creating a Managed Agents agent
+
+## [1.7.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.6.0...v1.7.0) (2026-11-09)
+
+### Features
+
+* **api:** accept user_profile.program_status_updated on organization webhook endpoints
+* **api:** add claude-fable-5-2 and claude-mythos-5-2
+* **api:** add parent organization filtering and grouping to the usage and cost reports
+* **api:** add the sandbox_egress_restricted error to Admin API write methods
+* **api:** add the user_profile.program_status_updated webhook event
+
+
+### Chores
+
+* **api:** remove some error detail types and update descriptions
+* **client:** stop recording sampling parameters on OpenTelemetry spans
+* **docs:** say when a work heartbeat does not compare its value
+* **docs:** update model descriptions
+* **tests:** check a Bedrock stream error's body instead of its message text
+
+## [1.6.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.5.0...v1.6.0) (2026-11-05)
+
+### Features
+
+* **api:** add error code for ramp limit errors
+* **api:** add error codes for External Key validation failures
+* **api:** add support for signing organization members out everywhere
+
+
+### Bug Fixes
+
+* **client:** choose the error details class by its error code
+* **streaming:** print an error event once in the exception message
+
+
+### Chores
+
+* **docs:** describe the type and message of API errors
+* **internal:** tell contributors when a runtime type check belongs
+
+
+### Documentation
+
+* **client:** describe the type, message, code and details of API errors
+* **client:** list each method's errors without their descriptions
+
+## [1.5.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.4.0...v1.5.0) (2026-11-04)
+
+### Features
+
+* **api:** add error details types and new error type values
+* **api:** add ids filter to list workspaces
+* **client:** add exception classes for HTTP statuses and API error codes, and getType(), getAPIMessage(), getErrorCode() and getDetails() on APIStatusException
+* **foundry:** add files and skills to the Foundry client
+
+
+### Bug Fixes
+
+* **api:** capitalize CMEK in error details type names
+* **api:** move some error details types to the resource they describe
+* **bedrock:** throw when the model is "." or "..", which would send the request to a different URL
+* **client:** send ; unescaped in path params, reject "..;x" and ";x"
+* **client:** stop escaping : @ + & and similar characters in path params
+* **google-cloud:** percent-encode the project, location and workspace ID in the base URL, and throw when one is ".", ".." or empty
+* **helpers:** count structured output string length limits in characters, not bytes
+* **vertex:** percent-encode the project ID and region in the request path, and throw when one is ".", ".." or empty
+
+
+### Chores
+
+* **api:** update example values for pattern-constrained string fields
+* **docs:** clarify plugin reach values
+* **docs:** clarify plugin version description and plugin reach
+* **docs:** clarify plugin version description length
+* **docs:** clarify some API field descriptions
+* **docs:** clarify three error descriptions
+* **docs:** clarify which blocks to send back around a fallback block
+* **docs:** correct Claude Tag direct message notes in usage reports
+* **docs:** reword Dream and RBAC role permission descriptions
+* **docs:** update the telemetry destination headers description
+* **docs:** use the Claude Platform name in analytics filter docs
+* **internal:** accept changelog entry files in the changelog check
+* **internal:** ignore changelog entry files
+* **tests:** check that a null path param is rejected
+* **tests:** stop a Bedrock stream test from depending on the AWS SDK version
+
+
+### Documentation
+
+* **api:** show each field's own description for `speed`
+
+## [1.4.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.3.0...v1.4.0) (2026-11-02)
+
+### Features
+
+* **api:** add GA methods for analytics, spend limits and RBAC
+* **api:** add named beta types for unified metrics and RBAC delete responses
+* **api:** add shared analytics order and increase request actor types
+* **api:** add tool_use_limit_reached_error and compaction_limit_reached_error session error types
+* **api:** add types for analytics group_by and spend limit period filters
+* **api:** add user_profile_id to External Keys and Workspaces
+
+### Bug Fixes
+
+* **api:** make spend_limit nullable in the spend limit increase request approve response
+* **api:** require always-sent analytics fields and drop the unused project product field
+
+
+### Chores
+
+* **docs:** clarify the Slack channel id description
+* **docs:** clarify what disabling the Compliance API stops
+* **docs:** clarify what the capability_access_all role action grants
+* **docs:** link Dreams model fields to the supported models section
+* **docs:** update example user ID in Admin API examples
+* **internal:** add a section for each repository's own review rules
+* **internal:** forward scripts/test arguments and ignore .stdy.log
+* **internal:** simplify the doc comments of enum cases, generic types and page classes
+
+
+### Documentation
+
+* add a description to the AnthropicBeta type
+* **examples:** use current model IDs
+* keep descriptions in docblocks as the API's spec has them
+* **readme:** point to the docs site for documentation
+
+## [1.3.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.2.0...v1.3.0) (2026-10-23)
+
+### Features
+
+* **api:** add Claude Tag endpoints for Claude Enterprise organizations
+
+
+### Bug Fixes
+
+* **client:** stop raising a notice when reading an unset key from a model
+* **google-cloud:** send user profiles requests to the organization endpoint
+
+
+### Chores
+
+* **client:** stop sending query params hardcoded in endpoint paths
+* **docs:** improve the descriptions of the code execution tool and its encrypted results
+* **docs:** reword work queue, skill and external key descriptions
+* **docs:** update descriptions of the per-user usage and cost reports
+* **internal:** carry endpoint path query params to the request layer
+* **internal:** check the repository by owner and public name in workflows
+* **internal:** read the beta route qualifier instead of the beta=true query
+* **internal:** stop expecting the beta query param in tests
+
+
+### Documentation
+
+* **google-cloud:** update the product name
+* update the README and the example request
+
+## [1.2.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.1.0...v1.2.0) (2026-10-23)
+
+### Features
+
+* **api:** add support for message threads
+* **api:** add usage and cost reports by dimension, mark older reports legacy
+
+
+### Bug Fixes
+
+* **client:** stop including model data in unknown property errors
+* **foundry,bedrock:** send workspaceID as the anthropic-workspace-id header on Messages
+* **tools:** restore the released tool runner behavior when the caller changes its messages or params while handling a reply
+
+
+### Chores
+
+* **api:** document the api key header on the environments list endpoint
+* **docs:** clarify plugin content scan and validation descriptions
+* **docs:** clarify plugin served_version_pinned and updated_at
+* **docs:** fix usage and cost report examples and ending_at docs
+* **docs:** rate limit model lists vary by organization and workspace
+* **internal:** rename the version manifest to .version-manifest.json
+
+## [1.1.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.0.0...v1.1.0) (2026-10-21)
+
+### Features
+
+* **api:** add enforcement status, actions and filter to user profiles
+
+## [1.0.0](https://github.com/anthropics/anthropic-sdk-php/compare/v0.61.0...v1.0.0) (2026-10-21)
+
+### ⚠ BREAKING CHANGES
+
+* **api:** add support for new API version 2026-10-21
+
+### Features
+
+* **api:** add a workspace_id filter and the usage_tier scope type to list spend limits
+* **api:** add support for new API version 2026-10-21
+
+
+### Documentation
+
+* **api:** remove outdated system role note from messages description
+
+## [0.61.0](https://github.com/anthropics/anthropic-sdk-php/compare/v0.60.0...v0.61.0) (2026-10-20)
+
+### Features
+
+* **api:** add org webhook endpoints and user profile enforcement events
+
+
+### Chores
+
+* **ci:** run the changelog check on a standard runner
+* **docs:** remove the repeated autoloading note from the README
+
+## [0.60.0](https://github.com/anthropics/anthropic-sdk-php/compare/v0.59.0...v0.60.0) (2026-10-20)
+
+### Features
+
+* **api:** add data_refreshed_at and has_more to analytics report pages
+* **api:** add workspace rate-limit updates to the Admin API
+* **api:** make User Profiles generally available
+* **client:** yield server-sent events with unrecognized event names
+* **google-cloud:** use the v1 endpoints and add the organization endpoint
+
+
+### Bug Fixes
+
+* **client:** accept webhook header names in any case
+* **client:** fix a crash and an unclosed body when closing a stream
+* **client:** stop escaping slashes in error messages and model strings
+* **client:** treat x-amz-security-token as a sensitive header
+
+
+### Chores
+
+* **ci:** skip the changelog check on draft pull requests
+* **docs:** add credential expiry descriptions to the Managed Agents API reference
+* **docs:** add Messages API request descriptions
+* **docs:** correct plugin manifest_version and reach descriptions
+* **docs:** improve Managed Agents memory store descriptions
+* **docs:** improve Managed Agents vault and credential descriptions
+* **tests:** cover trace context propagation and dropped raw responses
+
+## [0.59.0](https://github.com/anthropics/anthropic-sdk-php/compare/v0.58.0...v0.59.0) (2026-10-15)
+
+### Features
+
+* **api:** add between_tools to thinking types in model capabilities
+* **api:** add the speed parameter and usage.speed to Messages
+* **api:** return a Console organization's usage-tier spend cap as a read-only spend limit
+
+
+### Chores
+
+* **ci:** speed up breaking change detection
+* **docs:** describe headers on Managed Agents and telemetry endpoints
+* **tests:** cover enum cases given to models and unions
+
+
+### Documentation
+
+* **api:** note that some models need a beta header to use speed
+
+## [0.58.0](https://github.com/anthropics/anthropic-sdk-php/compare/v0.57.0...v0.58.0) (2026-10-14)
+
+### Features
+
+* **api:** add execution_identity to Managed Agents agents
+* **api:** add organization_type_not_supported error to spend limit lists
+* **api:** add telemetry destination test endpoint
+* **api:** add telemetry destinations to the Admin API
+* **client:** add native support for OpenTelemetry tracing
+
+  If your app registers a global tracer provider, the SDK will create spans with it after upgrading, and they'll be exported with the rest of your traces. Requests will also get trace context headers from the global propagator. To disable, pass `openTelemetry: false` to the client or set `ANTHROPIC_OPEN_TELEMETRY=false`. Learn more in the [documentation](https://platform.claude.com/docs/en/manage-claude/opentelemetry/sdk).
+
+
+### Bug Fixes
+
+* **api:** rename telemetry destination test response model
+* **client:** accept backed enums as union discriminators in array params
+* **client:** treat proxy-authorization as a sensitive header
+
+
+### Bug Fixes
+
+* **streaming:** ignore events before message_start in MessageAccumulator
+
+
+### Chores
+
+* **docs:** correct prefill, thinking, fallback and model descriptions
+* **docs:** document the scope required to assign the managed role
+* **docs:** update model examples
+* **internal:** add a script that formats only the given files
+* **internal:** narrow the tripwire test rule in the contributor guides
+
+
+### Documentation
+
+* **api:** clarify when custom tool results can be sent
+* **api:** say is_enabled is always true for user spend limits
+
+## [0.57.0](https://github.com/anthropics/anthropic-sdk-php/compare/v0.56.0...v0.57.0) (2026-10-09)
+
+### Features
+
+* **api:** add types for the Chat and Cowork unified analytics metrics
+* **api:** add workflows, multiagent configuration and thread status filtering to Managed Agents
+
+
+### Bug Fixes
+
+* **client:** throw before sending a request with an empty path parameter
+
+
+### Chores
+
+* **docs:** note that listing Claude Console spend limits is in early access
+* **internal:** name the default API version header value
+
+## [0.56.0](https://github.com/anthropics/anthropic-sdk-php/compare/v0.55.0...v0.56.0) (2026-10-07)
+
+### Features
+
+* **api:** add claude-haiku-5-5 and typed computer and browser toolset tool calls
+* **api:** add lifecycle stage fields and filter to /v1/models
+
+
+### Bug Fixes
+
+* **client:** refuse path parameters that form a "." or ".." path segment
+
+
+### Chores
+
+* **api:** update spend limit schemas
+* **docs:** describe a federation rule's target by its type
+* **docs:** fix example IDs in sessions, agents and vault credentials
+* **docs:** update Managed Agents multiagent and thread descriptions
+* **docs:** update the activity summaries endpoint description
+* **internal:** add REVIEW.md with review instructions
+* **internal:** bump phpstan to 2.2.13
+* **internal:** remove unused release configuration
+
 ## [0.55.0](https://github.com/anthropics/anthropic-sdk-php/compare/v0.54.0...v0.55.0) (2026-10-06)
 
 ### Features
@@ -8,10 +1011,8 @@
 * **api:** add display_name to RBAC roles and deprecate name
 * **api:** add include_default parameter to list workspaces
 * **api:** add line to model objects
-* **api:** add OAuth app scopes to organization spend limits
 * **api:** add url_sources to the Managed Agents web_fetch tool config
 * **api:** add web search and code execution support to model capabilities
-* **api:** filter organization spend limits by OAuth app scope
 
 
 ### Bug Fixes

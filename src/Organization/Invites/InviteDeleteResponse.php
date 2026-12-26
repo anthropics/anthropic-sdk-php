@@ -11,7 +11,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * @phpstan-type InviteDeleteResponseShape = array{
- *   id: string, type: 'invite_deleted'
+ *   id: string, inviteID: string, type: 'invite_deleted'
  * }
  */
 final class InviteDeleteResponse implements BaseModel
@@ -30,23 +30,31 @@ final class InviteDeleteResponse implements BaseModel
     public string $type = 'invite_deleted';
 
     /**
+     * @deprecated Use `invite_id` instead; `id` always has the same value.
+     *
      * ID of the Invite.
      */
     #[Required]
     public string $id;
 
     /**
+     * ID of the Invite.
+     */
+    #[Required('invite_id')]
+    public string $inviteID;
+
+    /**
      * `new InviteDeleteResponse()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * InviteDeleteResponse::with(id: ...)
+     * InviteDeleteResponse::with(id: ..., inviteID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new InviteDeleteResponse())->withID(...)
+     * (new InviteDeleteResponse())->withID(...)->withInviteID(...)
      * ```
      */
     public function __construct()
@@ -59,11 +67,12 @@ final class InviteDeleteResponse implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $inviteID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['inviteID'] = $inviteID;
 
         return $self;
     }
@@ -75,6 +84,17 @@ final class InviteDeleteResponse implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the Invite.
+     */
+    public function withInviteID(string $inviteID): self
+    {
+        $self = clone $this;
+        $self['inviteID'] = $inviteID;
 
         return $self;
     }

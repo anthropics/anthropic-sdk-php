@@ -37,7 +37,8 @@ final class MemoriesTest extends TestCase
         $result = $this->client->beta->memoryStores->memories->create(
             'memory_store_id',
             content: 'content',
-            path: 'xx'
+            path: '/P',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -50,10 +51,11 @@ final class MemoriesTest extends TestCase
         $result = $this->client->beta->memoryStores->memories->create(
             'memory_store_id',
             content: 'content',
-            path: 'xx',
+            path: '/P',
             view: ManagedAgentsMemoryView::BASIC,
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -65,7 +67,8 @@ final class MemoriesTest extends TestCase
     {
         $result = $this->client->beta->memoryStores->memories->retrieve(
             'memory_id',
-            memoryStoreID: 'memory_store_id'
+            memoryStoreID: 'memory_store_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -79,8 +82,9 @@ final class MemoriesTest extends TestCase
             'memory_id',
             memoryStoreID: 'memory_store_id',
             view: ManagedAgentsMemoryView::BASIC,
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -92,7 +96,8 @@ final class MemoriesTest extends TestCase
     {
         $result = $this->client->beta->memoryStores->memories->update(
             'memory_id',
-            memoryStoreID: 'memory_store_id'
+            memoryStoreID: 'memory_store_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -107,12 +112,14 @@ final class MemoriesTest extends TestCase
             memoryStoreID: 'memory_store_id',
             view: ManagedAgentsMemoryView::BASIC,
             content: 'content',
-            path: 'xx',
+            path: '/P',
             precondition: [
-                'type' => 'content_sha256', 'contentSha256' => 'content_sha256',
+                'type' => 'content_sha256',
+                'contentSha256' => '210b9798eb53baa4e69d31c1071cf03d212b8ad0ca30cf321e0ea82e120aac26',
             ],
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -123,7 +130,8 @@ final class MemoriesTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->beta->memoryStores->memories->list(
-            'memory_store_id'
+            'memory_store_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -140,7 +148,8 @@ final class MemoriesTest extends TestCase
     {
         $result = $this->client->beta->memoryStores->memories->delete(
             'memory_id',
-            memoryStoreID: 'memory_store_id'
+            memoryStoreID: 'memory_store_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -154,8 +163,9 @@ final class MemoriesTest extends TestCase
             'memory_id',
             memoryStoreID: 'memory_store_id',
             expectedContentSha256: 'expected_content_sha256',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

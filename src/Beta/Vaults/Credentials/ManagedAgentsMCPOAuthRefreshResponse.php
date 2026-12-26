@@ -7,6 +7,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 use Anthropic\Beta\Vaults\Credentials\ManagedAgentsMCPOAuthRefreshResponse\TokenEndpointAuth;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 
@@ -30,7 +31,7 @@ final class ManagedAgentsMCPOAuthRefreshResponse implements BaseModel
     use SdkModel;
 
     /**
-     * OAuth client ID.
+     * The OAuth client ID used when refreshing the access token.
      */
     #[Required('client_id')]
     public string $clientID;
@@ -39,6 +40,7 @@ final class ManagedAgentsMCPOAuthRefreshResponse implements BaseModel
      * Token endpoint URL used to refresh the access token.
      */
     #[Required('token_endpoint')]
+    #[Sensitive]
     public string $tokenEndpoint;
 
     /** @var TokenEndpointAuthVariants $tokenEndpointAuth */
@@ -63,7 +65,9 @@ final class ManagedAgentsMCPOAuthRefreshResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsMCPOAuthRefreshResponse::with(
-     *   clientID: ..., tokenEndpoint: ..., tokenEndpointAuth: ...
+     *   clientID: ...,
+     *   tokenEndpoint: ...,
+     *   tokenEndpointAuth: ...,
      * )
      * ```
      *
@@ -108,7 +112,7 @@ final class ManagedAgentsMCPOAuthRefreshResponse implements BaseModel
     }
 
     /**
-     * OAuth client ID.
+     * The OAuth client ID used when refreshing the access token.
      */
     public function withClientID(string $clientID): self
     {

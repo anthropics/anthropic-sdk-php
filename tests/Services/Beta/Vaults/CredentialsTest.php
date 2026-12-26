@@ -41,6 +41,7 @@ final class CredentialsTest extends TestCase
                 'mcpServerURL' => 'https://example-server.modelcontextprotocol.io/sse',
                 'type' => 'static_bearer',
             ],
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -59,8 +60,9 @@ final class CredentialsTest extends TestCase
             ],
             displayName: 'Example credential',
             metadata: ['environment' => 'production'],
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -71,8 +73,9 @@ final class CredentialsTest extends TestCase
     public function testRetrieve(): void
     {
         $result = $this->client->beta->vaults->credentials->retrieve(
-            'vcrd_011CZkZEMt8gZan2iYOQfSkw',
-            vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv'
+            'vcrd_011CZkZEMt8gZan2iYPQfSkw',
+            vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -83,10 +86,11 @@ final class CredentialsTest extends TestCase
     public function testRetrieveWithOptionalParams(): void
     {
         $result = $this->client->beta->vaults->credentials->retrieve(
-            'vcrd_011CZkZEMt8gZan2iYOQfSkw',
+            'vcrd_011CZkZEMt8gZan2iYPQfSkw',
             vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -97,8 +101,9 @@ final class CredentialsTest extends TestCase
     public function testUpdate(): void
     {
         $result = $this->client->beta->vaults->credentials->update(
-            'vcrd_011CZkZEMt8gZan2iYOQfSkw',
-            vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv'
+            'vcrd_011CZkZEMt8gZan2iYPQfSkw',
+            vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -109,12 +114,14 @@ final class CredentialsTest extends TestCase
     public function testUpdateWithOptionalParams(): void
     {
         $result = $this->client->beta->vaults->credentials->update(
-            'vcrd_011CZkZEMt8gZan2iYOQfSkw',
+            'vcrd_011CZkZEMt8gZan2iYPQfSkw',
             vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv',
             auth: [
                 'type' => 'mcp_oauth',
-                'accessToken' => 'x',
-                'expiresAt' => new \DateTimeImmutable('2019-12-27T18:11:19.117Z'),
+                'accessToken' => 'access_token',
+                'expiresAt' => new \DateTimeImmutable(
+                    '2019-12-27T18:11:19.117Z'
+                ),
                 'refresh' => [
                     'refreshToken' => 'x',
                     'scope' => 'scope',
@@ -125,8 +132,9 @@ final class CredentialsTest extends TestCase
             ],
             displayName: 'Example credential',
             metadata: ['environment' => 'production'],
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -137,7 +145,8 @@ final class CredentialsTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->beta->vaults->credentials->list(
-            'vlt_011CZkZDLs7fYzm1hXNPeRjv'
+            'vlt_011CZkZDLs7fYzm1hXNPeRjv',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -153,8 +162,9 @@ final class CredentialsTest extends TestCase
     public function testDelete(): void
     {
         $result = $this->client->beta->vaults->credentials->delete(
-            'vcrd_011CZkZEMt8gZan2iYOQfSkw',
-            vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv'
+            'vcrd_011CZkZEMt8gZan2iYPQfSkw',
+            vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -165,10 +175,11 @@ final class CredentialsTest extends TestCase
     public function testDeleteWithOptionalParams(): void
     {
         $result = $this->client->beta->vaults->credentials->delete(
-            'vcrd_011CZkZEMt8gZan2iYOQfSkw',
+            'vcrd_011CZkZEMt8gZan2iYPQfSkw',
             vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -179,8 +190,9 @@ final class CredentialsTest extends TestCase
     public function testArchive(): void
     {
         $result = $this->client->beta->vaults->credentials->archive(
-            'vcrd_011CZkZEMt8gZan2iYOQfSkw',
-            vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv'
+            'vcrd_011CZkZEMt8gZan2iYPQfSkw',
+            vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -191,10 +203,11 @@ final class CredentialsTest extends TestCase
     public function testArchiveWithOptionalParams(): void
     {
         $result = $this->client->beta->vaults->credentials->archive(
-            'vcrd_011CZkZEMt8gZan2iYOQfSkw',
+            'vcrd_011CZkZEMt8gZan2iYPQfSkw',
             vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -205,25 +218,33 @@ final class CredentialsTest extends TestCase
     public function testMCPOAuthValidate(): void
     {
         $result = $this->client->beta->vaults->credentials->mcpOAuthValidate(
-            'vcrd_011CZkZEMt8gZan2iYOQfSkw',
-            vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv'
+            'vcrd_011CZkZEMt8gZan2iYPQfSkw',
+            vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsCredentialValidation::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsCredentialValidation::class,
+            $result,
+        );
     }
 
     #[Test]
     public function testMCPOAuthValidateWithOptionalParams(): void
     {
         $result = $this->client->beta->vaults->credentials->mcpOAuthValidate(
-            'vcrd_011CZkZEMt8gZan2iYOQfSkw',
+            'vcrd_011CZkZEMt8gZan2iYPQfSkw',
             vaultID: 'vlt_011CZkZDLs7fYzm1hXNPeRjv',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsCredentialValidation::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsCredentialValidation::class,
+            $result,
+        );
     }
 }

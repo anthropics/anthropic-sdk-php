@@ -50,7 +50,9 @@ final class BetaFederationIssuerPollStatus implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaFederationIssuerPollStatus::with(
-     *   consecutiveFailures: ..., lastFetchedAt: ..., nextPollAt: ...
+     *   consecutiveFailures: ...,
+     *   lastFetchedAt: ...,
+     *   nextPollAt: ...,
      * )
      * ```
      *

@@ -8,6 +8,7 @@ use Anthropic\Beta\Organization\BetaOrganization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\OrganizationRawContract;
 
@@ -39,8 +40,15 @@ final class OrganizationRawService implements OrganizationRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/me?beta=true',
-            options: $requestOptions,
+            path: 'v1/organizations/me',
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.retrieve',
+                    route: '/v1/organizations/me',
+                ),
+            ),
             convert: BetaOrganization::class,
         );
     }

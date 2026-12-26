@@ -18,7 +18,7 @@ final class APIKeyOrganizationScope implements BaseModel
     use SdkModel;
 
     /**
-     * Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key can have this scope.
+     * Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key or an Admin API key can have this scope.
      *
      * @var 'organization' $type
      */
@@ -41,7 +41,7 @@ final class APIKeyOrganizationScope implements BaseModel
     }
 
     /**
-     * Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key can have this scope.
+     * Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key or an Admin API key can have this scope.
      *
      * @param 'organization' $type
      */

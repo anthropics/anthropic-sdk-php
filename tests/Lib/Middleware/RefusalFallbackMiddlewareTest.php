@@ -4,6 +4,7 @@ namespace Tests\Lib\Middleware;
 
 use Anthropic\Beta\Messages\BetaMessage;
 use Anthropic\Beta\Messages\BetaOutputConfig;
+use Anthropic\Beta\Messages\BetaResumptionEnabled;
 use Anthropic\Beta\Messages\BetaThinkingConfigAdaptive;
 use Anthropic\Beta\Messages\BetaThinkingConfigBetweenTools;
 use Anthropic\Beta\Messages\BetaThinkingConfigDisabled;
@@ -11,14 +12,20 @@ use Anthropic\Beta\Messages\BetaThinkingConfigEnabled;
 use Anthropic\Client;
 use Anthropic\Core\Conversion;
 use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Exceptions\InternalServerException;
 use Anthropic\Core\Util;
 use Anthropic\Lib\Helpers\StainlessHelperHeader;
 use Anthropic\Lib\Middleware\BetaFallbackState;
 use Anthropic\Lib\Middleware\RefusalFallbackMiddleware;
+use Anthropic\RequestOptions;
+use GuzzleHttp\Psr7\FnStream;
+use GuzzleHttp\Psr7\Utils;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Mock\Client as MockClient;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -580,6 +587,22 @@ class RefusalFallbackMiddlewareTest extends TestCase
         $this->assertCount(0, $this->transporter->getRequests());
     }
 
+    public function testErrorsBeforeAnyRequestWhenResumptionIsEnabled(): void
+    {
+        try {
+            $this->client()->beta->messages->create(
+                maxTokens: 1024,
+                messages: [['role' => 'user', 'content' => 'hi']],
+                model: self::PRIMARY,
+                resumption: BetaResumptionEnabled::with(),
+            );
+            $this->fail('Expected AnthropicException to be thrown');
+        } catch (AnthropicException $e) {
+            $this->assertStringContainsString('does not support `resumption`', $e->getMessage());
+        }
+        $this->assertCount(0, $this->transporter->getRequests());
+    }
+
     public function testRejectsAnOutOfBoundsPin(): void
     {
         $state = new BetaFallbackState;
@@ -609,6 +632,183 @@ class RefusalFallbackMiddlewareTest extends TestCase
         $this->assertCount(3, $requests);
         $this->assertSame(self::creditToken('tok_stale'), self::bodyOf($requests[1])['fallback_credit_token']);
         $this->assertArrayNotHasKey('fallback_credit_token', self::bodyOf($requests[2]));
+    }
+
+    #[DataProvider('rateLimitStatuses')]
+    public function testARateLimitedFastHopIsResentOnceWithoutSpeed(int $status): void
+    {
+        $rejected = self::error($status);
+        $this->transporter->addResponse(self::refusal(model: self::PRIMARY, token: 'tok_1'));
+        $this->transporter->addResponse($rejected);
+        $this->transporter->addResponse(self::message(model: self::FALLBACK));
+
+        $message = $this->create($this->client(), requestOptions: ['maxRetries' => 0], speed: 'fast');
+
+        $this->assertSame('end_turn', $message->stopReason);
+        $this->assertSame(self::FALLBACK, $message->model);
+        $this->assertFalse($rejected->getBody()->isReadable(), 'the rejected response is released');
+
+        $requests = $this->transporter->getRequests();
+        $this->assertCount(3, $requests);
+        $hop = self::bodyOf($requests[1]);
+        $this->assertSame(self::FALLBACK, $hop['model']);
+        $this->assertSame('fast', $hop['speed']);
+        $this->assertSame(self::creditToken('tok_1'), $hop['fallback_credit_token']);
+
+        $resend = self::bodyOf($requests[2]);
+        $this->assertArrayNotHasKey('speed', $resend);
+        $this->assertEquals($hop, [...$resend, 'speed' => 'fast']);
+    }
+
+    /** @return iterable<string,array{int}> */
+    public static function rateLimitStatuses(): iterable
+    {
+        yield '429' => [429];
+
+        yield '529' => [529];
+    }
+
+    /**
+     * @param array{speed?: 'fast'} $entry
+     * @param 'fast'|'standard'|null $speed
+     * @param int $hops requests the fallback entry receives
+     */
+    #[DataProvider('hopsThatKeepTheirSpeed')]
+    public function testAFailedHopIsNotResentWithoutSpeed(array $entry, ?string $speed, int $status, int $hops): void
+    {
+        $this->transporter->addResponse(self::refusal(model: self::PRIMARY, token: 'tok_1'));
+        foreach (range(1, $hops) as $_) {
+            $this->transporter->addResponse(self::error($status));
+        }
+        $middleware = new RefusalFallbackMiddleware([['model' => self::FALLBACK, ...$entry]]);
+
+        try {
+            $this->create($this->client($middleware), requestOptions: ['maxRetries' => 0], speed: $speed);
+            $this->fail('Expected APIStatusException to be thrown');
+        } catch (APIStatusException $e) {
+            $this->assertSame($status, $e->status);
+        }
+
+        $requests = $this->transporter->getRequests();
+        $this->assertCount(1 + $hops, $requests);
+        foreach (array_slice($requests, offset: 1) as $request) {
+            $this->assertSame($speed, self::bodyOf($request)['speed'] ?? null);
+        }
+    }
+
+    /** @return iterable<string,array{array{speed?: 'fast'}, 'fast'|'standard'|null, int, int}> */
+    public static function hopsThatKeepTheirSpeed(): iterable
+    {
+        yield 'the entry sets fast, 429' => [['speed' => 'fast'], 'fast', 429, 1];
+
+        yield 'the entry sets fast, 529' => [['speed' => 'fast'], 'fast', 529, 1];
+
+        yield 'the request has no speed' => [[], null, 429, 1];
+
+        yield 'the request is standard' => [[], 'standard', 429, 1];
+
+        yield '400, re-sent without the token only' => [[], 'fast', 400, 2];
+
+        yield '500' => [[], 'fast', 500, 1];
+    }
+
+    public function testAFastHopIsResentWithoutSpeedAtMostOnce(): void
+    {
+        $this->transporter->addResponse(self::refusal(model: self::PRIMARY, token: 'tok_1'));
+        $this->transporter->addResponse(self::error(429));
+        $this->transporter->addResponse(self::error(429));
+        $state = new BetaFallbackState;
+
+        try {
+            $this->create(
+                $this->client(),
+                requestOptions: ['maxRetries' => 0, 'fallbackState' => $state],
+                speed: 'fast',
+            );
+            $this->fail('Expected APIStatusException to be thrown');
+        } catch (APIStatusException $e) {
+            $this->assertSame(429, $e->status);
+        }
+
+        $requests = $this->transporter->getRequests();
+        $this->assertCount(3, $requests);
+        $this->assertArrayNotHasKey('speed', self::bodyOf($requests[2]));
+        $this->assertSame(0, $state->index);
+    }
+
+    /**
+     * @param list<int> $statuses what the fallback entry answers before it serves
+     * @param list<array{'fast'|null, bool}> $expected each request to the entry, as [speed, has a credit token]
+     */
+    #[DataProvider('tokenlessResends')]
+    public function testSpeedIsDroppedOncePerEntryAndStaysDropped(array $statuses, array $expected): void
+    {
+        $this->transporter->addResponse(self::refusal(model: self::PRIMARY, token: 'tok_rejected'));
+        foreach ($statuses as $status) {
+            $this->transporter->addResponse(self::error($status));
+        }
+        $this->transporter->addResponse(self::message(model: self::FALLBACK));
+
+        $message = $this->create($this->client(), requestOptions: ['maxRetries' => 0], speed: 'fast');
+
+        $this->assertSame('end_turn', $message->stopReason);
+        $hops = array_map(self::bodyOf(...), array_slice($this->transporter->getRequests(), offset: 1));
+        $this->assertSame($expected, array_map(
+            static fn (array $hop): array => [$hop['speed'] ?? null, array_key_exists('fallback_credit_token', $hop)],
+            $hops,
+        ));
+        foreach ($hops as $hop) {
+            $this->assertSame(self::FALLBACK, $hop['model']);
+        }
+    }
+
+    /** @return iterable<string,array{list<int>, list<array{'fast'|null, bool}>}> */
+    public static function tokenlessResends(): iterable
+    {
+        yield '429, then 400' => [[429, 400], [['fast', true], [null, true], [null, false]]];
+
+        yield '400, then 429' => [[400, 429], [['fast', true], ['fast', false], [null, false]]];
+    }
+
+    public function testARateLimitedFastRequestPinnedToAFallbackIsResentWithoutSpeed(): void
+    {
+        $this->transporter->addResponse(self::error(429));
+        $this->transporter->addResponse(self::message(model: self::FALLBACK));
+        $this->transporter->addResponse(self::message(model: self::FALLBACK));
+        $state = new BetaFallbackState;
+        $state->index = 0;
+        $client = $this->client();
+        $requestOptions = ['maxRetries' => 0, 'fallbackState' => $state];
+
+        $message = $this->create($client, requestOptions: $requestOptions, speed: 'fast');
+        $this->create($client, requestOptions: $requestOptions, speed: 'fast');
+
+        $this->assertSame(self::FALLBACK, $message->model);
+        $requests = $this->transporter->getRequests();
+        $this->assertCount(3, $requests);
+        $pinned = self::bodyOf($requests[0]);
+        $this->assertSame(self::FALLBACK, $pinned['model']);
+        $this->assertSame('fast', $pinned['speed']);
+        $resend = self::bodyOf($requests[1]);
+        $this->assertArrayNotHasKey('speed', $resend);
+        $this->assertEquals($pinned, [...$resend, 'speed' => 'fast']);
+        $this->assertEquals($pinned, self::bodyOf($requests[2]), 'the next request starts fast again');
+    }
+
+    public function testARateLimitedFastPrimaryIsNotResent(): void
+    {
+        $this->transporter->addResponse(self::error(429));
+
+        try {
+            $this->create($this->client(), requestOptions: ['maxRetries' => 0], speed: 'fast');
+            $this->fail('Expected APIStatusException to be thrown');
+        } catch (APIStatusException $e) {
+            $this->assertSame(429, $e->status);
+        }
+
+        $requests = $this->transporter->getRequests();
+        $this->assertCount(1, $requests);
+        $this->assertSame(self::PRIMARY, self::bodyOf($requests[0])['model']);
     }
 
     public function testHistorySeamsStripFromTheWireAndPinNothing(): void
@@ -764,6 +964,20 @@ class RefusalFallbackMiddlewareTest extends TestCase
         $this->assertSame('text', $message->content[1]->toProperties()['type']);
     }
 
+    public function testIterationsKeepTheCacheWritesByLifetime(): void
+    {
+        $this->transporter->addResponse(self::refusal(model: self::PRIMARY, token: 'tok_1'));
+        $this->transporter->addResponse(self::json([
+            'type' => 'message',
+            'content' => [],
+            'usage' => ['input_tokens' => 1, 'output_tokens' => 1, 'cache_creation' => ['ephemeral_5m_input_tokens' => 3, 'ephemeral_1h_input_tokens' => 4]],
+        ]));
+
+        $message = $this->create($this->client());
+
+        $this->assertSame(3, $message->usage->iterations[1]->cacheCreation->ephemeral5mInputTokens ?? null);
+    }
+
     public function testSeamModelKeepsTheCallerSpelling(): void
     {
         // The caller requests under an alias and the refusal answers under
@@ -872,9 +1086,8 @@ class RefusalFallbackMiddlewareTest extends TestCase
         );
         foreach ($stream as $event);
 
-        // the claim hash canonicalizes with an rstrip on mint AND redeem, and
-        // the API 400s a final assistant message ending in whitespace — the
-        // echoed partial must go out trimmed
+        // The echoed partial's final text block is rstripped, because the API
+        // answers 400 to a final assistant message that ends in whitespace.
         $requests = $this->transporter->getRequests();
         $this->assertCount(2, $requests);
         $messages = self::bodyOf($requests[1])['messages'];
@@ -961,6 +1174,39 @@ class RefusalFallbackMiddlewareTest extends TestCase
         ], $sent);
     }
 
+    public function testHandlesARequestWithTheBetaQualifier(): void
+    {
+        $this->transporter->addResponse(self::refusal(model: self::PRIMARY, token: 'tok_1'));
+        $this->transporter->addResponse(self::message(model: self::FALLBACK));
+
+        $this->client()->request(
+            'POST',
+            'v1/messages',
+            body: ['model' => self::PRIMARY, 'max_tokens' => 1024, 'messages' => [['role' => 'user', 'content' => 'hi']]],
+            options: RequestOptions::parse()->withQualifiers(['beta' => 'true']),
+        );
+
+        $requests = $this->transporter->getRequests();
+        $this->assertCount(2, $requests);
+        $this->assertSame('', $requests[0]->getUri()->getQuery());
+        $this->assertSame(self::FALLBACK, self::bodyOf($requests[1])['model']);
+    }
+
+    public function testSkipsARequestWithTheBetaQueryAndNoBetaQualifier(): void
+    {
+        $this->transporter->addResponse(self::refusal(model: self::PRIMARY, token: 'tok_1'));
+
+        $this->client()->request(
+            'POST',
+            'v1/messages?beta=true',
+            body: ['model' => self::PRIMARY, 'max_tokens' => 1024, 'messages' => [['role' => 'user', 'content' => 'hi']]],
+        );
+
+        $requests = $this->transporter->getRequests();
+        $this->assertCount(1, $requests);
+        $this->assertStringNotContainsString(self::CREDIT_BETA, $requests[0]->getHeaderLine('anthropic-beta'));
+    }
+
     public function testSkipsRequestsItDoesNotApplyTo(): void
     {
         $this->transporter->addResponse(self::json(['data' => [], 'has_more' => false, 'first_id' => null, 'last_id' => null]));
@@ -980,12 +1226,43 @@ class RefusalFallbackMiddlewareTest extends TestCase
         new RefusalFallbackMiddleware([['max_tokens' => 2048]]);
     }
 
+    /** @param list<ResponseInterface> $served */
+    #[DataProvider('servedBeforeTheDrop')]
+    public function testDroppedResponseRaisesConnectionException(array $served): void
+    {
+        $dropped = new \RuntimeException('Unable to read from stream');
+        $unreadable = FnStream::decorate(Utils::streamFor(), [
+            'getContents' => static fn () => throw $dropped,
+            '__toString' => static fn () => throw $dropped,
+        ]);
+        foreach ([...$served, self::message(self::FALLBACK)->withBody($unreadable)] as $response) {
+            $this->transporter->addResponse($response);
+        }
+
+        try {
+            $this->create($this->client());
+            $this->fail('should raise APIConnectionException');
+        } catch (APIConnectionException $e) {
+            $this->assertSame($dropped, $e->getPrevious());
+            $this->assertCount(count($served) + 1, $this->transporter->getRequests());
+        }
+    }
+
+    /** @return iterable<string, array{list<ResponseInterface>}> */
+    public static function servedBeforeTheDrop(): iterable
+    {
+        yield 'nothing' => [[]];
+
+        yield 'a refusal' => [[self::refusal(model: self::PRIMARY, token: 'tok_1')]];
+    }
+
     /**
      * @param list<BetaMessageParamShape>|null $messages
      * @param list<BetaFallbackParamShape>|null $fallbacks
      * @param RequestOptionShape|null $requestOptions
      * @param BetaThinkingConfigParamShape|null $thinking
      * @param BetaOutputConfig|BetaOutputConfigShape|null $outputConfig
+     * @param 'fast'|'standard'|null $speed
      */
     private function create(
         Client $client,
@@ -995,6 +1272,7 @@ class RefusalFallbackMiddlewareTest extends TestCase
         ?array $requestOptions = null,
         BetaThinkingConfigEnabled|array|BetaThinkingConfigDisabled|BetaThinkingConfigBetweenTools|BetaThinkingConfigAdaptive|null $thinking = null,
         BetaOutputConfig|array|null $outputConfig = null,
+        ?string $speed = null,
     ): BetaMessage {
         return $client->beta->messages->create(
             maxTokens: 1024,
@@ -1003,6 +1281,7 @@ class RefusalFallbackMiddlewareTest extends TestCase
             fallbackCreditToken: $fallbackCreditToken,
             fallbacks: $fallbacks,
             outputConfig: $outputConfig,
+            speed: $speed,
             thinking: $thinking,
             requestOptions: $requestOptions,
         );
@@ -1030,7 +1309,7 @@ class RefusalFallbackMiddlewareTest extends TestCase
     {
         $factory = Psr17FactoryDiscovery::findStreamFactory();
         $request = Psr17FactoryDiscovery::findRequestFactory()
-            ->createRequest('POST', 'https://api.anthropic.com/v1/messages?beta=true')
+            ->createRequest('POST', 'https://api.anthropic.com/v1/messages')
             ->withHeader('Content-Type', 'application/json')
             ->withBody($factory->createStream($body))
         ;
@@ -1040,7 +1319,7 @@ class RefusalFallbackMiddlewareTest extends TestCase
             $sent[] = (string) $r->getBody();
 
             return array_shift($responses) ?? throw new \RuntimeException('no response queued');
-        });
+        }, RequestOptions::parse()->withQualifiers(['beta' => 'true']));
         (string) $response->getBody();
 
         return $sent;
@@ -1093,6 +1372,11 @@ class RefusalFallbackMiddlewareTest extends TestCase
             ],
             'usage' => ['input_tokens' => 1, 'output_tokens' => 0],
         ]);
+    }
+
+    private static function error(int $status): ResponseInterface
+    {
+        return self::json(['type' => 'error', 'error' => ['type' => 'api_error', 'message' => 'rejected']], status: $status);
     }
 
     /** @param array<string,mixed> $body */

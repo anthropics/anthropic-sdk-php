@@ -16,6 +16,7 @@ use Anthropic\Beta\Tunnels\TunnelRotateTokenParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -59,24 +60,38 @@ final class TunnelsRawService implements TunnelsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/tunnels?beta=true',
+            path: 'v1/tunnels',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.tunnels.create',
+                    route: '/v1/tunnels',
+                    createdId: 'anthropic.tunnel.id',
+                ),
             ),
             convert: BetaTunnel::class,
         );
@@ -113,16 +128,27 @@ final class TunnelsRawService implements TunnelsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/tunnels/%1$s?beta=true', $tunnelID],
+            path: ['v1/tunnels/%1$s', $tunnelID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.tunnels.retrieve',
+                    route: '/v1/tunnels/{tunnel_id}',
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                ),
             ),
             convert: BetaTunnel::class,
         );
@@ -164,7 +190,7 @@ final class TunnelsRawService implements TunnelsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/tunnels?beta=true',
+            path: 'v1/tunnels',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 ['includeArchived' => 'include_archived'],
@@ -172,12 +198,23 @@ final class TunnelsRawService implements TunnelsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.tunnels.list',
+                    route: '/v1/tunnels',
+                    query: ['include_archived', 'limit', 'page'],
+                ),
             ),
             convert: BetaTunnel::class,
             page: PageCursor::class,
@@ -215,16 +252,27 @@ final class TunnelsRawService implements TunnelsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/tunnels/%1$s/archive?beta=true', $tunnelID],
+            path: ['v1/tunnels/%1$s/archive', $tunnelID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.tunnels.archive',
+                    route: '/v1/tunnels/{tunnel_id}/archive',
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                ),
             ),
             convert: BetaTunnel::class,
         );
@@ -261,16 +309,27 @@ final class TunnelsRawService implements TunnelsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/tunnels/%1$s/reveal_token?beta=true', $tunnelID],
+            path: ['v1/tunnels/%1$s/reveal_token', $tunnelID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.tunnels.reveal_token',
+                    route: '/v1/tunnels/{tunnel_id}/reveal_token',
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                ),
             ),
             convert: BetaTunnelToken::class,
         );
@@ -305,24 +364,38 @@ final class TunnelsRawService implements TunnelsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/tunnels/%1$s/rotate_token?beta=true', $tunnelID],
+            path: ['v1/tunnels/%1$s/rotate_token', $tunnelID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.tunnels.rotate_token',
+                    route: '/v1/tunnels/{tunnel_id}/rotate_token',
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                ),
             ),
             convert: BetaTunnelToken::class,
         );

@@ -11,7 +11,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * @phpstan-type ExternalKeyDeleteResponseShape = array{
- *   id: string, type: 'external_key_deleted'
+ *   id: string, externalKeyID: string, type: 'external_key_deleted'
  * }
  */
 final class ExternalKeyDeleteResponse implements BaseModel
@@ -24,23 +24,31 @@ final class ExternalKeyDeleteResponse implements BaseModel
     public string $type = 'external_key_deleted';
 
     /**
+     * @deprecated Use `external_key_id` instead; `id` always has the same value.
+     *
      * ID of the deleted External Key.
      */
     #[Required]
     public string $id;
 
     /**
+     * ID of the deleted External Key.
+     */
+    #[Required('external_key_id')]
+    public string $externalKeyID;
+
+    /**
      * `new ExternalKeyDeleteResponse()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * ExternalKeyDeleteResponse::with(id: ...)
+     * ExternalKeyDeleteResponse::with(id: ..., externalKeyID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new ExternalKeyDeleteResponse())->withID(...)
+     * (new ExternalKeyDeleteResponse())->withID(...)->withExternalKeyID(...)
      * ```
      */
     public function __construct()
@@ -53,11 +61,12 @@ final class ExternalKeyDeleteResponse implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $externalKeyID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['externalKeyID'] = $externalKeyID;
 
         return $self;
     }
@@ -69,6 +78,17 @@ final class ExternalKeyDeleteResponse implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the deleted External Key.
+     */
+    public function withExternalKeyID(string $externalKeyID): self
+    {
+        $self = clone $this;
+        $self['externalKeyID'] = $externalKeyID;
 
         return $self;
     }

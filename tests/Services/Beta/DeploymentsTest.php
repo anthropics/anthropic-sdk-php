@@ -35,17 +35,23 @@ final class DeploymentsTest extends TestCase
     public function testCreate(): void
     {
         $result = $this->client->beta->deployments->create(
-            agent: 'string',
-            environmentID: 'x',
+            agent: [
+                'id' => 'agent_011CZkYpogX7uDKUyvBTophP', 'type' => 'agent',
+            ],
+            environmentID: 'env_011CZkZ9X2dpNyB7HsEFoRfW',
             initialEvents: [
                 [
                     'content' => [
-                        ['text' => 'Where is my order #1234?', 'type' => 'text'],
+                        [
+                            'text' => 'Compile yesterday\'s orders into report.md.',
+                            'type' => 'text',
+                        ],
                     ],
                     'type' => 'user.message',
                 ],
             ],
-            name: 'x',
+            name: 'Daily order report',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -56,19 +62,29 @@ final class DeploymentsTest extends TestCase
     public function testCreateWithOptionalParams(): void
     {
         $result = $this->client->beta->deployments->create(
-            agent: 'string',
-            environmentID: 'x',
+            agent: [
+                'id' => 'agent_011CZkYpogX7uDKUyvBTophP',
+                'type' => 'agent',
+                'version' => 0,
+            ],
+            environmentID: 'env_011CZkZ9X2dpNyB7HsEFoRfW',
             initialEvents: [
                 [
                     'content' => [
-                        ['text' => 'Where is my order #1234?', 'type' => 'text'],
+                        [
+                            'text' => 'Compile yesterday\'s orders into report.md.',
+                            'type' => 'text',
+                        ],
                     ],
                     'type' => 'user.message',
                 ],
             ],
-            name: 'x',
+            name: 'Daily order report',
+            asyncTools: ['type' => 'enabled'],
             budget: [
-                'maxListCost' => ['amount' => '2500', 'currency' => BetaCurrency::USD],
+                'maxListCost' => [
+                    'amount' => '2500', 'currency' => BetaCurrency::USD,
+                ],
                 'type' => 'limit',
             ],
             description: 'description',
@@ -86,8 +102,9 @@ final class DeploymentsTest extends TestCase
                 'type' => 'cron',
             ],
             vaultIDs: ['string'],
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -98,7 +115,8 @@ final class DeploymentsTest extends TestCase
     public function testRetrieve(): void
     {
         $result = $this->client->beta->deployments->retrieve(
-            'depl_011CZkZcDH3vPqd7xnEfwTai'
+            'depl_011CZkZcDH3vPqd7xnEfwTai',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -109,7 +127,8 @@ final class DeploymentsTest extends TestCase
     public function testUpdate(): void
     {
         $result = $this->client->beta->deployments->update(
-            'depl_011CZkZcDH3vPqd7xnEfwTai'
+            'depl_011CZkZcDH3vPqd7xnEfwTai',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -119,7 +138,9 @@ final class DeploymentsTest extends TestCase
     #[Test]
     public function testList(): void
     {
-        $page = $this->client->beta->deployments->list();
+        $page = $this->client->beta->deployments->list(
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(PageCursor::class, $page);
@@ -134,7 +155,8 @@ final class DeploymentsTest extends TestCase
     public function testArchive(): void
     {
         $result = $this->client->beta->deployments->archive(
-            'depl_011CZkZcDH3vPqd7xnEfwTai'
+            'depl_011CZkZcDH3vPqd7xnEfwTai',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -145,7 +167,8 @@ final class DeploymentsTest extends TestCase
     public function testPause(): void
     {
         $result = $this->client->beta->deployments->pause(
-            'depl_011CZkZcDH3vPqd7xnEfwTai'
+            'depl_011CZkZcDH3vPqd7xnEfwTai',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -156,7 +179,8 @@ final class DeploymentsTest extends TestCase
     public function testRun(): void
     {
         $result = $this->client->beta->deployments->run(
-            'depl_011CZkZcDH3vPqd7xnEfwTai'
+            'depl_011CZkZcDH3vPqd7xnEfwTai',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -167,7 +191,8 @@ final class DeploymentsTest extends TestCase
     public function testUnpause(): void
     {
         $result = $this->client->beta->deployments->unpause(
-            'depl_011CZkZcDH3vPqd7xnEfwTai'
+            'depl_011CZkZcDH3vPqd7xnEfwTai',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

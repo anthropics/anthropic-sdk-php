@@ -9,7 +9,11 @@ use Anthropic\Beta\Organization\RBACRoles\RBACRoleListParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
+use Anthropic\Organization\RBACRoleNotFoundException;
+use Anthropic\OrganizationTypeNotSupportedException;
 use Anthropic\PageCursor;
+use Anthropic\ParentOrganizationRequiredException;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Organization\RBACRolesRawContract;
 
@@ -31,22 +35,35 @@ final class RBACRolesRawService implements RBACRolesRawContract
      *
      * The RBAC Roles API is available to Claude Enterprise organizations only.
      *
-     * @param string $rbacRoleID ID of the RBAC Role
+     * @param string $rbacRoleID ID of the RBAC Role.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<RBACRole>
      *
+     * @throws OrganizationTypeNotSupportedException
+     * @throws ParentOrganizationRequiredException
+     * @throws RBACRoleNotFoundException
      * @throws APIException
      */
     public function retrieve(
         string $rbacRoleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/rbac_roles/%1$s?beta=true', $rbacRoleID],
-            options: $requestOptions,
+            path: ['v1/organizations/rbac_roles/%1$s', $rbacRoleID],
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.rbac_roles.retrieve',
+                    route: '/v1/organizations/rbac_roles/{rbac_role_id}',
+                    attributes: [
+                        'anthropic.organization.rbac_role.id' => $rbacRoleID,
+                    ],
+                ),
+            ),
             convert: RBACRole::class,
         );
     }
@@ -63,6 +80,8 @@ final class RBACRolesRawService implements RBACRolesRawContract
      *
      * @return BaseResponse<PageCursor<RBACRole>>
      *
+     * @throws OrganizationTypeNotSupportedException
+     * @throws ParentOrganizationRequiredException
      * @throws APIException
      */
     public function list(
@@ -77,9 +96,15 @@ final class RBACRolesRawService implements RBACRolesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/rbac_roles?beta=true',
+            path: 'v1/organizations/rbac_roles',
             query: $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.rbac_roles.list',
+                    route: '/v1/organizations/rbac_roles',
+                    query: ['limit', 'page'],
+                ),
+            ),
             convert: RBACRole::class,
             page: PageCursor::class,
         );

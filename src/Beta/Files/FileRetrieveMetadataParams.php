@@ -11,7 +11,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Get File Metadata.
+ * Get File Metadata
  *
  * @see Anthropic\Services\Beta\FilesService::retrieveMetadata()
  *
@@ -56,7 +56,7 @@ final class FileRetrieveMetadataParams implements BaseModel
      */
     public static function with(
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

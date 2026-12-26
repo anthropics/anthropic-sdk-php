@@ -9,6 +9,7 @@ use Anthropic\Beta\Organization\Analytics\Summaries\SummaryListParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -33,7 +34,7 @@ final class SummariesRawService implements SummariesRawContract
      * Returns one entry per day from `starting_date` (inclusive) to `ending_date`
      * (exclusive) in `data`, the same `data` / `next_page` envelope as the other
      * analytics list endpoints; the series is currently returned in full, so
-     * `next_page` is always null (`summaries` is a deprecated alias of `data`).
+     * `next_page` is always null.
      * Data is typically available with a 1-day lag and may be revised by a few
      * percent over the following days: when `ending_date` is omitted it
      * defaults to the most recent available day + 1, so the last entry covers
@@ -66,12 +67,27 @@ final class SummariesRawService implements SummariesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/analytics/summaries?beta=true',
+            path: 'v1/organizations/analytics/summaries',
             query: Util::array_transform_keys(
                 $parsed,
-                ['startingDate' => 'starting_date', 'endingDate' => 'ending_date'],
+                [
+                    'startingDate' => 'starting_date',
+                    'endingDate' => 'ending_date',
+                ],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.analytics.summaries.list',
+                    route: '/v1/organizations/analytics/summaries',
+                    query: [
+                        'ending_date',
+                        'filter',
+                        'limit',
+                        'page',
+                        'starting_date',
+                    ],
+                ),
+            ),
             convert: AnalyticsSingleDayActivitySummary::class,
             page: PageCursor::class,
         );

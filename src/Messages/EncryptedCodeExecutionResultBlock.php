@@ -10,7 +10,11 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * Code execution result with encrypted stdout for PFC + web_search results.
+ * The output and exit code of Python code that Claude ran with the code execution tool, with standard output in encrypted form.
+ *
+ * The API returns this block in place of `code_execution_result` when the code called the web search tool.
+ *
+ * See the [programmatic tool calling guide](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling) to learn more about programmatic tool calling.
  *
  * @phpstan-import-type CodeExecutionOutputBlockShape from \Anthropic\Messages\CodeExecutionOutputBlock
  *
@@ -50,7 +54,10 @@ final class EncryptedCodeExecutionResultBlock implements BaseModel
      * To enforce required parameters use
      * ```
      * EncryptedCodeExecutionResultBlock::with(
-     *   content: ..., encryptedStdout: ..., returnCode: ..., stderr: ...
+     *   content: ...,
+     *   encryptedStdout: ...,
+     *   returnCode: ...,
+     *   stderr: ...,
      * )
      * ```
      *
@@ -80,7 +87,7 @@ final class EncryptedCodeExecutionResultBlock implements BaseModel
         array $content,
         string $encryptedStdout,
         int $returnCode,
-        string $stderr
+        string $stderr,
     ): self {
         $self = new self;
 

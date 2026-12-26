@@ -4,41 +4,25 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Sessions\Events;
 
-use Anthropic\Beta\Sessions\Events\ManagedAgentsRetryStatusExhausted\Type;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+ * This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
  *
- * @phpstan-type ManagedAgentsRetryStatusExhaustedShape = array{
- *   type: Type|value-of<Type>
- * }
+ * @phpstan-type ManagedAgentsRetryStatusExhaustedShape = array{type: 'exhausted'}
  */
 final class ManagedAgentsRetryStatusExhausted implements BaseModel
 {
     /** @use SdkModel<ManagedAgentsRetryStatusExhaustedShape> */
     use SdkModel;
 
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
+    /** @var 'exhausted' $type */
+    #[Required(type: new ConstantOf('exhausted'))]
+    public string $type = 'exhausted';
 
-    /**
-     * `new ManagedAgentsRetryStatusExhausted()` is missing required properties by the API.
-     *
-     * To enforce required parameters use
-     * ```
-     * ManagedAgentsRetryStatusExhausted::with(type: ...)
-     * ```
-     *
-     * Otherwise ensure the following setters are called
-     *
-     * ```
-     * (new ManagedAgentsRetryStatusExhausted())->withType(...)
-     * ```
-     */
     public function __construct()
     {
         $this->initialize();
@@ -48,22 +32,16 @@ final class ManagedAgentsRetryStatusExhausted implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
-     *
-     * @param Type|value-of<Type> $type
      */
-    public static function with(Type|string $type): self
+    public static function with(): self
     {
-        $self = new self;
-
-        $self['type'] = $type;
-
-        return $self;
+        return new self;
     }
 
     /**
-     * @param Type|value-of<Type> $type
+     * @param 'exhausted' $type
      */
-    public function withType(Type|string $type): self
+    public function withType(string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;

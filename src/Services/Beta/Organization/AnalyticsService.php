@@ -10,10 +10,13 @@ use Anthropic\Services\Beta\Organization\Analytics\AppsService;
 use Anthropic\Services\Beta\Organization\Analytics\ArtifactsService;
 use Anthropic\Services\Beta\Organization\Analytics\ConnectorsService;
 use Anthropic\Services\Beta\Organization\Analytics\CostReportService;
+use Anthropic\Services\Beta\Organization\Analytics\CostService;
 use Anthropic\Services\Beta\Organization\Analytics\PluginsService;
+use Anthropic\Services\Beta\Organization\Analytics\ProjectsService;
 use Anthropic\Services\Beta\Organization\Analytics\SkillsService;
 use Anthropic\Services\Beta\Organization\Analytics\SummariesService;
 use Anthropic\Services\Beta\Organization\Analytics\UsageReportService;
+use Anthropic\Services\Beta\Organization\Analytics\UsageService;
 use Anthropic\Services\Beta\Organization\Analytics\UserCostReportService;
 use Anthropic\Services\Beta\Organization\Analytics\UsersService;
 use Anthropic\Services\Beta\Organization\Analytics\UserUsageReportService;
@@ -43,6 +46,11 @@ final class AnalyticsService implements AnalyticsContract
     /**
      * @api
      */
+    public ProjectsService $projects;
+
+    /**
+     * @api
+     */
     public ConnectorsService $connectors;
 
     /**
@@ -59,6 +67,16 @@ final class AnalyticsService implements AnalyticsContract
      * @api
      */
     public ArtifactsService $artifacts;
+
+    /**
+     * @api
+     */
+    public UsageService $usage;
+
+    /**
+     * @api
+     */
+    public CostService $cost;
 
     /**
      * @api
@@ -89,10 +107,13 @@ final class AnalyticsService implements AnalyticsContract
         $this->summaries = new SummariesService($client);
         $this->users = new UsersService($client);
         $this->apps = new AppsService($client);
+        $this->projects = new ProjectsService($client);
         $this->connectors = new ConnectorsService($client);
         $this->plugins = new PluginsService($client);
         $this->skills = new SkillsService($client);
         $this->artifacts = new ArtifactsService($client);
+        $this->usage = new UsageService($client);
+        $this->cost = new CostService($client);
         $this->usageReport = new UsageReportService($client);
         $this->userUsageReport = new UserUsageReportService($client);
         $this->costReport = new CostReportService($client);

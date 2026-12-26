@@ -579,6 +579,27 @@ class StructuredOutputTest extends TestCase
     }
 
     #[Test]
+    public function testParseDoesNotAskTheAutoloadersAboutScalarValues(): void
+    {
+        $asked = [];
+        $autoloader = static function (string $class) use (&$asked): void {
+            $asked[] = $class;
+        };
+        spl_autoload_register($autoloader);
+
+        try {
+            $nested = ModelWithNestedObject::fromArray(['name' => 'Alice', 'address' => ['street' => '123 Main St', 'city' => 'San Francisco', 'country' => 'USA']]);
+            $list = ModelWithArrayOfObjects::fromArray(['name' => 'Bob', 'skills' => [['name' => 'PHP', 'level' => 'expert']]]);
+        } finally {
+            spl_autoload_unregister($autoloader);
+        }
+
+        $this->assertSame([], $asked);
+        $this->assertSame('San Francisco', $nested->address->city);
+        $this->assertSame('PHP', $list->skills[0]->name);
+    }
+
+    #[Test]
     public function testModelSerializesToJson(): void
     {
         $data = [
@@ -670,6 +691,28 @@ class StructuredOutputTest extends TestCase
         $violations = StructuredOutput::validateAgainstConstraints($invalidData, ModelWithUnsupportedConstraints::class);
         $this->assertArrayHasKey('username', $violations);
         $this->assertStringContainsString('maximum', $violations['username']);
+    }
+
+    #[Test]
+    public function testMinLengthCountsCharactersNotBytes(): void
+    {
+        $twoCharactersSixBytes = '山田';
+        $data = ['age' => 25, 'username' => $twoCharactersSixBytes, 'score' => 10.0];
+
+        $violations = StructuredOutput::validateAgainstConstraints($data, ModelWithUnsupportedConstraints::class);
+
+        $this->assertSame(['username' => 'String length 2 is less than minimum 3'], $violations);
+    }
+
+    #[Test]
+    public function testMaxLengthCountsCharactersNotBytes(): void
+    {
+        $eightCharactersTwentyFourBytes = '山田太郎山田太郎';
+        $data = ['age' => 25, 'username' => $eightCharactersTwentyFourBytes, 'score' => 10.0];
+
+        $violations = StructuredOutput::validateAgainstConstraints($data, ModelWithUnsupportedConstraints::class);
+
+        $this->assertSame([], $violations);
     }
 
     #[Test]

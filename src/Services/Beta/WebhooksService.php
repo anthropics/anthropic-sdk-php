@@ -44,7 +44,10 @@ final class WebhooksService implements WebhooksContract
             // @phpstan-ignore return.type
             return Conversion::coerce(BetaWebhookEvent::class, value: $decoded);
         } catch (\Throwable $e) {
-            throw new WebhookException('Error parsing webhook body', previous: $e);
+            throw new WebhookException(
+                'Error parsing webhook body',
+                previous: $e,
+            );
         }
     }
 
@@ -62,19 +65,31 @@ final class WebhooksService implements WebhooksContract
     public function unwrap(
         string $body,
         array $headers,
-        ?string $secret = null
+        #[\SensitiveParameter]
+        ?string $secret = null,
     ): BetaWebhookEvent {
         $secret = $secret ?? ($this->client->webhookKey ?: null);
         if (null === $secret || '' === $secret) {
-            throw new WebhookException('Webhook key must not be null or empty in order to unwrap');
+            throw new WebhookException(
+                'Webhook key must not be null or empty in order to unwrap'
+            );
         }
 
         try {
-            $flatHeaders = array_map(fn (string|array $v): string => is_array($v) ? $v[0] : $v, $headers);
+            $flatHeaders = array_change_key_case(
+                array_map(
+                    fn (string|array $v): string => is_array($v) ? $v[0] : $v,
+                    $headers,
+                ),
+                CASE_LOWER,
+            );
             $webhook = new Webhook($secret);
             $webhook->verify($body, $flatHeaders);
         } catch (WebhookVerificationException $e) {
-            throw new WebhookException('Could not verify webhook event signature', previous: $e);
+            throw new WebhookException(
+                'Could not verify webhook event signature',
+                previous: $e,
+            );
         }
 
         try {
@@ -83,7 +98,10 @@ final class WebhooksService implements WebhooksContract
             // @phpstan-ignore return.type
             return Conversion::coerce(BetaWebhookEvent::class, value: $decoded);
         } catch (\Throwable $e) {
-            throw new WebhookException('Error parsing webhook body', previous: $e);
+            throw new WebhookException(
+                'Error parsing webhook body',
+                previous: $e,
+            );
         }
     }
 }

@@ -48,7 +48,9 @@ final class BetaServerToolsCapability implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaServerToolsCapability::with(
-     *   codeExecution: ..., supported: ..., webSearch: ...
+     *   codeExecution: ...,
+     *   supported: ...,
+     *   webSearch: ...,
      * )
      * ```
      *

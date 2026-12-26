@@ -39,8 +39,10 @@ final class BatchesTest extends TestCase
                     'customID' => 'my-custom-id-1',
                     'params' => [
                         'maxTokens' => 1024,
-                        'messages' => [['content' => 'Hello, world', 'role' => 'user']],
-                        'model' => Model::CLAUDE_OPUS_5,
+                        'messages' => [
+                            ['content' => 'Hello, world', 'role' => 'user'],
+                        ],
+                        'model' => Model::CLAUDE_OPUS_5_5,
                     ],
                 ],
             ],
@@ -59,9 +61,13 @@ final class BatchesTest extends TestCase
                     'customID' => 'my-custom-id-1',
                     'params' => [
                         'maxTokens' => 1024,
-                        'messages' => [['content' => 'Hello, world', 'role' => 'user']],
-                        'model' => Model::CLAUDE_OPUS_5,
-                        'cacheControl' => ['type' => 'ephemeral', 'ttl' => '5m'],
+                        'messages' => [
+                            ['content' => 'Hello, world', 'role' => 'user'],
+                        ],
+                        'model' => Model::CLAUDE_OPUS_5_5,
+                        'cacheControl' => [
+                            'type' => 'ephemeral', 'ttl' => '5m',
+                        ],
                         'container' => [
                             'id' => 'id',
                             'skills' => [
@@ -72,23 +78,31 @@ final class BatchesTest extends TestCase
                                 ],
                             ],
                         ],
-                        'diagnostics' => ['previousMessageID' => 'previous_message_id'],
+                        'diagnostics' => [
+                            'previousMessageID' => 'previous_message_id',
+                        ],
                         'inferenceGeo' => 'inference_geo',
-                        'metadata' => ['userID' => '13803d75-b4b5-4c3e-b2a2-6f21399b021b'],
+                        'metadata' => [
+                            'userID' => '13803d75-b4b5-4c3e-b2a2-6f21399b021b',
+                        ],
                         'outputConfig' => [
                             'effort' => 'low',
                             'format' => [
-                                'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+                                'schema' => ['foo' => 'bar'],
+                                'type' => 'json_schema',
                             ],
                         ],
                         'serviceTier' => 'auto',
+                        'speed' => 'standard',
                         'stopSequences' => ['string'],
                         'stream' => false,
                         'system' => [
                             [
                                 'text' => 'Today\'s date is 2024-06-01.',
                                 'type' => 'text',
-                                'cacheControl' => ['type' => 'ephemeral', 'ttl' => '5m'],
+                                'cacheControl' => [
+                                    'type' => 'ephemeral', 'ttl' => '5m',
+                                ],
                                 'citations' => [
                                     [
                                         'citedText' => 'The grass is green. The sky is blue.',
@@ -101,8 +115,9 @@ final class BatchesTest extends TestCase
                                 ],
                             ],
                         ],
-                        'temperature' => 1,
-                        'thinking' => ['type' => 'adaptive', 'display' => 'summarized'],
+                        'thinking' => [
+                            'type' => 'adaptive', 'display' => 'summarized',
+                        ],
                         'toolChoice' => [
                             'type' => 'auto', 'disableParallelToolUse' => true,
                         ],
@@ -110,12 +125,23 @@ final class BatchesTest extends TestCase
                             [
                                 'inputSchema' => [
                                     'type' => 'object',
-                                    'properties' => ['location' => 'bar', 'unit' => 'bar'],
+                                    'properties' => [
+                                        'location' => [
+                                            'description' => 'The city and state, e.g. San Francisco, CA',
+                                            'type' => 'string',
+                                        ],
+                                        'unit' => [
+                                            'description' => 'Unit for the output - one of (celsius, fahrenheit)',
+                                            'type' => 'string',
+                                        ],
+                                    ],
                                     'required' => ['location'],
                                 ],
                                 'name' => 'name',
                                 'allowedCallers' => ['direct'],
-                                'cacheControl' => ['type' => 'ephemeral', 'ttl' => '5m'],
+                                'cacheControl' => [
+                                    'type' => 'ephemeral', 'ttl' => '5m',
+                                ],
                                 'deferLoading' => true,
                                 'description' => 'Get the current weather in a given location',
                                 'eagerInputStreaming' => true,
@@ -124,8 +150,6 @@ final class BatchesTest extends TestCase
                                 'type' => 'custom',
                             ],
                         ],
-                        'topK' => 5,
-                        'topP' => 0.7,
                     ],
                 ],
             ],
@@ -140,7 +164,9 @@ final class BatchesTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->messages->batches->retrieve('message_batch_id');
+        $result = $this->client->messages->batches->retrieve(
+            'message_batch_id'
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(MessageBatch::class, $result);

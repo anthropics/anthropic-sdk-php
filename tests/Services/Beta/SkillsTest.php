@@ -36,8 +36,12 @@ final class SkillsTest extends TestCase
     {
         $result = $this->client->beta->skills->create(
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true),
+                ),
             ],
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -49,11 +53,15 @@ final class SkillsTest extends TestCase
     {
         $result = $this->client->beta->skills->create(
             files: [
-                FileParam::fromString('Example data', filename: uniqid('file-upload-', true)),
+                FileParam::fromString(
+                    'Example data',
+                    filename: uniqid('file-upload-', true),
+                ),
             ],
             displayName: 'display_name',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -63,7 +71,10 @@ final class SkillsTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->beta->skills->retrieve('skill_id');
+        $result = $this->client->beta->skills->retrieve(
+            'skill_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaSkill::class, $result);
@@ -72,7 +83,9 @@ final class SkillsTest extends TestCase
     #[Test]
     public function testList(): void
     {
-        $page = $this->client->beta->skills->list();
+        $page = $this->client->beta->skills->list(
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(PageCursor::class, $page);
@@ -86,7 +99,10 @@ final class SkillsTest extends TestCase
     #[Test]
     public function testDelete(): void
     {
-        $result = $this->client->beta->skills->delete('skill_id');
+        $result = $this->client->beta->skills->delete(
+            'skill_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BetaDeletedSkill::class, $result);

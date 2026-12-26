@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Anthropic\Beta\MemoryStores\MemoryVersions;
 
 /**
- * The kind of mutation a `memory_version` records. Every non-no-op mutation to a memory appends exactly one version row with one of these values.
+ * The kind of change that a memory version records.
+ *
+ * Every change to a memory adds one version. If you update a memory and nothing changes, the memory doesn't get a new version.
  */
 enum ManagedAgentsMemoryVersionOperation: string
 {
-    /**
-     * The memory was created. The first version in any memory's lineage.
-     */
+    /** The memory was created. The first version in any memory's lineage. */
     case CREATED = 'created';
 
     /**

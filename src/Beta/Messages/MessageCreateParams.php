@@ -25,6 +25,7 @@ use Anthropic\Messages\Model;
  * @see Anthropic\Services\Beta\MessagesService::create()
  *
  * @phpstan-import-type BetaMessageParamShape from \Anthropic\Beta\Messages\BetaMessageParam
+ * @phpstan-import-type BetaBillingPolicyShape from \Anthropic\Beta\Messages\BetaBillingPolicy
  * @phpstan-import-type BetaCacheControlEphemeralShape from \Anthropic\Beta\Messages\BetaCacheControlEphemeral
  * @phpstan-import-type BetaCompactionConfigShape from \Anthropic\Beta\Messages\BetaCompactionConfig
  * @phpstan-import-type ContainerShape from \Anthropic\Beta\Messages\MessageCreateParams\Container
@@ -36,22 +37,28 @@ use Anthropic\Messages\Model;
  * @phpstan-import-type BetaMetadataShape from \Anthropic\Beta\Messages\BetaMetadata
  * @phpstan-import-type BetaOutputConfigShape from \Anthropic\Beta\Messages\BetaOutputConfig
  * @phpstan-import-type BetaJSONOutputFormatShape from \Anthropic\Beta\Messages\BetaJSONOutputFormat
+ * @phpstan-import-type BetaResumptionParamShape from \Anthropic\Beta\Messages\BetaResumptionParam
  * @phpstan-import-type SystemShape from \Anthropic\Beta\Messages\MessageCreateParams\System
  * @phpstan-import-type BetaThinkingConfigParamShape from \Anthropic\Beta\Messages\BetaThinkingConfigParam
+ * @phpstan-import-type BetaMessageThreadParamShape from \Anthropic\Beta\Messages\BetaMessageThreadParam
  * @phpstan-import-type BetaToolChoiceShape from \Anthropic\Beta\Messages\BetaToolChoice
  * @phpstan-import-type BetaToolUnionShape from \Anthropic\Beta\Messages\BetaToolUnion
+ * @phpstan-import-type BetaMessageParamVariants from \Anthropic\Beta\Messages\BetaMessageParam
  * @phpstan-import-type ContainerVariants from \Anthropic\Beta\Messages\MessageCreateParams\Container
  * @phpstan-import-type FallbackCreditTokenVariants from \Anthropic\Beta\Messages\MessageCreateParams\FallbackCreditToken
  * @phpstan-import-type BetaFallbacksParamVariants from \Anthropic\Beta\Messages\BetaFallbacksParam
+ * @phpstan-import-type BetaResumptionParamVariants from \Anthropic\Beta\Messages\BetaResumptionParam
  * @phpstan-import-type SystemVariants from \Anthropic\Beta\Messages\MessageCreateParams\System
  * @phpstan-import-type BetaThinkingConfigParamVariants from \Anthropic\Beta\Messages\BetaThinkingConfigParam
+ * @phpstan-import-type BetaMessageThreadParamVariants from \Anthropic\Beta\Messages\BetaMessageThreadParam
  * @phpstan-import-type BetaToolChoiceVariants from \Anthropic\Beta\Messages\BetaToolChoice
  * @phpstan-import-type BetaToolUnionVariants from \Anthropic\Beta\Messages\BetaToolUnion
  *
  * @phpstan-type MessageCreateParamsShape = array{
  *   maxTokens: int,
- *   messages: list<BetaMessageParam|BetaMessageParamShape>,
+ *   messages: list<BetaMessageParamShape>,
  *   model: string|Model|value-of<Model>,
+ *   billingPolicy?: null|BetaBillingPolicy|BetaBillingPolicyShape,
  *   cacheControl?: null|BetaCacheControlEphemeral|BetaCacheControlEphemeralShape,
  *   compaction?: null|BetaCompactionConfig|BetaCompactionConfigShape,
  *   container?: ContainerShape|null,
@@ -64,16 +71,16 @@ use Anthropic\Messages\Model;
  *   metadata?: null|BetaMetadata|BetaMetadataShape,
  *   outputConfig?: null|BetaOutputConfig|BetaOutputConfigShape,
  *   outputFormat?: null|BetaJSONOutputFormat|BetaJSONOutputFormatShape,
+ *   resumption?: BetaResumptionParamShape|null,
+ *   serverTimeoutMinutes?: int|null,
  *   serviceTier?: null|ServiceTier|value-of<ServiceTier>,
  *   speed?: null|Speed|value-of<Speed>,
  *   stopSequences?: list<string>|null,
  *   system?: SystemShape|null,
- *   temperature?: float|null,
  *   thinking?: BetaThinkingConfigParamShape|null,
+ *   thread?: BetaMessageThreadParamShape|null,
  *   toolChoice?: BetaToolChoiceShape|null,
  *   tools?: list<BetaToolUnionShape>|null,
- *   topK?: int|null,
- *   topP?: float|null,
  *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>|null,
  *   userProfileID?: string|null,
  *   workspaceID?: string|null,
@@ -88,7 +95,7 @@ final class MessageCreateParams implements BaseModel
     /**
      * The maximum number of tokens to generate before stopping.
      *
-     * Note that our models may stop _before_ reaching this maximum. This parameter only specifies the absolute maximum number of tokens to generate.
+     * Note that our models may stop _before_ reaching this maximum. The limit applies to each call to the requested model. A request that uses server tools can call the model more than once, so `usage.output_tokens` can exceed `max_tokens`.
      *
      * Set to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pre-warming-the-cache) without generating a response.
      *
@@ -104,7 +111,7 @@ final class MessageCreateParams implements BaseModel
      *
      * Each input message must be an object with a `role` and `content`. You can specify a single `user`-role message, or you can include multiple `user` and `assistant` messages.
      *
-     * If the final message uses the `assistant` role, the response content will continue immediately from the content in that message. This can be used to constrain part of the model's response.
+     * If the final message uses the `assistant` role, the response content will continue immediately from the content in that message. This can be used to constrain part of the model's response. This is called prefill. On models that don't support prefill, creating a message that ends with a partial `assistant` response returns a 400 error. See [Prefill not supported](https://platform.claude.com/docs/en/api/errors#prefill-not-supported).
      *
      * Example with a single `user` message:
      *
@@ -122,7 +129,7 @@ final class MessageCreateParams implements BaseModel
      * ]
      * ```
      *
-     * Example with a partially-filled response from Claude:
+     * Example with a partially-filled response from Claude, for models that support prefill:
      *
      * ```json
      * [
@@ -143,11 +150,11 @@ final class MessageCreateParams implements BaseModel
      *
      * See [input examples](https://platform.claude.com/docs/en/build-with-claude/working-with-messages).
      *
-     * Note that if you want to include a [system prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role), you can use the top-level `system` parameter — there is no `"system"` role for input messages in the Messages API.
+     * Note that if you want to include a [system prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role), you can use the top-level `system` parameter.
      *
      * There is a limit of 100,000 messages in a single request.
      *
-     * @var list<BetaMessageParam> $messages
+     * @var list<BetaMessageParamVariants> $messages
      */
     #[Required(list: BetaMessageParam::class)]
     public array $messages;
@@ -161,6 +168,14 @@ final class MessageCreateParams implements BaseModel
      */
     #[Required(enum: Model::class)]
     public string $model;
+
+    /**
+     * Declares which organization is billed for this request. `{"type": "billing_policy", "bill_to": "user_profile"}` bills the customer behind the user profile named in the `anthropic-user-profile-id` header, instead of your organization. If that customer has not linked an Anthropic organization to the profile, or has not allowed your organization to bill it, the request is rejected rather than billed to you. Omit the field, or send `"bill_to": "self"` (the default), to be billed as usual.
+     *
+     * Message Batches does not currently support billing the customer behind a user profile. In a batch, omit the field or send `"bill_to": "self"`. A request in a batch that sets `"bill_to": "user_profile"` gets an `errored` result with an `invalid_request_error`, nobody is billed for it, and the batch's other requests run as usual.
+     */
+    #[Optional('billing_policy', nullable: true)]
+    public ?BetaBillingPolicy $billingPolicy;
 
     /**
      * Top-level cache control automatically applies a cache_control marker to the last cacheable block in the request.
@@ -226,7 +241,7 @@ final class MessageCreateParams implements BaseModel
     public string|BetaFallbackCreditTokenParam|null $fallbackCreditToken;
 
     /**
-     * Opt-in server-side retry on one or more substitute models when the requested model declines for policy reasons. Tried in order: if the first entry also declines, the second is tried, and so on. The string "default" requests the requested model's server-defined default fallback configuration.
+     * Opt-in server-side retry on one or more substitute models when the requested model declines for policy reasons. Tried in order: if the first entry also declines, the second is tried, and so on. Some models don't support fallbacks; on those models, a list of fallback models returns a 400 error. See [Server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#server-side-fallback). The string "default" requests the requested model's server-defined default fallback configuration. On a model that doesn't support fallbacks, the request runs on the requested model alone, so a declined request stays declined.
      *
      * @var BetaFallbacksParamVariants|null $fallbacks
      */
@@ -240,7 +255,7 @@ final class MessageCreateParams implements BaseModel
     public ?string $inferenceGeo;
 
     /**
-     * MCP servers to be utilized in this request.
+     * MCP servers to be utilized in this request
      *
      * @var list<BetaRequestMCPServerURLDefinition>|null $mcpServers
      */
@@ -260,14 +275,26 @@ final class MessageCreateParams implements BaseModel
     public ?BetaOutputConfig $outputConfig;
 
     /**
-     * @deprecated
+     * @deprecated Use `output_config.format` instead. This parameter will be removed in a future release.
      *
-     * Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-     *
-     * A schema to specify Claude's output format in responses. This parameter will be removed in a future release.
+     * A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
      */
     #[Optional('output_format', nullable: true)]
     public ?BetaJSONOutputFormat $outputFormat;
+
+    /**
+     * With `{"type": "enabled"}`, a response that stops at `max_tokens`, the server timeout, `pause_turn` or a refusal leaves any incomplete block out of `content`, and `stop_details.resumption` says whether a token continues the turn. After a refusal, the token is for another model. `{"type": "disabled"}`, the default, returns no token.
+     *
+     * @var BetaResumptionParamVariants|null $resumption
+     */
+    #[Optional(union: BetaResumptionParam::class, nullable: true)]
+    public BetaResumptionEnabled|BetaResumptionDisabled|null $resumption;
+
+    /**
+     * How many minutes the server works on the request: an integer from 15 to 60. The default is 60. The value is an upper bound and is not precise. A request that is still running at the timeout ends in a `timeout_error`. With `resumption` enabled, it ends with `stop_reason: "server_timeout"` instead, unless it has no new output or the server cannot stop it cleanly. A client that enables `resumption` can set its own timeout to the same value.
+     */
+    #[Optional('server_timeout_minutes', nullable: true)]
+    public ?int $serverTimeoutMinutes;
 
     /**
      * Determines whether to use priority capacity (if available) or standard capacity for this request.
@@ -281,6 +308,8 @@ final class MessageCreateParams implements BaseModel
 
     /**
      * The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
+     *
+     * Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.
      *
      * @var value-of<Speed>|null $speed
      */
@@ -310,28 +339,24 @@ final class MessageCreateParams implements BaseModel
     public string|array|null $system;
 
     /**
-     * @deprecated Deprecated. Models released after Claude Opus 4.6 do not support setting temperature. A value of 1.0 will be accepted for backwards compatibility, all other values will be rejected with a 400 error.
+     * Configuration for Claude's thinking.
      *
-     * Amount of randomness injected into the response.
+     * With `{"type": "adaptive"}`, Claude decides when and how much to think. With `{"type": "enabled"}` (manual extended thinking), you set a `budget_tokens` of at least 1,024. Thinking tokens count toward your `max_tokens` limit.
      *
-     * Defaults to `1.0`. Ranges from `0.0` to `1.0`. Use `temperature` closer to `0.0` for analytical / multiple choice, and closer to `1.0` for creative and generative tasks.
-     *
-     * Note that even with `temperature` of `0.0`, the results will not be fully deterministic.
-     */
-    #[Optional]
-    public ?float $temperature;
-
-    /**
-     * Configuration for enabling Claude's extended thinking.
-     *
-     * When enabled, responses include `thinking` content blocks showing Claude's thinking process before the final answer. Requires a minimum budget of 1,024 tokens and counts towards your `max_tokens` limit.
-     *
-     * See [extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) for details.
+     * Which `type` values are accepted, and what happens when you omit `thinking`, depend on the model. See [thinking](https://platform.claude.com/docs/en/build-with-claude/thinking#configuring-thinking) for each model's behavior.
      *
      * @var BetaThinkingConfigParamVariants|null $thinking
      */
     #[Optional(union: BetaThinkingConfigParam::class)]
     public BetaThinkingConfigEnabled|BetaThinkingConfigDisabled|BetaThinkingConfigBetweenTools|BetaThinkingConfigAdaptive|null $thinking;
+
+    /**
+     * Server-held conversation state (a Thread). `{"type": "create"}` asks the server to hold this conversation's state under the response's `id`; `{"type": "continue", "previous_message_id": ...}` resumes from a previous response so only the new turn's messages are sent. The response shape is unchanged.
+     *
+     * @var BetaMessageThreadParamVariants|null $thread
+     */
+    #[Optional(union: BetaMessageThreadParam::class, nullable: true)]
+    public BetaThreadCreateParams|BetaThreadContinueParams|null $thread;
 
     /**
      * How the model should use the provided tools. The model can use a specific tool, any available tool, decide by itself, or not use tools at all.
@@ -410,30 +435,6 @@ final class MessageCreateParams implements BaseModel
     public ?array $tools;
 
     /**
-     * @deprecated Deprecated. Models released after Claude Opus 4.6 do not accept top_k; any value will be rejected with a 400 error.
-     *
-     * Only sample from the top K options for each subsequent token.
-     *
-     * Used to remove "long tail" low probability responses. [Learn more technical details here](https://towardsdatascience.com/how-to-sample-from-language-models-682bceb97277).
-     *
-     * Recommended for advanced use cases only.
-     */
-    #[Optional('top_k')]
-    public ?int $topK;
-
-    /**
-     * @deprecated Deprecated. Models released after Claude Opus 4.6 do not support setting top_p. A value >= 0.99 will be accepted for backwards compatibility, all other values will be rejected with a 400 error.
-     *
-     * Use nucleus sampling.
-     *
-     * In nucleus sampling, we compute the cumulative distribution over all the options for each subsequent token in decreasing probability order and cut it off once it reaches a particular probability specified by `top_p`.
-     *
-     * Recommended for advanced use cases only.
-     */
-    #[Optional('top_p')]
-    public ?float $topP;
-
-    /**
      * Optional header to specify the beta version(s) you want to use.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
@@ -442,7 +443,7 @@ final class MessageCreateParams implements BaseModel
     public ?array $betas;
 
     /**
-     * The user profile ID to attribute this request to. Use when acting on behalf of a party other than your organization. Requires the `user-profiles` beta header.
+     * The user profile ID to attribute this request to. Use when acting on behalf of a party other than your organization.
      */
     #[Optional]
     public ?string $userProfileID;
@@ -482,8 +483,9 @@ final class MessageCreateParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param list<BetaMessageParam|BetaMessageParamShape> $messages
+     * @param list<BetaMessageParamShape> $messages
      * @param string|Model|value-of<Model> $model
+     * @param BetaBillingPolicy|BetaBillingPolicyShape|null $billingPolicy
      * @param BetaCacheControlEphemeral|BetaCacheControlEphemeralShape|null $cacheControl
      * @param BetaCompactionConfig|BetaCompactionConfigShape|null $compaction
      * @param ContainerShape|null $container
@@ -495,11 +497,13 @@ final class MessageCreateParams implements BaseModel
      * @param BetaMetadata|BetaMetadataShape|null $metadata
      * @param BetaOutputConfig|BetaOutputConfigShape|null $outputConfig
      * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat
+     * @param BetaResumptionParamShape|null $resumption
      * @param ServiceTier|value-of<ServiceTier>|null $serviceTier
      * @param Speed|value-of<Speed>|null $speed
      * @param list<string>|null $stopSequences
      * @param SystemShape|null $system
      * @param BetaThinkingConfigParamShape|null $thinking
+     * @param BetaMessageThreadParamShape|null $thread
      * @param BetaToolChoiceShape|null $toolChoice
      * @param list<BetaToolUnionShape>|null $tools
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
@@ -508,6 +512,7 @@ final class MessageCreateParams implements BaseModel
         int $maxTokens,
         array $messages,
         Model|string $model,
+        BetaBillingPolicy|array|null $billingPolicy = null,
         BetaCacheControlEphemeral|array|null $cacheControl = null,
         BetaCompactionConfig|array|null $compaction = null,
         string|BetaContainerParams|array|null $container = null,
@@ -520,16 +525,16 @@ final class MessageCreateParams implements BaseModel
         BetaMetadata|array|null $metadata = null,
         BetaOutputConfig|array|null $outputConfig = null,
         BetaJSONOutputFormat|array|null $outputFormat = null,
+        BetaResumptionEnabled|array|BetaResumptionDisabled|null $resumption = null,
+        ?int $serverTimeoutMinutes = null,
         ServiceTier|string|null $serviceTier = null,
         Speed|string|null $speed = null,
         ?array $stopSequences = null,
         string|array|null $system = null,
-        ?float $temperature = null,
         BetaThinkingConfigEnabled|array|BetaThinkingConfigDisabled|BetaThinkingConfigBetweenTools|BetaThinkingConfigAdaptive|null $thinking = null,
+        BetaThreadCreateParams|array|BetaThreadContinueParams|null $thread = null,
         BetaToolChoiceAuto|array|BetaToolChoiceAny|BetaToolChoiceTool|BetaToolChoiceNone|null $toolChoice = null,
         ?array $tools = null,
-        ?int $topK = null,
-        ?float $topP = null,
         ?array $betas = null,
         ?string $userProfileID = null,
         ?string $workspaceID = null,
@@ -540,6 +545,7 @@ final class MessageCreateParams implements BaseModel
         $self['messages'] = $messages;
         $self['model'] = $model;
 
+        null !== $billingPolicy && $self['billingPolicy'] = $billingPolicy;
         null !== $cacheControl && $self['cacheControl'] = $cacheControl;
         null !== $compaction && $self['compaction'] = $compaction;
         null !== $container && $self['container'] = $container;
@@ -552,16 +558,16 @@ final class MessageCreateParams implements BaseModel
         null !== $metadata && $self['metadata'] = $metadata;
         null !== $outputConfig && $self['outputConfig'] = $outputConfig;
         null !== $outputFormat && $self['outputFormat'] = $outputFormat;
+        null !== $resumption && $self['resumption'] = $resumption;
+        null !== $serverTimeoutMinutes && $self['serverTimeoutMinutes'] = $serverTimeoutMinutes;
         null !== $serviceTier && $self['serviceTier'] = $serviceTier;
         null !== $speed && $self['speed'] = $speed;
         null !== $stopSequences && $self['stopSequences'] = $stopSequences;
         null !== $system && $self['system'] = $system;
-        null !== $temperature && $self['temperature'] = $temperature;
         null !== $thinking && $self['thinking'] = $thinking;
+        null !== $thread && $self['thread'] = $thread;
         null !== $toolChoice && $self['toolChoice'] = $toolChoice;
         null !== $tools && $self['tools'] = $tools;
-        null !== $topK && $self['topK'] = $topK;
-        null !== $topP && $self['topP'] = $topP;
         null !== $betas && $self['betas'] = $betas;
         null !== $userProfileID && $self['userProfileID'] = $userProfileID;
         null !== $workspaceID && $self['workspaceID'] = $workspaceID;
@@ -572,7 +578,7 @@ final class MessageCreateParams implements BaseModel
     /**
      * The maximum number of tokens to generate before stopping.
      *
-     * Note that our models may stop _before_ reaching this maximum. This parameter only specifies the absolute maximum number of tokens to generate.
+     * Note that our models may stop _before_ reaching this maximum. The limit applies to each call to the requested model. A request that uses server tools can call the model more than once, so `usage.output_tokens` can exceed `max_tokens`.
      *
      * Set to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pre-warming-the-cache) without generating a response.
      *
@@ -593,7 +599,7 @@ final class MessageCreateParams implements BaseModel
      *
      * Each input message must be an object with a `role` and `content`. You can specify a single `user`-role message, or you can include multiple `user` and `assistant` messages.
      *
-     * If the final message uses the `assistant` role, the response content will continue immediately from the content in that message. This can be used to constrain part of the model's response.
+     * If the final message uses the `assistant` role, the response content will continue immediately from the content in that message. This can be used to constrain part of the model's response. This is called prefill. On models that don't support prefill, creating a message that ends with a partial `assistant` response returns a 400 error. See [Prefill not supported](https://platform.claude.com/docs/en/api/errors#prefill-not-supported).
      *
      * Example with a single `user` message:
      *
@@ -611,7 +617,7 @@ final class MessageCreateParams implements BaseModel
      * ]
      * ```
      *
-     * Example with a partially-filled response from Claude:
+     * Example with a partially-filled response from Claude, for models that support prefill:
      *
      * ```json
      * [
@@ -632,11 +638,11 @@ final class MessageCreateParams implements BaseModel
      *
      * See [input examples](https://platform.claude.com/docs/en/build-with-claude/working-with-messages).
      *
-     * Note that if you want to include a [system prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role), you can use the top-level `system` parameter — there is no `"system"` role for input messages in the Messages API.
+     * Note that if you want to include a [system prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role), you can use the top-level `system` parameter.
      *
      * There is a limit of 100,000 messages in a single request.
      *
-     * @param list<BetaMessageParam|BetaMessageParamShape> $messages
+     * @param list<BetaMessageParamShape> $messages
      */
     public function withMessages(array $messages): self
     {
@@ -657,6 +663,22 @@ final class MessageCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['model'] = $model;
+
+        return $self;
+    }
+
+    /**
+     * Declares which organization is billed for this request. `{"type": "billing_policy", "bill_to": "user_profile"}` bills the customer behind the user profile named in the `anthropic-user-profile-id` header, instead of your organization. If that customer has not linked an Anthropic organization to the profile, or has not allowed your organization to bill it, the request is rejected rather than billed to you. Omit the field, or send `"bill_to": "self"` (the default), to be billed as usual.
+     *
+     * Message Batches does not currently support billing the customer behind a user profile. In a batch, omit the field or send `"bill_to": "self"`. A request in a batch that sets `"bill_to": "user_profile"` gets an `errored` result with an `invalid_request_error`, nobody is billed for it, and the batch's other requests run as usual.
+     *
+     * @param BetaBillingPolicy|BetaBillingPolicyShape|null $billingPolicy
+     */
+    public function withBillingPolicy(
+        BetaBillingPolicy|array|null $billingPolicy
+    ): self {
+        $self = clone $this;
+        $self['billingPolicy'] = $billingPolicy;
 
         return $self;
     }
@@ -769,7 +791,7 @@ final class MessageCreateParams implements BaseModel
     }
 
     /**
-     * Opt-in server-side retry on one or more substitute models when the requested model declines for policy reasons. Tried in order: if the first entry also declines, the second is tried, and so on. The string "default" requests the requested model's server-defined default fallback configuration.
+     * Opt-in server-side retry on one or more substitute models when the requested model declines for policy reasons. Tried in order: if the first entry also declines, the second is tried, and so on. Some models don't support fallbacks; on those models, a list of fallback models returns a 400 error. See [Server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#server-side-fallback). The string "default" requests the requested model's server-defined default fallback configuration. On a model that doesn't support fallbacks, the request runs on the requested model alone, so a declined request stays declined.
      *
      * @param BetaFallbacksParamShape|null $fallbacks
      */
@@ -793,7 +815,7 @@ final class MessageCreateParams implements BaseModel
     }
 
     /**
-     * MCP servers to be utilized in this request.
+     * MCP servers to be utilized in this request
      *
      * @param list<BetaRequestMCPServerURLDefinition|BetaRequestMCPServerURLDefinitionShape> $mcpServers
      */
@@ -832,9 +854,7 @@ final class MessageCreateParams implements BaseModel
     }
 
     /**
-     * Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
-     *
-     * A schema to specify Claude's output format in responses. This parameter will be removed in a future release.
+     * A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
      *
      * @param BetaJSONOutputFormat|BetaJSONOutputFormatShape|null $outputFormat
      */
@@ -843,6 +863,31 @@ final class MessageCreateParams implements BaseModel
     ): self {
         $self = clone $this;
         $self['outputFormat'] = $outputFormat;
+
+        return $self;
+    }
+
+    /**
+     * With `{"type": "enabled"}`, a response that stops at `max_tokens`, the server timeout, `pause_turn` or a refusal leaves any incomplete block out of `content`, and `stop_details.resumption` says whether a token continues the turn. After a refusal, the token is for another model. `{"type": "disabled"}`, the default, returns no token.
+     *
+     * @param BetaResumptionParamShape|null $resumption
+     */
+    public function withResumption(
+        BetaResumptionEnabled|array|BetaResumptionDisabled|null $resumption
+    ): self {
+        $self = clone $this;
+        $self['resumption'] = $resumption;
+
+        return $self;
+    }
+
+    /**
+     * How many minutes the server works on the request: an integer from 15 to 60. The default is 60. The value is an upper bound and is not precise. A request that is still running at the timeout ends in a `timeout_error`. With `resumption` enabled, it ends with `stop_reason: "server_timeout"` instead, unless it has no new output or the server cannot stop it cleanly. A client that enables `resumption` can set its own timeout to the same value.
+     */
+    public function withServerTimeoutMinutes(?int $serverTimeoutMinutes): self
+    {
+        $self = clone $this;
+        $self['serverTimeoutMinutes'] = $serverTimeoutMinutes;
 
         return $self;
     }
@@ -864,6 +909,8 @@ final class MessageCreateParams implements BaseModel
 
     /**
      * The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
+     *
+     * Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.
      *
      * @param Speed|value-of<Speed>|null $speed
      */
@@ -908,26 +955,11 @@ final class MessageCreateParams implements BaseModel
     }
 
     /**
-     * Amount of randomness injected into the response.
+     * Configuration for Claude's thinking.
      *
-     * Defaults to `1.0`. Ranges from `0.0` to `1.0`. Use `temperature` closer to `0.0` for analytical / multiple choice, and closer to `1.0` for creative and generative tasks.
+     * With `{"type": "adaptive"}`, Claude decides when and how much to think. With `{"type": "enabled"}` (manual extended thinking), you set a `budget_tokens` of at least 1,024. Thinking tokens count toward your `max_tokens` limit.
      *
-     * Note that even with `temperature` of `0.0`, the results will not be fully deterministic.
-     */
-    public function withTemperature(float $temperature): self
-    {
-        $self = clone $this;
-        $self['temperature'] = $temperature;
-
-        return $self;
-    }
-
-    /**
-     * Configuration for enabling Claude's extended thinking.
-     *
-     * When enabled, responses include `thinking` content blocks showing Claude's thinking process before the final answer. Requires a minimum budget of 1,024 tokens and counts towards your `max_tokens` limit.
-     *
-     * See [extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) for details.
+     * Which `type` values are accepted, and what happens when you omit `thinking`, depend on the model. See [thinking](https://platform.claude.com/docs/en/build-with-claude/thinking#configuring-thinking) for each model's behavior.
      *
      * @param BetaThinkingConfigParamShape $thinking
      */
@@ -936,6 +968,20 @@ final class MessageCreateParams implements BaseModel
     ): self {
         $self = clone $this;
         $self['thinking'] = $thinking;
+
+        return $self;
+    }
+
+    /**
+     * Server-held conversation state (a Thread). `{"type": "create"}` asks the server to hold this conversation's state under the response's `id`; `{"type": "continue", "previous_message_id": ...}` resumes from a previous response so only the new turn's messages are sent. The response shape is unchanged.
+     *
+     * @param BetaMessageThreadParamShape|null $thread
+     */
+    public function withThread(
+        BetaThreadCreateParams|array|BetaThreadContinueParams|null $thread
+    ): self {
+        $self = clone $this;
+        $self['thread'] = $thread;
 
         return $self;
     }
@@ -1028,36 +1074,6 @@ final class MessageCreateParams implements BaseModel
     }
 
     /**
-     * Only sample from the top K options for each subsequent token.
-     *
-     * Used to remove "long tail" low probability responses. [Learn more technical details here](https://towardsdatascience.com/how-to-sample-from-language-models-682bceb97277).
-     *
-     * Recommended for advanced use cases only.
-     */
-    public function withTopK(int $topK): self
-    {
-        $self = clone $this;
-        $self['topK'] = $topK;
-
-        return $self;
-    }
-
-    /**
-     * Use nucleus sampling.
-     *
-     * In nucleus sampling, we compute the cumulative distribution over all the options for each subsequent token in decreasing probability order and cut it off once it reaches a particular probability specified by `top_p`.
-     *
-     * Recommended for advanced use cases only.
-     */
-    public function withTopP(float $topP): self
-    {
-        $self = clone $this;
-        $self['topP'] = $topP;
-
-        return $self;
-    }
-
-    /**
      * Optional header to specify the beta version(s) you want to use.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
@@ -1071,7 +1087,7 @@ final class MessageCreateParams implements BaseModel
     }
 
     /**
-     * The user profile ID to attribute this request to. Use when acting on behalf of a party other than your organization. Requires the `user-profiles` beta header.
+     * The user profile ID to attribute this request to. Use when acting on behalf of a party other than your organization.
      */
     public function withUserProfileID(string $userProfileID): self
     {

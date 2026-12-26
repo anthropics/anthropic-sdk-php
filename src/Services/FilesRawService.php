@@ -4,18 +4,26 @@ declare(strict_types=1);
 
 namespace Anthropic\Services;
 
+use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\Client;
+use Anthropic\CMEKKeyDisabledException;
+use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Files\DeletedFile;
 use Anthropic\Files\FileDeleteParams;
 use Anthropic\Files\FileDownloadParams;
+use Anthropic\Files\FileExpiredException;
 use Anthropic\Files\FileListParams;
 use Anthropic\Files\FileMetadata;
+use Anthropic\Files\FileNotDownloadableException;
 use Anthropic\Files\FileRetrieveMetadataParams;
 use Anthropic\Files\FileUploadParams;
+use Anthropic\Files\StorageQuotaExceededException;
+use Anthropic\OrganizationOnHoldException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\FilesRawContract;
@@ -43,6 +51,10 @@ final class FilesRawService implements FilesRawContract
      *
      * @return BaseResponse<PageCursor<FileMetadata>>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function list(
@@ -65,9 +77,15 @@ final class FilesRawService implements FilesRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.files.list',
+                    route: '/v1/files',
+                    query: ['ids', 'limit', 'page'],
+                ),
+            ),
             convert: FileMetadata::class,
             page: PageCursor::class,
         );
@@ -78,12 +96,16 @@ final class FilesRawService implements FilesRawContract
      *
      * Delete File
      *
-     * @param string $fileID ID of the File
+     * @param string $fileID ID of the File.
      * @param array{workspaceID?: string}|FileDeleteParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<DeletedFile>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function delete(
@@ -102,9 +124,15 @@ final class FilesRawService implements FilesRawContract
             path: ['v1/files/%1$s', $fileID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.files.delete',
+                    route: '/v1/files/{file_id}',
+                    attributes: ['anthropic.file.id' => $fileID],
+                ),
+            ),
             convert: DeletedFile::class,
         );
     }
@@ -114,12 +142,18 @@ final class FilesRawService implements FilesRawContract
      *
      * Download File
      *
-     * @param string $fileID ID of the File
+     * @param string $fileID ID of the File.
      * @param array{workspaceID?: string}|FileDownloadParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<string>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws FileNotDownloadableException
+     * @throws OrganizationOnHoldException
+     * @throws FileExpiredException
      * @throws APIException
      */
     public function download(
@@ -140,8 +174,14 @@ final class FilesRawService implements FilesRawContract
                 ['Accept' => 'application/binary', ...$parsed],
                 ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
-            convert: 'string',
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.files.download',
+                    route: '/v1/files/{file_id}/content',
+                    attributes: ['anthropic.file.id' => $fileID],
+                ),
+            ),
+            convert: 'binary',
         );
     }
 
@@ -150,12 +190,16 @@ final class FilesRawService implements FilesRawContract
      *
      * Get File Metadata
      *
-     * @param string $fileID ID of the File
+     * @param string $fileID ID of the File.
      * @param array{workspaceID?: string}|FileRetrieveMetadataParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<FileMetadata>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function retrieveMetadata(
@@ -174,9 +218,15 @@ final class FilesRawService implements FilesRawContract
             path: ['v1/files/%1$s', $fileID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.files.retrieve_metadata',
+                    route: '/v1/files/{file_id}',
+                    attributes: ['anthropic.file.id' => $fileID],
+                ),
+            ),
             convert: FileMetadata::class,
         );
     }
@@ -193,6 +243,11 @@ final class FilesRawService implements FilesRawContract
      *
      * @return BaseResponse<FileMetadata>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws OrganizationOnHoldException
+     * @throws StorageQuotaExceededException
      * @throws APIException
      */
     public function upload(
@@ -214,16 +269,22 @@ final class FilesRawService implements FilesRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.files.upload',
+                    route: '/v1/files',
+                    createdId: 'anthropic.file.id',
+                ),
+            ),
             convert: FileMetadata::class,
         );
     }

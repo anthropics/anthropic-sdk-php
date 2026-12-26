@@ -25,7 +25,7 @@ final class BetaLimitedNetwork implements BaseModel
     use SdkModel;
 
     /**
-     * Network policy type.
+     * Network policy type
      *
      * @var 'limited' $type
      */
@@ -58,7 +58,9 @@ final class BetaLimitedNetwork implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaLimitedNetwork::with(
-     *   allowMCPServers: ..., allowPackageManagers: ..., allowedHosts: ...
+     *   allowMCPServers: ...,
+     *   allowPackageManagers: ...,
+     *   allowedHosts: ...,
      * )
      * ```
      *
@@ -86,7 +88,7 @@ final class BetaLimitedNetwork implements BaseModel
     public static function with(
         bool $allowMCPServers,
         bool $allowPackageManagers,
-        array $allowedHosts
+        array $allowedHosts,
     ): self {
         $self = new self;
 
@@ -133,7 +135,7 @@ final class BetaLimitedNetwork implements BaseModel
     }
 
     /**
-     * Network policy type.
+     * Network policy type
      *
      * @param 'limited' $type
      */

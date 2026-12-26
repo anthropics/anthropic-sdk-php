@@ -34,7 +34,9 @@ final class ContentBlockSourceContent implements ConverterSource
      */
     public static function variants(): array
     {
-        return ['text' => TextBlockParam::class, 'image' => ImageBlockParam::class];
+        return [
+            'text' => TextBlockParam::class, 'image' => ImageBlockParam::class,
+        ];
     }
 
     /**
@@ -59,16 +61,22 @@ final class ContentBlockSourceContent implements ConverterSource
     ): TextBlockParam|ImageBlockParam {
         return match ($type) {
             Type::TEXT, 'text' => TextBlockParam::with(
-                text: $text ?? throw new \ArgumentCountError('$text is required'),
+                text: $text ?? throw new \ArgumentCountError(
+                    '$text is required'
+                ),
                 cacheControl: $cacheControl,
                 citations: $citations,
             ),
             Type::IMAGE, 'image' => ImageBlockParam::with(
-                source: $source ?? throw new \ArgumentCountError('$source is required'),
+                source: $source ?? throw new \ArgumentCountError(
+                    '$source is required'
+                ),
                 cacheControl: $cacheControl,
                 transformations: $transformations,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

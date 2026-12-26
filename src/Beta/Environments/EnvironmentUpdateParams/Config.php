@@ -15,7 +15,7 @@ use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 
 /**
- * Updated environment configuration.
+ * Updated environment configuration
  *
  * @phpstan-import-type BetaCloudConfigParamsShape from \Anthropic\Beta\Environments\BetaCloudConfigParams
  * @phpstan-import-type BetaSelfHostedConfigParamsShape from \Anthropic\Beta\Environments\BetaSelfHostedConfigParams
@@ -63,10 +63,12 @@ final class Config implements ConverterSource
         return match ($type) {
             Type::CLOUD, 'cloud' => BetaCloudConfigParams::with(
                 networking: $networking,
-                packages: $packages
+                packages: $packages,
             ),
             Type::SELF_HOSTED, 'self_hosted' => BetaSelfHostedConfigParams::with(),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

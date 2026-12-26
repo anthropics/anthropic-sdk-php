@@ -18,4 +18,6 @@ enum Category: string
     case REASONING_EXTRACTION = 'reasoning_extraction';
 
     case GENERAL_HARMS = 'general_harms';
+
+    case CRYPTANALYSIS = 'cryptanalysis';
 }

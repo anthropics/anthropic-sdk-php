@@ -11,7 +11,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * @phpstan-type DeletedSkillVersionShape = array{
- *   id: string, type: 'skill_version_deleted'
+ *   id: string, skillVersionID: string, type: 'skill_version_deleted'
  * }
  */
 final class DeletedSkillVersion implements BaseModel
@@ -30,6 +30,8 @@ final class DeletedSkillVersion implements BaseModel
     public string $type = 'skill_version_deleted';
 
     /**
+     * @deprecated Use `skill_version_id` instead; `id` always has the same value.
+     *
      * Unique identifier for this Skill Version. The id addresses the version in
      * paths and pins it in references.
      */
@@ -37,17 +39,23 @@ final class DeletedSkillVersion implements BaseModel
     public string $id;
 
     /**
+     * ID of the deleted Skill Version.
+     */
+    #[Required('skill_version_id')]
+    public string $skillVersionID;
+
+    /**
      * `new DeletedSkillVersion()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * DeletedSkillVersion::with(id: ...)
+     * DeletedSkillVersion::with(id: ..., skillVersionID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new DeletedSkillVersion())->withID(...)
+     * (new DeletedSkillVersion())->withID(...)->withSkillVersionID(...)
      * ```
      */
     public function __construct()
@@ -60,11 +68,12 @@ final class DeletedSkillVersion implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $skillVersionID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['skillVersionID'] = $skillVersionID;
 
         return $self;
     }
@@ -77,6 +86,17 @@ final class DeletedSkillVersion implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the deleted Skill Version.
+     */
+    public function withSkillVersionID(string $skillVersionID): self
+    {
+        $self = clone $this;
+        $self['skillVersionID'] = $skillVersionID;
 
         return $self;
     }

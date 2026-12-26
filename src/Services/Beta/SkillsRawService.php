@@ -11,11 +11,18 @@ use Anthropic\Beta\Skills\SkillCreateParams;
 use Anthropic\Beta\Skills\SkillDeleteParams;
 use Anthropic\Beta\Skills\SkillListParams;
 use Anthropic\Beta\Skills\SkillRetrieveParams;
+use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\Client;
+use Anthropic\CMEKContextUnavailableException;
+use Anthropic\CMEKKeyDisabledException;
+use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
+use Anthropic\Files\StorageQuotaExceededException;
+use Anthropic\OrganizationOnHoldException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\SkillsRawContract;
@@ -46,6 +53,12 @@ final class SkillsRawService implements SkillsRawContract
      *
      * @return BaseResponse<BetaSkill>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws OrganizationOnHoldException
+     * @throws StorageQuotaExceededException
+     * @throws CMEKContextUnavailableException
      * @throws APIException
      */
     public function create(
@@ -57,28 +70,35 @@ final class SkillsRawService implements SkillsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/skills?beta=true',
+            path: 'v1/skills',
             headers: Util::array_transform_keys(
                 [
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.skills.create',
+                    route: '/v1/skills',
+                    createdId: 'anthropic.skill.id',
+                ),
+            ),
             convert: BetaSkill::class,
         );
     }
@@ -99,6 +119,8 @@ final class SkillsRawService implements SkillsRawContract
      *
      * @return BaseResponse<BetaSkill>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function retrieve(
@@ -114,14 +136,21 @@ final class SkillsRawService implements SkillsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/skills/%1$s?beta=true', $skillID],
+            path: ['v1/skills/%1$s', $skillID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.skills.retrieve',
+                    route: '/v1/skills/{skill_id}',
+                    attributes: ['anthropic.skill.id' => $skillID],
+                ),
+            ),
             convert: BetaSkill::class,
         );
     }
@@ -142,6 +171,8 @@ final class SkillsRawService implements SkillsRawContract
      *
      * @return BaseResponse<PageCursor<BetaSkill>>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function list(
@@ -160,15 +191,22 @@ final class SkillsRawService implements SkillsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/skills?beta=true',
+            path: 'v1/skills',
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.skills.list',
+                    route: '/v1/skills',
+                    query: ['limit', 'page', 'source'],
+                ),
+            ),
             convert: BetaSkill::class,
             page: PageCursor::class,
         );
@@ -190,6 +228,8 @@ final class SkillsRawService implements SkillsRawContract
      *
      * @return BaseResponse<BetaDeletedSkill>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function delete(
@@ -205,14 +245,21 @@ final class SkillsRawService implements SkillsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
-            path: ['v1/skills/%1$s?beta=true', $skillID],
+            path: ['v1/skills/%1$s', $skillID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.skills.delete',
+                    route: '/v1/skills/{skill_id}',
+                    attributes: ['anthropic.skill.id' => $skillID],
+                ),
+            ),
             convert: BetaDeletedSkill::class,
         );
     }

@@ -66,7 +66,7 @@ final class ToolChoiceTool implements BaseModel
      */
     public static function with(
         string $name,
-        ?bool $disableParallelToolUse = null
+        ?bool $disableParallelToolUse = null,
     ): self {
         $self = new self;
 

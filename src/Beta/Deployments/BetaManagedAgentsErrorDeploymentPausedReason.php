@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Deployments;
 
-use Anthropic\Beta\Deployments\BetaManagedAgentsErrorDeploymentPausedReason\Type;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * A scheduled fire recorded a failed run whose error auto-pauses the deployment.
  *
- * @phpstan-import-type BetaManagedAgentsDeploymentPausedReasonErrorShape from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentPausedReasonError
- * @phpstan-import-type BetaManagedAgentsDeploymentPausedReasonErrorVariants from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentPausedReasonError
+ * @phpstan-import-type BetaManagedAgentsDeploymentPausedReasonErrorObjectShape from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentPausedReasonErrorObject
+ * @phpstan-import-type BetaManagedAgentsDeploymentPausedReasonErrorObjectVariants from \Anthropic\Beta\Deployments\BetaManagedAgentsDeploymentPausedReasonErrorObject
  *
  * @phpstan-type BetaManagedAgentsErrorDeploymentPausedReasonShape = array{
- *   error: BetaManagedAgentsDeploymentPausedReasonErrorShape,
- *   type: Type|value-of<Type>,
+ *   error: BetaManagedAgentsDeploymentPausedReasonErrorObjectShape, type: 'error'
  * }
  */
 final class BetaManagedAgentsErrorDeploymentPausedReason implements BaseModel
@@ -25,32 +24,32 @@ final class BetaManagedAgentsErrorDeploymentPausedReason implements BaseModel
     /** @use SdkModel<BetaManagedAgentsErrorDeploymentPausedReasonShape> */
     use SdkModel;
 
+    /** @var 'error' $type */
+    #[Required(type: new ConstantOf('error'))]
+    public string $type = 'error';
+
     /**
      * The failed run's error.
      *
-     * @var BetaManagedAgentsDeploymentPausedReasonErrorVariants $error
+     * @var BetaManagedAgentsDeploymentPausedReasonErrorObjectVariants $error
      */
-    #[Required(union: BetaManagedAgentsDeploymentPausedReasonError::class)]
-    public BetaManagedAgentsEnvironmentArchivedDeploymentPausedReasonError|BetaManagedAgentsAgentArchivedDeploymentPausedReasonError|BetaManagedAgentsEnvironmentNotFoundDeploymentPausedReasonError|BetaManagedAgentsVaultNotFoundDeploymentPausedReasonError|BetaManagedAgentsFileNotFoundDeploymentPausedReasonError|BetaManagedAgentsSessionResourceNotFoundDeploymentPausedReasonError|BetaManagedAgentsWorkspaceArchivedDeploymentPausedReasonError|BetaManagedAgentsOrganizationDisabledDeploymentPausedReasonError|BetaManagedAgentsMemoryStoreArchivedDeploymentPausedReasonError|BetaManagedAgentsSkillNotFoundDeploymentPausedReasonError|BetaManagedAgentsVaultArchivedDeploymentPausedReasonError|BetaManagedAgentsUnknownDeploymentPausedReasonError|BetaManagedAgentsSelfHostedResourcesUnsupportedDeploymentPausedReasonError|BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonError $error;
-
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
+    #[Required(
+        union: BetaManagedAgentsDeploymentPausedReasonErrorObject::class
+    )]
+    public BetaManagedAgentsEnvironmentArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsAgentArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsEnvironmentNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsVaultNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsFileNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsSessionResourceNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsWorkspaceArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsOrganizationDisabledDeploymentPausedReasonErrorObject|BetaManagedAgentsMemoryStoreArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsSkillNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsVaultArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsUnknownDeploymentPausedReasonErrorObject|BetaManagedAgentsSelfHostedResourcesUnsupportedDeploymentPausedReasonErrorObject|BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonErrorObject $error;
 
     /**
      * `new BetaManagedAgentsErrorDeploymentPausedReason()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * BetaManagedAgentsErrorDeploymentPausedReason::with(error: ..., type: ...)
+     * BetaManagedAgentsErrorDeploymentPausedReason::with(error: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new BetaManagedAgentsErrorDeploymentPausedReason())
-     *   ->withError(...)
-     *   ->withType(...)
+     * (new BetaManagedAgentsErrorDeploymentPausedReason())->withError(...)
      * ```
      */
     public function __construct()
@@ -63,17 +62,14 @@ final class BetaManagedAgentsErrorDeploymentPausedReason implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param BetaManagedAgentsDeploymentPausedReasonErrorShape $error
-     * @param Type|value-of<Type> $type
+     * @param BetaManagedAgentsDeploymentPausedReasonErrorObjectShape $error
      */
     public static function with(
-        BetaManagedAgentsEnvironmentArchivedDeploymentPausedReasonError|array|BetaManagedAgentsAgentArchivedDeploymentPausedReasonError|BetaManagedAgentsEnvironmentNotFoundDeploymentPausedReasonError|BetaManagedAgentsVaultNotFoundDeploymentPausedReasonError|BetaManagedAgentsFileNotFoundDeploymentPausedReasonError|BetaManagedAgentsSessionResourceNotFoundDeploymentPausedReasonError|BetaManagedAgentsWorkspaceArchivedDeploymentPausedReasonError|BetaManagedAgentsOrganizationDisabledDeploymentPausedReasonError|BetaManagedAgentsMemoryStoreArchivedDeploymentPausedReasonError|BetaManagedAgentsSkillNotFoundDeploymentPausedReasonError|BetaManagedAgentsVaultArchivedDeploymentPausedReasonError|BetaManagedAgentsUnknownDeploymentPausedReasonError|BetaManagedAgentsSelfHostedResourcesUnsupportedDeploymentPausedReasonError|BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonError $error,
-        Type|string $type,
+        BetaManagedAgentsEnvironmentArchivedDeploymentPausedReasonErrorObject|array|BetaManagedAgentsAgentArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsEnvironmentNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsVaultNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsFileNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsSessionResourceNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsWorkspaceArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsOrganizationDisabledDeploymentPausedReasonErrorObject|BetaManagedAgentsMemoryStoreArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsSkillNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsVaultArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsUnknownDeploymentPausedReasonErrorObject|BetaManagedAgentsSelfHostedResourcesUnsupportedDeploymentPausedReasonErrorObject|BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonErrorObject $error,
     ): self {
         $self = new self;
 
         $self['error'] = $error;
-        $self['type'] = $type;
 
         return $self;
     }
@@ -81,10 +77,10 @@ final class BetaManagedAgentsErrorDeploymentPausedReason implements BaseModel
     /**
      * The failed run's error.
      *
-     * @param BetaManagedAgentsDeploymentPausedReasonErrorShape $error
+     * @param BetaManagedAgentsDeploymentPausedReasonErrorObjectShape $error
      */
     public function withError(
-        BetaManagedAgentsEnvironmentArchivedDeploymentPausedReasonError|array|BetaManagedAgentsAgentArchivedDeploymentPausedReasonError|BetaManagedAgentsEnvironmentNotFoundDeploymentPausedReasonError|BetaManagedAgentsVaultNotFoundDeploymentPausedReasonError|BetaManagedAgentsFileNotFoundDeploymentPausedReasonError|BetaManagedAgentsSessionResourceNotFoundDeploymentPausedReasonError|BetaManagedAgentsWorkspaceArchivedDeploymentPausedReasonError|BetaManagedAgentsOrganizationDisabledDeploymentPausedReasonError|BetaManagedAgentsMemoryStoreArchivedDeploymentPausedReasonError|BetaManagedAgentsSkillNotFoundDeploymentPausedReasonError|BetaManagedAgentsVaultArchivedDeploymentPausedReasonError|BetaManagedAgentsUnknownDeploymentPausedReasonError|BetaManagedAgentsSelfHostedResourcesUnsupportedDeploymentPausedReasonError|BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonError $error,
+        BetaManagedAgentsEnvironmentArchivedDeploymentPausedReasonErrorObject|array|BetaManagedAgentsAgentArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsEnvironmentNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsVaultNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsFileNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsSessionResourceNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsWorkspaceArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsOrganizationDisabledDeploymentPausedReasonErrorObject|BetaManagedAgentsMemoryStoreArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsSkillNotFoundDeploymentPausedReasonErrorObject|BetaManagedAgentsVaultArchivedDeploymentPausedReasonErrorObject|BetaManagedAgentsUnknownDeploymentPausedReasonErrorObject|BetaManagedAgentsSelfHostedResourcesUnsupportedDeploymentPausedReasonErrorObject|BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonErrorObject $error,
     ): self {
         $self = clone $this;
         $self['error'] = $error;
@@ -93,9 +89,9 @@ final class BetaManagedAgentsErrorDeploymentPausedReason implements BaseModel
     }
 
     /**
-     * @param Type|value-of<Type> $type
+     * @param 'error' $type
      */
-    public function withType(Type|string $type): self
+    public function withType(string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;

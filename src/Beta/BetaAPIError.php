@@ -4,75 +4,14 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta;
 
-use Anthropic\Core\Attributes\Required;
-use Anthropic\Core\Concerns\SdkModel;
-use Anthropic\Core\Contracts\BaseModel;
-use Anthropic\Core\Conversion\ConstantOf;
+// Loading the class registers this name as its alias.
+class_exists(BetaAPIErrorObject::class);
 
-/**
- * @phpstan-type BetaAPIErrorShape = array{message: string, type: 'api_error'}
- */
-final class BetaAPIError implements BaseModel
-{
-    /** @use SdkModel<BetaAPIErrorShape> */
-    use SdkModel;
-
-    /** @var 'api_error' $type */
-    #[Required(type: new ConstantOf('api_error'))]
-    public string $type = 'api_error';
-
-    #[Required]
-    public string $message;
-
+// This block never runs. It declares the name for IDEs and static analyzers.
+// @phpstan-ignore if.alwaysFalse
+if (false) {
     /**
-     * `new BetaAPIError()` is missing required properties by the API.
-     *
-     * To enforce required parameters use
-     * ```
-     * BetaAPIError::with(message: ...)
-     * ```
-     *
-     * Otherwise ensure the following setters are called
-     *
-     * ```
-     * (new BetaAPIError())->withMessage(...)
-     * ```
+     * @deprecated BetaAPIError has been renamed to BetaAPIErrorObject
      */
-    public function __construct()
-    {
-        $this->initialize();
-    }
-
-    /**
-     * Construct an instance from the required parameters.
-     *
-     * You must use named parameters to construct any parameters with a default value.
-     */
-    public static function with(string $message = 'Internal server error'): self
-    {
-        $self = new self;
-
-        $self['message'] = $message;
-
-        return $self;
-    }
-
-    public function withMessage(string $message): self
-    {
-        $self = clone $this;
-        $self['message'] = $message;
-
-        return $self;
-    }
-
-    /**
-     * @param 'api_error' $type
-     */
-    public function withType(string $type): self
-    {
-        $self = clone $this;
-        $self['type'] = $type;
-
-        return $self;
-    }
+    class BetaAPIError extends BetaAPIErrorObject {}
 }

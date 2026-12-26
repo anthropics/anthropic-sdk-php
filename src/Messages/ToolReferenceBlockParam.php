@@ -67,7 +67,7 @@ final class ToolReferenceBlockParam implements BaseModel
      */
     public static function with(
         string $toolName,
-        CacheControlEphemeral|array|null $cacheControl = null
+        CacheControlEphemeral|array|null $cacheControl = null,
     ): self {
         $self = new self;
 

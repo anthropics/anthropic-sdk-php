@@ -13,7 +13,7 @@ use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * An object that defines additional configuration control over model use.
+ * An object that defines additional configuration control over model use
  *
  * @phpstan-import-type EffortShape from \Anthropic\Beta\Agents\BetaManagedAgentsModelConfigParams\Effort
  * @phpstan-import-type EffortVariants from \Anthropic\Beta\Agents\BetaManagedAgentsModelConfigParams\Effort
@@ -55,7 +55,7 @@ final class BetaManagedAgentsModelConfigParams implements BaseModel
     public ?string $inferenceGeo;
 
     /**
-     * Inference speed mode. Defaults to `standard`.
+     * Inference speed mode. `fast` provides significantly faster output token generation at premium pricing. Defaults to `standard`. Not all models support `fast`; invalid combinations are rejected at create time.
      *
      * @var value-of<Speed>|null $speed
      */
@@ -148,7 +148,7 @@ final class BetaManagedAgentsModelConfigParams implements BaseModel
     }
 
     /**
-     * Inference speed mode. Defaults to `standard`.
+     * Inference speed mode. `fast` provides significantly faster output token generation at premium pricing. Defaults to `standard`. Not all models support `fast`; invalid combinations are rejected at create time.
      *
      * @param Speed|value-of<Speed>|null $speed
      */

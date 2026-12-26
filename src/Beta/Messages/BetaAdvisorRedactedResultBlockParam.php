@@ -61,7 +61,7 @@ final class BetaAdvisorRedactedResultBlockParam implements BaseModel
      */
     public static function with(
         string $encryptedContent,
-        ?string $stopReason = null
+        ?string $stopReason = null,
     ): self {
         $self = new self;
 

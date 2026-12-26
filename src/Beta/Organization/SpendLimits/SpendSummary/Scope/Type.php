@@ -18,7 +18,5 @@ enum Type: string
 
     case WORKSPACE = 'workspace';
 
-    case OAUTH_APP = 'oauth_app';
-
-    case OAUTH_APP_DEFAULT = 'oauth_app_default';
+    case USAGE_TIER = 'usage_tier';
 }

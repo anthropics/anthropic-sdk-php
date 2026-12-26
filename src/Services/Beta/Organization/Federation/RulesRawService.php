@@ -16,9 +16,11 @@ use Anthropic\Beta\Organization\Federation\Rules\RuleUpdateParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\Federation\RulesRawContract;
 
 /**
@@ -72,6 +74,7 @@ final class RulesRawService implements RulesRawContract
      *
      * @return BaseResponse<BetaFederationRule>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -87,16 +90,25 @@ final class RulesRawService implements RulesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/organizations/federation_rules?beta=true',
+            path: 'v1/organizations/federation_rules',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.create',
+                    route: '/v1/organizations/federation_rules',
+                    createdId: 'anthropic.organization.federation_rule.id',
+                ),
+            ),
             convert: BetaFederationRule::class,
         );
     }
@@ -108,7 +120,7 @@ final class RulesRawService implements RulesRawContract
      *
      * Retrieve a federation rule by its ID (`fdrl_...`).
      *
-     * @param string $federationRuleID ID of the federation rule
+     * @param string $federationRuleID ID of the federation rule.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>
      * }|RuleRetrieveParams $params
@@ -131,14 +143,20 @@ final class RulesRawService implements RulesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: [
-                'v1/organizations/federation_rules/%1$s?beta=true', $federationRuleID,
-            ],
+            path: ['v1/organizations/federation_rules/%1$s', $federationRuleID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.retrieve',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: BetaFederationRule::class,
         );
     }
@@ -166,7 +184,7 @@ final class RulesRawService implements RulesRawContract
      * `workspace:developer` or `workspace:inference`; other scopes require a
      * Console session.
      *
-     * @param string $federationRuleID path param: ID of the federation rule to update
+     * @param string $federationRuleID Path param: ID of the federation rule to update.
      * @param array{
      *   appliesToAllWorkspaces?: bool|null,
      *   attributes?: array<string,string>|null,
@@ -183,6 +201,7 @@ final class RulesRawService implements RulesRawContract
      *
      * @return BaseResponse<BetaFederationRule>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -199,18 +218,27 @@ final class RulesRawService implements RulesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: [
-                'v1/organizations/federation_rules/%1$s?beta=true', $federationRuleID,
-            ],
+            path: ['v1/organizations/federation_rules/%1$s', $federationRuleID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.update',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: BetaFederationRule::class,
         );
     }
@@ -256,16 +284,25 @@ final class RulesRawService implements RulesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/federation_rules?beta=true',
+            path: 'v1/organizations/federation_rules',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
-                ['includeArchived' => 'include_archived', 'issuerID' => 'issuer_id'],
+                [
+                    'includeArchived' => 'include_archived',
+                    'issuerID' => 'issuer_id',
+                ],
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.list',
+                    route: '/v1/organizations/federation_rules',
+                    query: ['include_archived', 'issuer_id', 'limit', 'page'],
+                ),
+            ),
             convert: BetaFederationRule::class,
             page: PageCursor::class,
         );
@@ -286,7 +323,7 @@ final class RulesRawService implements RulesRawContract
      * whose `oauth_scope` is `workspace:developer` or `workspace:inference`;
      * other scopes require a Console session.
      *
-     * @param string $federationRuleID ID of the federation rule to archive
+     * @param string $federationRuleID ID of the federation rule to archive.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>
      * }|RuleArchiveParams $params
@@ -294,6 +331,7 @@ final class RulesRawService implements RulesRawContract
      *
      * @return BaseResponse<BetaFederationRule>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function archive(
@@ -310,14 +348,22 @@ final class RulesRawService implements RulesRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/federation_rules/%1$s/archive?beta=true',
+                'v1/organizations/federation_rules/%1$s/archive',
                 $federationRuleID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.archive',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}/archive',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: BetaFederationRule::class,
         );
     }

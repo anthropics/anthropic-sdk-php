@@ -81,7 +81,7 @@ final class ServiceAccountAddParams implements BaseModel
      */
     public static function with(
         string $serviceAccountID,
-        NoBillingWorkspaceRole|string $workspaceRole
+        NoBillingWorkspaceRole|string $workspaceRole,
     ): self {
         $self = new self;
 

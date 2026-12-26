@@ -44,19 +44,19 @@ final class AnalyticsChatMetrics implements BaseModel
     public int $distinctArtifactsCreatedCount;
 
     /**
-     * Distinct claude.ai connectors this user used. Excludes calls whose connector could not be identified and all calls from organizations with zero data retention. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Distinct claude.ai connectors this user used. Excludes calls whose connector could not be identified and all calls from organizations with zero data retention. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_connectors_used_count')]
     public ?int $distinctConnectorsUsedCount;
 
     /**
-     * Number of distinct conversations the user participated in. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct conversations the user participated in. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_conversation_count')]
     public ?int $distinctConversationCount;
 
     /**
-     * Number of distinct files uploaded. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct files linked to the user. This includes files they upload and images Claude's tools return while it works, but usually not files Claude delivers to them in Chat. An image or PDF uploaded to a chat while code execution and file creation is on often counts as two files. Long text pasted into Chat usually counts as one file. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_files_uploaded_count')]
     public ?int $distinctFilesUploadedCount;
@@ -68,37 +68,37 @@ final class AnalyticsChatMetrics implements BaseModel
     public int $distinctProjectsCreatedCount;
 
     /**
-     * Number of distinct projects used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct projects used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_projects_used_count')]
     public ?int $distinctProjectsUsedCount;
 
     /**
-     * Number of distinct shared artifacts the user viewed. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct shared artifacts the user viewed. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_shared_artifacts_viewed_count')]
     public ?int $distinctSharedArtifactsViewedCount;
 
     /**
-     * Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_skills_used_count')]
     public ?int $distinctSkillsUsedCount;
 
     /**
-     * Number of messages sent.
+     * Number of messages sent
      */
     #[Required('message_count')]
     public int $messageCount;
 
     /**
-     * Number of times the user opened a shared conversation in a project.
+     * Number of times the user opened a shared conversation in a project
      */
     #[Required('shared_conversations_viewed_count')]
     public int $sharedConversationsViewedCount;
 
     /**
-     * Number of messages that used extended thinking.
+     * Number of messages that used extended thinking
      */
     #[Required('thinking_message_count')]
     public int $thinkingMessageCount;
@@ -208,7 +208,7 @@ final class AnalyticsChatMetrics implements BaseModel
     }
 
     /**
-     * Distinct claude.ai connectors this user used. Excludes calls whose connector could not be identified and all calls from organizations with zero data retention. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Distinct claude.ai connectors this user used. Excludes calls whose connector could not be identified and all calls from organizations with zero data retention. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctConnectorsUsedCount(
         ?int $distinctConnectorsUsedCount
@@ -220,7 +220,7 @@ final class AnalyticsChatMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct conversations the user participated in. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct conversations the user participated in. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctConversationCount(
         ?int $distinctConversationCount
@@ -232,7 +232,7 @@ final class AnalyticsChatMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct files uploaded. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct files linked to the user. This includes files they upload and images Claude's tools return while it works, but usually not files Claude delivers to them in Chat. An image or PDF uploaded to a chat while code execution and file creation is on often counts as two files. Long text pasted into Chat usually counts as one file. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctFilesUploadedCount(
         ?int $distinctFilesUploadedCount
@@ -256,7 +256,7 @@ final class AnalyticsChatMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct projects used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct projects used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctProjectsUsedCount(
         ?int $distinctProjectsUsedCount
@@ -268,7 +268,7 @@ final class AnalyticsChatMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct shared artifacts the user viewed. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct shared artifacts the user viewed. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctSharedArtifactsViewedCount(
         ?int $distinctSharedArtifactsViewedCount
@@ -280,7 +280,7 @@ final class AnalyticsChatMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctSkillsUsedCount(
         ?int $distinctSkillsUsedCount
@@ -292,7 +292,7 @@ final class AnalyticsChatMetrics implements BaseModel
     }
 
     /**
-     * Number of messages sent.
+     * Number of messages sent
      */
     public function withMessageCount(int $messageCount): self
     {
@@ -303,7 +303,7 @@ final class AnalyticsChatMetrics implements BaseModel
     }
 
     /**
-     * Number of times the user opened a shared conversation in a project.
+     * Number of times the user opened a shared conversation in a project
      */
     public function withSharedConversationsViewedCount(
         int $sharedConversationsViewedCount
@@ -315,7 +315,7 @@ final class AnalyticsChatMetrics implements BaseModel
     }
 
     /**
-     * Number of messages that used extended thinking.
+     * Number of messages that used extended thinking
      */
     public function withThinkingMessageCount(int $thinkingMessageCount): self
     {

@@ -50,7 +50,9 @@ final class FederationIssuerPollStatus implements BaseModel
      * To enforce required parameters use
      * ```
      * FederationIssuerPollStatus::with(
-     *   consecutiveFailures: ..., lastFetchedAt: ..., nextPollAt: ...
+     *   consecutiveFailures: ...,
+     *   lastFetchedAt: ...,
+     *   nextPollAt: ...,
      * )
      * ```
      *

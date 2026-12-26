@@ -12,18 +12,21 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Create Workspace.
+ * Create Workspace
  *
  * @see Anthropic\Services\Beta\Organization\WorkspacesService::create()
  *
  * @phpstan-import-type DataResidencyCreateConfigShape from \Anthropic\Beta\Organization\Workspaces\DataResidencyCreateConfig
+ * @phpstan-import-type InferenceDataPrivacyCreateParamShape from \Anthropic\Beta\Organization\Workspaces\InferenceDataPrivacyCreateParam
  *
  * @phpstan-type WorkspaceCreateParamsShape = array{
  *   name: string,
  *   dataResidency?: null|DataResidencyCreateConfig|DataResidencyCreateConfigShape,
  *   displayColor?: string|null,
  *   externalKeyID?: string|null,
+ *   inferenceDataPrivacy?: null|InferenceDataPrivacyCreateParam|InferenceDataPrivacyCreateParamShape,
  *   tags?: array<string,string>|null,
+ *   userProfileID?: string|null,
  *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>|null,
  * }
  */
@@ -56,16 +59,23 @@ final class WorkspaceCreateParams implements BaseModel
      * Workspace. Setting this field requires CMEK to be enabled for your
      * organization. When set, data stored for this Workspace is encrypted with the
      * referenced key. Create key configurations with the External Keys API. On
-     * Claude Platform on AWS the value is the AWS KMS key ARN, and the key must be a
-     * single-Region key in the same AWS account and Region as the Workspace. On that
-     * platform the key is validated against this Workspace when it is attached, so a
-     * key-policy problem is reported as an error on this request. This field is write-once:
-     * once a key is attached to a Workspace it cannot be detached or replaced. To
-     * rotate key material, rotate the underlying key on your cloud KMS; the
-     * `external_key_id` stays the same.
+     * Claude Platform on AWS the value for an AWS KMS key is the key's ARN, and your
+     * organization's own key must be a single-Region key in the same Region as the
+     * Workspace. If that key is outside the Workspace's AWS account, it can be attached
+     * only by updating an active Workspace. On that platform the key is validated
+     * against this Workspace when it is attached, so a key-policy problem is reported
+     * as an error on this request. This field is write-once: once a key is attached to
+     * a Workspace it cannot be detached or replaced. To rotate key material, rotate
+     * the underlying key on your cloud KMS; the `external_key_id` stays the same.
      */
     #[Optional('external_key_id', nullable: true)]
     public ?string $externalKeyID;
+
+    /**
+     * Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Requires `efs-2026-10-01` in the `anthropic-beta` header. The field can't be null. If you omit it, `human_review` defaults to `enabled`, and both `safeguards_storage` and `transcripts_storage` default to `internal`. With zero data retention, `safeguards_storage` defaults to `none` instead. To set this field, use an OAuth token or an API key that belongs to a user or a service account. An Admin API key can only set `safeguards_storage` to `none`, and only if the organization is on zero data retention and the change doesn't detach storage.
+     */
+    #[Optional('inference_data_privacy', nullable: true)]
+    public ?InferenceDataPrivacyCreateParam $inferenceDataPrivacy;
 
     /**
      * User-defined tags as string key-value pairs. Keys may not begin with `anthropic`.
@@ -74,6 +84,12 @@ final class WorkspaceCreateParams implements BaseModel
      */
     #[Optional(map: 'string', nullable: true)]
     public ?array $tags;
+
+    /**
+     * ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. The user profile can't be replaced or removed later, and it can't be deleted until every Workspace that has it is archived.
+     */
+    #[Optional('user_profile_id', nullable: true)]
+    public ?string $userProfileID;
 
     /**
      * Optional header to specify the beta version(s) you want to use.
@@ -108,6 +124,7 @@ final class WorkspaceCreateParams implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param DataResidencyCreateConfig|DataResidencyCreateConfigShape|null $dataResidency
+     * @param InferenceDataPrivacyCreateParam|InferenceDataPrivacyCreateParamShape|null $inferenceDataPrivacy
      * @param array<string,string>|null $tags
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
      */
@@ -116,7 +133,9 @@ final class WorkspaceCreateParams implements BaseModel
         DataResidencyCreateConfig|array|null $dataResidency = null,
         ?string $displayColor = null,
         ?string $externalKeyID = null,
+        InferenceDataPrivacyCreateParam|array|null $inferenceDataPrivacy = null,
         ?array $tags = null,
+        ?string $userProfileID = null,
         ?array $betas = null,
     ): self {
         $self = new self;
@@ -126,7 +145,9 @@ final class WorkspaceCreateParams implements BaseModel
         null !== $dataResidency && $self['dataResidency'] = $dataResidency;
         null !== $displayColor && $self['displayColor'] = $displayColor;
         null !== $externalKeyID && $self['externalKeyID'] = $externalKeyID;
+        null !== $inferenceDataPrivacy && $self['inferenceDataPrivacy'] = $inferenceDataPrivacy;
         null !== $tags && $self['tags'] = $tags;
+        null !== $userProfileID && $self['userProfileID'] = $userProfileID;
         null !== $betas && $self['betas'] = $betas;
 
         return $self;
@@ -173,18 +194,33 @@ final class WorkspaceCreateParams implements BaseModel
      * Workspace. Setting this field requires CMEK to be enabled for your
      * organization. When set, data stored for this Workspace is encrypted with the
      * referenced key. Create key configurations with the External Keys API. On
-     * Claude Platform on AWS the value is the AWS KMS key ARN, and the key must be a
-     * single-Region key in the same AWS account and Region as the Workspace. On that
-     * platform the key is validated against this Workspace when it is attached, so a
-     * key-policy problem is reported as an error on this request. This field is write-once:
-     * once a key is attached to a Workspace it cannot be detached or replaced. To
-     * rotate key material, rotate the underlying key on your cloud KMS; the
-     * `external_key_id` stays the same.
+     * Claude Platform on AWS the value for an AWS KMS key is the key's ARN, and your
+     * organization's own key must be a single-Region key in the same Region as the
+     * Workspace. If that key is outside the Workspace's AWS account, it can be attached
+     * only by updating an active Workspace. On that platform the key is validated
+     * against this Workspace when it is attached, so a key-policy problem is reported
+     * as an error on this request. This field is write-once: once a key is attached to
+     * a Workspace it cannot be detached or replaced. To rotate key material, rotate
+     * the underlying key on your cloud KMS; the `external_key_id` stays the same.
      */
     public function withExternalKeyID(?string $externalKeyID): self
     {
         $self = clone $this;
         $self['externalKeyID'] = $externalKeyID;
+
+        return $self;
+    }
+
+    /**
+     * Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Requires `efs-2026-10-01` in the `anthropic-beta` header. The field can't be null. If you omit it, `human_review` defaults to `enabled`, and both `safeguards_storage` and `transcripts_storage` default to `internal`. With zero data retention, `safeguards_storage` defaults to `none` instead. To set this field, use an OAuth token or an API key that belongs to a user or a service account. An Admin API key can only set `safeguards_storage` to `none`, and only if the organization is on zero data retention and the change doesn't detach storage.
+     *
+     * @param InferenceDataPrivacyCreateParam|InferenceDataPrivacyCreateParamShape|null $inferenceDataPrivacy
+     */
+    public function withInferenceDataPrivacy(
+        InferenceDataPrivacyCreateParam|array|null $inferenceDataPrivacy
+    ): self {
+        $self = clone $this;
+        $self['inferenceDataPrivacy'] = $inferenceDataPrivacy;
 
         return $self;
     }
@@ -198,6 +234,17 @@ final class WorkspaceCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['tags'] = $tags;
+
+        return $self;
+    }
+
+    /**
+     * ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. The user profile can't be replaced or removed later, and it can't be deleted until every Workspace that has it is archived.
+     */
+    public function withUserProfileID(?string $userProfileID): self
+    {
+        $self = clone $this;
+        $self['userProfileID'] = $userProfileID;
 
         return $self;
     }

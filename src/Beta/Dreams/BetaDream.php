@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Dreams;
 
-use Anthropic\Beta\Dreams\BetaDream\Type;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * An asynchronous job that reads a memory store and past sessions, then writes a reorganized version of that memory store.
  *
  * By default the dream writes its result to a new memory store and doesn't change the input memory store. With `output_behavior` set to `update_existing`, it writes its result into the input memory store instead.
  *
- * The Dreams API is in research preview: the request and response shapes are volatile and may change without the deprecation period that applies to generally-available endpoints.
+ * The Dreams API is in research preview: the request and response shapes are volatile and may change without the deprecation period that applies to stable endpoints.
  *
  * See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams#how-it-works) for what a dream reads and produces.
  *
- * @phpstan-import-type BetaDreamErrorShape from \Anthropic\Beta\Dreams\BetaDreamError
+ * @phpstan-import-type BetaDreamErrorObjectShape from \Anthropic\Beta\Dreams\BetaDreamErrorObject
  * @phpstan-import-type BetaDreamInputShape from \Anthropic\Beta\Dreams\BetaDreamInput
  * @phpstan-import-type BetaDreamModelConfigShape from \Anthropic\Beta\Dreams\BetaDreamModelConfig
  * @phpstan-import-type BetaOutputBehaviorShape from \Anthropic\Beta\Dreams\BetaOutputBehavior
@@ -32,7 +32,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   archivedAt: \DateTimeInterface|null,
  *   createdAt: \DateTimeInterface,
  *   endedAt: \DateTimeInterface|null,
- *   error: null|BetaDreamError|BetaDreamErrorShape,
+ *   error: null|BetaDreamErrorObject|BetaDreamErrorObjectShape,
  *   inputs: list<BetaDreamInputShape>,
  *   instructions: string|null,
  *   model: BetaDreamModelConfig|BetaDreamModelConfigShape,
@@ -40,7 +40,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   outputs: list<BetaDreamOutput|BetaDreamOutputShape>,
  *   sessionID: string|null,
  *   status: BetaDreamStatus|value-of<BetaDreamStatus>,
- *   type: Type|value-of<Type>,
+ *   type: 'dream',
  *   usage: BetaDreamUsage|BetaDreamUsageShape,
  * }
  */
@@ -48,6 +48,10 @@ final class BetaDream implements BaseModel
 {
     /** @use SdkModel<BetaDreamShape> */
     use SdkModel;
+
+    /** @var 'dream' $type */
+    #[Required(type: new ConstantOf('dream'))]
+    public string $type = 'dream';
 
     /**
      * The unique ID of the dream (`drm_...`).
@@ -79,7 +83,7 @@ final class BetaDream implements BaseModel
      * Why the dream failed, or `null` if `status` isn't `failed`.
      */
     #[Required]
-    public ?BetaDreamError $error;
+    public ?BetaDreamErrorObject $error;
 
     /**
      * The sources that the dream reads, from the request that created it.
@@ -145,10 +149,6 @@ final class BetaDream implements BaseModel
     #[Required(enum: BetaDreamStatus::class)]
     public string $status;
 
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
-
     /**
      * The dream's token counts, which stop changing once its `status` is `completed` or `failed`. After a cancel, they can keep changing.
      */
@@ -173,7 +173,6 @@ final class BetaDream implements BaseModel
      *   outputs: ...,
      *   sessionID: ...,
      *   status: ...,
-     *   type: ...,
      *   usage: ...,
      * )
      * ```
@@ -194,7 +193,6 @@ final class BetaDream implements BaseModel
      *   ->withOutputs(...)
      *   ->withSessionID(...)
      *   ->withStatus(...)
-     *   ->withType(...)
      *   ->withUsage(...)
      * ```
      */
@@ -208,13 +206,12 @@ final class BetaDream implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param BetaDreamError|BetaDreamErrorShape|null $error
+     * @param BetaDreamErrorObject|BetaDreamErrorObjectShape|null $error
      * @param list<BetaDreamInputShape> $inputs
      * @param BetaDreamModelConfig|BetaDreamModelConfigShape $model
      * @param BetaOutputBehaviorShape $outputBehavior
      * @param list<BetaDreamOutput|BetaDreamOutputShape> $outputs
      * @param BetaDreamStatus|value-of<BetaDreamStatus> $status
-     * @param Type|value-of<Type> $type
      * @param BetaDreamUsage|BetaDreamUsageShape $usage
      */
     public static function with(
@@ -222,7 +219,7 @@ final class BetaDream implements BaseModel
         ?\DateTimeInterface $archivedAt,
         \DateTimeInterface $createdAt,
         ?\DateTimeInterface $endedAt,
-        BetaDreamError|array|null $error,
+        BetaDreamErrorObject|array|null $error,
         array $inputs,
         ?string $instructions,
         BetaDreamModelConfig|array $model,
@@ -230,7 +227,6 @@ final class BetaDream implements BaseModel
         array $outputs,
         ?string $sessionID,
         BetaDreamStatus|string $status,
-        Type|string $type,
         BetaDreamUsage|array $usage,
     ): self {
         $self = new self;
@@ -247,7 +243,6 @@ final class BetaDream implements BaseModel
         $self['outputs'] = $outputs;
         $self['sessionID'] = $sessionID;
         $self['status'] = $status;
-        $self['type'] = $type;
         $self['usage'] = $usage;
 
         return $self;
@@ -302,9 +297,9 @@ final class BetaDream implements BaseModel
     /**
      * Why the dream failed, or `null` if `status` isn't `failed`.
      *
-     * @param BetaDreamError|BetaDreamErrorShape|null $error
+     * @param BetaDreamErrorObject|BetaDreamErrorObjectShape|null $error
      */
-    public function withError(BetaDreamError|array|null $error): self
+    public function withError(BetaDreamErrorObject|array|null $error): self
     {
         $self = clone $this;
         $self['error'] = $error;
@@ -415,9 +410,9 @@ final class BetaDream implements BaseModel
     }
 
     /**
-     * @param Type|value-of<Type> $type
+     * @param 'dream' $type
      */
-    public function withType(Type|string $type): self
+    public function withType(string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;

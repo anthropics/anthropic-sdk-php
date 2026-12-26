@@ -3,6 +3,7 @@
 namespace Tests\Services\Beta;
 
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Beta\Messages\BetaBillTo;
 use Anthropic\Beta\Messages\BetaMessage;
 use Anthropic\Beta\Messages\BetaMessageTokensCount;
 use Anthropic\Beta\Messages\BetaThinkingPrefixMismatchBehavior;
@@ -37,7 +38,8 @@ final class MessagesTest extends TestCase
         $result = $this->client->beta->messages->create(
             maxTokens: 1024,
             messages: [['content' => 'Hello, world', 'role' => 'user']],
-            model: Model::CLAUDE_OPUS_5,
+            model: Model::CLAUDE_OPUS_5_5,
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -49,28 +51,32 @@ final class MessagesTest extends TestCase
     {
         $result = $this->client->beta->messages->create(
             maxTokens: 1024,
-            messages: [
-                [
-                    'content' => 'Hello, world',
-                    'role' => 'user',
-                    'clearAt' => 'next_user_message',
-                    'outputConfig' => ['effort' => 'low'],
-                ],
+            messages: [['content' => 'Hello, world', 'role' => 'user']],
+            model: Model::CLAUDE_OPUS_5_5,
+            billingPolicy: [
+                'type' => 'billing_policy', 'billTo' => BetaBillTo::SELF,
             ],
-            model: Model::CLAUDE_OPUS_5,
             cacheControl: ['type' => 'ephemeral', 'ttl' => '5m'],
-            compaction: ['type' => 'summarize', 'instructions' => 'instructions'],
+            compaction: [
+                'type' => 'summarize', 'instructions' => 'instructions',
+            ],
             container: [
                 'id' => 'id',
                 'skills' => [
-                    ['skillID' => 'pdf', 'type' => 'anthropic', 'version' => 'latest'],
+                    [
+                        'skillID' => 'pdf',
+                        'type' => 'anthropic',
+                        'version' => 'latest',
+                    ],
                 ],
             ],
             contextManagement: [
                 'edits' => [
                     [
                         'type' => 'clear_tool_uses_20250919',
-                        'clearAtLeast' => ['type' => 'input_tokens', 'value' => 0],
+                        'clearAtLeast' => [
+                            'type' => 'input_tokens', 'value' => 0,
+                        ],
                         'clearToolInputs' => true,
                         'excludeTools' => ['string'],
                         'keep' => ['type' => 'tool_uses', 'value' => 0],
@@ -96,10 +102,18 @@ final class MessagesTest extends TestCase
             metadata: ['userID' => '13803d75-b4b5-4c3e-b2a2-6f21399b021b'],
             outputConfig: [
                 'effort' => 'low',
-                'format' => ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
-                'taskBudget' => ['total' => 1024, 'type' => 'tokens', 'remaining' => 0],
+                'format' => [
+                    'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+                ],
+                'taskBudget' => [
+                    'total' => 1024, 'type' => 'tokens', 'remaining' => 0,
+                ],
             ],
-            outputFormat: ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
+            outputFormat: [
+                'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+            ],
+            resumption: ['type' => 'enabled', 'token' => 'token'],
+            serverTimeoutMinutes: 15,
             serviceTier: 'auto',
             speed: 'standard',
             stopSequences: ['string'],
@@ -120,7 +134,6 @@ final class MessagesTest extends TestCase
                     ],
                 ],
             ],
-            temperature: 1,
             thinking: [
                 'type' => 'adaptive',
                 'blockBinding' => [
@@ -128,12 +141,22 @@ final class MessagesTest extends TestCase
                 ],
                 'display' => 'summarized',
             ],
+            thread: ['type' => 'create'],
             toolChoice: ['type' => 'auto', 'disableParallelToolUse' => true],
             tools: [
                 [
                     'inputSchema' => [
                         'type' => 'object',
-                        'properties' => ['location' => 'bar', 'unit' => 'bar'],
+                        'properties' => [
+                            'location' => [
+                                'description' => 'The city and state, e.g. San Francisco, CA',
+                                'type' => 'string',
+                            ],
+                            'unit' => [
+                                'description' => 'Unit for the output - one of (celsius, fahrenheit)',
+                                'type' => 'string',
+                            ],
+                        ],
                         'required' => ['location'],
                     ],
                     'name' => 'name',
@@ -147,11 +170,10 @@ final class MessagesTest extends TestCase
                     'type' => 'custom',
                 ],
             ],
-            topK: 5,
-            topP: 0.7,
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             userProfileID: 'anthropic-user-profile-id',
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -163,7 +185,8 @@ final class MessagesTest extends TestCase
     {
         $result = $this->client->beta->messages->countTokens(
             messages: [['content' => 'Hello, world', 'role' => 'user']],
-            model: Model::CLAUDE_OPUS_5,
+            model: Model::CLAUDE_OPUS_5_5,
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -174,22 +197,22 @@ final class MessagesTest extends TestCase
     public function testCountTokensWithOptionalParams(): void
     {
         $result = $this->client->beta->messages->countTokens(
-            messages: [
-                [
-                    'content' => 'Hello, world',
-                    'role' => 'user',
-                    'clearAt' => 'next_user_message',
-                    'outputConfig' => ['effort' => 'low'],
-                ],
+            messages: [['content' => 'Hello, world', 'role' => 'user']],
+            model: Model::CLAUDE_OPUS_5_5,
+            billingPolicy: [
+                'type' => 'billing_policy', 'billTo' => BetaBillTo::SELF,
             ],
-            model: Model::CLAUDE_OPUS_5,
             cacheControl: ['type' => 'ephemeral', 'ttl' => '5m'],
-            compaction: ['type' => 'summarize', 'instructions' => 'instructions'],
+            compaction: [
+                'type' => 'summarize', 'instructions' => 'instructions',
+            ],
             contextManagement: [
                 'edits' => [
                     [
                         'type' => 'clear_tool_uses_20250919',
-                        'clearAtLeast' => ['type' => 'input_tokens', 'value' => 0],
+                        'clearAtLeast' => [
+                            'type' => 'input_tokens', 'value' => 0,
+                        ],
                         'clearToolInputs' => true,
                         'excludeTools' => ['string'],
                         'keep' => ['type' => 'tool_uses', 'value' => 0],
@@ -210,10 +233,17 @@ final class MessagesTest extends TestCase
             ],
             outputConfig: [
                 'effort' => 'low',
-                'format' => ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
-                'taskBudget' => ['total' => 1024, 'type' => 'tokens', 'remaining' => 0],
+                'format' => [
+                    'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+                ],
+                'taskBudget' => [
+                    'total' => 1024, 'type' => 'tokens', 'remaining' => 0,
+                ],
             ],
-            outputFormat: ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
+            outputFormat: [
+                'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+            ],
+            resumption: ['type' => 'enabled', 'token' => 'token'],
             speed: 'standard',
             system: [
                 [
@@ -244,7 +274,16 @@ final class MessagesTest extends TestCase
                 [
                     'inputSchema' => [
                         'type' => 'object',
-                        'properties' => ['location' => 'bar', 'unit' => 'bar'],
+                        'properties' => [
+                            'location' => [
+                                'description' => 'The city and state, e.g. San Francisco, CA',
+                                'type' => 'string',
+                            ],
+                            'unit' => [
+                                'description' => 'Unit for the output - one of (celsius, fahrenheit)',
+                                'type' => 'string',
+                            ],
+                        ],
                         'required' => ['location'],
                     ],
                     'name' => 'name',
@@ -258,9 +297,10 @@ final class MessagesTest extends TestCase
                     'type' => 'custom',
                 ],
             ],
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             userProfileID: 'anthropic-user-profile-id',
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

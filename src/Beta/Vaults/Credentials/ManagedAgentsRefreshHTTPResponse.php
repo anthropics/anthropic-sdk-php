@@ -50,7 +50,10 @@ final class ManagedAgentsRefreshHTTPResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsRefreshHTTPResponse::with(
-     *   body: ..., bodyTruncated: ..., contentType: ..., statusCode: ...
+     *   body: ...,
+     *   bodyTruncated: ...,
+     *   contentType: ...,
+     *   statusCode: ...,
      * )
      * ```
      *
@@ -78,7 +81,7 @@ final class ManagedAgentsRefreshHTTPResponse implements BaseModel
         string $body,
         bool $bodyTruncated,
         string $contentType,
-        int $statusCode
+        int $statusCode,
     ): self {
         $self = new self;
 

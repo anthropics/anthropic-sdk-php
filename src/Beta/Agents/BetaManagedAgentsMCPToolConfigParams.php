@@ -47,7 +47,7 @@ final class BetaManagedAgentsMCPToolConfigParams implements BaseModel
     #[Optional(
         'permission_policy',
         union: PermissionPolicy::class,
-        nullable: true
+        nullable: true,
     )]
     public BetaManagedAgentsAlwaysAllowPolicy|BetaManagedAgentsAlwaysAskPolicy|BetaManagedAgentsAutoPolicy|null $permissionPolicy;
 

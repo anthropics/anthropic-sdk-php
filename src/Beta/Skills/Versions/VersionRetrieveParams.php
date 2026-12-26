@@ -12,7 +12,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Get Skill Version.
+ * Get Skill Version
  *
  * @see Anthropic\Services\Beta\Skills\VersionsService::retrieve()
  *
@@ -81,7 +81,7 @@ final class VersionRetrieveParams implements BaseModel
     public static function with(
         string $skillID,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

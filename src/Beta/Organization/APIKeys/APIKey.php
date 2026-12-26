@@ -24,13 +24,13 @@ use Anthropic\Core\Conversion\ConstantOf;
  *   createdAt: \DateTimeInterface,
  *   createdBy: null|APIKeyCreatedBy|APIKeyCreatedByShape,
  *   expiresAt: \DateTimeInterface|null,
+ *   keyType: APIKeyType|value-of<APIKeyType>,
  *   name: string,
  *   partialKeyHint: string|null,
  *   principal: PrincipalShape|null,
  *   scope: ScopeShape,
  *   status: Status|value-of<Status>,
  *   type: 'api_key',
- *   workspaceID: string|null,
  * }
  */
 final class APIKey implements BaseModel
@@ -75,6 +75,20 @@ final class APIKey implements BaseModel
     public ?\DateTimeInterface $expiresAt;
 
     /**
+     * Type of the API key.
+     *
+     * - `"user"` or `"service_account"`: acts as the user or service account in `principal`.
+     * - `"legacy_workspace"`: has a Workspace and no `principal`.
+     * - `"legacy_admin"`: an Admin API key, which has no Workspace and no `principal`.
+     *
+     * No type will ever need more data, because `principal` and `scope` hold it.
+     *
+     * @var value-of<APIKeyType> $keyType
+     */
+    #[Required('key_type', enum: APIKeyType::class)]
+    public string $keyType;
+
+    /**
      * Name of the API key.
      */
     #[Required]
@@ -95,7 +109,7 @@ final class APIKey implements BaseModel
     public APIKeyUserActor|APIKeyServiceAccountActor|null $principal;
 
     /**
-     * Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key that has no Workspace.
+     * Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a principal-bound API key that has no Workspace.
      *
      * @var ScopeVariants $scope
      */
@@ -111,14 +125,6 @@ final class APIKey implements BaseModel
     public string $status;
 
     /**
-     * @deprecated Use `scope` instead. `workspace_id` is `null` both for an API key in the default Workspace and for a principal-bound API key that has no Workspace.
-     *
-     * Deprecated: use `scope` instead. ID of the Workspace associated with the API key, or `null` if the API key belongs to the default Workspace. Also `null` for a principal-bound API key that has no Workspace; `scope` tells the two apart.
-     */
-    #[Required('workspace_id')]
-    public ?string $workspaceID;
-
-    /**
      * `new APIKey()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -128,12 +134,12 @@ final class APIKey implements BaseModel
      *   createdAt: ...,
      *   createdBy: ...,
      *   expiresAt: ...,
+     *   keyType: ...,
      *   name: ...,
      *   partialKeyHint: ...,
      *   principal: ...,
      *   scope: ...,
      *   status: ...,
-     *   workspaceID: ...,
      * )
      * ```
      *
@@ -145,12 +151,12 @@ final class APIKey implements BaseModel
      *   ->withCreatedAt(...)
      *   ->withCreatedBy(...)
      *   ->withExpiresAt(...)
+     *   ->withKeyType(...)
      *   ->withName(...)
      *   ->withPartialKeyHint(...)
      *   ->withPrincipal(...)
      *   ->withScope(...)
      *   ->withStatus(...)
-     *   ->withWorkspaceID(...)
      * ```
      */
     public function __construct()
@@ -164,6 +170,7 @@ final class APIKey implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param APIKeyCreatedBy|APIKeyCreatedByShape|null $createdBy
+     * @param APIKeyType|value-of<APIKeyType> $keyType
      * @param PrincipalShape|null $principal
      * @param ScopeShape $scope
      * @param Status|value-of<Status> $status
@@ -173,12 +180,12 @@ final class APIKey implements BaseModel
         \DateTimeInterface $createdAt,
         APIKeyCreatedBy|array|null $createdBy,
         ?\DateTimeInterface $expiresAt,
+        APIKeyType|string $keyType,
         string $name,
         ?string $partialKeyHint,
         APIKeyUserActor|array|APIKeyServiceAccountActor|null $principal,
         APIKeyOrganizationScope|array|APIKeyWorkspaceScope $scope,
         Status|string $status,
-        ?string $workspaceID,
     ): self {
         $self = new self;
 
@@ -186,12 +193,12 @@ final class APIKey implements BaseModel
         $self['createdAt'] = $createdAt;
         $self['createdBy'] = $createdBy;
         $self['expiresAt'] = $expiresAt;
+        $self['keyType'] = $keyType;
         $self['name'] = $name;
         $self['partialKeyHint'] = $partialKeyHint;
         $self['principal'] = $principal;
         $self['scope'] = $scope;
         $self['status'] = $status;
-        $self['workspaceID'] = $workspaceID;
 
         return $self;
     }
@@ -245,6 +252,25 @@ final class APIKey implements BaseModel
     }
 
     /**
+     * Type of the API key.
+     *
+     * - `"user"` or `"service_account"`: acts as the user or service account in `principal`.
+     * - `"legacy_workspace"`: has a Workspace and no `principal`.
+     * - `"legacy_admin"`: an Admin API key, which has no Workspace and no `principal`.
+     *
+     * No type will ever need more data, because `principal` and `scope` hold it.
+     *
+     * @param APIKeyType|value-of<APIKeyType> $keyType
+     */
+    public function withKeyType(APIKeyType|string $keyType): self
+    {
+        $self = clone $this;
+        $self['keyType'] = $keyType;
+
+        return $self;
+    }
+
+    /**
      * Name of the API key.
      */
     public function withName(string $name): self
@@ -281,7 +307,7 @@ final class APIKey implements BaseModel
     }
 
     /**
-     * Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key that has no Workspace.
+     * Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a principal-bound API key that has no Workspace.
      *
      * @param ScopeShape $scope
      */
@@ -318,17 +344,6 @@ final class APIKey implements BaseModel
     {
         $self = clone $this;
         $self['type'] = $type;
-
-        return $self;
-    }
-
-    /**
-     * Deprecated: use `scope` instead. ID of the Workspace associated with the API key, or `null` if the API key belongs to the default Workspace. Also `null` for a principal-bound API key that has no Workspace; `scope` tells the two apart.
-     */
-    public function withWorkspaceID(?string $workspaceID): self
-    {
-        $self = clone $this;
-        $self['workspaceID'] = $workspaceID;
 
         return $self;
     }

@@ -68,7 +68,7 @@ final class PluginComponent implements BaseModel
     public static function with(
         ?string $description,
         string $name,
-        Type|string $type
+        Type|string $type,
     ): self {
         $self = new self;
 

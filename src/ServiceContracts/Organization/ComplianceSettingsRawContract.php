@@ -6,9 +6,11 @@ namespace Anthropic\ServiceContracts\Organization;
 
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseException;
 use Anthropic\Organization\ComplianceSettings\ComplianceSettingUpdateParams;
 use Anthropic\Organization\ComplianceSettings\OrganizationComplianceSettings;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -36,6 +38,8 @@ interface ComplianceSettingsRawContract
      *
      * @return BaseResponse<OrganizationComplianceSettings>
      *
+     * @throws ComplianceAPIInUseException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(

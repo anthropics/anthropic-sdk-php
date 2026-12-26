@@ -2,8 +2,8 @@
 
 namespace Tests\Services\Beta\Organization\RBACGroups;
 
+use Anthropic\Beta\Organization\RBACGroups\Members\BetaDeletedRBACGroupMember;
 use Anthropic\Beta\Organization\RBACGroups\Members\BetaRBACGroupMember;
-use Anthropic\Beta\Organization\RBACGroups\Members\MemberRemoveResponse;
 use Anthropic\Client;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
@@ -33,7 +33,8 @@ final class MembersTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->beta->organization->rbacGroups->members->list(
-            'rbac_group_id'
+            'rbac_group_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -50,7 +51,8 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->beta->organization->rbacGroups->members->add(
             'rbac_group_id',
-            userID: 'user_01WCz1FkmYMm4gnmykNKUu3Q'
+            userID: 'user_01WxYzAbCdEfGhJkMnPqRsTu',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -62,7 +64,8 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->beta->organization->rbacGroups->members->add(
             'rbac_group_id',
-            userID: 'user_01WCz1FkmYMm4gnmykNKUu3Q'
+            userID: 'user_01WxYzAbCdEfGhJkMnPqRsTu',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -72,24 +75,40 @@ final class MembersTest extends TestCase
     #[Test]
     public function testRemove(): void
     {
-        $result = $this->client->beta->organization->rbacGroups->members->remove(
-            'user_id',
-            rbacGroupID: 'rbac_group_id'
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->rbacGroups
+            ->members
+            ->remove(
+                'user_id',
+                rbacGroupID: 'rbac_group_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(MemberRemoveResponse::class, $result);
+        $this->assertInstanceOf(BetaDeletedRBACGroupMember::class, $result);
     }
 
     #[Test]
     public function testRemoveWithOptionalParams(): void
     {
-        $result = $this->client->beta->organization->rbacGroups->members->remove(
-            'user_id',
-            rbacGroupID: 'rbac_group_id'
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->rbacGroups
+            ->members
+            ->remove(
+                'user_id',
+                rbacGroupID: 'rbac_group_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(MemberRemoveResponse::class, $result);
+        $this->assertInstanceOf(BetaDeletedRBACGroupMember::class, $result);
     }
 }

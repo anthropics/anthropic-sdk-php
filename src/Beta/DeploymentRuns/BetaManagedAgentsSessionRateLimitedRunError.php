@@ -4,90 +4,14 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\DeploymentRuns;
 
-use Anthropic\Beta\DeploymentRuns\BetaManagedAgentsSessionRateLimitedRunError\Type;
-use Anthropic\Core\Attributes\Required;
-use Anthropic\Core\Concerns\SdkModel;
-use Anthropic\Core\Contracts\BaseModel;
+// Loading the class registers this name as its alias.
+class_exists(BetaManagedAgentsSessionRateLimitedRunErrorObject::class);
 
-/**
- * Session creation was rejected due to rate limiting. The schedule keeps firing; subsequent runs may succeed.
- *
- * @phpstan-type BetaManagedAgentsSessionRateLimitedRunErrorShape = array{
- *   message: string, type: Type|value-of<Type>
- * }
- */
-final class BetaManagedAgentsSessionRateLimitedRunError implements BaseModel
-{
-    /** @use SdkModel<BetaManagedAgentsSessionRateLimitedRunErrorShape> */
-    use SdkModel;
-
+// This block never runs. It declares the name for IDEs and static analyzers.
+// @phpstan-ignore if.alwaysFalse
+if (false) {
     /**
-     * Human-readable error description.
+     * @deprecated BetaManagedAgentsSessionRateLimitedRunError has been renamed to BetaManagedAgentsSessionRateLimitedRunErrorObject
      */
-    #[Required]
-    public string $message;
-
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
-
-    /**
-     * `new BetaManagedAgentsSessionRateLimitedRunError()` is missing required properties by the API.
-     *
-     * To enforce required parameters use
-     * ```
-     * BetaManagedAgentsSessionRateLimitedRunError::with(message: ..., type: ...)
-     * ```
-     *
-     * Otherwise ensure the following setters are called
-     *
-     * ```
-     * (new BetaManagedAgentsSessionRateLimitedRunError())
-     *   ->withMessage(...)
-     *   ->withType(...)
-     * ```
-     */
-    public function __construct()
-    {
-        $this->initialize();
-    }
-
-    /**
-     * Construct an instance from the required parameters.
-     *
-     * You must use named parameters to construct any parameters with a default value.
-     *
-     * @param Type|value-of<Type> $type
-     */
-    public static function with(string $message, Type|string $type): self
-    {
-        $self = new self;
-
-        $self['message'] = $message;
-        $self['type'] = $type;
-
-        return $self;
-    }
-
-    /**
-     * Human-readable error description.
-     */
-    public function withMessage(string $message): self
-    {
-        $self = clone $this;
-        $self['message'] = $message;
-
-        return $self;
-    }
-
-    /**
-     * @param Type|value-of<Type> $type
-     */
-    public function withType(Type|string $type): self
-    {
-        $self = clone $this;
-        $self['type'] = $type;
-
-        return $self;
-    }
+    class BetaManagedAgentsSessionRateLimitedRunError extends BetaManagedAgentsSessionRateLimitedRunErrorObject {}
 }

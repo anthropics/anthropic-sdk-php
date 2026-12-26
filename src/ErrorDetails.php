@@ -1,0 +1,637 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Anthropic;
+
+use Anthropic\Beta\BetaCMEKNotRuledOutErrorDetails;
+use Anthropic\Beta\BetaCMEKOperationUnsupportedErrorDetails;
+use Anthropic\Beta\BetaCredentialAlreadyExistsErrorDetails;
+use Anthropic\Beta\BetaCredentialAuthRequiredErrorDetails;
+use Anthropic\Beta\BetaCredentialHostInUseErrorDetails;
+use Anthropic\Beta\BetaCredentialHostNotAllowedErrorDetails;
+use Anthropic\Beta\BetaCredentialHostRestrictedErrorDetails;
+use Anthropic\Beta\BetaCredentialLimitExceededErrorDetails;
+use Anthropic\Beta\BetaCredentialReadOnlyErrorDetails;
+use Anthropic\Beta\BetaExternalKeyNotFoundErrorDetails;
+use Anthropic\Beta\BetaExternalKeyProviderMismatchErrorDetails;
+use Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationErrorDetails;
+use Anthropic\Beta\BetaGCPProjectNotVerifiedErrorDetails;
+use Anthropic\Beta\BetaIPNotInAllowedRangeErrorDetails;
+use Anthropic\Beta\BetaMCPServerNameInvalidErrorDetails;
+use Anthropic\Beta\BetaOrganizationMCPServersDisabledErrorDetails;
+use Anthropic\Beta\BetaOrganizationNotEnrolledInBetaErrorDetails;
+use Anthropic\Beta\BetaRegionNotSupportedErrorDetails;
+use Anthropic\Beta\BetaRemoteSessionsNotEnabledErrorDetails;
+use Anthropic\Beta\BetaRequestBodyTimeoutErrorDetails;
+use Anthropic\Beta\BetaStorageInUseErrorDetails;
+use Anthropic\Beta\BetaStorageNotApprovedErrorDetails;
+use Anthropic\Beta\Environments\BetaEnvironmentArchivedErrorDetails;
+use Anthropic\Beta\Environments\BetaEnvironmentCreateDisabledErrorDetails;
+use Anthropic\Beta\Environments\BetaEnvironmentNotFoundErrorDetails;
+use Anthropic\Beta\Environments\BetaEnvironmentUpdateDisabledErrorDetails;
+use Anthropic\Beta\Environments\BetaInvalidConfigTypeChangeErrorDetails;
+use Anthropic\Beta\Environments\BetaInvalidMetadataErrorDetails;
+use Anthropic\Beta\Environments\Work\HeartbeatPreconditionFailedErrorDetails;
+use Anthropic\Beta\Messages\BetaResumptionRequestChangedErrorDetails;
+use Anthropic\Beta\Messages\BetaResumptionTokenCheckUnavailableErrorDetails;
+use Anthropic\Beta\Messages\BetaResumptionTokenInvalidErrorDetails;
+use Anthropic\Beta\Messages\BetaResumptionTokenRequiredErrorDetails;
+use Anthropic\Beta\Messages\BetaResumptionTokenUnusableErrorDetails;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyArchivedErrorDetails;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyNotListErrorDetails;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagValueArchivedErrorDetails;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagValueNotOnListErrorDetails;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTooManyListedTagValuesErrorDetails;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTooManyUnlistedTagValuesErrorDetails;
+use Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaUnknownTagKeyErrorDetails;
+use Anthropic\Beta\Organization\BetaApprovalRequiredErrorDetails;
+use Anthropic\Beta\Organization\BetaAuthorizationCheckUnavailableErrorDetails;
+use Anthropic\Beta\Organization\BetaHumanReviewNotAvailableErrorDetails;
+use Anthropic\Beta\Organization\BetaInvalidTagValueErrorDetails;
+use Anthropic\Beta\Organization\BetaLegalAttestationRequiredErrorDetails;
+use Anthropic\Beta\Organization\BetaOrganizationNotEligibleErrorDetails;
+use Anthropic\Beta\Organization\BetaReportPageTooLargeErrorDetails;
+use Anthropic\Beta\Organization\BetaTooManyReportGroupsErrorDetails;
+use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaCMEKFeatureUnsupportedErrorDetails;
+use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaRBACGroupManagedSettingsNotFoundErrorDetails;
+use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaRBACGroupOrderLimitExceededErrorDetails;
+use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaSettingsDocumentLimitExceededErrorDetails;
+use Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaSettingsHistoryLimitExceededErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\APIKeyScopeMissingErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\BundleAttachmentNotSupportedErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\BundleLimitExceededErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\BundleOnCallErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\ClaudeTagCredentialsNotEnabledErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\ClaudeTagWritesNotEnabledErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\ComplianceConfigurationRestrictedErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\DomainAlreadyExistsErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\DomainLimitExceededErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\DomainReadOnlyErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\OrganizationLevelScopedAPIKeyRequiredErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\PluginLimitExceededErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\PluginNotAvailableErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryLimitExceededErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryNotAvailableErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryReadOnlyErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryRenamedErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\RepositoryWritableErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpEnvironmentNotFoundErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsConflictErrorDetails;
+use Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsRefusedErrorDetails;
+use Anthropic\Beta\Organization\ConnectorRequestBlocks\BlockNotRecordedErrorDetails;
+use Anthropic\Beta\Organization\ConnectorRequestBlocks\BlockNotRemovedErrorDetails;
+use Anthropic\Beta\Organization\ConnectorRequests\ConnectorRequestApprovedErrorDetails;
+use Anthropic\Beta\Organization\ConnectorRequests\ConnectorRequestDeniedErrorDetails;
+use Anthropic\Beta\Organization\ConnectorRequests\TooManyConnectorRequestsErrorDetails;
+use Anthropic\Beta\Organization\Connectors\ConnectorPreviouslyRemovedErrorDetails;
+use Anthropic\Beta\Organization\Connectors\ConnectorRequiresSetupErrorDetails;
+use Anthropic\Beta\Organization\Connectors\ConnectorUnavailableErrorDetails;
+use Anthropic\Beta\Organization\Connectors\TooManyConnectorsErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageInUseErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageInWorkspacePolicyErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\ExternalStorageNotAvailableErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\GrantRequiredErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\InvalidStorageARNErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\ProviderNotAllowedErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\StorageAlreadyRegisteredErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\StorageAttachLimitReachedErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\StorageCapacityReachedErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\StorageChangedConcurrentlyErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\StorageNotAttachableErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\StorageProfileStillRequiredErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\StorageVerificationFailedErrorDetails;
+use Anthropic\Beta\Organization\ExternalStorage\UnsupportedRegionErrorDetails;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistBusyErrorDetails;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistCannotRemoveLastRangeErrorDetails;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistChangesDisabledErrorDetails;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistDuplicateRangeErrorDetails;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistRangeTooBroadErrorDetails;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyChangesErrorDetails;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyRangesErrorDetails;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistVersionMismatchErrorDetails;
+use Anthropic\Beta\Organization\IPAllowlist\IPAllowlistWouldLockOutErrorDetails;
+use Anthropic\Beta\Organization\RBACGroups\RBACGroupNotFoundErrorDetails;
+use Anthropic\Beta\Organization\SpendLimits\SpendLimitsAdminAPIWritesNotEnabledErrorDetails;
+use Anthropic\Beta\Organization\Users\CannotSignOutManagedMemberErrorDetails;
+use Anthropic\Beta\Organization\Users\CannotSignOutMembershipAdminErrorDetails;
+use Anthropic\Beta\Organization\Users\CannotSignOutOwnerErrorDetails;
+use Anthropic\Beta\Organization\Users\CannotSignOutPrimaryOwnerErrorDetails;
+use Anthropic\Beta\Organization\Users\CannotSignOutPrivilegedMemberErrorDetails;
+use Anthropic\Beta\Organization\Users\CannotSignOutSelfErrorDetails;
+use Anthropic\Beta\Organization\Workspaces\HumanReviewOnWithExternalStorageErrorDetails;
+use Anthropic\Beta\Organization\Workspaces\TranscriptsStorageRequiredErrorDetails;
+use Anthropic\Beta\Organization\Workspaces\WorkspaceChangedConcurrentlyErrorDetails;
+use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListFileRetiredErrorDetails;
+use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListNotFoundErrorDetails;
+use Anthropic\Core\Concerns\SdkUnion;
+use Anthropic\Core\Conversion\Contracts\Converter;
+use Anthropic\Core\Conversion\Contracts\ConverterSource;
+use Anthropic\Files\FileExpiredErrorDetails;
+use Anthropic\Files\FileNotDownloadableErrorDetails;
+use Anthropic\Files\StorageQuotaExceededErrorDetails;
+use Anthropic\Messages\AvailableToolsLimitExceededErrorDetails;
+use Anthropic\Messages\CompactionBlockAmbiguousErrorDetails;
+use Anthropic\Messages\CompactionBlockMisplacedErrorDetails;
+use Anthropic\Messages\CompactionContentMismatchErrorDetails;
+use Anthropic\Messages\CompactionIncompleteTurnErrorDetails;
+use Anthropic\Messages\CompactionNothingToSummarizeErrorDetails;
+use Anthropic\Messages\CompactionSignatureInvalidErrorDetails;
+use Anthropic\Messages\CompactionToolChangesMismatchErrorDetails;
+use Anthropic\Messages\CompactionTooManyToolReferencesErrorDetails;
+use Anthropic\Messages\CompactionUnavailableErrorDetails;
+use Anthropic\Messages\DocumentTextLimitExceededErrorDetails;
+use Anthropic\Messages\ImageDimensionsTooLargeErrorDetails;
+use Anthropic\Messages\MediaDownloadFailedErrorDetails;
+use Anthropic\Messages\MediaProcessingFailedErrorDetails;
+use Anthropic\Messages\SchemaCompilationRateLimitExceededErrorDetails;
+use Anthropic\Messages\ThreadAlreadyContinuedErrorDetails;
+use Anthropic\Messages\ThreadContinueInFlightErrorDetails;
+use Anthropic\Messages\ThreadFingerprintMismatchErrorDetails;
+use Anthropic\Messages\ThreadNotFoundErrorDetails;
+use Anthropic\Messages\ThreadUnsupportedRequestErrorDetails;
+use Anthropic\Messages\ToolNameConflictErrorDetails;
+use Anthropic\Messages\ToolReferenceUnresolvedErrorDetails;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedErrorDetails;
+use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededErrorDetails;
+use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededErrorDetails;
+use Anthropic\Organization\ChangeOutcomeUnknownErrorDetails;
+use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseErrorDetails;
+use Anthropic\Organization\ConcurrentMembershipChangeErrorDetails;
+use Anthropic\Organization\ExternalKeys\ExternalKeyChangedErrorDetails;
+use Anthropic\Organization\ExternalKeys\ExternalKeyInWorkspacePolicyErrorDetails;
+use Anthropic\Organization\ExternalKeys\ExternalKeyValidationFailedErrorDetails;
+use Anthropic\Organization\ExternalKeys\ExternalKeyValidationTimedOutErrorDetails;
+use Anthropic\Organization\Invites\AlreadyMemberErrorDetails;
+use Anthropic\Organization\Invites\CannotInviteEmailsWithUnverifiedDomainsErrorDetails;
+use Anthropic\Organization\Invites\EmailDomainNotAllowedErrorDetails;
+use Anthropic\Organization\Invites\InviteAlreadyExistsErrorDetails;
+use Anthropic\Organization\OrgMemberLimitExceededErrorDetails;
+use Anthropic\Organization\Plugins\PluginNameTakenErrorDetails;
+use Anthropic\Organization\Plugins\RegistrationPendingErrorDetails;
+use Anthropic\Organization\Plugins\ScanFailedErrorDetails;
+use Anthropic\Organization\Plugins\ScanPendingErrorDetails;
+use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessErrorDetails;
+use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedErrorDetails;
+use Anthropic\Organization\RBACRoleNotFoundErrorDetails;
+use Anthropic\Organization\Users\CannotRemoveLastMemberErrorDetails;
+use Anthropic\Organization\Workspaces\BAAConfirmationRequiredErrorDetails;
+use Anthropic\Organization\Workspaces\KeyProfileMismatchErrorDetails;
+use Anthropic\Organization\Workspaces\StorageAttachedDuringArchiveErrorDetails;
+use Anthropic\Organization\Workspaces\StorageProfileMismatchErrorDetails;
+use Anthropic\Organization\Workspaces\UserProfileClearedErrorDetails;
+use Anthropic\Organization\Workspaces\WorkspaceCreatedIncompleteErrorDetails;
+use Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededErrorDetails;
+use Anthropic\Organization\Workspaces\WorkspacePolicyViolationErrorDetails;
+use Anthropic\Skills\SkillReadBlockedUndecryptableErrorDetails;
+use Anthropic\UserProfiles\UserProfileBillingNotAuthorizedErrorDetails;
+use Anthropic\UserProfiles\UserProfileNotBillableErrorDetails;
+use Anthropic\UserProfiles\UserProfileNotFoundErrorDetails;
+use Anthropic\UserProfiles\UserProfileRequiredErrorDetails;
+
+/**
+ * @phpstan-import-type AvailableToolsLimitExceededErrorDetailsShape from \Anthropic\Messages\AvailableToolsLimitExceededErrorDetails
+ * @phpstan-import-type ClaudeCodeKeyCreatorNotMemberErrorDetailsShape from \Anthropic\ClaudeCodeKeyCreatorNotMemberErrorDetails
+ * @phpstan-import-type ClaudeCodeVersionTooOldErrorDetailsShape from \Anthropic\ClaudeCodeVersionTooOldErrorDetails
+ * @phpstan-import-type CMEKKeyDisabledErrorDetailsShape from \Anthropic\CMEKKeyDisabledErrorDetails
+ * @phpstan-import-type CMEKKeyNetworkBlockedErrorDetailsShape from \Anthropic\CMEKKeyNetworkBlockedErrorDetails
+ * @phpstan-import-type CMEKNotApprovedErrorDetailsShape from \Anthropic\CMEKNotApprovedErrorDetails
+ * @phpstan-import-type CompactionBlockAmbiguousErrorDetailsShape from \Anthropic\Messages\CompactionBlockAmbiguousErrorDetails
+ * @phpstan-import-type CompactionBlockMisplacedErrorDetailsShape from \Anthropic\Messages\CompactionBlockMisplacedErrorDetails
+ * @phpstan-import-type CompactionContentMismatchErrorDetailsShape from \Anthropic\Messages\CompactionContentMismatchErrorDetails
+ * @phpstan-import-type CompactionIncompleteTurnErrorDetailsShape from \Anthropic\Messages\CompactionIncompleteTurnErrorDetails
+ * @phpstan-import-type CompactionNothingToSummarizeErrorDetailsShape from \Anthropic\Messages\CompactionNothingToSummarizeErrorDetails
+ * @phpstan-import-type CompactionSignatureInvalidErrorDetailsShape from \Anthropic\Messages\CompactionSignatureInvalidErrorDetails
+ * @phpstan-import-type CompactionTooManyToolReferencesErrorDetailsShape from \Anthropic\Messages\CompactionTooManyToolReferencesErrorDetails
+ * @phpstan-import-type CompactionToolChangesMismatchErrorDetailsShape from \Anthropic\Messages\CompactionToolChangesMismatchErrorDetails
+ * @phpstan-import-type ImageDimensionsTooLargeErrorDetailsShape from \Anthropic\Messages\ImageDimensionsTooLargeErrorDetails
+ * @phpstan-import-type InferenceGeoRequiredErrorDetailsShape from \Anthropic\InferenceGeoRequiredErrorDetails
+ * @phpstan-import-type MediaDownloadFailedErrorDetailsShape from \Anthropic\Messages\MediaDownloadFailedErrorDetails
+ * @phpstan-import-type MediaProcessingFailedErrorDetailsShape from \Anthropic\Messages\MediaProcessingFailedErrorDetails
+ * @phpstan-import-type OrganizationOnHoldErrorDetailsShape from \Anthropic\OrganizationOnHoldErrorDetails
+ * @phpstan-import-type OrganizationURLFetchDisabledErrorDetailsShape from \Anthropic\OrganizationURLFetchDisabledErrorDetails
+ * @phpstan-import-type RequestBodyEncodingInvalidErrorDetailsShape from \Anthropic\RequestBodyEncodingInvalidErrorDetails
+ * @phpstan-import-type RequestBodyEncodingUnsupportedErrorDetailsShape from \Anthropic\RequestBodyEncodingUnsupportedErrorDetails
+ * @phpstan-import-type RequestJSONValuesLimitExceededErrorDetailsShape from \Anthropic\RequestJSONValuesLimitExceededErrorDetails
+ * @phpstan-import-type ThreadAlreadyContinuedErrorDetailsShape from \Anthropic\Messages\ThreadAlreadyContinuedErrorDetails
+ * @phpstan-import-type ThreadContinueInFlightErrorDetailsShape from \Anthropic\Messages\ThreadContinueInFlightErrorDetails
+ * @phpstan-import-type ThreadFingerprintMismatchErrorDetailsShape from \Anthropic\Messages\ThreadFingerprintMismatchErrorDetails
+ * @phpstan-import-type ThreadUnsupportedRequestErrorDetailsShape from \Anthropic\Messages\ThreadUnsupportedRequestErrorDetails
+ * @phpstan-import-type ToolNameConflictErrorDetailsShape from \Anthropic\Messages\ToolNameConflictErrorDetails
+ * @phpstan-import-type ToolReferenceUnresolvedErrorDetailsShape from \Anthropic\Messages\ToolReferenceUnresolvedErrorDetails
+ * @phpstan-import-type UserProfileRequiredErrorDetailsShape from \Anthropic\UserProfiles\UserProfileRequiredErrorDetails
+ * @phpstan-import-type LinkedOrganizationBillingUnavailableErrorDetailsShape from \Anthropic\LinkedOrganizationBillingUnavailableErrorDetails
+ * @phpstan-import-type LinkedOrganizationSpendLimitReachedErrorDetailsShape from \Anthropic\LinkedOrganizationSpendLimitReachedErrorDetails
+ * @phpstan-import-type LinkedBillingRequiredErrorDetailsShape from \Anthropic\LinkedBillingRequiredErrorDetails
+ * @phpstan-import-type OrganizationMediaURLsDisabledErrorDetailsShape from \Anthropic\OrganizationMediaURLsDisabledErrorDetails
+ * @phpstan-import-type UserProfileBillingNotAuthorizedErrorDetailsShape from \Anthropic\UserProfiles\UserProfileBillingNotAuthorizedErrorDetails
+ * @phpstan-import-type UserProfileNotBillableErrorDetailsShape from \Anthropic\UserProfiles\UserProfileNotBillableErrorDetails
+ * @phpstan-import-type ThreadNotFoundErrorDetailsShape from \Anthropic\Messages\ThreadNotFoundErrorDetails
+ * @phpstan-import-type SkillReadBlockedUndecryptableErrorDetailsShape from \Anthropic\Skills\SkillReadBlockedUndecryptableErrorDetails
+ * @phpstan-import-type RequestBodyTooLargeAfterDecodingErrorDetailsShape from \Anthropic\RequestBodyTooLargeAfterDecodingErrorDetails
+ * @phpstan-import-type ContractSpendLimitReachedErrorDetailsShape from \Anthropic\ContractSpendLimitReachedErrorDetails
+ * @phpstan-import-type EnforcedSpendLimitReachedErrorDetailsShape from \Anthropic\EnforcedSpendLimitReachedErrorDetails
+ * @phpstan-import-type RampLimitExceededErrorDetailsShape from \Anthropic\RampLimitExceededErrorDetails
+ * @phpstan-import-type SchemaCompilationRateLimitExceededErrorDetailsShape from \Anthropic\Messages\SchemaCompilationRateLimitExceededErrorDetails
+ * @phpstan-import-type CMEKKeyUnreachableErrorDetailsShape from \Anthropic\CMEKKeyUnreachableErrorDetails
+ * @phpstan-import-type StorageNotReadyErrorDetailsShape from \Anthropic\StorageNotReadyErrorDetails
+ * @phpstan-import-type CompactionUnavailableErrorDetailsShape from \Anthropic\Messages\CompactionUnavailableErrorDetails
+ * @phpstan-import-type DocumentTextLimitExceededErrorDetailsShape from \Anthropic\Messages\DocumentTextLimitExceededErrorDetails
+ * @phpstan-import-type WorkspaceHumanReviewDisabledErrorDetailsShape from \Anthropic\WorkspaceHumanReviewDisabledErrorDetails
+ * @phpstan-import-type StorageQuotaExceededErrorDetailsShape from \Anthropic\Files\StorageQuotaExceededErrorDetails
+ * @phpstan-import-type FileNotDownloadableErrorDetailsShape from \Anthropic\Files\FileNotDownloadableErrorDetails
+ * @phpstan-import-type FileExpiredErrorDetailsShape from \Anthropic\Files\FileExpiredErrorDetails
+ * @phpstan-import-type CMEKContextUnavailableErrorDetailsShape from \Anthropic\CMEKContextUnavailableErrorDetails
+ * @phpstan-import-type OrgAPIKeyLimitExceededErrorDetailsShape from \Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededErrorDetails
+ * @phpstan-import-type WorkspaceAPIKeyLimitExceededErrorDetailsShape from \Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededErrorDetails
+ * @phpstan-import-type APIKeyRequesterUnconfirmedErrorDetailsShape from \Anthropic\Organization\APIKeyRequesterUnconfirmedErrorDetails
+ * @phpstan-import-type SandboxEgressRestrictedErrorDetailsShape from \Anthropic\SandboxEgressRestrictedErrorDetails
+ * @phpstan-import-type UserProfileNotFoundErrorDetailsShape from \Anthropic\UserProfiles\UserProfileNotFoundErrorDetails
+ * @phpstan-import-type ExternalKeyInWorkspacePolicyErrorDetailsShape from \Anthropic\Organization\ExternalKeys\ExternalKeyInWorkspacePolicyErrorDetails
+ * @phpstan-import-type AlreadyMemberErrorDetailsShape from \Anthropic\Organization\Invites\AlreadyMemberErrorDetails
+ * @phpstan-import-type CannotInviteEmailsWithUnverifiedDomainsErrorDetailsShape from \Anthropic\Organization\Invites\CannotInviteEmailsWithUnverifiedDomainsErrorDetails
+ * @phpstan-import-type EmailDomainNotAllowedErrorDetailsShape from \Anthropic\Organization\Invites\EmailDomainNotAllowedErrorDetails
+ * @phpstan-import-type InviteAlreadyExistsErrorDetailsShape from \Anthropic\Organization\Invites\InviteAlreadyExistsErrorDetails
+ * @phpstan-import-type OrgMemberLimitExceededErrorDetailsShape from \Anthropic\Organization\OrgMemberLimitExceededErrorDetails
+ * @phpstan-import-type RBACGroupGrantsOwnerAccessErrorDetailsShape from \Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessErrorDetails
+ * @phpstan-import-type RBACGroupOwnerAccessUnconfirmedErrorDetailsShape from \Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedErrorDetails
+ * @phpstan-import-type CannotRemoveLastMemberErrorDetailsShape from \Anthropic\Organization\Users\CannotRemoveLastMemberErrorDetails
+ * @phpstan-import-type ConcurrentMembershipChangeErrorDetailsShape from \Anthropic\Organization\ConcurrentMembershipChangeErrorDetails
+ * @phpstan-import-type ExternalKeyValidationFailedErrorDetailsShape from \Anthropic\Organization\ExternalKeys\ExternalKeyValidationFailedErrorDetails
+ * @phpstan-import-type ExternalKeyValidationTimedOutErrorDetailsShape from \Anthropic\Organization\ExternalKeys\ExternalKeyValidationTimedOutErrorDetails
+ * @phpstan-import-type KeyProfileMismatchErrorDetailsShape from \Anthropic\Organization\Workspaces\KeyProfileMismatchErrorDetails
+ * @phpstan-import-type WorkspacePolicyViolationErrorDetailsShape from \Anthropic\Organization\Workspaces\WorkspacePolicyViolationErrorDetails
+ * @phpstan-import-type ExternalKeyChangedErrorDetailsShape from \Anthropic\Organization\ExternalKeys\ExternalKeyChangedErrorDetails
+ * @phpstan-import-type WorkspaceCreatedIncompleteErrorDetailsShape from \Anthropic\Organization\Workspaces\WorkspaceCreatedIncompleteErrorDetails
+ * @phpstan-import-type BAAConfirmationRequiredErrorDetailsShape from \Anthropic\Organization\Workspaces\BAAConfirmationRequiredErrorDetails
+ * @phpstan-import-type StorageProfileMismatchErrorDetailsShape from \Anthropic\Organization\Workspaces\StorageProfileMismatchErrorDetails
+ * @phpstan-import-type UserProfileClearedErrorDetailsShape from \Anthropic\Organization\Workspaces\UserProfileClearedErrorDetails
+ * @phpstan-import-type ChangeOutcomeUnknownErrorDetailsShape from \Anthropic\Organization\ChangeOutcomeUnknownErrorDetails
+ * @phpstan-import-type StorageAttachedDuringArchiveErrorDetailsShape from \Anthropic\Organization\Workspaces\StorageAttachedDuringArchiveErrorDetails
+ * @phpstan-import-type WorkspaceMemberLimitExceededErrorDetailsShape from \Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededErrorDetails
+ * @phpstan-import-type ComplianceAPIInUseErrorDetailsShape from \Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseErrorDetails
+ * @phpstan-import-type OrganizationTypeNotSupportedErrorDetailsShape from \Anthropic\OrganizationTypeNotSupportedErrorDetails
+ * @phpstan-import-type ParentOrganizationRequiredErrorDetailsShape from \Anthropic\ParentOrganizationRequiredErrorDetails
+ * @phpstan-import-type RBACRoleNotFoundErrorDetailsShape from \Anthropic\Organization\RBACRoleNotFoundErrorDetails
+ * @phpstan-import-type UnsupportedCharsetErrorDetailsShape from \Anthropic\UnsupportedCharsetErrorDetails
+ * @phpstan-import-type PluginNameTakenErrorDetailsShape from \Anthropic\Organization\Plugins\PluginNameTakenErrorDetails
+ * @phpstan-import-type SkillNameTakenErrorDetailsShape from \Anthropic\SkillNameTakenErrorDetails
+ * @phpstan-import-type RegistrationPendingErrorDetailsShape from \Anthropic\Organization\Plugins\RegistrationPendingErrorDetails
+ * @phpstan-import-type ScanFailedErrorDetailsShape from \Anthropic\Organization\Plugins\ScanFailedErrorDetails
+ * @phpstan-import-type ScanPendingErrorDetailsShape from \Anthropic\Organization\Plugins\ScanPendingErrorDetails
+ * @phpstan-import-type BetaMCPServerNameInvalidErrorDetailsShape from \Anthropic\Beta\BetaMCPServerNameInvalidErrorDetails
+ * @phpstan-import-type BetaResumptionRequestChangedErrorDetailsShape from \Anthropic\Beta\Messages\BetaResumptionRequestChangedErrorDetails
+ * @phpstan-import-type BetaResumptionTokenInvalidErrorDetailsShape from \Anthropic\Beta\Messages\BetaResumptionTokenInvalidErrorDetails
+ * @phpstan-import-type BetaResumptionTokenRequiredErrorDetailsShape from \Anthropic\Beta\Messages\BetaResumptionTokenRequiredErrorDetails
+ * @phpstan-import-type BetaResumptionTokenUnusableErrorDetailsShape from \Anthropic\Beta\Messages\BetaResumptionTokenUnusableErrorDetails
+ * @phpstan-import-type BetaOrganizationMCPServersDisabledErrorDetailsShape from \Anthropic\Beta\BetaOrganizationMCPServersDisabledErrorDetails
+ * @phpstan-import-type BetaResumptionTokenCheckUnavailableErrorDetailsShape from \Anthropic\Beta\Messages\BetaResumptionTokenCheckUnavailableErrorDetails
+ * @phpstan-import-type BetaEnvironmentCreateDisabledErrorDetailsShape from \Anthropic\Beta\Environments\BetaEnvironmentCreateDisabledErrorDetails
+ * @phpstan-import-type BetaEnvironmentArchivedErrorDetailsShape from \Anthropic\Beta\Environments\BetaEnvironmentArchivedErrorDetails
+ * @phpstan-import-type BetaInvalidConfigTypeChangeErrorDetailsShape from \Anthropic\Beta\Environments\BetaInvalidConfigTypeChangeErrorDetails
+ * @phpstan-import-type BetaEnvironmentUpdateDisabledErrorDetailsShape from \Anthropic\Beta\Environments\BetaEnvironmentUpdateDisabledErrorDetails
+ * @phpstan-import-type HeartbeatPreconditionFailedErrorDetailsShape from \Anthropic\Beta\Environments\Work\HeartbeatPreconditionFailedErrorDetails
+ * @phpstan-import-type BetaInvalidMetadataErrorDetailsShape from \Anthropic\Beta\Environments\BetaInvalidMetadataErrorDetails
+ * @phpstan-import-type BetaAuthorizationCheckUnavailableErrorDetailsShape from \Anthropic\Beta\Organization\BetaAuthorizationCheckUnavailableErrorDetails
+ * @phpstan-import-type EligibilityListNotFoundErrorDetailsShape from \Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListNotFoundErrorDetails
+ * @phpstan-import-type EligibilityListFileRetiredErrorDetailsShape from \Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityListFileRetiredErrorDetails
+ * @phpstan-import-type GrantRequiredErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\GrantRequiredErrorDetails
+ * @phpstan-import-type BetaOrganizationNotEligibleErrorDetailsShape from \Anthropic\Beta\Organization\BetaOrganizationNotEligibleErrorDetails
+ * @phpstan-import-type ProviderNotAllowedErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\ProviderNotAllowedErrorDetails
+ * @phpstan-import-type UnsupportedRegionErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\UnsupportedRegionErrorDetails
+ * @phpstan-import-type StorageAlreadyRegisteredErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\StorageAlreadyRegisteredErrorDetails
+ * @phpstan-import-type InvalidStorageARNErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\InvalidStorageARNErrorDetails
+ * @phpstan-import-type ExternalStorageInUseErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\ExternalStorageInUseErrorDetails
+ * @phpstan-import-type ExternalStorageInWorkspacePolicyErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\ExternalStorageInWorkspacePolicyErrorDetails
+ * @phpstan-import-type StorageVerificationFailedErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\StorageVerificationFailedErrorDetails
+ * @phpstan-import-type BetaExternalKeyNotFoundErrorDetailsShape from \Anthropic\Beta\BetaExternalKeyNotFoundErrorDetails
+ * @phpstan-import-type BetaExternalKeyProviderMismatchErrorDetailsShape from \Anthropic\Beta\BetaExternalKeyProviderMismatchErrorDetails
+ * @phpstan-import-type BetaGCPProjectNotVerifiedErrorDetailsShape from \Anthropic\Beta\BetaGCPProjectNotVerifiedErrorDetails
+ * @phpstan-import-type BetaRegionNotSupportedErrorDetailsShape from \Anthropic\Beta\BetaRegionNotSupportedErrorDetails
+ * @phpstan-import-type BetaStorageNotApprovedErrorDetailsShape from \Anthropic\Beta\BetaStorageNotApprovedErrorDetails
+ * @phpstan-import-type BetaGCPProjectControlledByAnotherOrganizationErrorDetailsShape from \Anthropic\Beta\BetaGCPProjectControlledByAnotherOrganizationErrorDetails
+ * @phpstan-import-type BetaStorageInUseErrorDetailsShape from \Anthropic\Beta\BetaStorageInUseErrorDetails
+ * @phpstan-import-type CannotSignOutPrimaryOwnerErrorDetailsShape from \Anthropic\Beta\Organization\Users\CannotSignOutPrimaryOwnerErrorDetails
+ * @phpstan-import-type CannotSignOutSelfErrorDetailsShape from \Anthropic\Beta\Organization\Users\CannotSignOutSelfErrorDetails
+ * @phpstan-import-type BetaOrganizationNotEnrolledInBetaErrorDetailsShape from \Anthropic\Beta\BetaOrganizationNotEnrolledInBetaErrorDetails
+ * @phpstan-import-type CannotSignOutManagedMemberErrorDetailsShape from \Anthropic\Beta\Organization\Users\CannotSignOutManagedMemberErrorDetails
+ * @phpstan-import-type CannotSignOutMembershipAdminErrorDetailsShape from \Anthropic\Beta\Organization\Users\CannotSignOutMembershipAdminErrorDetails
+ * @phpstan-import-type CannotSignOutOwnerErrorDetailsShape from \Anthropic\Beta\Organization\Users\CannotSignOutOwnerErrorDetails
+ * @phpstan-import-type CannotSignOutPrivilegedMemberErrorDetailsShape from \Anthropic\Beta\Organization\Users\CannotSignOutPrivilegedMemberErrorDetails
+ * @phpstan-import-type BetaApprovalRequiredErrorDetailsShape from \Anthropic\Beta\Organization\BetaApprovalRequiredErrorDetails
+ * @phpstan-import-type ExternalStorageNotAvailableErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\ExternalStorageNotAvailableErrorDetails
+ * @phpstan-import-type BetaHumanReviewNotAvailableErrorDetailsShape from \Anthropic\Beta\Organization\BetaHumanReviewNotAvailableErrorDetails
+ * @phpstan-import-type HumanReviewOnWithExternalStorageErrorDetailsShape from \Anthropic\Beta\Organization\Workspaces\HumanReviewOnWithExternalStorageErrorDetails
+ * @phpstan-import-type StorageCapacityReachedErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\StorageCapacityReachedErrorDetails
+ * @phpstan-import-type StorageNotAttachableErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\StorageNotAttachableErrorDetails
+ * @phpstan-import-type TranscriptsStorageRequiredErrorDetailsShape from \Anthropic\Beta\Organization\Workspaces\TranscriptsStorageRequiredErrorDetails
+ * @phpstan-import-type StorageAttachLimitReachedErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\StorageAttachLimitReachedErrorDetails
+ * @phpstan-import-type StorageProfileStillRequiredErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\StorageProfileStillRequiredErrorDetails
+ * @phpstan-import-type StorageChangedConcurrentlyErrorDetailsShape from \Anthropic\Beta\Organization\ExternalStorage\StorageChangedConcurrentlyErrorDetails
+ * @phpstan-import-type WorkspaceChangedConcurrentlyErrorDetailsShape from \Anthropic\Beta\Organization\Workspaces\WorkspaceChangedConcurrentlyErrorDetails
+ * @phpstan-import-type BetaIPNotInAllowedRangeErrorDetailsShape from \Anthropic\Beta\BetaIPNotInAllowedRangeErrorDetails
+ * @phpstan-import-type IPAllowlistCannotRemoveLastRangeErrorDetailsShape from \Anthropic\Beta\Organization\IPAllowlist\IPAllowlistCannotRemoveLastRangeErrorDetails
+ * @phpstan-import-type IPAllowlistDuplicateRangeErrorDetailsShape from \Anthropic\Beta\Organization\IPAllowlist\IPAllowlistDuplicateRangeErrorDetails
+ * @phpstan-import-type IPAllowlistRangeTooBroadErrorDetailsShape from \Anthropic\Beta\Organization\IPAllowlist\IPAllowlistRangeTooBroadErrorDetails
+ * @phpstan-import-type IPAllowlistTooManyChangesErrorDetailsShape from \Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyChangesErrorDetails
+ * @phpstan-import-type IPAllowlistTooManyRangesErrorDetailsShape from \Anthropic\Beta\Organization\IPAllowlist\IPAllowlistTooManyRangesErrorDetails
+ * @phpstan-import-type IPAllowlistWouldLockOutErrorDetailsShape from \Anthropic\Beta\Organization\IPAllowlist\IPAllowlistWouldLockOutErrorDetails
+ * @phpstan-import-type IPAllowlistChangesDisabledErrorDetailsShape from \Anthropic\Beta\Organization\IPAllowlist\IPAllowlistChangesDisabledErrorDetails
+ * @phpstan-import-type IPAllowlistBusyErrorDetailsShape from \Anthropic\Beta\Organization\IPAllowlist\IPAllowlistBusyErrorDetails
+ * @phpstan-import-type IPAllowlistVersionMismatchErrorDetailsShape from \Anthropic\Beta\Organization\IPAllowlist\IPAllowlistVersionMismatchErrorDetails
+ * @phpstan-import-type BetaReportPageTooLargeErrorDetailsShape from \Anthropic\Beta\Organization\BetaReportPageTooLargeErrorDetails
+ * @phpstan-import-type BetaTooManyReportGroupsErrorDetailsShape from \Anthropic\Beta\Organization\BetaTooManyReportGroupsErrorDetails
+ * @phpstan-import-type SpendLimitsAdminAPIWritesNotEnabledErrorDetailsShape from \Anthropic\Beta\Organization\SpendLimits\SpendLimitsAdminAPIWritesNotEnabledErrorDetails
+ * @phpstan-import-type TooManyConnectorsErrorDetailsShape from \Anthropic\Beta\Organization\Connectors\TooManyConnectorsErrorDetails
+ * @phpstan-import-type TooManyConnectorRequestsErrorDetailsShape from \Anthropic\Beta\Organization\ConnectorRequests\TooManyConnectorRequestsErrorDetails
+ * @phpstan-import-type ConnectorPreviouslyRemovedErrorDetailsShape from \Anthropic\Beta\Organization\Connectors\ConnectorPreviouslyRemovedErrorDetails
+ * @phpstan-import-type ConnectorRequestDeniedErrorDetailsShape from \Anthropic\Beta\Organization\ConnectorRequests\ConnectorRequestDeniedErrorDetails
+ * @phpstan-import-type ConnectorRequiresSetupErrorDetailsShape from \Anthropic\Beta\Organization\Connectors\ConnectorRequiresSetupErrorDetails
+ * @phpstan-import-type ConnectorUnavailableErrorDetailsShape from \Anthropic\Beta\Organization\Connectors\ConnectorUnavailableErrorDetails
+ * @phpstan-import-type BetaLegalAttestationRequiredErrorDetailsShape from \Anthropic\Beta\Organization\BetaLegalAttestationRequiredErrorDetails
+ * @phpstan-import-type BlockNotRemovedErrorDetailsShape from \Anthropic\Beta\Organization\ConnectorRequestBlocks\BlockNotRemovedErrorDetails
+ * @phpstan-import-type ConnectorRequestApprovedErrorDetailsShape from \Anthropic\Beta\Organization\ConnectorRequests\ConnectorRequestApprovedErrorDetails
+ * @phpstan-import-type BlockNotRecordedErrorDetailsShape from \Anthropic\Beta\Organization\ConnectorRequestBlocks\BlockNotRecordedErrorDetails
+ * @phpstan-import-type BetaTagKeyNotListErrorDetailsShape from \Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyNotListErrorDetails
+ * @phpstan-import-type BetaInvalidTagValueErrorDetailsShape from \Anthropic\Beta\Organization\BetaInvalidTagValueErrorDetails
+ * @phpstan-import-type BetaTagKeyArchivedErrorDetailsShape from \Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagKeyArchivedErrorDetails
+ * @phpstan-import-type BetaTooManyListedTagValuesErrorDetailsShape from \Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTooManyListedTagValuesErrorDetails
+ * @phpstan-import-type BetaTagValueArchivedErrorDetailsShape from \Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagValueArchivedErrorDetails
+ * @phpstan-import-type BetaTagValueNotOnListErrorDetailsShape from \Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTagValueNotOnListErrorDetails
+ * @phpstan-import-type BetaTooManyUnlistedTagValuesErrorDetailsShape from \Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaTooManyUnlistedTagValuesErrorDetails
+ * @phpstan-import-type BetaUnknownTagKeyErrorDetailsShape from \Anthropic\Beta\Organization\Apps\ProjectTagKeys\BetaUnknownTagKeyErrorDetails
+ * @phpstan-import-type BetaRequestBodyTimeoutErrorDetailsShape from \Anthropic\Beta\BetaRequestBodyTimeoutErrorDetails
+ * @phpstan-import-type BetaSettingsDocumentLimitExceededErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaSettingsDocumentLimitExceededErrorDetails
+ * @phpstan-import-type BetaSettingsHistoryLimitExceededErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaSettingsHistoryLimitExceededErrorDetails
+ * @phpstan-import-type BetaCMEKFeatureUnsupportedErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaCMEKFeatureUnsupportedErrorDetails
+ * @phpstan-import-type BetaRBACGroupManagedSettingsNotFoundErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaRBACGroupManagedSettingsNotFoundErrorDetails
+ * @phpstan-import-type BetaRBACGroupOrderLimitExceededErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeCode\ManagedSettings\BetaRBACGroupOrderLimitExceededErrorDetails
+ * @phpstan-import-type RBACGroupNotFoundErrorDetailsShape from \Anthropic\Beta\Organization\RBACGroups\RBACGroupNotFoundErrorDetails
+ * @phpstan-import-type SlackChannelSetUpSettingsRefusedErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsRefusedErrorDetails
+ * @phpstan-import-type APIKeyScopeMissingErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\APIKeyScopeMissingErrorDetails
+ * @phpstan-import-type ClaudeTagWritesNotEnabledErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\ClaudeTagWritesNotEnabledErrorDetails
+ * @phpstan-import-type ComplianceConfigurationRestrictedErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\ComplianceConfigurationRestrictedErrorDetails
+ * @phpstan-import-type OrganizationLevelScopedAPIKeyRequiredErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\OrganizationLevelScopedAPIKeyRequiredErrorDetails
+ * @phpstan-import-type BetaEnvironmentNotFoundErrorDetailsShape from \Anthropic\Beta\Environments\BetaEnvironmentNotFoundErrorDetails
+ * @phpstan-import-type SlackChannelSetUpEnvironmentNotFoundErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpEnvironmentNotFoundErrorDetails
+ * @phpstan-import-type SlackChannelSetUpSettingsConflictErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\SlackChannelSetUpSettingsConflictErrorDetails
+ * @phpstan-import-type BundleLimitExceededErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\BundleLimitExceededErrorDetails
+ * @phpstan-import-type BetaCMEKNotRuledOutErrorDetailsShape from \Anthropic\Beta\BetaCMEKNotRuledOutErrorDetails
+ * @phpstan-import-type BetaCMEKOperationUnsupportedErrorDetailsShape from \Anthropic\Beta\BetaCMEKOperationUnsupportedErrorDetails
+ * @phpstan-import-type BetaRemoteSessionsNotEnabledErrorDetailsShape from \Anthropic\Beta\BetaRemoteSessionsNotEnabledErrorDetails
+ * @phpstan-import-type BundleAttachmentNotSupportedErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\BundleAttachmentNotSupportedErrorDetails
+ * @phpstan-import-type BundleOnCallErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\BundleOnCallErrorDetails
+ * @phpstan-import-type PluginLimitExceededErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\PluginLimitExceededErrorDetails
+ * @phpstan-import-type PluginNotAvailableErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\PluginNotAvailableErrorDetails
+ * @phpstan-import-type RepositoryLimitExceededErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\RepositoryLimitExceededErrorDetails
+ * @phpstan-import-type RepositoryNotAvailableErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\RepositoryNotAvailableErrorDetails
+ * @phpstan-import-type RepositoryReadOnlyErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\RepositoryReadOnlyErrorDetails
+ * @phpstan-import-type RepositoryRenamedErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\RepositoryRenamedErrorDetails
+ * @phpstan-import-type RepositoryWritableErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\RepositoryWritableErrorDetails
+ * @phpstan-import-type BetaCredentialAuthRequiredErrorDetailsShape from \Anthropic\Beta\BetaCredentialAuthRequiredErrorDetails
+ * @phpstan-import-type BetaCredentialHostNotAllowedErrorDetailsShape from \Anthropic\Beta\BetaCredentialHostNotAllowedErrorDetails
+ * @phpstan-import-type BetaCredentialHostRestrictedErrorDetailsShape from \Anthropic\Beta\BetaCredentialHostRestrictedErrorDetails
+ * @phpstan-import-type BetaCredentialLimitExceededErrorDetailsShape from \Anthropic\Beta\BetaCredentialLimitExceededErrorDetails
+ * @phpstan-import-type BetaCredentialAlreadyExistsErrorDetailsShape from \Anthropic\Beta\BetaCredentialAlreadyExistsErrorDetails
+ * @phpstan-import-type BetaCredentialHostInUseErrorDetailsShape from \Anthropic\Beta\BetaCredentialHostInUseErrorDetails
+ * @phpstan-import-type BetaCredentialReadOnlyErrorDetailsShape from \Anthropic\Beta\BetaCredentialReadOnlyErrorDetails
+ * @phpstan-import-type ClaudeTagCredentialsNotEnabledErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\ClaudeTagCredentialsNotEnabledErrorDetails
+ * @phpstan-import-type DomainLimitExceededErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\DomainLimitExceededErrorDetails
+ * @phpstan-import-type DomainAlreadyExistsErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\DomainAlreadyExistsErrorDetails
+ * @phpstan-import-type DomainReadOnlyErrorDetailsShape from \Anthropic\Beta\Organization\ClaudeTag\DomainReadOnlyErrorDetails
+ *
+ * @phpstan-type ErrorDetailsVariants = AvailableToolsLimitExceededErrorDetails|ClaudeCodeKeyCreatorNotMemberErrorDetails|ClaudeCodeVersionTooOldErrorDetails|CMEKKeyDisabledErrorDetails|CMEKKeyNetworkBlockedErrorDetails|CMEKNotApprovedErrorDetails|CompactionBlockAmbiguousErrorDetails|CompactionBlockMisplacedErrorDetails|CompactionContentMismatchErrorDetails|CompactionIncompleteTurnErrorDetails|CompactionNothingToSummarizeErrorDetails|CompactionSignatureInvalidErrorDetails|CompactionTooManyToolReferencesErrorDetails|CompactionToolChangesMismatchErrorDetails|ImageDimensionsTooLargeErrorDetails|InferenceGeoRequiredErrorDetails|MediaDownloadFailedErrorDetails|MediaProcessingFailedErrorDetails|OrganizationOnHoldErrorDetails|OrganizationURLFetchDisabledErrorDetails|RequestBodyEncodingInvalidErrorDetails|RequestBodyEncodingUnsupportedErrorDetails|RequestJSONValuesLimitExceededErrorDetails|ThreadAlreadyContinuedErrorDetails|ThreadContinueInFlightErrorDetails|ThreadFingerprintMismatchErrorDetails|ThreadUnsupportedRequestErrorDetails|ToolNameConflictErrorDetails|ToolReferenceUnresolvedErrorDetails|UserProfileRequiredErrorDetails|LinkedOrganizationBillingUnavailableErrorDetails|LinkedOrganizationSpendLimitReachedErrorDetails|LinkedBillingRequiredErrorDetails|OrganizationMediaURLsDisabledErrorDetails|UserProfileBillingNotAuthorizedErrorDetails|UserProfileNotBillableErrorDetails|ThreadNotFoundErrorDetails|SkillReadBlockedUndecryptableErrorDetails|RequestBodyTooLargeAfterDecodingErrorDetails|ContractSpendLimitReachedErrorDetails|EnforcedSpendLimitReachedErrorDetails|RampLimitExceededErrorDetails|SchemaCompilationRateLimitExceededErrorDetails|CMEKKeyUnreachableErrorDetails|StorageNotReadyErrorDetails|CompactionUnavailableErrorDetails|DocumentTextLimitExceededErrorDetails|WorkspaceHumanReviewDisabledErrorDetails|StorageQuotaExceededErrorDetails|FileNotDownloadableErrorDetails|FileExpiredErrorDetails|CMEKContextUnavailableErrorDetails|OrgAPIKeyLimitExceededErrorDetails|WorkspaceAPIKeyLimitExceededErrorDetails|APIKeyRequesterUnconfirmedErrorDetails|SandboxEgressRestrictedErrorDetails|UserProfileNotFoundErrorDetails|ExternalKeyInWorkspacePolicyErrorDetails|AlreadyMemberErrorDetails|CannotInviteEmailsWithUnverifiedDomainsErrorDetails|EmailDomainNotAllowedErrorDetails|InviteAlreadyExistsErrorDetails|OrgMemberLimitExceededErrorDetails|RBACGroupGrantsOwnerAccessErrorDetails|RBACGroupOwnerAccessUnconfirmedErrorDetails|CannotRemoveLastMemberErrorDetails|ConcurrentMembershipChangeErrorDetails|ExternalKeyValidationFailedErrorDetails|ExternalKeyValidationTimedOutErrorDetails|KeyProfileMismatchErrorDetails|WorkspacePolicyViolationErrorDetails|ExternalKeyChangedErrorDetails|WorkspaceCreatedIncompleteErrorDetails|BAAConfirmationRequiredErrorDetails|StorageProfileMismatchErrorDetails|UserProfileClearedErrorDetails|ChangeOutcomeUnknownErrorDetails|StorageAttachedDuringArchiveErrorDetails|WorkspaceMemberLimitExceededErrorDetails|ComplianceAPIInUseErrorDetails|OrganizationTypeNotSupportedErrorDetails|ParentOrganizationRequiredErrorDetails|RBACRoleNotFoundErrorDetails|UnsupportedCharsetErrorDetails|PluginNameTakenErrorDetails|SkillNameTakenErrorDetails|RegistrationPendingErrorDetails|ScanFailedErrorDetails|ScanPendingErrorDetails|BetaMCPServerNameInvalidErrorDetails|BetaResumptionRequestChangedErrorDetails|BetaResumptionTokenInvalidErrorDetails|BetaResumptionTokenRequiredErrorDetails|BetaResumptionTokenUnusableErrorDetails|BetaOrganizationMCPServersDisabledErrorDetails|BetaResumptionTokenCheckUnavailableErrorDetails|BetaEnvironmentCreateDisabledErrorDetails|BetaEnvironmentArchivedErrorDetails|BetaInvalidConfigTypeChangeErrorDetails|BetaEnvironmentUpdateDisabledErrorDetails|HeartbeatPreconditionFailedErrorDetails|BetaInvalidMetadataErrorDetails|BetaAuthorizationCheckUnavailableErrorDetails|EligibilityListNotFoundErrorDetails|EligibilityListFileRetiredErrorDetails|GrantRequiredErrorDetails|BetaOrganizationNotEligibleErrorDetails|ProviderNotAllowedErrorDetails|UnsupportedRegionErrorDetails|StorageAlreadyRegisteredErrorDetails|InvalidStorageARNErrorDetails|ExternalStorageInUseErrorDetails|ExternalStorageInWorkspacePolicyErrorDetails|StorageVerificationFailedErrorDetails|BetaExternalKeyNotFoundErrorDetails|BetaExternalKeyProviderMismatchErrorDetails|BetaGCPProjectNotVerifiedErrorDetails|BetaRegionNotSupportedErrorDetails|BetaStorageNotApprovedErrorDetails|BetaGCPProjectControlledByAnotherOrganizationErrorDetails|BetaStorageInUseErrorDetails|CannotSignOutPrimaryOwnerErrorDetails|CannotSignOutSelfErrorDetails|BetaOrganizationNotEnrolledInBetaErrorDetails|CannotSignOutManagedMemberErrorDetails|CannotSignOutMembershipAdminErrorDetails|CannotSignOutOwnerErrorDetails|CannotSignOutPrivilegedMemberErrorDetails|BetaApprovalRequiredErrorDetails|ExternalStorageNotAvailableErrorDetails|BetaHumanReviewNotAvailableErrorDetails|HumanReviewOnWithExternalStorageErrorDetails|StorageCapacityReachedErrorDetails|StorageNotAttachableErrorDetails|TranscriptsStorageRequiredErrorDetails|StorageAttachLimitReachedErrorDetails|StorageProfileStillRequiredErrorDetails|StorageChangedConcurrentlyErrorDetails|WorkspaceChangedConcurrentlyErrorDetails|BetaIPNotInAllowedRangeErrorDetails|IPAllowlistCannotRemoveLastRangeErrorDetails|IPAllowlistDuplicateRangeErrorDetails|IPAllowlistRangeTooBroadErrorDetails|IPAllowlistTooManyChangesErrorDetails|IPAllowlistTooManyRangesErrorDetails|IPAllowlistWouldLockOutErrorDetails|IPAllowlistChangesDisabledErrorDetails|IPAllowlistBusyErrorDetails|IPAllowlistVersionMismatchErrorDetails|BetaReportPageTooLargeErrorDetails|BetaTooManyReportGroupsErrorDetails|SpendLimitsAdminAPIWritesNotEnabledErrorDetails|TooManyConnectorsErrorDetails|TooManyConnectorRequestsErrorDetails|ConnectorPreviouslyRemovedErrorDetails|ConnectorRequestDeniedErrorDetails|ConnectorRequiresSetupErrorDetails|ConnectorUnavailableErrorDetails|BetaLegalAttestationRequiredErrorDetails|BlockNotRemovedErrorDetails|ConnectorRequestApprovedErrorDetails|BlockNotRecordedErrorDetails|BetaTagKeyNotListErrorDetails|BetaInvalidTagValueErrorDetails|BetaTagKeyArchivedErrorDetails|BetaTooManyListedTagValuesErrorDetails|BetaTagValueArchivedErrorDetails|BetaTagValueNotOnListErrorDetails|BetaTooManyUnlistedTagValuesErrorDetails|BetaUnknownTagKeyErrorDetails|BetaRequestBodyTimeoutErrorDetails|BetaSettingsDocumentLimitExceededErrorDetails|BetaSettingsHistoryLimitExceededErrorDetails|BetaCMEKFeatureUnsupportedErrorDetails|BetaRBACGroupManagedSettingsNotFoundErrorDetails|BetaRBACGroupOrderLimitExceededErrorDetails|RBACGroupNotFoundErrorDetails|SlackChannelSetUpSettingsRefusedErrorDetails|APIKeyScopeMissingErrorDetails|ClaudeTagWritesNotEnabledErrorDetails|ComplianceConfigurationRestrictedErrorDetails|OrganizationLevelScopedAPIKeyRequiredErrorDetails|BetaEnvironmentNotFoundErrorDetails|SlackChannelSetUpEnvironmentNotFoundErrorDetails|SlackChannelSetUpSettingsConflictErrorDetails|BundleLimitExceededErrorDetails|BetaCMEKNotRuledOutErrorDetails|BetaCMEKOperationUnsupportedErrorDetails|BetaRemoteSessionsNotEnabledErrorDetails|BundleAttachmentNotSupportedErrorDetails|BundleOnCallErrorDetails|PluginLimitExceededErrorDetails|PluginNotAvailableErrorDetails|RepositoryLimitExceededErrorDetails|RepositoryNotAvailableErrorDetails|RepositoryReadOnlyErrorDetails|RepositoryRenamedErrorDetails|RepositoryWritableErrorDetails|BetaCredentialAuthRequiredErrorDetails|BetaCredentialHostNotAllowedErrorDetails|BetaCredentialHostRestrictedErrorDetails|BetaCredentialLimitExceededErrorDetails|BetaCredentialAlreadyExistsErrorDetails|BetaCredentialHostInUseErrorDetails|BetaCredentialReadOnlyErrorDetails|ClaudeTagCredentialsNotEnabledErrorDetails|DomainLimitExceededErrorDetails|DomainAlreadyExistsErrorDetails|DomainReadOnlyErrorDetails
+ * @phpstan-type ErrorDetailsShape = ErrorDetailsVariants|AvailableToolsLimitExceededErrorDetailsShape|ClaudeCodeKeyCreatorNotMemberErrorDetailsShape|ClaudeCodeVersionTooOldErrorDetailsShape|CMEKKeyDisabledErrorDetailsShape|CMEKKeyNetworkBlockedErrorDetailsShape|CMEKNotApprovedErrorDetailsShape|CompactionBlockAmbiguousErrorDetailsShape|CompactionBlockMisplacedErrorDetailsShape|CompactionContentMismatchErrorDetailsShape|CompactionIncompleteTurnErrorDetailsShape|CompactionNothingToSummarizeErrorDetailsShape|CompactionSignatureInvalidErrorDetailsShape|CompactionTooManyToolReferencesErrorDetailsShape|CompactionToolChangesMismatchErrorDetailsShape|ImageDimensionsTooLargeErrorDetailsShape|InferenceGeoRequiredErrorDetailsShape|MediaDownloadFailedErrorDetailsShape|MediaProcessingFailedErrorDetailsShape|OrganizationOnHoldErrorDetailsShape|OrganizationURLFetchDisabledErrorDetailsShape|RequestBodyEncodingInvalidErrorDetailsShape|RequestBodyEncodingUnsupportedErrorDetailsShape|RequestJSONValuesLimitExceededErrorDetailsShape|ThreadAlreadyContinuedErrorDetailsShape|ThreadContinueInFlightErrorDetailsShape|ThreadFingerprintMismatchErrorDetailsShape|ThreadUnsupportedRequestErrorDetailsShape|ToolNameConflictErrorDetailsShape|ToolReferenceUnresolvedErrorDetailsShape|UserProfileRequiredErrorDetailsShape|LinkedOrganizationBillingUnavailableErrorDetailsShape|LinkedOrganizationSpendLimitReachedErrorDetailsShape|LinkedBillingRequiredErrorDetailsShape|OrganizationMediaURLsDisabledErrorDetailsShape|UserProfileBillingNotAuthorizedErrorDetailsShape|UserProfileNotBillableErrorDetailsShape|ThreadNotFoundErrorDetailsShape|SkillReadBlockedUndecryptableErrorDetailsShape|RequestBodyTooLargeAfterDecodingErrorDetailsShape|ContractSpendLimitReachedErrorDetailsShape|EnforcedSpendLimitReachedErrorDetailsShape|RampLimitExceededErrorDetailsShape|SchemaCompilationRateLimitExceededErrorDetailsShape|CMEKKeyUnreachableErrorDetailsShape|StorageNotReadyErrorDetailsShape|CompactionUnavailableErrorDetailsShape|DocumentTextLimitExceededErrorDetailsShape|WorkspaceHumanReviewDisabledErrorDetailsShape|StorageQuotaExceededErrorDetailsShape|FileNotDownloadableErrorDetailsShape|FileExpiredErrorDetailsShape|CMEKContextUnavailableErrorDetailsShape|OrgAPIKeyLimitExceededErrorDetailsShape|WorkspaceAPIKeyLimitExceededErrorDetailsShape|APIKeyRequesterUnconfirmedErrorDetailsShape|SandboxEgressRestrictedErrorDetailsShape|UserProfileNotFoundErrorDetailsShape|ExternalKeyInWorkspacePolicyErrorDetailsShape|AlreadyMemberErrorDetailsShape|CannotInviteEmailsWithUnverifiedDomainsErrorDetailsShape|EmailDomainNotAllowedErrorDetailsShape|InviteAlreadyExistsErrorDetailsShape|OrgMemberLimitExceededErrorDetailsShape|RBACGroupGrantsOwnerAccessErrorDetailsShape|RBACGroupOwnerAccessUnconfirmedErrorDetailsShape|CannotRemoveLastMemberErrorDetailsShape|ConcurrentMembershipChangeErrorDetailsShape|ExternalKeyValidationFailedErrorDetailsShape|ExternalKeyValidationTimedOutErrorDetailsShape|KeyProfileMismatchErrorDetailsShape|WorkspacePolicyViolationErrorDetailsShape|ExternalKeyChangedErrorDetailsShape|WorkspaceCreatedIncompleteErrorDetailsShape|BAAConfirmationRequiredErrorDetailsShape|StorageProfileMismatchErrorDetailsShape|UserProfileClearedErrorDetailsShape|ChangeOutcomeUnknownErrorDetailsShape|StorageAttachedDuringArchiveErrorDetailsShape|WorkspaceMemberLimitExceededErrorDetailsShape|ComplianceAPIInUseErrorDetailsShape|OrganizationTypeNotSupportedErrorDetailsShape|ParentOrganizationRequiredErrorDetailsShape|RBACRoleNotFoundErrorDetailsShape|UnsupportedCharsetErrorDetailsShape|PluginNameTakenErrorDetailsShape|SkillNameTakenErrorDetailsShape|RegistrationPendingErrorDetailsShape|ScanFailedErrorDetailsShape|ScanPendingErrorDetailsShape|BetaMCPServerNameInvalidErrorDetailsShape|BetaResumptionRequestChangedErrorDetailsShape|BetaResumptionTokenInvalidErrorDetailsShape|BetaResumptionTokenRequiredErrorDetailsShape|BetaResumptionTokenUnusableErrorDetailsShape|BetaOrganizationMCPServersDisabledErrorDetailsShape|BetaResumptionTokenCheckUnavailableErrorDetailsShape|BetaEnvironmentCreateDisabledErrorDetailsShape|BetaEnvironmentArchivedErrorDetailsShape|BetaInvalidConfigTypeChangeErrorDetailsShape|BetaEnvironmentUpdateDisabledErrorDetailsShape|HeartbeatPreconditionFailedErrorDetailsShape|BetaInvalidMetadataErrorDetailsShape|BetaAuthorizationCheckUnavailableErrorDetailsShape|EligibilityListNotFoundErrorDetailsShape|EligibilityListFileRetiredErrorDetailsShape|GrantRequiredErrorDetailsShape|BetaOrganizationNotEligibleErrorDetailsShape|ProviderNotAllowedErrorDetailsShape|UnsupportedRegionErrorDetailsShape|StorageAlreadyRegisteredErrorDetailsShape|InvalidStorageARNErrorDetailsShape|ExternalStorageInUseErrorDetailsShape|ExternalStorageInWorkspacePolicyErrorDetailsShape|StorageVerificationFailedErrorDetailsShape|BetaExternalKeyNotFoundErrorDetailsShape|BetaExternalKeyProviderMismatchErrorDetailsShape|BetaGCPProjectNotVerifiedErrorDetailsShape|BetaRegionNotSupportedErrorDetailsShape|BetaStorageNotApprovedErrorDetailsShape|BetaGCPProjectControlledByAnotherOrganizationErrorDetailsShape|BetaStorageInUseErrorDetailsShape|CannotSignOutPrimaryOwnerErrorDetailsShape|CannotSignOutSelfErrorDetailsShape|BetaOrganizationNotEnrolledInBetaErrorDetailsShape|CannotSignOutManagedMemberErrorDetailsShape|CannotSignOutMembershipAdminErrorDetailsShape|CannotSignOutOwnerErrorDetailsShape|CannotSignOutPrivilegedMemberErrorDetailsShape|BetaApprovalRequiredErrorDetailsShape|ExternalStorageNotAvailableErrorDetailsShape|BetaHumanReviewNotAvailableErrorDetailsShape|HumanReviewOnWithExternalStorageErrorDetailsShape|StorageCapacityReachedErrorDetailsShape|StorageNotAttachableErrorDetailsShape|TranscriptsStorageRequiredErrorDetailsShape|StorageAttachLimitReachedErrorDetailsShape|StorageProfileStillRequiredErrorDetailsShape|StorageChangedConcurrentlyErrorDetailsShape|WorkspaceChangedConcurrentlyErrorDetailsShape|BetaIPNotInAllowedRangeErrorDetailsShape|IPAllowlistCannotRemoveLastRangeErrorDetailsShape|IPAllowlistDuplicateRangeErrorDetailsShape|IPAllowlistRangeTooBroadErrorDetailsShape|IPAllowlistTooManyChangesErrorDetailsShape|IPAllowlistTooManyRangesErrorDetailsShape|IPAllowlistWouldLockOutErrorDetailsShape|IPAllowlistChangesDisabledErrorDetailsShape|IPAllowlistBusyErrorDetailsShape|IPAllowlistVersionMismatchErrorDetailsShape|BetaReportPageTooLargeErrorDetailsShape|BetaTooManyReportGroupsErrorDetailsShape|SpendLimitsAdminAPIWritesNotEnabledErrorDetailsShape|TooManyConnectorsErrorDetailsShape|TooManyConnectorRequestsErrorDetailsShape|ConnectorPreviouslyRemovedErrorDetailsShape|ConnectorRequestDeniedErrorDetailsShape|ConnectorRequiresSetupErrorDetailsShape|ConnectorUnavailableErrorDetailsShape|BetaLegalAttestationRequiredErrorDetailsShape|BlockNotRemovedErrorDetailsShape|ConnectorRequestApprovedErrorDetailsShape|BlockNotRecordedErrorDetailsShape|BetaTagKeyNotListErrorDetailsShape|BetaInvalidTagValueErrorDetailsShape|BetaTagKeyArchivedErrorDetailsShape|BetaTooManyListedTagValuesErrorDetailsShape|BetaTagValueArchivedErrorDetailsShape|BetaTagValueNotOnListErrorDetailsShape|BetaTooManyUnlistedTagValuesErrorDetailsShape|BetaUnknownTagKeyErrorDetailsShape|BetaRequestBodyTimeoutErrorDetailsShape|BetaSettingsDocumentLimitExceededErrorDetailsShape|BetaSettingsHistoryLimitExceededErrorDetailsShape|BetaCMEKFeatureUnsupportedErrorDetailsShape|BetaRBACGroupManagedSettingsNotFoundErrorDetailsShape|BetaRBACGroupOrderLimitExceededErrorDetailsShape|RBACGroupNotFoundErrorDetailsShape|SlackChannelSetUpSettingsRefusedErrorDetailsShape|APIKeyScopeMissingErrorDetailsShape|ClaudeTagWritesNotEnabledErrorDetailsShape|ComplianceConfigurationRestrictedErrorDetailsShape|OrganizationLevelScopedAPIKeyRequiredErrorDetailsShape|BetaEnvironmentNotFoundErrorDetailsShape|SlackChannelSetUpEnvironmentNotFoundErrorDetailsShape|SlackChannelSetUpSettingsConflictErrorDetailsShape|BundleLimitExceededErrorDetailsShape|BetaCMEKNotRuledOutErrorDetailsShape|BetaCMEKOperationUnsupportedErrorDetailsShape|BetaRemoteSessionsNotEnabledErrorDetailsShape|BundleAttachmentNotSupportedErrorDetailsShape|BundleOnCallErrorDetailsShape|PluginLimitExceededErrorDetailsShape|PluginNotAvailableErrorDetailsShape|RepositoryLimitExceededErrorDetailsShape|RepositoryNotAvailableErrorDetailsShape|RepositoryReadOnlyErrorDetailsShape|RepositoryRenamedErrorDetailsShape|RepositoryWritableErrorDetailsShape|BetaCredentialAuthRequiredErrorDetailsShape|BetaCredentialHostNotAllowedErrorDetailsShape|BetaCredentialHostRestrictedErrorDetailsShape|BetaCredentialLimitExceededErrorDetailsShape|BetaCredentialAlreadyExistsErrorDetailsShape|BetaCredentialHostInUseErrorDetailsShape|BetaCredentialReadOnlyErrorDetailsShape|ClaudeTagCredentialsNotEnabledErrorDetailsShape|DomainLimitExceededErrorDetailsShape|DomainAlreadyExistsErrorDetailsShape|DomainReadOnlyErrorDetailsShape
+ */
+final class ErrorDetails implements ConverterSource
+{
+    use SdkUnion;
+
+    public static function discriminator(): string
+    {
+        return 'error_code';
+    }
+
+    public static function discriminatorProperty(): string
+    {
+        return 'errorCode';
+    }
+
+    /**
+     * @return list<string|Converter|ConverterSource>|array<string,string|Converter|ConverterSource>
+     */
+    public static function variants(): array
+    {
+        return [
+            'available_tools_limit_exceeded' => AvailableToolsLimitExceededErrorDetails::class,
+            'claude_code_key_creator_not_member' => ClaudeCodeKeyCreatorNotMemberErrorDetails::class,
+            'claude_code_version_too_old' => ClaudeCodeVersionTooOldErrorDetails::class,
+            'cmek_key_disabled' => CMEKKeyDisabledErrorDetails::class,
+            'cmek_key_network_blocked' => CMEKKeyNetworkBlockedErrorDetails::class,
+            'cmek_not_approved' => CMEKNotApprovedErrorDetails::class,
+            'compaction_block_ambiguous' => CompactionBlockAmbiguousErrorDetails::class,
+            'compaction_block_misplaced' => CompactionBlockMisplacedErrorDetails::class,
+            'compaction_content_mismatch' => CompactionContentMismatchErrorDetails::class,
+            'compaction_incomplete_turn' => CompactionIncompleteTurnErrorDetails::class,
+            'compaction_nothing_to_summarize' => CompactionNothingToSummarizeErrorDetails::class,
+            'compaction_signature_invalid' => CompactionSignatureInvalidErrorDetails::class,
+            'compaction_too_many_tool_references' => CompactionTooManyToolReferencesErrorDetails::class,
+            'compaction_tool_changes_mismatch' => CompactionToolChangesMismatchErrorDetails::class,
+            'image_dimensions_too_large' => ImageDimensionsTooLargeErrorDetails::class,
+            'inference_geo_required' => InferenceGeoRequiredErrorDetails::class,
+            'media_download_failed' => MediaDownloadFailedErrorDetails::class,
+            'media_processing_failed' => MediaProcessingFailedErrorDetails::class,
+            'organization_on_hold' => OrganizationOnHoldErrorDetails::class,
+            'organization_url_fetch_disabled' => OrganizationURLFetchDisabledErrorDetails::class,
+            'request_body_encoding_invalid' => RequestBodyEncodingInvalidErrorDetails::class,
+            'request_body_encoding_unsupported' => RequestBodyEncodingUnsupportedErrorDetails::class,
+            'request_json_values_limit_exceeded' => RequestJSONValuesLimitExceededErrorDetails::class,
+            'thread_already_continued' => ThreadAlreadyContinuedErrorDetails::class,
+            'thread_continue_in_flight' => ThreadContinueInFlightErrorDetails::class,
+            'thread_fingerprint_mismatch' => ThreadFingerprintMismatchErrorDetails::class,
+            'thread_unsupported_request' => ThreadUnsupportedRequestErrorDetails::class,
+            'tool_name_conflict' => ToolNameConflictErrorDetails::class,
+            'tool_reference_unresolved' => ToolReferenceUnresolvedErrorDetails::class,
+            'user_profile_required' => UserProfileRequiredErrorDetails::class,
+            'linked_organization_billing_unavailable' => LinkedOrganizationBillingUnavailableErrorDetails::class,
+            'linked_organization_spend_limit_reached' => LinkedOrganizationSpendLimitReachedErrorDetails::class,
+            'linked_billing_required' => LinkedBillingRequiredErrorDetails::class,
+            'organization_media_urls_disabled' => OrganizationMediaURLsDisabledErrorDetails::class,
+            'user_profile_billing_not_authorized' => UserProfileBillingNotAuthorizedErrorDetails::class,
+            'user_profile_not_billable' => UserProfileNotBillableErrorDetails::class,
+            'thread_not_found' => ThreadNotFoundErrorDetails::class,
+            'skill_read_blocked_undecryptable' => SkillReadBlockedUndecryptableErrorDetails::class,
+            'request_body_too_large_after_decoding' => RequestBodyTooLargeAfterDecodingErrorDetails::class,
+            'contract_spend_limit_reached' => ContractSpendLimitReachedErrorDetails::class,
+            'enforced_spend_limit_reached' => EnforcedSpendLimitReachedErrorDetails::class,
+            'ramp_limit_exceeded' => RampLimitExceededErrorDetails::class,
+            'schema_compilation_rate_limit_exceeded' => SchemaCompilationRateLimitExceededErrorDetails::class,
+            'cmek_key_unreachable' => CMEKKeyUnreachableErrorDetails::class,
+            'storage_not_ready' => StorageNotReadyErrorDetails::class,
+            'compaction_unavailable' => CompactionUnavailableErrorDetails::class,
+            'document_text_limit_exceeded' => DocumentTextLimitExceededErrorDetails::class,
+            'workspace_human_review_disabled' => WorkspaceHumanReviewDisabledErrorDetails::class,
+            'storage_quota_exceeded' => StorageQuotaExceededErrorDetails::class,
+            'file_not_downloadable' => FileNotDownloadableErrorDetails::class,
+            'file_expired' => FileExpiredErrorDetails::class,
+            'cmek_context_unavailable' => CMEKContextUnavailableErrorDetails::class,
+            'org_api_key_limit_exceeded' => OrgAPIKeyLimitExceededErrorDetails::class,
+            'workspace_api_key_limit_exceeded' => WorkspaceAPIKeyLimitExceededErrorDetails::class,
+            'api_key_requester_unconfirmed' => APIKeyRequesterUnconfirmedErrorDetails::class,
+            'sandbox_egress_restricted' => SandboxEgressRestrictedErrorDetails::class,
+            'user_profile_not_found' => UserProfileNotFoundErrorDetails::class,
+            'external_key_in_workspace_policy' => ExternalKeyInWorkspacePolicyErrorDetails::class,
+            'already_member' => AlreadyMemberErrorDetails::class,
+            'cannot_invite_emails_with_unverified_domains' => CannotInviteEmailsWithUnverifiedDomainsErrorDetails::class,
+            'email_domain_not_allowed' => EmailDomainNotAllowedErrorDetails::class,
+            'invite_already_exists' => InviteAlreadyExistsErrorDetails::class,
+            'org_member_limit_exceeded' => OrgMemberLimitExceededErrorDetails::class,
+            'rbac_group_grants_owner_access' => RBACGroupGrantsOwnerAccessErrorDetails::class,
+            'rbac_group_owner_access_unconfirmed' => RBACGroupOwnerAccessUnconfirmedErrorDetails::class,
+            'cannot_remove_last_member' => CannotRemoveLastMemberErrorDetails::class,
+            'concurrent_membership_change' => ConcurrentMembershipChangeErrorDetails::class,
+            'external_key_validation_failed' => ExternalKeyValidationFailedErrorDetails::class,
+            'external_key_validation_timed_out' => ExternalKeyValidationTimedOutErrorDetails::class,
+            'key_profile_mismatch' => KeyProfileMismatchErrorDetails::class,
+            'workspace_policy_violation' => WorkspacePolicyViolationErrorDetails::class,
+            'external_key_changed' => ExternalKeyChangedErrorDetails::class,
+            'workspace_created_incomplete' => WorkspaceCreatedIncompleteErrorDetails::class,
+            'baa_confirmation_required' => BAAConfirmationRequiredErrorDetails::class,
+            'storage_profile_mismatch' => StorageProfileMismatchErrorDetails::class,
+            'user_profile_cleared' => UserProfileClearedErrorDetails::class,
+            'change_outcome_unknown' => ChangeOutcomeUnknownErrorDetails::class,
+            'storage_attached_during_archive' => StorageAttachedDuringArchiveErrorDetails::class,
+            'workspace_member_limit_exceeded' => WorkspaceMemberLimitExceededErrorDetails::class,
+            'compliance_api_in_use' => ComplianceAPIInUseErrorDetails::class,
+            'organization_type_not_supported' => OrganizationTypeNotSupportedErrorDetails::class,
+            'parent_organization_required' => ParentOrganizationRequiredErrorDetails::class,
+            'rbac_role_not_found' => RBACRoleNotFoundErrorDetails::class,
+            'unsupported_charset' => UnsupportedCharsetErrorDetails::class,
+            'plugin_name_taken' => PluginNameTakenErrorDetails::class,
+            'skill_name_taken' => SkillNameTakenErrorDetails::class,
+            'registration_pending' => RegistrationPendingErrorDetails::class,
+            'scan_failed' => ScanFailedErrorDetails::class,
+            'scan_pending' => ScanPendingErrorDetails::class,
+            'mcp_server_name_invalid' => BetaMCPServerNameInvalidErrorDetails::class,
+            'resumption_request_changed' => BetaResumptionRequestChangedErrorDetails::class,
+            'resumption_token_invalid' => BetaResumptionTokenInvalidErrorDetails::class,
+            'resumption_token_required' => BetaResumptionTokenRequiredErrorDetails::class,
+            'resumption_token_unusable' => BetaResumptionTokenUnusableErrorDetails::class,
+            'organization_mcp_servers_disabled' => BetaOrganizationMCPServersDisabledErrorDetails::class,
+            'resumption_token_check_unavailable' => BetaResumptionTokenCheckUnavailableErrorDetails::class,
+            'environment_create_disabled' => BetaEnvironmentCreateDisabledErrorDetails::class,
+            'environment_archived' => BetaEnvironmentArchivedErrorDetails::class,
+            'invalid_config_type_change' => BetaInvalidConfigTypeChangeErrorDetails::class,
+            'environment_update_disabled' => BetaEnvironmentUpdateDisabledErrorDetails::class,
+            'heartbeat_precondition_failed' => HeartbeatPreconditionFailedErrorDetails::class,
+            'invalid_metadata' => BetaInvalidMetadataErrorDetails::class,
+            'authorization_check_unavailable' => BetaAuthorizationCheckUnavailableErrorDetails::class,
+            'eligibility_list_not_found' => EligibilityListNotFoundErrorDetails::class,
+            'eligibility_list_file_retired' => EligibilityListFileRetiredErrorDetails::class,
+            'grant_required' => GrantRequiredErrorDetails::class,
+            'organization_not_eligible' => BetaOrganizationNotEligibleErrorDetails::class,
+            'provider_not_allowed' => ProviderNotAllowedErrorDetails::class,
+            'unsupported_region' => UnsupportedRegionErrorDetails::class,
+            'storage_already_registered' => StorageAlreadyRegisteredErrorDetails::class,
+            'invalid_storage_arn' => InvalidStorageARNErrorDetails::class,
+            'external_storage_in_use' => ExternalStorageInUseErrorDetails::class,
+            'external_storage_in_workspace_policy' => ExternalStorageInWorkspacePolicyErrorDetails::class,
+            'storage_verification_failed' => StorageVerificationFailedErrorDetails::class,
+            'external_key_not_found' => BetaExternalKeyNotFoundErrorDetails::class,
+            'external_key_provider_mismatch' => BetaExternalKeyProviderMismatchErrorDetails::class,
+            'gcp_project_not_verified' => BetaGCPProjectNotVerifiedErrorDetails::class,
+            'region_not_supported' => BetaRegionNotSupportedErrorDetails::class,
+            'storage_not_approved' => BetaStorageNotApprovedErrorDetails::class,
+            'gcp_project_controlled_by_another_organization' => BetaGCPProjectControlledByAnotherOrganizationErrorDetails::class,
+            'storage_in_use' => BetaStorageInUseErrorDetails::class,
+            'cannot_sign_out_primary_owner' => CannotSignOutPrimaryOwnerErrorDetails::class,
+            'cannot_sign_out_self' => CannotSignOutSelfErrorDetails::class,
+            'organization_not_enrolled_in_beta' => BetaOrganizationNotEnrolledInBetaErrorDetails::class,
+            'cannot_sign_out_managed_member' => CannotSignOutManagedMemberErrorDetails::class,
+            'cannot_sign_out_membership_admin' => CannotSignOutMembershipAdminErrorDetails::class,
+            'cannot_sign_out_owner' => CannotSignOutOwnerErrorDetails::class,
+            'cannot_sign_out_privileged_member' => CannotSignOutPrivilegedMemberErrorDetails::class,
+            'approval_required' => BetaApprovalRequiredErrorDetails::class,
+            'external_storage_not_available' => ExternalStorageNotAvailableErrorDetails::class,
+            'human_review_not_available' => BetaHumanReviewNotAvailableErrorDetails::class,
+            'human_review_on_with_external_storage' => HumanReviewOnWithExternalStorageErrorDetails::class,
+            'storage_capacity_reached' => StorageCapacityReachedErrorDetails::class,
+            'storage_not_attachable' => StorageNotAttachableErrorDetails::class,
+            'transcripts_storage_required' => TranscriptsStorageRequiredErrorDetails::class,
+            'storage_attach_limit_reached' => StorageAttachLimitReachedErrorDetails::class,
+            'storage_profile_still_required' => StorageProfileStillRequiredErrorDetails::class,
+            'storage_changed_concurrently' => StorageChangedConcurrentlyErrorDetails::class,
+            'workspace_changed_concurrently' => WorkspaceChangedConcurrentlyErrorDetails::class,
+            'ip_not_in_allowed_range' => BetaIPNotInAllowedRangeErrorDetails::class,
+            'ip_allowlist_cannot_remove_last_range' => IPAllowlistCannotRemoveLastRangeErrorDetails::class,
+            'ip_allowlist_duplicate_range' => IPAllowlistDuplicateRangeErrorDetails::class,
+            'ip_allowlist_range_too_broad' => IPAllowlistRangeTooBroadErrorDetails::class,
+            'ip_allowlist_too_many_changes' => IPAllowlistTooManyChangesErrorDetails::class,
+            'ip_allowlist_too_many_ranges' => IPAllowlistTooManyRangesErrorDetails::class,
+            'ip_allowlist_would_lock_out' => IPAllowlistWouldLockOutErrorDetails::class,
+            'ip_allowlist_changes_disabled' => IPAllowlistChangesDisabledErrorDetails::class,
+            'ip_allowlist_busy' => IPAllowlistBusyErrorDetails::class,
+            'ip_allowlist_version_mismatch' => IPAllowlistVersionMismatchErrorDetails::class,
+            'report_page_too_large' => BetaReportPageTooLargeErrorDetails::class,
+            'too_many_report_groups' => BetaTooManyReportGroupsErrorDetails::class,
+            'spend_limits_admin_api_writes_not_enabled' => SpendLimitsAdminAPIWritesNotEnabledErrorDetails::class,
+            'too_many_connectors' => TooManyConnectorsErrorDetails::class,
+            'too_many_connector_requests' => TooManyConnectorRequestsErrorDetails::class,
+            'connector_previously_removed' => ConnectorPreviouslyRemovedErrorDetails::class,
+            'connector_request_denied' => ConnectorRequestDeniedErrorDetails::class,
+            'connector_requires_setup' => ConnectorRequiresSetupErrorDetails::class,
+            'connector_unavailable' => ConnectorUnavailableErrorDetails::class,
+            'legal_attestation_required' => BetaLegalAttestationRequiredErrorDetails::class,
+            'block_not_removed' => BlockNotRemovedErrorDetails::class,
+            'connector_request_approved' => ConnectorRequestApprovedErrorDetails::class,
+            'block_not_recorded' => BlockNotRecordedErrorDetails::class,
+            'tag_key_not_list' => BetaTagKeyNotListErrorDetails::class,
+            'invalid_tag_value' => BetaInvalidTagValueErrorDetails::class,
+            'tag_key_archived' => BetaTagKeyArchivedErrorDetails::class,
+            'too_many_listed_tag_values' => BetaTooManyListedTagValuesErrorDetails::class,
+            'tag_value_archived' => BetaTagValueArchivedErrorDetails::class,
+            'tag_value_not_on_list' => BetaTagValueNotOnListErrorDetails::class,
+            'too_many_unlisted_tag_values' => BetaTooManyUnlistedTagValuesErrorDetails::class,
+            'unknown_tag_key' => BetaUnknownTagKeyErrorDetails::class,
+            'request_body_timeout' => BetaRequestBodyTimeoutErrorDetails::class,
+            'settings_document_limit_exceeded' => BetaSettingsDocumentLimitExceededErrorDetails::class,
+            'settings_history_limit_exceeded' => BetaSettingsHistoryLimitExceededErrorDetails::class,
+            'cmek_feature_unsupported' => BetaCMEKFeatureUnsupportedErrorDetails::class,
+            'rbac_group_managed_settings_not_found' => BetaRBACGroupManagedSettingsNotFoundErrorDetails::class,
+            'rbac_group_order_limit_exceeded' => BetaRBACGroupOrderLimitExceededErrorDetails::class,
+            'rbac_group_not_found' => RBACGroupNotFoundErrorDetails::class,
+            'slack_channel_set_up_settings_refused' => SlackChannelSetUpSettingsRefusedErrorDetails::class,
+            'api_key_scope_missing' => APIKeyScopeMissingErrorDetails::class,
+            'claude_tag_writes_not_enabled' => ClaudeTagWritesNotEnabledErrorDetails::class,
+            'compliance_configuration_restricted' => ComplianceConfigurationRestrictedErrorDetails::class,
+            'organization_level_scoped_api_key_required' => OrganizationLevelScopedAPIKeyRequiredErrorDetails::class,
+            'environment_not_found' => BetaEnvironmentNotFoundErrorDetails::class,
+            'slack_channel_set_up_environment_not_found' => SlackChannelSetUpEnvironmentNotFoundErrorDetails::class,
+            'slack_channel_set_up_settings_conflict' => SlackChannelSetUpSettingsConflictErrorDetails::class,
+            'bundle_limit_exceeded' => BundleLimitExceededErrorDetails::class,
+            'cmek_not_ruled_out' => BetaCMEKNotRuledOutErrorDetails::class,
+            'cmek_operation_unsupported' => BetaCMEKOperationUnsupportedErrorDetails::class,
+            'remote_sessions_not_enabled' => BetaRemoteSessionsNotEnabledErrorDetails::class,
+            'bundle_attachment_not_supported' => BundleAttachmentNotSupportedErrorDetails::class,
+            'bundle_on_call' => BundleOnCallErrorDetails::class,
+            'plugin_limit_exceeded' => PluginLimitExceededErrorDetails::class,
+            'plugin_not_available' => PluginNotAvailableErrorDetails::class,
+            'repository_limit_exceeded' => RepositoryLimitExceededErrorDetails::class,
+            'repository_not_available' => RepositoryNotAvailableErrorDetails::class,
+            'repository_read_only' => RepositoryReadOnlyErrorDetails::class,
+            'repository_renamed' => RepositoryRenamedErrorDetails::class,
+            'repository_writable' => RepositoryWritableErrorDetails::class,
+            'credential_auth_required' => BetaCredentialAuthRequiredErrorDetails::class,
+            'credential_host_not_allowed' => BetaCredentialHostNotAllowedErrorDetails::class,
+            'credential_host_restricted' => BetaCredentialHostRestrictedErrorDetails::class,
+            'credential_limit_exceeded' => BetaCredentialLimitExceededErrorDetails::class,
+            'credential_already_exists' => BetaCredentialAlreadyExistsErrorDetails::class,
+            'credential_host_in_use' => BetaCredentialHostInUseErrorDetails::class,
+            'credential_read_only' => BetaCredentialReadOnlyErrorDetails::class,
+            'claude_tag_credentials_not_enabled' => ClaudeTagCredentialsNotEnabledErrorDetails::class,
+            'domain_limit_exceeded' => DomainLimitExceededErrorDetails::class,
+            'domain_already_exists' => DomainAlreadyExistsErrorDetails::class,
+            'domain_read_only' => DomainReadOnlyErrorDetails::class,
+        ];
+    }
+}

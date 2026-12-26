@@ -9,7 +9,7 @@ use Anthropic\Beta\Organization\Analytics\AnalyticsInferenceGeoFilter;
 use Anthropic\Beta\Organization\Analytics\AnalyticsProductFilter;
 use Anthropic\Client;
 use Anthropic\Core\Util;
-use Anthropic\PageCursor;
+use Anthropic\ReportPageCursor;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -36,15 +36,19 @@ final class CostReportTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->beta->organization->analytics->costReport->list(
-            startingAt: new \DateTimeImmutable('2019-12-27T18:11:19.117Z')
+            startingAt: new \DateTimeImmutable('2026-09-01T00:00:00Z'),
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(PageCursor::class, $page);
+        $this->assertInstanceOf(ReportPageCursor::class, $page);
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(AnalyticsCostReportTimeBucket::class, $item);
+            $this->assertInstanceOf(
+                AnalyticsCostReportTimeBucket::class,
+                $item,
+            );
         }
     }
 
@@ -52,7 +56,7 @@ final class CostReportTest extends TestCase
     public function testListWithOptionalParams(): void
     {
         $page = $this->client->beta->organization->analytics->costReport->list(
-            startingAt: new \DateTimeImmutable('2019-12-27T18:11:19.117Z'),
+            startingAt: new \DateTimeImmutable('2026-09-01T00:00:00Z'),
             bucketWidth: '1d',
             claudeTagCategories: [AnalyticsClaudeTagCategory::ENGAGED],
             claudeTagUserIDs: ['U0123ABCDEF'],
@@ -68,14 +72,18 @@ final class CostReportTest extends TestCase
             slackChannelIDs: ['C0123ABCDEF'],
             speeds: ['fast'],
             userIDs: ['string'],
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(PageCursor::class, $page);
+        $this->assertInstanceOf(ReportPageCursor::class, $page);
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(AnalyticsCostReportTimeBucket::class, $item);
+            $this->assertInstanceOf(
+                AnalyticsCostReportTimeBucket::class,
+                $item,
+            );
         }
     }
 }

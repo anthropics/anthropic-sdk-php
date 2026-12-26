@@ -29,10 +29,9 @@ use Anthropic\Core\FileParam;
  * returns a 409 with `error_code` `plugin_name_taken` and, when a Plugin holds it,
  * that Plugin's ID in `details.plugin_id`. A Plugin going into the organization's
  * library marketplace is also refused with a 409 when one of its skills has the name of
- * an organization skill (a skill an administrator uploaded for the whole organization
- * in claude.ai): `error_code` `skill_name_taken`, with that name in
- * `details.skill_name`; rename the skill, or remove the organization skill in
- * claude.ai. A 503 with `error_code`
+ * an organization skill that this API does not list: `error_code`
+ * `skill_name_taken`, with that name in `details.skill_name`; rename the skill, or
+ * remove the organization skill in claude.ai. A 503 with `error_code`
  * `registration_pending` means the Plugin and its version were stored (their IDs are
  * in `details`) but are not yet usable in claude.ai: do not retry the create (the
  * retry would return `plugin_name_taken`); create a version on the stored Plugin
@@ -43,7 +42,9 @@ use Anthropic\Core\FileParam;
  *
  * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * **Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+ *
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
  *
  * @see Anthropic\Services\Beta\Organization\PluginsService::create()
  *
@@ -81,7 +82,7 @@ final class PluginCreateParams implements BaseModel
     public ?string $releaseNotes;
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -168,7 +169,7 @@ final class PluginCreateParams implements BaseModel
     }
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

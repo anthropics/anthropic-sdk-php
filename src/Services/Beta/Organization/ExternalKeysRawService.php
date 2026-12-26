@@ -14,9 +14,13 @@ use Anthropic\Beta\Organization\ExternalKeys\ExternalKeyValidateResponse;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
+use Anthropic\Organization\ExternalKeys\ExternalKeyInWorkspacePolicyException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\ExternalKeysRawContract;
+use Anthropic\UserProfiles\UserProfileNotFoundException;
 
 /**
  * @phpstan-import-type ProviderConfigShape from \Anthropic\Beta\Organization\ExternalKeys\ExternalKeyCreateParams\ProviderConfig
@@ -40,11 +44,14 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
      *   providerConfig: ProviderConfigShape,
      *   displayName?: string|null,
      *   geo?: Geo|value-of<Geo>,
+     *   userProfileID?: string|null,
      * }|ExternalKeyCreateParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ExternalKey>
      *
+     * @throws UserProfileNotFoundException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -59,9 +66,15 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/organizations/external_keys?beta=true',
+            path: 'v1/organizations/external_keys',
             body: (object) $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.external_keys.create',
+                    route: '/v1/organizations/external_keys',
+                    createdId: 'anthropic.organization.external_key.id',
+                ),
+            ),
             convert: ExternalKey::class,
         );
     }
@@ -71,7 +84,7 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
      *
      * Retrieve a single external key config in the caller's organization by ID.
      *
-     * @param string $externalKeyID ID of the External Key
+     * @param string $externalKeyID ID of the External Key.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ExternalKey>
@@ -80,13 +93,23 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
      */
     public function retrieve(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/external_keys/%1$s?beta=true', $externalKeyID],
-            options: $requestOptions,
+            path: ['v1/organizations/external_keys/%1$s', $externalKeyID],
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.external_keys.retrieve',
+                    route: '/v1/organizations/external_keys/{external_key_id}',
+                    attributes: [
+                        'anthropic.organization.external_key.id' => $externalKeyID,
+                    ],
+                ),
+            ),
             convert: ExternalKey::class,
         );
     }
@@ -97,10 +120,10 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
      * Partially update an external key config. Omitted fields are left unchanged.
      *
      * `display_name` is always editable. `geo` and `provider_config` cannot
-     * be changed once any workspace references this config, because previously
-     * encrypted data requires the original key identity to decrypt.
+     * be changed once any workspace references this config, and a Google Cloud
+     * key's provider and `key_name` cannot be changed at all.
      *
-     * @param string $externalKeyID ID of the External Key
+     * @param string $externalKeyID ID of the External Key.
      * @param array{
      *   displayName?: string|null,
      *   geo?: ExternalKeyUpdateParams\Geo|value-of<ExternalKeyUpdateParams\Geo>|null,
@@ -110,6 +133,8 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
      *
      * @return BaseResponse<ExternalKey>
      *
+     * @throws ExternalKeyInWorkspacePolicyException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -125,9 +150,17 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/external_keys/%1$s?beta=true', $externalKeyID],
+            path: ['v1/organizations/external_keys/%1$s', $externalKeyID],
             body: (object) $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.external_keys.update',
+                    route: '/v1/organizations/external_keys/{external_key_id}',
+                    attributes: [
+                        'anthropic.organization.external_key.id' => $externalKeyID,
+                    ],
+                ),
+            ),
             convert: ExternalKey::class,
         );
     }
@@ -159,9 +192,15 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/external_keys?beta=true',
+            path: 'v1/organizations/external_keys',
             query: $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.external_keys.list',
+                    route: '/v1/organizations/external_keys',
+                    query: ['limit', 'page'],
+                ),
+            ),
             convert: ExternalKey::class,
             page: PageCursor::class,
         );
@@ -174,22 +213,34 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
      *
      * The request is rejected if any workspace still references this config.
      *
-     * @param string $externalKeyID ID of the External Key
+     * @param string $externalKeyID ID of the External Key.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ExternalKeyDeleteResponse>
      *
+     * @throws ExternalKeyInWorkspacePolicyException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
-            path: ['v1/organizations/external_keys/%1$s?beta=true', $externalKeyID],
-            options: $requestOptions,
+            path: ['v1/organizations/external_keys/%1$s', $externalKeyID],
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.external_keys.delete',
+                    route: '/v1/organizations/external_keys/{external_key_id}',
+                    attributes: [
+                        'anthropic.organization.external_key.id' => $externalKeyID,
+                    ],
+                ),
+            ),
             convert: ExternalKeyDeleteResponse::class,
         );
     }
@@ -204,24 +255,35 @@ final class ExternalKeysRawService implements ExternalKeysRawContract
      * `success` if the roundtrip succeeded, or `failure` with an error
      * message if it failed or timed out.
      *
-     * @param string $externalKeyID ID of the External Key
+     * @param string $externalKeyID ID of the External Key.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ExternalKeyValidateResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function validate(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/external_keys/%1$s/validate?beta=true', $externalKeyID,
+                'v1/organizations/external_keys/%1$s/validate', $externalKeyID,
             ],
-            options: $requestOptions,
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.external_keys.validate',
+                    route: '/v1/organizations/external_keys/{external_key_id}/validate',
+                    attributes: [
+                        'anthropic.organization.external_key.id' => $externalKeyID,
+                    ],
+                ),
+            ),
             convert: ExternalKeyValidateResponse::class,
         );
     }

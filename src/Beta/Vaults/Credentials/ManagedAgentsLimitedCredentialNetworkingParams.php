@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Vaults\Credentials;
 
-use Anthropic\Beta\Vaults\Credentials\ManagedAgentsLimitedCredentialNetworkingParams\Type;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * Substitute the secret only on requests to the listed hosts.
  *
  * @phpstan-type ManagedAgentsLimitedCredentialNetworkingParamsShape = array{
- *   allowedHosts: list<string>, type: Type|value-of<Type>
+ *   allowedHosts: list<string>, type: 'limited'
  * }
  */
 final class ManagedAgentsLimitedCredentialNetworkingParams implements BaseModel
@@ -21,34 +21,32 @@ final class ManagedAgentsLimitedCredentialNetworkingParams implements BaseModel
     /** @use SdkModel<ManagedAgentsLimitedCredentialNetworkingParamsShape> */
     use SdkModel;
 
+    /** @var 'limited' $type */
+    #[Required(type: new ConstantOf('limited'))]
+    public string $type = 'limited';
+
     /**
-     * Hostnames on which the secret will be substituted. Each entry is a bare hostname (`api.example.com`), an IPv4 address (`192.0.2.1`), or a `*.`-prefixed wildcard (`*.example.com`). URLs, ports, paths, and IPv6 addresses are not accepted. At most 16 entries.
+     * The destination hosts of the outbound requests that the credential's secret is substituted into.
+     *
+     * Each entry is a bare hostname (`api.example.com`), an IPv4 address (`192.0.2.1`), or a `*.` wildcard (`*.example.com`). URLs, ports, paths, and IPv6 addresses aren't accepted. The list can have up to 16 entries.
      *
      * @var list<string> $allowedHosts
      */
     #[Required('allowed_hosts', list: 'string')]
     public array $allowedHosts;
 
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
-
     /**
      * `new ManagedAgentsLimitedCredentialNetworkingParams()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * ManagedAgentsLimitedCredentialNetworkingParams::with(
-     *   allowedHosts: ..., type: ...
-     * )
+     * ManagedAgentsLimitedCredentialNetworkingParams::with(allowedHosts: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new ManagedAgentsLimitedCredentialNetworkingParams())
-     *   ->withAllowedHosts(...)
-     *   ->withType(...)
+     * (new ManagedAgentsLimitedCredentialNetworkingParams())->withAllowedHosts(...)
      * ```
      */
     public function __construct()
@@ -62,20 +60,20 @@ final class ManagedAgentsLimitedCredentialNetworkingParams implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param list<string> $allowedHosts
-     * @param Type|value-of<Type> $type
      */
-    public static function with(array $allowedHosts, Type|string $type): self
+    public static function with(array $allowedHosts): self
     {
         $self = new self;
 
         $self['allowedHosts'] = $allowedHosts;
-        $self['type'] = $type;
 
         return $self;
     }
 
     /**
-     * Hostnames on which the secret will be substituted. Each entry is a bare hostname (`api.example.com`), an IPv4 address (`192.0.2.1`), or a `*.`-prefixed wildcard (`*.example.com`). URLs, ports, paths, and IPv6 addresses are not accepted. At most 16 entries.
+     * The destination hosts of the outbound requests that the credential's secret is substituted into.
+     *
+     * Each entry is a bare hostname (`api.example.com`), an IPv4 address (`192.0.2.1`), or a `*.` wildcard (`*.example.com`). URLs, ports, paths, and IPv6 addresses aren't accepted. The list can have up to 16 entries.
      *
      * @param list<string> $allowedHosts
      */
@@ -88,9 +86,9 @@ final class ManagedAgentsLimitedCredentialNetworkingParams implements BaseModel
     }
 
     /**
-     * @param Type|value-of<Type> $type
+     * @param 'limited' $type
      */
-    public function withType(Type|string $type): self
+    public function withType(string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;

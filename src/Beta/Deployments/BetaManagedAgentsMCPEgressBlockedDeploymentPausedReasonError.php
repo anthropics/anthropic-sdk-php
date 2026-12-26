@@ -4,73 +4,16 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Deployments;
 
-use Anthropic\Beta\Deployments\BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonError\Type;
-use Anthropic\Core\Attributes\Required;
-use Anthropic\Core\Concerns\SdkModel;
-use Anthropic\Core\Contracts\BaseModel;
+// Loading the class registers this name as its alias.
+class_exists(
+    BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonErrorObject::class
+);
 
-/**
- * An MCP server host used by the deployment's agent is blocked by the environment's network policy.
- *
- * @phpstan-type BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonErrorShape = array{
- *   type: Type|value-of<Type>
- * }
- */
-final class BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonError implements BaseModel
-{
+// This block never runs. It declares the name for IDEs and static analyzers.
+// @phpstan-ignore if.alwaysFalse
+if (false) {
     /**
-     * @use SdkModel<BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonErrorShape>
+     * @deprecated BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonError has been renamed to BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonErrorObject
      */
-    use SdkModel;
-
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
-
-    /**
-     * `new BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonError()` is missing required properties by the API.
-     *
-     * To enforce required parameters use
-     * ```
-     * BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonError::with(type: ...)
-     * ```
-     *
-     * Otherwise ensure the following setters are called
-     *
-     * ```
-     * (new BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonError())
-     *   ->withType(...)
-     * ```
-     */
-    public function __construct()
-    {
-        $this->initialize();
-    }
-
-    /**
-     * Construct an instance from the required parameters.
-     *
-     * You must use named parameters to construct any parameters with a default value.
-     *
-     * @param Type|value-of<Type> $type
-     */
-    public static function with(Type|string $type): self
-    {
-        $self = new self;
-
-        $self['type'] = $type;
-
-        return $self;
-    }
-
-    /**
-     * @param Type|value-of<Type> $type
-     */
-    public function withType(Type|string $type): self
-    {
-        $self = clone $this;
-        $self['type'] = $type;
-
-        return $self;
-    }
+    class BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonError extends BetaManagedAgentsMCPEgressBlockedDeploymentPausedReasonErrorObject {}
 }

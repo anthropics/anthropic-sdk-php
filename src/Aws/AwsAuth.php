@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Anthropic\Aws;
 
 use Anthropic\Core\Util;
+use Anthropic\Lib\Tracing\Tracing;
 use Aws\Credentials\CredentialProvider;
 use Aws\Credentials\Credentials;
 use Aws\Credentials\CredentialsInterface;
@@ -20,11 +21,11 @@ use Psr\Http\Message\RequestInterface;
  *
  * Auth is resolved by precedence:
  *  0. $skipAuth (no auth — skips all below)
- *  1. $apiKey arg (x-api-key header)
+ *  1. $apiKey arg (Authorization: Bearer header)
  *  2. $awsAccessKey + $awsSecretAccessKey args (SigV4)
  *  3. $awsProfile arg (SigV4 via named profile)
- *  4. Primary API key env var (x-api-key header)
- *  5. Fallback API key env var (x-api-key header)
+ *  4. Primary API key env var (Authorization: Bearer header)
+ *  5. Fallback API key env var (Authorization: Bearer header)
  *  6. Default AWS credential chain (SigV4)
  *
  * @internal
@@ -39,8 +40,6 @@ final class AwsAuth
 
     private string $resolvedBaseUrl;
 
-    private bool $useBearerAuth;
-
     /** @var (callable(): PromiseInterface)|null */
     private $credentialProvider;
 
@@ -50,7 +49,6 @@ final class AwsAuth
      * @param string $apiKeyEnvVar      Primary API key env var name
      * @param string $baseUrlEnvVar     Base URL env var name
      * @param string|null $apiKeyFallbackEnvVar      Fallback API key env var
-     * @param bool $useBearerAuth       When true, send API key as Authorization: Bearer instead of X-Api-Key
      */
     public function __construct(
         private string $serviceName,
@@ -66,9 +64,7 @@ final class AwsAuth
         ?string $awsRegion = null,
         ?string $baseUrl = null,
         private bool $skipAuth = false,
-        bool $useBearerAuth = false,
     ) {
-        $this->useBearerAuth = $useBearerAuth;
         // Region: arg > AWS_REGION env > AWS_DEFAULT_REGION env
         $this->resolvedRegion = $awsRegion
             ?? Util::getenv('AWS_REGION')
@@ -148,10 +144,7 @@ final class AwsAuth
         }
 
         if (!$this->useSigV4 && null !== $this->resolvedApiKey) {
-            if ($this->useBearerAuth) {
-                return ['Authorization' => 'Bearer ' . $this->resolvedApiKey];
-            }
-            return ['X-Api-Key' => $this->resolvedApiKey];
+            return ['Authorization' => 'Bearer '.$this->resolvedApiKey];
         }
 
         return [];
@@ -177,7 +170,7 @@ final class AwsAuth
         assert(null !== $this->resolvedRegion);
         $signer = new SignatureV4($this->serviceName, $this->resolvedRegion);
 
-        return $signer->signRequest($request, $credentials);
+        return Tracing::signWithoutTraceContext($request, static fn (RequestInterface $request): RequestInterface => $signer->signRequest($request, $credentials));
     }
 
     private function resolveCredentials(): CredentialsInterface
@@ -195,10 +188,10 @@ final class AwsAuth
                 // Try SSO profiles (from ~/.aws/config) first, then fall back to
                 // static credentials (from ~/.aws/credentials). ini() alone only
                 // reads ~/.aws/credentials and cannot resolve SSO profiles.
-                $this->credentialProvider = \Aws\Credentials\CredentialProvider::memoize(
-                    \Aws\Credentials\CredentialProvider::chain(
-                        \Aws\Credentials\CredentialProvider::sso($this->awsProfile),
-                        \Aws\Credentials\CredentialProvider::ini($this->awsProfile),
+                $this->credentialProvider = CredentialProvider::memoize(
+                    CredentialProvider::chain(
+                        CredentialProvider::sso($this->awsProfile),
+                        CredentialProvider::ini($this->awsProfile),
                     ),
                 );
             } else {

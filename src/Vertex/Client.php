@@ -14,12 +14,13 @@ use Psr\Http\Message\RequestInterface;
 /**
  * Supported on Vertex: `$messages` (create / createStream / countTokens) and
  * `$beta->messages`. Other resources inherited from {@see \Anthropic\Client}
- * (batches, files, models, agents) are not available via Vertex and throw an
+ * (batches, files, models, agents, user profiles) are not available via Vertex and throw an
  * {@see \Anthropic\Core\Exceptions\AnthropicException} before any request is
  * sent — use `new \Anthropic\Client()` for those.
  *
  * @phpstan-type GoogleAuthTokenShape = array{access_token: non-empty-string, expires_at: positive-int|null}
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
+ * @phpstan-import-type OpenTelemetryOptions from \Anthropic\Core\BaseClient
  */
 final class Client extends \Anthropic\Client
 {
@@ -43,6 +44,7 @@ final class Client extends \Anthropic\Client
      * @param non-empty-string|null $projectId
      * @param non-empty-string|null $baseUrl
      * @param RequestOpts|null $requestOptions
+     * @param OpenTelemetryOptions|null $openTelemetry
      */
     private function __construct(
         private \Closure $credentialsProvider,
@@ -50,23 +52,32 @@ final class Client extends \Anthropic\Client
         private ?string $projectId,
         ?string $baseUrl = null,
         RequestOptions|array|null $requestOptions = null,
+        array|false|null $openTelemetry = null,
     ) {
         $baseUrl ??= Util::getenv('ANTHROPIC_VERTEX_BASE_URL') ?: match ($location) {
             'global' => 'https://aiplatform.googleapis.com/v1',
-            'us' => 'https://aiplatform.us.rep.googleapis.com/v1',
-            'eu' => 'https://aiplatform.eu.rep.googleapis.com/v1',
+            'us', 'eu' => 'https://aiplatform.'.$location.'.rep.googleapis.com/v1',
             default => 'https://'.$location.'-aiplatform.googleapis.com/v1',
         };
 
-        // Pass '' for apiKey/authToken to suppress ANTHROPIC_API_KEY and
+        // Pass '' for apiKey to suppress ANTHROPIC_API_KEY and
         // ANTHROPIC_AUTH_TOKEN env lookups; Vertex auth is handled entirely
         // by the $authorize closure in backendMiddleware().
         parent::__construct(
             apiKey: '',
-            authToken: '',
             baseUrl: $baseUrl,
             requestOptions: $requestOptions,
+            openTelemetry: $openTelemetry,
         );
+        $this->authToken = '';
+    }
+
+    /**
+     * @internal
+     */
+    public function supportsMessageThreads(): bool
+    {
+        return false;
     }
 
     /**
@@ -75,8 +86,9 @@ final class Client extends \Anthropic\Client
      * @param non-empty-string|null $baseUrl
      * @param RequestOpts|null $requestOptions
      * @param non-empty-string|null $location deprecated alias for `$region`; use `$region` instead
+     * @param OpenTelemetryOptions|null $openTelemetry
      */
-    public static function fromEnvironment(?string $region = null, ?string $projectId = null, ?string $baseUrl = null, RequestOptions|array|null $requestOptions = null, ?string $location = null): self
+    public static function fromEnvironment(?string $region = null, ?string $projectId = null, ?string $baseUrl = null, RequestOptions|array|null $requestOptions = null, ?string $location = null, array|false|null $openTelemetry = null): self
     {
         self::ensureGoogleAuthLibraryIsInstalled();
 
@@ -88,6 +100,7 @@ final class Client extends \Anthropic\Client
             projectId: $projectId,
             baseUrl: $baseUrl,
             requestOptions: $requestOptions,
+            openTelemetry: $openTelemetry,
         );
     }
 
@@ -97,8 +110,9 @@ final class Client extends \Anthropic\Client
      * @param non-empty-string|null $baseUrl
      * @param RequestOpts|null $requestOptions
      * @param non-empty-string|null $location deprecated alias for `$region`; use `$region` instead
+     * @param OpenTelemetryOptions|null $openTelemetry
      */
-    public static function withCredentials(FetchAuthTokenInterface $credentials, ?string $region = null, ?string $projectId = null, ?string $baseUrl = null, RequestOptions|array|null $requestOptions = null, ?string $location = null): self
+    public static function withCredentials(FetchAuthTokenInterface $credentials, ?string $region = null, ?string $projectId = null, ?string $baseUrl = null, RequestOptions|array|null $requestOptions = null, ?string $location = null, array|false|null $openTelemetry = null): self
     {
         return new self(
             credentialsProvider: static fn (): FetchAuthTokenInterface => $credentials,
@@ -106,6 +120,7 @@ final class Client extends \Anthropic\Client
             projectId: $projectId,
             baseUrl: $baseUrl,
             requestOptions: $requestOptions,
+            openTelemetry: $openTelemetry,
         );
     }
 
@@ -116,8 +131,9 @@ final class Client extends \Anthropic\Client
      * @param non-empty-string|null $baseUrl
      * @param RequestOpts|null $requestOptions
      * @param non-empty-string|null $location deprecated alias for `$region`; use `$region` instead
+     * @param OpenTelemetryOptions|null $openTelemetry
      */
-    public static function withAccessToken(string $accessToken, ?string $region = null, ?string $projectId = null, ?string $baseUrl = null, RequestOptions|array|null $requestOptions = null, ?string $location = null): self
+    public static function withAccessToken(string $accessToken, ?string $region = null, ?string $projectId = null, ?string $baseUrl = null, RequestOptions|array|null $requestOptions = null, ?string $location = null, array|false|null $openTelemetry = null): self
     {
         return self::withCredentials(
             new StaticAccessToken($accessToken),
@@ -126,6 +142,7 @@ final class Client extends \Anthropic\Client
             projectId: $projectId,
             baseUrl: $baseUrl,
             requestOptions: $requestOptions,
+            openTelemetry: $openTelemetry,
         );
     }
 
@@ -238,6 +255,12 @@ final class Client extends \Anthropic\Client
 
         $accessToken = $token['access_token'] ?? null;
         $expiresAt = $token['expires_at'] ?? null;
+        $expiresIn = $token['expires_in'] ?? null;
+
+        // Service account and user credentials report a lifetime and no expiry time.
+        if (null === $expiresAt && is_numeric($expiresIn) && (int) $expiresIn > 0) {
+            $expiresAt = time() + (int) $expiresIn;
+        }
 
         if (is_string($accessToken) && '' !== $accessToken) {
             return [

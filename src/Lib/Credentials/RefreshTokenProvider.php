@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Anthropic\Lib\Credentials;
 
+use Anthropic\Core\SecureFs\SecureFs;
+use Anthropic\Core\SecureFs\TrustedPath;
 use Anthropic\Core\Util;
 use Anthropic\Lib\Credentials\Contracts\Closeable;
 use Http\Discovery\Exception\NotFoundException;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Discovery\Psr18ClientDiscovery;
-use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -52,7 +53,7 @@ final class RefreshTokenProvider implements AccessTokenProvider, Closeable
 
     public function fetchToken(): AccessToken
     {
-        $stored = $this->readCredentialsFile();
+        $stored = ProfileFile::readJson(SecureFs::readSecretFile(...), TrustedPath::trust($this->credentialsFilePath)) ?? [];
         if (is_string($stored['refresh_token'] ?? null) && '' !== $stored['refresh_token']) {
             $this->refreshToken = $stored['refresh_token'];
         }
@@ -87,19 +88,20 @@ final class RefreshTokenProvider implements AccessTokenProvider, Closeable
         $jsonBody = json_encode($body, flags: Util::JSON_ENCODE_FLAGS);
         $url = rtrim($this->tokenEndpointBaseUrl, '/').self::TOKEN_PATH;
 
-        $request = $this->requestFactory->createRequest('POST', $url);
-        $request = $request->withHeader('Content-Type', 'application/json');
-        $request = $request->withHeader('anthropic-beta', self::BETA_HEADER);
-        $request = $request->withBody($this->streamFactory->createStream($jsonBody));
-
         try {
-            $response = $this->httpClient->sendRequest($request);
-        } catch (ClientExceptionInterface $e) {
-            throw new OAuthException(0, 'Refresh token request failed: '.$e->getMessage(), $e);
-        }
+            $request = $this->requestFactory->createRequest('POST', $url);
+            $request = $request->withHeader('Content-Type', 'application/json');
+            $request = $request->withHeader('anthropic-beta', self::BETA_HEADER);
+            $request = $request->withBody($this->streamFactory->createStream($jsonBody));
 
-        $statusCode = $response->getStatusCode();
-        $responseBody = (string) $response->getBody();
+            [$statusCode, $responseBody] = TokenRequest::send($this->httpClient, $request, $this->streamFactory, 'Refresh token request failed');
+        } catch (\InvalidArgumentException $e) {
+            $reason = str_contains($this->tokenEndpointBaseUrl, '@') || str_contains($e->getMessage(), '@')
+                ? ' (the reason is left out because the URL may hold a password)'
+                : ': '.$e->getMessage();
+
+            throw new OAuthException(0, "Refresh token request failed{$reason}", $e);
+        }
 
         if ($statusCode < 200 || $statusCode >= 300) {
             throw new OAuthException($statusCode, self::redactErrorBody($statusCode, $responseBody));
@@ -128,30 +130,9 @@ final class RefreshTokenProvider implements AccessTokenProvider, Closeable
             $this->refreshToken = $newRefreshToken;
         }
 
-        // Write updated tokens back to the credentials file atomically.
         $this->persistCredentials($stored, $accessToken, $expiresAt);
 
         return new AccessToken($accessToken, $expiresAt);
-    }
-
-    /**
-     * @return array<string,mixed>
-     */
-    private function readCredentialsFile(): array
-    {
-        $content = @file_get_contents($this->credentialsFilePath);
-        if (false === $content) {
-            return [];
-        }
-
-        try {
-            /** @var array<string,mixed>|scalar|null $data */
-            $data = json_decode($content, associative: true, flags: JSON_THROW_ON_ERROR);
-        } catch (\JsonException) {
-            return [];
-        }
-
-        return is_array($data) ? $data : [];
     }
 
     /**
@@ -187,21 +168,11 @@ final class RefreshTokenProvider implements AccessTokenProvider, Closeable
             $credentials['expires_at'] = $expiresAt;
         }
 
-        $json = json_encode($credentials, flags: JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-
-        // Atomic write: write to temp file then rename.
-        $dir = dirname($this->credentialsFilePath);
-        $tmpFile = tempnam($dir, '.cred_');
-        if (false === $tmpFile) {
-            return; // Silently skip persistence if temp file creation fails.
-        }
-
         try {
-            file_put_contents($tmpFile, $json);
-            chmod($tmpFile, 0600);
-            rename($tmpFile, $this->credentialsFilePath);
+            $json = json_encode($credentials, flags: JSON_PRETTY_PRINT | Util::JSON_ENCODE_FLAGS);
+            SecureFs::writeSecretFile(TrustedPath::trust($this->credentialsFilePath), $json);
         } catch (\Throwable) {
-            @unlink($tmpFile);
+            // The new token works even if it cannot be saved.
         }
     }
 
@@ -219,8 +190,10 @@ final class RefreshTokenProvider implements AccessTokenProvider, Closeable
             return;
         }
 
+        $got = str_contains($url, '@') ? 'the URL is left out because it may hold a password' : "got: {$url}";
+
         throw new \InvalidArgumentException(
-            "Token endpoint URL must use HTTPS (got: {$url}). HTTP is only allowed for localhost."
+            "Token endpoint URL must use HTTPS ({$got}). HTTP is only allowed for localhost."
         );
     }
 

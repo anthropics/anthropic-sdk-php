@@ -11,9 +11,12 @@ use Anthropic\Core\Conversion;
 use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 use Anthropic\Core\Conversion\ListOf;
+use Anthropic\Core\Util;
 use Psr\Http\Message\ResponseInterface;
 
 /**
+ * @phpstan-import-type NormalizedRequest from \Anthropic\Core\BaseClient
+ *
  * @phpstan-type PageShape = array{
  *   data?: list<array<string,mixed>>|null,
  *   hasMore?: bool|null,
@@ -49,13 +52,7 @@ final class Page implements BaseModel, BasePage
     /**
      * @internal
      *
-     * @param array{
-     *   method: string,
-     *   path: string,
-     *   query: array<string,mixed>,
-     *   headers: array<string,string|list<string>|null>,
-     *   body: mixed,
-     * } $requestInfo
+     * @param NormalizedRequest $requestInfo
      */
     public function __construct(
         private string|Converter|ConverterSource $convert,
@@ -76,7 +73,7 @@ final class Page implements BaseModel, BasePage
 
         // The page class is shared across list methods, so the item type arrives
         // at runtime and the items are converted separately.
-        if (is_array($items = $this->data ?? null)) {
+        if (is_array($items = Util::dig($this->parsedBody, 'data'))) {
             /** @var list<TItem> $parsed */
             $parsed = Conversion::coerce(new ListOf($convert), value: $items);
             $this->data = $parsed;
@@ -92,20 +89,11 @@ final class Page implements BaseModel, BasePage
     /**
      * @internal
      *
-     * @return array{
-     *   array{
-     *     method: string,
-     *     path: string,
-     *     query: array<string,mixed>,
-     *     headers: array<string,string|list<string>|null>,
-     *     body: mixed,
-     *   },
-     *   RequestOptions,
-     * }|null
+     * @return array{NormalizedRequest, RequestOptions}|null
      */
     public function nextRequest(): ?array
     {
-        if (!($this->hasMore ?? null) || !count($this->getItems())) {
+        if (!($this->hasMore ?? null)) {
             return null;
         }
 
@@ -116,7 +104,7 @@ final class Page implements BaseModel, BasePage
             }
             $nextRequest['query'] = array_replace(
                 $nextRequest['query'],
-                ['before_id' => $prev]
+                ['before_id' => $prev],
             );
         } else {
             if (!($next = $this->lastID ?? null)) {
@@ -124,7 +112,7 @@ final class Page implements BaseModel, BasePage
             }
             $nextRequest['query'] = array_replace(
                 $nextRequest['query'],
-                ['after_id' => $next]
+                ['after_id' => $next],
             );
         }
 

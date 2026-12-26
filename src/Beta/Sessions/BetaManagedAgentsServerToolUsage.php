@@ -44,7 +44,7 @@ final class BetaManagedAgentsServerToolUsage implements BaseModel
      */
     public static function with(
         ?int $webFetchRequests = null,
-        ?int $webSearchRequests = null
+        ?int $webSearchRequests = null,
     ): self {
         $self = new self;
 

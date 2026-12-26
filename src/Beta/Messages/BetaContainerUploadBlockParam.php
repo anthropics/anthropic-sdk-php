@@ -68,7 +68,7 @@ final class BetaContainerUploadBlockParam implements BaseModel
      */
     public static function with(
         string $fileID,
-        BetaCacheControlEphemeral|array|null $cacheControl = null
+        BetaCacheControlEphemeral|array|null $cacheControl = null,
     ): self {
         $self = new self;
 

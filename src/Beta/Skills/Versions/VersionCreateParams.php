@@ -13,7 +13,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Core\FileParam;
 
 /**
- * Create Skill Version.
+ * Create Skill Version
  *
  * @see Anthropic\Services\Beta\Skills\VersionsService::create()
  *
@@ -85,7 +85,7 @@ final class VersionCreateParams implements BaseModel
     public static function with(
         array $files,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 

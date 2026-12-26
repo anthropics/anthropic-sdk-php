@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Anthropic\Bedrock;
 
 use Anthropic\Aws\AwsAuth;
+use Anthropic\Bedrock\Services\MantleBetaService;
 use Anthropic\Bedrock\Services\MantleMessagesService;
+use Anthropic\Client;
 use Anthropic\Core\BaseClient;
+use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Util;
 use Anthropic\RequestOptions;
 use Http\Discovery\Exception\NotFoundException;
@@ -21,21 +25,24 @@ use const Anthropic\VERSION;
  *
  * Connects to the Bedrock Mantle gateway at
  * https://bedrock-mantle.{region}.api.aws/anthropic with support for
- * x-api-key auth and AWS SigV4 signing.
+ * API key auth and AWS SigV4 signing.
  *
- * Only the /v1/messages endpoint (and subpaths) are supported.
+ * Only the /v1/messages endpoint (and subpaths) are supported: the client has `$messages` and `$beta->messages`.
+ * Mantle has no message threads, so `$beta->messages->thread()` throws an {@see AnthropicException} before any
+ * request is sent, and `$beta->messages->toolRunner()` sends the whole history on every turn.
  *
  * Auth is resolved by precedence:
  *  0. $skipAuth (no auth — skips all below)
- *  1. $apiKey arg (x-api-key header)
+ *  1. $apiKey arg (Authorization: Bearer header)
  *  2. $awsAccessKey + $awsSecretAccessKey args (SigV4)
  *  3. $awsProfile arg (SigV4 via named profile)
- *  4. AWS_BEARER_TOKEN_BEDROCK env var (x-api-key header)
- *  5. ANTHROPIC_AWS_API_KEY env var fallback (x-api-key header)
+ *  4. AWS_BEARER_TOKEN_BEDROCK env var (Authorization: Bearer header)
+ *  5. ANTHROPIC_AWS_API_KEY env var fallback (Authorization: Bearer header)
  *  6. Default AWS credential chain (SigV4)
  *
  * @phpstan-import-type NormalizedRequest from \Anthropic\Core\BaseClient
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
+ * @phpstan-import-type OpenTelemetryOptions from \Anthropic\Core\BaseClient
  */
 final class MantleClient extends BaseClient
 {
@@ -43,10 +50,17 @@ final class MantleClient extends BaseClient
      * @api
      */
     public MantleMessagesService $messages;
+
+    /**
+     * @api
+     */
+    public MantleBetaService $beta;
+
     private AwsAuth $auth;
 
     /**
      * @param RequestOpts|null $requestOptions
+     * @param OpenTelemetryOptions|null $openTelemetry
      */
     public function __construct(
         ?string $apiKey = null,
@@ -58,6 +72,7 @@ final class MantleClient extends BaseClient
         ?string $baseUrl = null,
         bool $skipAuth = false,
         RequestOptions|array|null $requestOptions = null,
+        array|false|null $openTelemetry = null,
     ) {
         $this->auth = new AwsAuth(
             serviceName: 'bedrock-mantle',
@@ -73,7 +88,6 @@ final class MantleClient extends BaseClient
             awsRegion: $awsRegion,
             baseUrl: $baseUrl,
             skipAuth: $skipAuth,
-            useBearerAuth: true,
         );
 
         try {
@@ -82,7 +96,7 @@ final class MantleClient extends BaseClient
                     uriFactory: Psr17FactoryDiscovery::findUriFactory(),
                     streamFactory: Psr17FactoryDiscovery::findStreamFactory(),
                     requestFactory: Psr17FactoryDiscovery::findRequestFactory(),
-                    transporter: Psr18ClientDiscovery::find(),
+                    transporter: DiscoveredHttpClient::wrap(Psr18ClientDiscovery::find()),
                 ),
                 $requestOptions,
             );
@@ -92,7 +106,7 @@ final class MantleClient extends BaseClient
 
         parent::__construct(
             headers: [
-                'anthropic-version' => '2023-06-01',
+                'anthropic-version' => Client::ANTHROPIC_API_VERSION,
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
                 'User-Agent' => sprintf('anthropic/PHP %s', VERSION),
@@ -105,9 +119,18 @@ final class MantleClient extends BaseClient
             ],
             baseUrl: $this->auth->getBaseUrl(),
             options: $options,
+            openTelemetry: $openTelemetry,
         );
 
         $this->messages = new MantleMessagesService($this);
+
+        $serviceClient = new MantleServiceClient(
+            headers: $this->headers,
+            options: $options,
+            auth: $this->auth,
+            openTelemetry: $openTelemetry,
+        );
+        $this->beta = new MantleBetaService($serviceClient);
     }
 
     /**
@@ -124,6 +147,7 @@ final class MantleClient extends BaseClient
         string $method,
         string|array $path,
         array $query,
+        #[\SensitiveParameter]
         array $headers,
         mixed $body,
         RequestOptions|array|null $opts,

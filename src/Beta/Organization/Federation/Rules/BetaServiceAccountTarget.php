@@ -66,7 +66,7 @@ final class BetaServiceAccountTarget implements BaseModel
      */
     public static function with(
         string $serviceAccountID,
-        ?string $serviceAccountName = null
+        ?string $serviceAccountName = null,
     ): self {
         $self = new self;
 

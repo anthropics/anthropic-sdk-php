@@ -40,7 +40,10 @@ final class WorkspacesTest extends TestCase
             ->organization
             ->serviceAccounts
             ->workspaces
-            ->list('service_account_id')
+            ->list(
+                'service_account_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -48,7 +51,10 @@ final class WorkspacesTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(ServiceAccountWorkspaceMember::class, $item);
+            $this->assertInstanceOf(
+                ServiceAccountWorkspaceMember::class,
+                $item,
+            );
         }
     }
 
@@ -65,6 +71,7 @@ final class WorkspacesTest extends TestCase
                 'service_account_id',
                 workspaceID: 'workspace_id',
                 workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
@@ -85,7 +92,8 @@ final class WorkspacesTest extends TestCase
                 'service_account_id',
                 workspaceID: 'workspace_id',
                 workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
-                betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
@@ -102,7 +110,11 @@ final class WorkspacesTest extends TestCase
             ->organization
             ->serviceAccounts
             ->workspaces
-            ->remove('workspace_id', serviceAccountID: 'service_account_id')
+            ->remove(
+                'workspace_id',
+                serviceAccountID: 'service_account_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -121,7 +133,8 @@ final class WorkspacesTest extends TestCase
             ->remove(
                 'workspace_id',
                 serviceAccountID: 'service_account_id',
-                betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 

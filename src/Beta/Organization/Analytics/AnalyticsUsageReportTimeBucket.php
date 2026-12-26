@@ -48,7 +48,9 @@ final class AnalyticsUsageReportTimeBucket implements BaseModel
      * To enforce required parameters use
      * ```
      * AnalyticsUsageReportTimeBucket::with(
-     *   endingAt: ..., results: ..., startingAt: ...
+     *   endingAt: ...,
+     *   results: ...,
+     *   startingAt: ...,
      * )
      * ```
      *
@@ -76,7 +78,7 @@ final class AnalyticsUsageReportTimeBucket implements BaseModel
     public static function with(
         \DateTimeInterface $endingAt,
         array $results,
-        \DateTimeInterface $startingAt
+        \DateTimeInterface $startingAt,
     ): self {
         $self = new self;
 

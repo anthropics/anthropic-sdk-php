@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace Anthropic\Foundry;
 
 use Anthropic\Core\BaseClient;
+use Anthropic\Core\Exceptions\AnthropicException;
+use Anthropic\Core\Implementation\DiscoveredHttpClient;
 use Anthropic\Core\Util;
+use Anthropic\Foundry\Services\BetaService;
 use Anthropic\Foundry\Services\MessagesService;
 use Anthropic\RequestOptions;
+use Anthropic\Services\FilesService;
+use Anthropic\Services\SkillsService;
 use Http\Discovery\Exception\NotFoundException;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Discovery\Psr18ClientDiscovery;
@@ -15,8 +20,14 @@ use Http\Discovery\Psr18ClientDiscovery;
 use const Anthropic\VERSION;
 
 /**
+ * Anthropic Foundry client.
+ *
+ * Foundry has no message batches: `$messages` has no `batches`, and `$beta->messages->batches` throws an
+ * {@see AnthropicException} before any request is sent.
+ *
  * @phpstan-import-type NormalizedRequest from \Anthropic\Core\BaseClient
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
+ * @phpstan-import-type OpenTelemetryOptions from \Anthropic\Core\BaseClient
  */
 final class Client extends BaseClient
 {
@@ -30,13 +41,30 @@ final class Client extends BaseClient
     public MessagesService $messages;
 
     /**
+     * @api
+     */
+    public FilesService $files;
+
+    /**
+     * @api
+     */
+    public SkillsService $skills;
+
+    /**
+     * @api
+     */
+    public BetaService $beta;
+
+    /**
      * @param RequestOpts|null $requestOptions
+     * @param OpenTelemetryOptions|null $openTelemetry
      */
     private function __construct(
         string $baseUrl,
         string $apiKey,
         ?string $authToken,
         RequestOptions|array|null $requestOptions = null,
+        array|false|null $openTelemetry = null,
     ) {
         $this->apiKey = $apiKey;
         $this->authToken = $authToken;
@@ -47,7 +75,7 @@ final class Client extends BaseClient
                     uriFactory: Psr17FactoryDiscovery::findUriFactory(),
                     streamFactory: Psr17FactoryDiscovery::findStreamFactory(),
                     requestFactory: Psr17FactoryDiscovery::findRequestFactory(),
-                    transporter: Psr18ClientDiscovery::find(),
+                    transporter: DiscoveredHttpClient::wrap(Psr18ClientDiscovery::find()),
                 ),
                 $requestOptions,
             );
@@ -57,7 +85,7 @@ final class Client extends BaseClient
 
         parent::__construct(
             headers: [
-                'anthropic-version' => '2023-06-01',
+                'anthropic-version' => \Anthropic\Client::ANTHROPIC_API_VERSION,
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
                 'User-Agent' => sprintf('anthropic/PHP %s', VERSION),
@@ -69,10 +97,22 @@ final class Client extends BaseClient
                 'X-Stainless-Runtime-Version' => phpversion(),
             ],
             baseUrl: $baseUrl,
-            options: $options
+            options: $options,
+            openTelemetry: $openTelemetry,
         );
 
         $this->messages = new MessagesService($this);
+
+        $serviceClient = new ServiceClient(
+            headers: $this->headers,
+            baseUrl: $baseUrl,
+            options: $options,
+            authHeaders: $this->authHeaders(...),
+            openTelemetry: $openTelemetry,
+        );
+        $this->files = new FilesService($serviceClient);
+        $this->skills = new SkillsService($serviceClient);
+        $this->beta = new BetaService($serviceClient);
     }
 
     /**
@@ -84,11 +124,13 @@ final class Client extends BaseClient
      * - ANTHROPIC_FOUNDRY_RESOURCE
      *
      * @param RequestOpts|null $requestOptions
+     * @param OpenTelemetryOptions|null $openTelemetry
      */
     public static function fromEnvironment(
         ?string $baseUrl = null,
         ?string $resource = null,
         RequestOptions|array|null $requestOptions = null,
+        array|false|null $openTelemetry = null,
     ): self {
         $baseUrl ??= Util::getenv('ANTHROPIC_FOUNDRY_BASE_URL');
         $resource ??= Util::getenv('ANTHROPIC_FOUNDRY_RESOURCE');
@@ -100,6 +142,7 @@ final class Client extends BaseClient
             baseUrl: $baseUrl,
             resource: $resource,
             requestOptions: $requestOptions,
+            openTelemetry: $openTelemetry,
         );
     }
 
@@ -107,6 +150,7 @@ final class Client extends BaseClient
      * Create a Foundry client using explicit credentials.
      *
      * @param RequestOpts|null $requestOptions
+     * @param OpenTelemetryOptions|null $openTelemetry
      */
     public static function withCredentials(
         ?string $apiKey = null,
@@ -114,6 +158,7 @@ final class Client extends BaseClient
         ?string $baseUrl = null,
         ?string $resource = null,
         RequestOptions|array|null $requestOptions = null,
+        array|false|null $openTelemetry = null,
     ): self {
         $baseUrl ??= Util::getenv('ANTHROPIC_FOUNDRY_BASE_URL');
         $resource ??= Util::getenv('ANTHROPIC_FOUNDRY_RESOURCE');
@@ -124,6 +169,7 @@ final class Client extends BaseClient
             baseUrl: $baseUrl,
             resource: $resource,
             requestOptions: $requestOptions,
+            openTelemetry: $openTelemetry,
         );
     }
 
@@ -161,6 +207,7 @@ final class Client extends BaseClient
         string $method,
         string|array $path,
         array $query,
+        #[\SensitiveParameter]
         array $headers,
         mixed $body,
         RequestOptions|array|null $opts,
@@ -177,6 +224,7 @@ final class Client extends BaseClient
 
     /**
      * @param RequestOpts|null $requestOptions
+     * @param OpenTelemetryOptions|null $openTelemetry
      */
     private static function build(
         ?string $apiKey,
@@ -184,6 +232,7 @@ final class Client extends BaseClient
         ?string $baseUrl,
         ?string $resource,
         RequestOptions|array|null $requestOptions,
+        array|false|null $openTelemetry,
     ): self {
         $apiKey = (string) ($apiKey ?? '');
         if ('' === $authToken) {
@@ -209,6 +258,7 @@ final class Client extends BaseClient
             apiKey: $apiKey,
             authToken: $authToken,
             requestOptions: $requestOptions,
+            openTelemetry: $openTelemetry,
         );
     }
 

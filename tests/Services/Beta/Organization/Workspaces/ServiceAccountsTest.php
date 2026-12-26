@@ -40,7 +40,11 @@ final class ServiceAccountsTest extends TestCase
             ->organization
             ->workspaces
             ->serviceAccounts
-            ->retrieve('service_account_id', workspaceID: 'workspace_id')
+            ->retrieve(
+                'service_account_id',
+                workspaceID: 'workspace_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -59,7 +63,8 @@ final class ServiceAccountsTest extends TestCase
             ->retrieve(
                 'service_account_id',
                 workspaceID: 'workspace_id',
-                betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
@@ -80,6 +85,7 @@ final class ServiceAccountsTest extends TestCase
                 'service_account_id',
                 workspaceID: 'workspace_id',
                 workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
@@ -100,7 +106,8 @@ final class ServiceAccountsTest extends TestCase
                 'service_account_id',
                 workspaceID: 'workspace_id',
                 workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
-                betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
@@ -117,7 +124,10 @@ final class ServiceAccountsTest extends TestCase
             ->organization
             ->workspaces
             ->serviceAccounts
-            ->list('workspace_id')
+            ->list(
+                'workspace_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -125,7 +135,10 @@ final class ServiceAccountsTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(ServiceAccountWorkspaceMember::class, $item);
+            $this->assertInstanceOf(
+                ServiceAccountWorkspaceMember::class,
+                $item,
+            );
         }
     }
 
@@ -140,8 +153,9 @@ final class ServiceAccountsTest extends TestCase
             ->serviceAccounts
             ->add(
                 'workspace_id',
-                serviceAccountID: 'service_account_id',
+                serviceAccountID: 'svac_01SDCCSbTxrXDpWc1phhtcfK',
                 workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
@@ -160,9 +174,10 @@ final class ServiceAccountsTest extends TestCase
             ->serviceAccounts
             ->add(
                 'workspace_id',
-                serviceAccountID: 'service_account_id',
+                serviceAccountID: 'svac_01SDCCSbTxrXDpWc1phhtcfK',
                 workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
-                betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 
@@ -179,7 +194,11 @@ final class ServiceAccountsTest extends TestCase
             ->organization
             ->workspaces
             ->serviceAccounts
-            ->remove('service_account_id', workspaceID: 'workspace_id')
+            ->remove(
+                'service_account_id',
+                workspaceID: 'workspace_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
         ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -198,7 +217,8 @@ final class ServiceAccountsTest extends TestCase
             ->remove(
                 'service_account_id',
                 workspaceID: 'workspace_id',
-                betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+                betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
             )
         ;
 

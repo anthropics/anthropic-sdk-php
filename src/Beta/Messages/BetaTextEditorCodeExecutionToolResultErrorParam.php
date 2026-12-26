@@ -64,7 +64,7 @@ final class BetaTextEditorCodeExecutionToolResultErrorParam implements BaseModel
      */
     public static function with(
         ErrorCode|string $errorCode,
-        ?string $errorMessage = null
+        ?string $errorMessage = null,
     ): self {
         $self = new self;
 

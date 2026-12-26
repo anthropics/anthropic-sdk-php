@@ -56,7 +56,7 @@ final class ServerToolUsage implements BaseModel
      */
     public static function with(
         int $webFetchRequests = 0,
-        int $webSearchRequests = 0
+        int $webSearchRequests = 0,
     ): self {
         $self = new self;
 

@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace Anthropic\Services;
 
+use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\Client;
+use Anthropic\CMEKContextUnavailableException;
+use Anthropic\CMEKKeyDisabledException;
+use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
+use Anthropic\Files\StorageQuotaExceededException;
+use Anthropic\OrganizationOnHoldException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\SkillsRawContract;
@@ -42,6 +49,12 @@ final class SkillsRawService implements SkillsRawContract
      *
      * @return BaseResponse<Skill>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws OrganizationOnHoldException
+     * @throws StorageQuotaExceededException
+     * @throws CMEKContextUnavailableException
      * @throws APIException
      */
     public function create(
@@ -63,16 +76,22 @@ final class SkillsRawService implements SkillsRawContract
                     'Content-Type' => 'multipart/form-data',
                     ...array_intersect_key(
                         $parsed,
-                        array_flip(array_keys($header_params))
+                        array_flip(array_keys($header_params)),
                     ),
                 ],
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.skills.create',
+                    route: '/v1/skills',
+                    createdId: 'anthropic.skill.id',
+                ),
+            ),
             convert: Skill::class,
         );
     }
@@ -90,6 +109,8 @@ final class SkillsRawService implements SkillsRawContract
      *
      * @return BaseResponse<Skill>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function retrieve(
@@ -108,9 +129,15 @@ final class SkillsRawService implements SkillsRawContract
             path: ['v1/skills/%1$s', $skillID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.skills.retrieve',
+                    route: '/v1/skills/{skill_id}',
+                    attributes: ['anthropic.skill.id' => $skillID],
+                ),
+            ),
             convert: Skill::class,
         );
     }
@@ -127,6 +154,8 @@ final class SkillsRawService implements SkillsRawContract
      *
      * @return BaseResponse<PageCursor<Skill>>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function list(
@@ -149,9 +178,15 @@ final class SkillsRawService implements SkillsRawContract
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.skills.list',
+                    route: '/v1/skills',
+                    query: ['limit', 'page', 'source'],
+                ),
+            ),
             convert: Skill::class,
             page: PageCursor::class,
         );
@@ -170,6 +205,8 @@ final class SkillsRawService implements SkillsRawContract
      *
      * @return BaseResponse<DeletedSkill>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function delete(
@@ -188,9 +225,15 @@ final class SkillsRawService implements SkillsRawContract
             path: ['v1/skills/%1$s', $skillID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['workspaceID' => 'anthropic-workspace-id']
+                ['workspaceID' => 'anthropic-workspace-id'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.skills.delete',
+                    route: '/v1/skills/{skill_id}',
+                    attributes: ['anthropic.skill.id' => $skillID],
+                ),
+            ),
             convert: DeletedSkill::class,
         );
     }

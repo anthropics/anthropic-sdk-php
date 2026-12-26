@@ -12,8 +12,11 @@ use Anthropic\Beta\Organization\ExternalKeys\ExternalKeyUpdateParams;
 use Anthropic\Beta\Organization\ExternalKeys\ExternalKeyValidateResponse;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\ExternalKeys\ExternalKeyInWorkspacePolicyException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
+use Anthropic\UserProfiles\UserProfileNotFoundException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -28,6 +31,8 @@ interface ExternalKeysRawContract
      *
      * @return BaseResponse<ExternalKey>
      *
+     * @throws UserProfileNotFoundException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -38,7 +43,7 @@ interface ExternalKeysRawContract
     /**
      * @api
      *
-     * @param string $externalKeyID ID of the External Key
+     * @param string $externalKeyID ID of the External Key.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ExternalKey>
@@ -47,18 +52,20 @@ interface ExternalKeysRawContract
      */
     public function retrieve(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
      * @api
      *
-     * @param string $externalKeyID ID of the External Key
+     * @param string $externalKeyID ID of the External Key.
      * @param array<string,mixed>|ExternalKeyUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ExternalKey>
      *
+     * @throws ExternalKeyInWorkspacePolicyException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -85,30 +92,33 @@ interface ExternalKeysRawContract
     /**
      * @api
      *
-     * @param string $externalKeyID ID of the External Key
+     * @param string $externalKeyID ID of the External Key.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ExternalKeyDeleteResponse>
      *
+     * @throws ExternalKeyInWorkspacePolicyException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
      * @api
      *
-     * @param string $externalKeyID ID of the External Key
+     * @param string $externalKeyID ID of the External Key.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ExternalKeyValidateResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function validate(
         string $externalKeyID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }

@@ -1,0 +1,93 @@
+<?php
+
+namespace Tests\Services\Beta\UserProfiles;
+
+use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Beta\UserProfiles\EligibilityLists\EligibilityList;
+use Anthropic\Client;
+use Anthropic\Core\Util;
+use Anthropic\PageCursor;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @internal
+ */
+#[CoversNothing]
+final class EligibilityListsTest extends TestCase
+{
+    protected Client $client;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $testUrl = Util::getenv('TEST_API_BASE_URL') ?: 'http://127.0.0.1:4010';
+        $client = new Client(apiKey: 'my-anthropic-api-key', baseUrl: $testUrl);
+
+        $this->client = $client;
+    }
+
+    #[Test]
+    public function testRetrieve(): void
+    {
+        $result = $this->client->beta->userProfiles->eligibilityLists->retrieve(
+            'elst_011CZkZEw1jJdr7oATSiWoB2',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(EligibilityList::class, $result);
+    }
+
+    #[Test]
+    public function testList(): void
+    {
+        $page = $this->client->beta->userProfiles->eligibilityLists->list(
+            policy: 'policy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(PageCursor::class, $page);
+
+        if ($item = $page->getItems()[0] ?? null) {
+            // @phpstan-ignore-next-line method.alreadyNarrowedType
+            $this->assertInstanceOf(EligibilityList::class, $item);
+        }
+    }
+
+    #[Test]
+    public function testListWithOptionalParams(): void
+    {
+        $page = $this->client->beta->userProfiles->eligibilityLists->list(
+            policy: 'policy',
+            limit: 0,
+            page: 'page',
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
+            workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(PageCursor::class, $page);
+
+        if ($item = $page->getItems()[0] ?? null) {
+            // @phpstan-ignore-next-line method.alreadyNarrowedType
+            $this->assertInstanceOf(EligibilityList::class, $item);
+        }
+    }
+
+    #[Test]
+    public function testDownload(): void
+    {
+        $result = $this->client->beta->userProfiles->eligibilityLists->download(
+            'elst_011CZkZEw1jJdr7oATSiWoB2',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertIsString($result);
+    }
+}

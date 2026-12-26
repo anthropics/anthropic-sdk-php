@@ -6,12 +6,14 @@ namespace Anthropic\ServiceContracts\Organization;
 
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\Organization\ServiceAccounts\ServiceAccount;
 use Anthropic\Organization\ServiceAccounts\ServiceAccountCreateParams;
 use Anthropic\Organization\ServiceAccounts\ServiceAccountListParams;
 use Anthropic\Organization\ServiceAccounts\ServiceAccountUpdateParams;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -26,6 +28,7 @@ interface ServiceAccountsRawContract
      *
      * @return BaseResponse<ServiceAccount>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -36,7 +39,7 @@ interface ServiceAccountsRawContract
     /**
      * @api
      *
-     * @param string $serviceAccountID ID of the service account
+     * @param string $serviceAccountID ID of the service account.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ServiceAccount>
@@ -45,18 +48,19 @@ interface ServiceAccountsRawContract
      */
     public function retrieve(
         string $serviceAccountID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 
     /**
      * @api
      *
-     * @param string $serviceAccountID ID of the service account to update
+     * @param string $serviceAccountID ID of the service account to update.
      * @param array<string,mixed>|ServiceAccountUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ServiceAccount>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -83,15 +87,17 @@ interface ServiceAccountsRawContract
     /**
      * @api
      *
-     * @param string $serviceAccountID ID of the service account to archive
+     * @param string $serviceAccountID ID of the service account to archive.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ServiceAccount>
      *
+     * @throws APIKeyRequesterUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function archive(
         string $serviceAccountID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }

@@ -11,7 +11,11 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * @phpstan-type BetaWebhookAgentDeletedEventDataShape = array{
- *   id: string, organizationID: string, type: 'agent.deleted', workspaceID: string
+ *   id: string,
+ *   agentID: string,
+ *   organizationID: string,
+ *   type: 'agent.deleted',
+ *   workspaceID: string,
  * }
  */
 final class BetaWebhookAgentDeletedEventData implements BaseModel
@@ -24,10 +28,18 @@ final class BetaWebhookAgentDeletedEventData implements BaseModel
     public string $type = 'agent.deleted';
 
     /**
-     * ID of the agent that triggered the event.
+     * @deprecated Use the field named for the event's resource instead, such as `session_id` on a session event.
+     *
+     * ID of the resource named by the prefix of `type`.
      */
     #[Required]
     public string $id;
+
+    /**
+     * ID of the agent that triggered the event.
+     */
+    #[Required('agent_id')]
+    public string $agentID;
 
     #[Required('organization_id')]
     public string $organizationID;
@@ -41,7 +53,10 @@ final class BetaWebhookAgentDeletedEventData implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaWebhookAgentDeletedEventData::with(
-     *   id: ..., organizationID: ..., workspaceID: ...
+     *   id: ...,
+     *   agentID: ...,
+     *   organizationID: ...,
+     *   workspaceID: ...,
      * )
      * ```
      *
@@ -50,6 +65,7 @@ final class BetaWebhookAgentDeletedEventData implements BaseModel
      * ```
      * (new BetaWebhookAgentDeletedEventData())
      *   ->withID(...)
+     *   ->withAgentID(...)
      *   ->withOrganizationID(...)
      *   ->withWorkspaceID(...)
      * ```
@@ -66,12 +82,14 @@ final class BetaWebhookAgentDeletedEventData implements BaseModel
      */
     public static function with(
         string $id,
+        string $agentID,
         string $organizationID,
-        string $workspaceID
+        string $workspaceID,
     ): self {
         $self = new self;
 
         $self['id'] = $id;
+        $self['agentID'] = $agentID;
         $self['organizationID'] = $organizationID;
         $self['workspaceID'] = $workspaceID;
 
@@ -79,12 +97,23 @@ final class BetaWebhookAgentDeletedEventData implements BaseModel
     }
 
     /**
-     * ID of the agent that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      */
     public function withID(string $id): self
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the agent that triggered the event.
+     */
+    public function withAgentID(string $agentID): self
+    {
+        $self = clone $this;
+        $self['agentID'] = $agentID;
 
         return $self;
     }

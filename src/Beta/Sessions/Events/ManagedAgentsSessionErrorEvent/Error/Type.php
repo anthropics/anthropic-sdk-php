@@ -22,6 +22,10 @@ enum Type: string
 
     case CREDENTIAL_HOST_UNREACHABLE_ERROR = 'credential_host_unreachable_error';
 
+    case TOOL_USE_LIMIT_REACHED_ERROR = 'tool_use_limit_reached_error';
+
+    case COMPACTION_LIMIT_REACHED_ERROR = 'compaction_limit_reached_error';
+
     case REPOSITORY_AUTHENTICATION_ERROR = 'repository_authentication_error';
 
     case REPOSITORY_FORBIDDEN_ERROR = 'repository_forbidden_error';
@@ -31,4 +35,14 @@ enum Type: string
     case REPOSITORY_CHECKOUT_ERROR = 'repository_checkout_error';
 
     case REPOSITORY_CLONE_ERROR = 'repository_clone_error';
+
+    case MEDIA_DOWNLOAD_FAILED_ERROR = 'media_download_failed_error';
+
+    case MEDIA_PROCESSING_FAILED_ERROR = 'media_processing_failed_error';
+
+    case IMAGE_DIMENSIONS_TOO_LARGE_ERROR = 'image_dimensions_too_large_error';
+
+    case FILE_NOT_FOUND_ERROR = 'file_not_found_error';
+
+    case MEDIA_REJECTED_ERROR = 'media_rejected_error';
 }

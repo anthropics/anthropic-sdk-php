@@ -7,9 +7,12 @@ namespace Anthropic\Services\Organization;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
+use Anthropic\Organization\ComplianceSettings\ComplianceAPIInUseException;
 use Anthropic\Organization\ComplianceSettings\ComplianceSettingUpdateParams;
 use Anthropic\Organization\ComplianceSettings\OrganizationComplianceSettings;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\ComplianceSettingsRawContract;
 
 /**
@@ -47,7 +50,12 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
         return $this->client->request(
             method: 'get',
             path: 'v1/organizations/compliance_settings',
-            options: $requestOptions,
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.compliance_settings.retrieve',
+                    route: '/v1/organizations/compliance_settings',
+                ),
+            ),
             convert: OrganizationComplianceSettings::class,
         );
     }
@@ -59,16 +67,18 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
      *
      * Setting `state` to `enabled` turns on the Compliance API and begins
      * capturing organization activity events. Setting it to `disabled` turns
-     * both off. `state` reflects whether the Compliance API is enabled.
+     * both off. Access Transparency events are an exception: they are still
+     * captured while the Compliance API is disabled, and the Compliance API
+     * activity feed returns them once it is enabled again. `state` reflects
+     * whether the Compliance API is enabled.
      *
      * A request that sets `state` to its current value succeeds and leaves the
-     * resource unchanged. A `disabled` request stays in effect until a later
-     * `enabled` request or the organization's next provisioning action that
-     * enables Access Transparency: enabling Access Transparency also enables
-     * the Compliance API, which serves its activity events, so such
-     * provisioning (including re-runs) re-enables the Compliance API even
-     * after a `disabled` request. Automated provisioning never disables
-     * compliance settings.
+     * resource unchanged. Automated provisioning never disables compliance
+     * settings.
+     *
+     * A `disabled` request that would turn the Compliance API off can be refused
+     * with a 400 error (`error_code` `compliance_api_in_use`) if the organization
+     * has a feature that requires it. The error message says which feature.
      *
      * @param array{
      *   state: ComplianceSettingsStateParamShape
@@ -77,6 +87,8 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
      *
      * @return BaseResponse<OrganizationComplianceSettings>
      *
+     * @throws ComplianceAPIInUseException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -93,7 +105,12 @@ final class ComplianceSettingsRawService implements ComplianceSettingsRawContrac
             method: 'post',
             path: 'v1/organizations/compliance_settings',
             body: (object) $parsed,
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.compliance_settings.update',
+                    route: '/v1/organizations/compliance_settings',
+                ),
+            ),
             convert: OrganizationComplianceSettings::class,
         );
     }

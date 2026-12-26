@@ -71,7 +71,7 @@ final class BetaMCPToolParam implements BaseModel
     public static function with(
         array $inputSchema,
         string $name,
-        ?string $description = null
+        ?string $description = null,
     ): self {
         $self = new self;
 

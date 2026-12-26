@@ -59,7 +59,11 @@ final class BrowserStateBlockParam implements BaseModel
      *
      * @var list<BrowserStateChangeVariants>|null $stateChanges
      */
-    #[Optional('state_changes', list: BrowserStateChange::class, nullable: true)]
+    #[Optional(
+        'state_changes',
+        list: BrowserStateChange::class,
+        nullable: true,
+    )]
     public ?array $stateChanges;
 
     /**

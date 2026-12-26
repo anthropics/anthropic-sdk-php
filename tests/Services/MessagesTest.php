@@ -35,7 +35,7 @@ final class MessagesTest extends TestCase
         $result = $this->client->messages->create(
             maxTokens: 1024,
             messages: [['content' => 'Hello, world', 'role' => 'user']],
-            model: Model::CLAUDE_OPUS_5,
+            model: Model::CLAUDE_OPUS_5_5,
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -48,12 +48,16 @@ final class MessagesTest extends TestCase
         $result = $this->client->messages->create(
             maxTokens: 1024,
             messages: [['content' => 'Hello, world', 'role' => 'user']],
-            model: Model::CLAUDE_OPUS_5,
+            model: Model::CLAUDE_OPUS_5_5,
             cacheControl: ['type' => 'ephemeral', 'ttl' => '5m'],
             container: [
                 'id' => 'id',
                 'skills' => [
-                    ['skillID' => 'pdf', 'type' => 'anthropic', 'version' => 'latest'],
+                    [
+                        'skillID' => 'pdf',
+                        'type' => 'anthropic',
+                        'version' => 'latest',
+                    ],
                 ],
             ],
             diagnostics: ['previousMessageID' => 'previous_message_id'],
@@ -61,9 +65,12 @@ final class MessagesTest extends TestCase
             metadata: ['userID' => '13803d75-b4b5-4c3e-b2a2-6f21399b021b'],
             outputConfig: [
                 'effort' => 'low',
-                'format' => ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
+                'format' => [
+                    'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+                ],
             ],
             serviceTier: 'auto',
+            speed: 'standard',
             stopSequences: ['string'],
             system: [
                 [
@@ -82,14 +89,22 @@ final class MessagesTest extends TestCase
                     ],
                 ],
             ],
-            temperature: 1,
             thinking: ['type' => 'adaptive', 'display' => 'summarized'],
             toolChoice: ['type' => 'auto', 'disableParallelToolUse' => true],
             tools: [
                 [
                     'inputSchema' => [
                         'type' => 'object',
-                        'properties' => ['location' => 'bar', 'unit' => 'bar'],
+                        'properties' => [
+                            'location' => [
+                                'description' => 'The city and state, e.g. San Francisco, CA',
+                                'type' => 'string',
+                            ],
+                            'unit' => [
+                                'description' => 'Unit for the output - one of (celsius, fahrenheit)',
+                                'type' => 'string',
+                            ],
+                        ],
                         'required' => ['location'],
                     ],
                     'name' => 'name',
@@ -103,8 +118,6 @@ final class MessagesTest extends TestCase
                     'type' => 'custom',
                 ],
             ],
-            topK: 5,
-            topP: 0.7,
             userProfileID: 'anthropic-user-profile-id',
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
         );
@@ -118,7 +131,7 @@ final class MessagesTest extends TestCase
     {
         $result = $this->client->messages->countTokens(
             messages: [['content' => 'Hello, world', 'role' => 'user']],
-            model: Model::CLAUDE_OPUS_5,
+            model: Model::CLAUDE_OPUS_5_5,
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -130,12 +143,15 @@ final class MessagesTest extends TestCase
     {
         $result = $this->client->messages->countTokens(
             messages: [['content' => 'Hello, world', 'role' => 'user']],
-            model: Model::CLAUDE_OPUS_5,
+            model: Model::CLAUDE_OPUS_5_5,
             cacheControl: ['type' => 'ephemeral', 'ttl' => '5m'],
             outputConfig: [
                 'effort' => 'low',
-                'format' => ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
+                'format' => [
+                    'schema' => ['foo' => 'bar'], 'type' => 'json_schema',
+                ],
             ],
+            speed: 'standard',
             system: [
                 [
                     'text' => 'Today\'s date is 2024-06-01.',
@@ -159,7 +175,16 @@ final class MessagesTest extends TestCase
                 [
                     'inputSchema' => [
                         'type' => 'object',
-                        'properties' => ['location' => 'bar', 'unit' => 'bar'],
+                        'properties' => [
+                            'location' => [
+                                'description' => 'The city and state, e.g. San Francisco, CA',
+                                'type' => 'string',
+                            ],
+                            'unit' => [
+                                'description' => 'Unit for the output - one of (celsius, fahrenheit)',
+                                'type' => 'string',
+                            ],
+                        ],
                         'required' => ['location'],
                     ],
                     'name' => 'name',

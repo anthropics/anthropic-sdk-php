@@ -26,6 +26,11 @@ trait SdkModel
     private array $_data = [];
 
     /**
+     * @var array<string, mixed> values as received, where an array can't tell `{}` from `[]`
+     */
+    private array $_received = [];
+
+    /**
      * @internal
      *
      * @return array<string, mixed>
@@ -74,7 +79,15 @@ trait SdkModel
      */
     public function __debugInfo(): array
     {
-        return $this->__serialize();
+        // A new array, because a write to the one from `toProperties()` goes through any live reference to a property.
+        $printed = [];
+
+        foreach ($this->toProperties() as $name => $value) {
+            $info = self::$converter->properties[$name] ?? self::$converter->propertiesByApiName[$name] ?? null;
+            $printed[$name] = $info?->sensitive ? 'REDACTED' : self::debug($value);
+        }
+
+        return $printed;
     }
 
     /**
@@ -90,14 +103,14 @@ trait SdkModel
      *
      * Magic get is intended to occur when we have manually unset
      * a native class property, indicating an omitted value,
-     * or a property overridden with an incongruent type
+     * or a property overridden with an incongruent type.
      *
      * @throws \Exception
      */
     public function __get(string $key): mixed
     {
         if (!array_key_exists($key, array: self::$converter->properties)) {
-            throw new \RuntimeException("Property '{$key}' does not exist in {$this}::class");
+            throw new \RuntimeException("Property '{$key}' does not exist in ".static::class);
         }
 
         // The unset property was overridden by a value with an incongruent type.
@@ -124,6 +137,24 @@ trait SdkModel
         // array_replace, not spread: extra data keeps the payload's numeric-string keys, which PHP stores as integers and spread renumbers.
         // @phpstan-ignore-next-line return.type
         return array_replace(Util::get_object_vars($this), $this->_data);
+    }
+
+    /**
+     * @internal
+     *
+     * @return array<string, mixed> the properties, as received where they still equal what was received
+     */
+    public function toSend(): array
+    {
+        $properties = $this->toProperties();
+        foreach ($this->_received as $name => $received) {
+            if (($properties[$name] ?? null) === Util::plainArrays($received)) {
+                // A new array, for the same reason as in `__debugInfo()`.
+                $properties = array_replace($properties, [$name => $received]);
+            }
+        }
+
+        return $properties;
     }
 
     /**
@@ -158,8 +189,9 @@ trait SdkModel
 
         // @phpstan-ignore-next-line function.alreadyNarrowedType
         if (!$this->offsetExists($offset)) {
-            // @phpstan-ignore-next-line return.type
-            return null;
+            $null = null;
+
+            return $null;
         }
 
         if (array_key_exists($offset, array: $this->_data)) {
@@ -184,7 +216,12 @@ trait SdkModel
             ? self::$converter->properties[$offset]->type
             : 'mixed';
 
-        $coerced = Conversion::coerce($type, value: $value, state: new CoerceState(translateNames: false));
+        $received = Conversion::coerce($type, value: $value, state: new CoerceState(translateNames: false));
+        $coerced = Util::plainArrays($received);
+        unset($this->_received[$offset]);
+        if ($coerced !== $received) {
+            $this->_received[$offset] = $received;
+        }
 
         // Only API properties are set from data, so a key can't reach private state such as `_data`.
         if (array_key_exists($offset, array: self::$converter->properties)) {
@@ -228,7 +265,7 @@ trait SdkModel
     {
         // stdClass when no properties are set, so json_encode renders {} rather than [].
         // @phpstan-ignore-next-line argument.type
-        return Conversion::dump(self::converter(), value: $this->__serialize());
+        return Conversion::dump(self::converter(), value: $this);
     }
 
     /**
@@ -279,6 +316,22 @@ trait SdkModel
 
         if (is_array($value)) {
             return array_map(static fn ($v) => self::serialize($v), array: $value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * @internal
+     */
+    private static function debug(mixed $value): mixed
+    {
+        if ($value instanceof BaseModel) {
+            return $value->__debugInfo();
+        }
+
+        if (is_array($value)) {
+            return array_map(static fn ($v) => self::debug($v), array: $value);
         }
 
         return $value;

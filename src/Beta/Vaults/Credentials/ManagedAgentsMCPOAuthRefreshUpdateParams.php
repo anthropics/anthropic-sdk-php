@@ -6,6 +6,7 @@ namespace Anthropic\Beta\Vaults\Credentials;
 
 use Anthropic\Beta\Vaults\Credentials\ManagedAgentsMCPOAuthRefreshUpdateParams\TokenEndpointAuth;
 use Anthropic\Core\Attributes\Optional;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
 
@@ -27,13 +28,14 @@ final class ManagedAgentsMCPOAuthRefreshUpdateParams implements BaseModel
     use SdkModel;
 
     /**
-     * Updated OAuth refresh token.
+     * The new OAuth refresh token to replace the stored one.
      */
     #[Optional('refresh_token', nullable: true)]
+    #[Sensitive]
     public ?string $refreshToken;
 
     /**
-     * Updated OAuth scope for the refresh request.
+     * The new OAuth scope for refresh requests. Send an empty string to clear the stored scope.
      */
     #[Optional(nullable: true)]
     public ?string $scope;
@@ -69,7 +71,7 @@ final class ManagedAgentsMCPOAuthRefreshUpdateParams implements BaseModel
     }
 
     /**
-     * Updated OAuth refresh token.
+     * The new OAuth refresh token to replace the stored one.
      */
     public function withRefreshToken(?string $refreshToken): self
     {
@@ -80,7 +82,7 @@ final class ManagedAgentsMCPOAuthRefreshUpdateParams implements BaseModel
     }
 
     /**
-     * Updated OAuth scope for the refresh request.
+     * The new OAuth scope for refresh requests. Send an empty string to clear the stored scope.
      */
     public function withScope(?string $scope): self
     {

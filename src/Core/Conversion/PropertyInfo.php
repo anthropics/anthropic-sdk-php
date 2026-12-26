@@ -6,6 +6,7 @@ namespace Anthropic\Core\Conversion;
 
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
+use Anthropic\Core\Attributes\Sensitive;
 use Anthropic\Core\Conversion\Contracts\Converter;
 use Anthropic\Core\Conversion\Contracts\ConverterSource;
 
@@ -22,6 +23,8 @@ final class PropertyInfo
 
     public readonly bool $optional;
 
+    public readonly bool $sensitive;
+
     public function __construct(public readonly \ReflectionProperty $property)
     {
         $nullable = $property->getType()?->allowsNull() ?? false;
@@ -37,14 +40,16 @@ final class PropertyInfo
 
             $apiName = $attribute->apiName ?? $apiName;
             $optional = $attribute->optional;
-            $nullable |= $attribute->nullable;
+            // The PHP type of an optional property always allows null, so it doesn't say whether the API takes one.
+            $nullable = $attribute->nullable || (!$optional && $nullable);
             $type = $attribute->type ?? $type;
         }
 
         $this->apiName = $apiName;
         $this->type = self::parse($type);
-        $this->nullable = (bool) $nullable;
+        $this->nullable = $nullable || 'mixed' === $this->type;
         $this->optional = $optional;
+        $this->sensitive = !empty($property->getAttributes(Sensitive::class));
     }
 
     /**

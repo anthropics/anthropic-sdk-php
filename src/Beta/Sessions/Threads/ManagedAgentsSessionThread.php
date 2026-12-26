@@ -7,13 +7,13 @@ namespace Anthropic\Beta\Sessions\Threads;
 use Anthropic\Beta\Agents\BetaManagedAgentsAdvisor;
 use Anthropic\Beta\Agents\BetaManagedAgentsSessionThreadAgent;
 use Anthropic\Beta\Sessions\Threads\ManagedAgentsSessionThread\Agent;
-use Anthropic\Beta\Sessions\Threads\ManagedAgentsSessionThread\Type;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * An execution thread within a `session`. Each session has one primary thread plus zero or more child threads spawned by the coordinator.
+ * An execution thread within a `session`. Each session has one primary thread plus zero or more child threads.
  *
  * @phpstan-import-type AgentShape from \Anthropic\Beta\Sessions\Threads\ManagedAgentsSessionThread\Agent
  * @phpstan-import-type ManagedAgentsSessionThreadStatsShape from \Anthropic\Beta\Sessions\Threads\ManagedAgentsSessionThreadStats
@@ -29,15 +29,20 @@ use Anthropic\Core\Contracts\BaseModel;
  *   sessionID: string,
  *   stats: null|ManagedAgentsSessionThreadStats|ManagedAgentsSessionThreadStatsShape,
  *   status: ManagedAgentsSessionThreadStatus|value-of<ManagedAgentsSessionThreadStatus>,
- *   type: Type|value-of<Type>,
+ *   type: 'session_thread',
  *   updatedAt: \DateTimeInterface,
  *   usage: null|ManagedAgentsSessionThreadUsage|ManagedAgentsSessionThreadUsageShape,
+ *   workflowRunID: string|null,
  * }
  */
 final class ManagedAgentsSessionThread implements BaseModel
 {
     /** @use SdkModel<ManagedAgentsSessionThreadShape> */
     use SdkModel;
+
+    /** @var 'session_thread' $type */
+    #[Required(type: new ConstantOf('session_thread'))]
+    public string $type = 'session_thread';
 
     /**
      * Unique identifier for this thread.
@@ -51,7 +56,7 @@ final class ManagedAgentsSessionThread implements BaseModel
      * @var AgentVariants $agent
      */
     #[Required(union: Agent::class)]
-    public BetaManagedAgentsSessionThreadAgent|BetaManagedAgentsAdvisor $agent;
+    public BetaManagedAgentsSessionThreadAgent|BetaManagedAgentsAdvisor|ManagedAgentsInlineAgent $agent;
 
     /**
      * When the thread was archived. Null if not archived.
@@ -91,10 +96,6 @@ final class ManagedAgentsSessionThread implements BaseModel
     #[Required(enum: ManagedAgentsSessionThreadStatus::class)]
     public string $status;
 
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
-
     /**
      * When the thread was last updated.
      */
@@ -106,6 +107,12 @@ final class ManagedAgentsSessionThread implements BaseModel
      */
     #[Required]
     public ?ManagedAgentsSessionThreadUsage $usage;
+
+    /**
+     * Identifier of the workflow run that created the thread, or `null` for any other thread.
+     */
+    #[Required('workflow_run_id')]
+    public ?string $workflowRunID;
 
     /**
      * `new ManagedAgentsSessionThread()` is missing required properties by the API.
@@ -121,9 +128,9 @@ final class ManagedAgentsSessionThread implements BaseModel
      *   sessionID: ...,
      *   stats: ...,
      *   status: ...,
-     *   type: ...,
      *   updatedAt: ...,
      *   usage: ...,
+     *   workflowRunID: ...,
      * )
      * ```
      *
@@ -139,9 +146,9 @@ final class ManagedAgentsSessionThread implements BaseModel
      *   ->withSessionID(...)
      *   ->withStats(...)
      *   ->withStatus(...)
-     *   ->withType(...)
      *   ->withUpdatedAt(...)
      *   ->withUsage(...)
+     *   ->withWorkflowRunID(...)
      * ```
      */
     public function __construct()
@@ -157,21 +164,20 @@ final class ManagedAgentsSessionThread implements BaseModel
      * @param AgentShape $agent
      * @param ManagedAgentsSessionThreadStats|ManagedAgentsSessionThreadStatsShape|null $stats
      * @param ManagedAgentsSessionThreadStatus|value-of<ManagedAgentsSessionThreadStatus> $status
-     * @param Type|value-of<Type> $type
      * @param ManagedAgentsSessionThreadUsage|ManagedAgentsSessionThreadUsageShape|null $usage
      */
     public static function with(
         string $id,
-        BetaManagedAgentsSessionThreadAgent|array|BetaManagedAgentsAdvisor $agent,
+        BetaManagedAgentsSessionThreadAgent|array|BetaManagedAgentsAdvisor|ManagedAgentsInlineAgent $agent,
         ?\DateTimeInterface $archivedAt,
         \DateTimeInterface $createdAt,
         ?string $parentThreadID,
         string $sessionID,
         ManagedAgentsSessionThreadStats|array|null $stats,
         ManagedAgentsSessionThreadStatus|string $status,
-        Type|string $type,
         \DateTimeInterface $updatedAt,
         ManagedAgentsSessionThreadUsage|array|null $usage,
+        ?string $workflowRunID,
     ): self {
         $self = new self;
 
@@ -183,9 +189,9 @@ final class ManagedAgentsSessionThread implements BaseModel
         $self['sessionID'] = $sessionID;
         $self['stats'] = $stats;
         $self['status'] = $status;
-        $self['type'] = $type;
         $self['updatedAt'] = $updatedAt;
         $self['usage'] = $usage;
+        $self['workflowRunID'] = $workflowRunID;
 
         return $self;
     }
@@ -207,7 +213,7 @@ final class ManagedAgentsSessionThread implements BaseModel
      * @param AgentShape $agent
      */
     public function withAgent(
-        BetaManagedAgentsSessionThreadAgent|array|BetaManagedAgentsAdvisor $agent
+        BetaManagedAgentsSessionThreadAgent|array|BetaManagedAgentsAdvisor|ManagedAgentsInlineAgent $agent,
     ): self {
         $self = clone $this;
         $self['agent'] = $agent;
@@ -288,9 +294,9 @@ final class ManagedAgentsSessionThread implements BaseModel
     }
 
     /**
-     * @param Type|value-of<Type> $type
+     * @param 'session_thread' $type
      */
-    public function withType(Type|string $type): self
+    public function withType(string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;
@@ -319,6 +325,17 @@ final class ManagedAgentsSessionThread implements BaseModel
     ): self {
         $self = clone $this;
         $self['usage'] = $usage;
+
+        return $self;
+    }
+
+    /**
+     * Identifier of the workflow run that created the thread, or `null` for any other thread.
+     */
+    public function withWorkflowRunID(?string $workflowRunID): self
+    {
+        $self = clone $this;
+        $self['workflowRunID'] = $workflowRunID;
 
         return $self;
     }

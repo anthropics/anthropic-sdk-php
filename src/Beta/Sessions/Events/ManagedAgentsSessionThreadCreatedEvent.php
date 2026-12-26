@@ -4,26 +4,31 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Sessions\Events;
 
-use Anthropic\Beta\Sessions\Events\ManagedAgentsSessionThreadCreatedEvent\Type;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\ConstantOf;
 
 /**
- * Emitted when a subagent is spawned as a new thread. Written to the parent thread's output stream so clients observing the session see child creation.
+ * Emitted when a child thread is created. Written to the parent thread's output stream so clients observing the session see child creation.
  *
  * @phpstan-type ManagedAgentsSessionThreadCreatedEventShape = array{
  *   id: string,
  *   agentName: string,
  *   processedAt: \DateTimeInterface,
  *   sessionThreadID: string,
- *   type: Type|value-of<Type>,
+ *   type: 'session.thread_created',
+ *   workflowRunID: string|null,
  * }
  */
 final class ManagedAgentsSessionThreadCreatedEvent implements BaseModel
 {
     /** @use SdkModel<ManagedAgentsSessionThreadCreatedEventShape> */
     use SdkModel;
+
+    /** @var 'session.thread_created' $type */
+    #[Required(type: new ConstantOf('session.thread_created'))]
+    public string $type = 'session.thread_created';
 
     /**
      * Unique identifier for this event.
@@ -49,9 +54,11 @@ final class ManagedAgentsSessionThreadCreatedEvent implements BaseModel
     #[Required('session_thread_id')]
     public string $sessionThreadID;
 
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
+    /**
+     * Identifier of the workflow run that created the thread, or `null` for any other thread.
+     */
+    #[Required('workflow_run_id')]
+    public ?string $workflowRunID;
 
     /**
      * `new ManagedAgentsSessionThreadCreatedEvent()` is missing required properties by the API.
@@ -59,7 +66,11 @@ final class ManagedAgentsSessionThreadCreatedEvent implements BaseModel
      * To enforce required parameters use
      * ```
      * ManagedAgentsSessionThreadCreatedEvent::with(
-     *   id: ..., agentName: ..., processedAt: ..., sessionThreadID: ..., type: ...
+     *   id: ...,
+     *   agentName: ...,
+     *   processedAt: ...,
+     *   sessionThreadID: ...,
+     *   workflowRunID: ...,
      * )
      * ```
      *
@@ -71,7 +82,7 @@ final class ManagedAgentsSessionThreadCreatedEvent implements BaseModel
      *   ->withAgentName(...)
      *   ->withProcessedAt(...)
      *   ->withSessionThreadID(...)
-     *   ->withType(...)
+     *   ->withWorkflowRunID(...)
      * ```
      */
     public function __construct()
@@ -83,15 +94,13 @@ final class ManagedAgentsSessionThreadCreatedEvent implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
-     *
-     * @param Type|value-of<Type> $type
      */
     public static function with(
         string $id,
         string $agentName,
         \DateTimeInterface $processedAt,
         string $sessionThreadID,
-        Type|string $type,
+        ?string $workflowRunID,
     ): self {
         $self = new self;
 
@@ -99,7 +108,7 @@ final class ManagedAgentsSessionThreadCreatedEvent implements BaseModel
         $self['agentName'] = $agentName;
         $self['processedAt'] = $processedAt;
         $self['sessionThreadID'] = $sessionThreadID;
-        $self['type'] = $type;
+        $self['workflowRunID'] = $workflowRunID;
 
         return $self;
     }
@@ -149,12 +158,23 @@ final class ManagedAgentsSessionThreadCreatedEvent implements BaseModel
     }
 
     /**
-     * @param Type|value-of<Type> $type
+     * @param 'session.thread_created' $type
      */
-    public function withType(Type|string $type): self
+    public function withType(string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;
+
+        return $self;
+    }
+
+    /**
+     * Identifier of the workflow run that created the thread, or `null` for any other thread.
+     */
+    public function withWorkflowRunID(?string $workflowRunID): self
+    {
+        $self = clone $this;
+        $self['workflowRunID'] = $workflowRunID;
 
         return $self;
     }

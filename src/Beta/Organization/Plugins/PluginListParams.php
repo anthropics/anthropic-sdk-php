@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Organization\Plugins;
 
 use Anthropic\Beta\AnthropicBeta;
-use Anthropic\Beta\Organization\Plugins\PluginListParams\OwnerType;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Concerns\SdkParams;
@@ -18,11 +17,14 @@ use Anthropic\Core\Contracts\BaseModel;
  *
  * Plugins in members' personal marketplaces are listed with the same detail as the
  * organization's own, and their files can be downloaded through the version archive
- * endpoint, which records each such download on the Compliance API activity feed.
+ * endpoint. Those downloads can be recorded on the Compliance API activity feed; the
+ * version archive endpoint says when.
  *
- * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+ * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+ *
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
  *
  * @see Anthropic\Services\Beta\Organization\PluginsService::list()
  *
@@ -34,7 +36,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   limit?: int|null,
  *   marketplaceID?: string|null,
  *   organizationID?: string|null,
- *   ownerType?: null|OwnerType|value-of<OwnerType>,
+ *   ownerType?: null|PluginOwnerType|value-of<PluginOwnerType>,
  *   ownerUserID?: string|null,
  *   page?: string|null,
  *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>|null,
@@ -85,7 +87,7 @@ final class PluginListParams implements BaseModel
     public ?string $marketplaceID;
 
     /**
-     * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404.
+     * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
      */
     #[Optional(nullable: true)]
     public ?string $organizationID;
@@ -93,9 +95,9 @@ final class PluginListParams implements BaseModel
     /**
      * `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins in members' personal plugin marketplaces.
      *
-     * @var value-of<OwnerType>|null $ownerType
+     * @var value-of<PluginOwnerType>|null $ownerType
      */
-    #[Optional(enum: OwnerType::class, nullable: true)]
+    #[Optional(enum: PluginOwnerType::class, nullable: true)]
     public ?string $ownerType;
 
     /**
@@ -111,7 +113,7 @@ final class PluginListParams implements BaseModel
     public ?string $page;
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -128,7 +130,7 @@ final class PluginListParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param OwnerType|value-of<OwnerType>|null $ownerType
+     * @param PluginOwnerType|value-of<PluginOwnerType>|null $ownerType
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>>|null $betas
      */
     public static function with(
@@ -139,7 +141,7 @@ final class PluginListParams implements BaseModel
         ?int $limit = null,
         ?string $marketplaceID = null,
         ?string $organizationID = null,
-        OwnerType|string|null $ownerType = null,
+        PluginOwnerType|string|null $ownerType = null,
         ?string $ownerUserID = null,
         ?string $page = null,
         ?array $betas = null,
@@ -230,7 +232,7 @@ final class PluginListParams implements BaseModel
     }
 
     /**
-     * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404.
+     * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
      */
     public function withOrganizationID(?string $organizationID): self
     {
@@ -243,9 +245,9 @@ final class PluginListParams implements BaseModel
     /**
      * `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins in members' personal plugin marketplaces.
      *
-     * @param OwnerType|value-of<OwnerType>|null $ownerType
+     * @param PluginOwnerType|value-of<PluginOwnerType>|null $ownerType
      */
-    public function withOwnerType(OwnerType|string|null $ownerType): self
+    public function withOwnerType(PluginOwnerType|string|null $ownerType): self
     {
         $self = clone $this;
         $self['ownerType'] = $ownerType;
@@ -276,7 +278,7 @@ final class PluginListParams implements BaseModel
     }
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

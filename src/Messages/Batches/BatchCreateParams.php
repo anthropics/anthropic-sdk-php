@@ -43,7 +43,7 @@ final class BatchCreateParams implements BaseModel
     public array $requests;
 
     /**
-     * The user profile ID to attribute the requests in this batch to. Use when acting on behalf of a party other than your organization. Requires the `user-profiles` beta header. Applies to every request in the batch; an individual request whose `user_profile_id` body field conflicts with this header is errored.
+     * The user profile ID to attribute the requests in this batch to. Use when acting on behalf of a party other than your organization. Applies to every request in the batch; an individual request whose `user_profile_id` body field conflicts with this header is errored.
      */
     #[Optional]
     public ?string $userProfileID;
@@ -85,7 +85,7 @@ final class BatchCreateParams implements BaseModel
     public static function with(
         array $requests,
         ?string $userProfileID = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 
@@ -111,7 +111,7 @@ final class BatchCreateParams implements BaseModel
     }
 
     /**
-     * The user profile ID to attribute the requests in this batch to. Use when acting on behalf of a party other than your organization. Requires the `user-profiles` beta header. Applies to every request in the batch; an individual request whose `user_profile_id` body field conflicts with this header is errored.
+     * The user profile ID to attribute the requests in this batch to. Use when acting on behalf of a party other than your organization. Applies to every request in the batch; an individual request whose `user_profile_id` body field conflicts with this header is errored.
      */
     public function withUserProfileID(string $userProfileID): self
     {

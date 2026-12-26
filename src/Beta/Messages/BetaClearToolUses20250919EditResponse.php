@@ -47,7 +47,8 @@ final class BetaClearToolUses20250919EditResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * BetaClearToolUses20250919EditResponse::with(
-     *   clearedInputTokens: ..., clearedToolUses: ...
+     *   clearedInputTokens: ...,
+     *   clearedToolUses: ...,
      * )
      * ```
      *
@@ -71,7 +72,7 @@ final class BetaClearToolUses20250919EditResponse implements BaseModel
      */
     public static function with(
         int $clearedInputTokens,
-        int $clearedToolUses
+        int $clearedToolUses,
     ): self {
         $self = new self;
 

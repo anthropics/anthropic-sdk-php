@@ -52,7 +52,11 @@ final class TextEditorCodeExecutionStrReplaceResultBlock implements BaseModel
      * To enforce required parameters use
      * ```
      * TextEditorCodeExecutionStrReplaceResultBlock::with(
-     *   lines: ..., newLines: ..., newStart: ..., oldLines: ..., oldStart: ...
+     *   lines: ...,
+     *   newLines: ...,
+     *   newStart: ...,
+     *   oldLines: ...,
+     *   oldStart: ...,
      * )
      * ```
      *

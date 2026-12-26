@@ -36,6 +36,7 @@ final class ResourcesTest extends TestCase
         $result = $this->client->beta->sessions->resources->retrieve(
             'sesrsc_011CZkZBJq5dWxk9fVLNcPht',
             sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -48,8 +49,9 @@ final class ResourcesTest extends TestCase
         $result = $this->client->beta->sessions->resources->retrieve(
             'sesrsc_011CZkZBJq5dWxk9fVLNcPht',
             sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -63,6 +65,7 @@ final class ResourcesTest extends TestCase
             'sesrsc_011CZkZBJq5dWxk9fVLNcPht',
             sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
             authorizationToken: 'ghp_exampletoken',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -76,8 +79,9 @@ final class ResourcesTest extends TestCase
             'sesrsc_011CZkZBJq5dWxk9fVLNcPht',
             sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
             authorizationToken: 'ghp_exampletoken',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -88,7 +92,8 @@ final class ResourcesTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->beta->sessions->resources->list(
-            'sesn_011CZkZAtmR3yMPDzynEDxu7'
+            'sesn_011CZkZAtmR3yMPDzynEDxu7',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -106,10 +111,14 @@ final class ResourcesTest extends TestCase
         $result = $this->client->beta->sessions->resources->delete(
             'sesrsc_011CZkZBJq5dWxk9fVLNcPht',
             sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsDeleteSessionResource::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsDeleteSessionResource::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -118,12 +127,16 @@ final class ResourcesTest extends TestCase
         $result = $this->client->beta->sessions->resources->delete(
             'sesrsc_011CZkZBJq5dWxk9fVLNcPht',
             sessionID: 'sesn_011CZkZAtmR3yMPDzynEDxu7',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(ManagedAgentsDeleteSessionResource::class, $result);
+        $this->assertInstanceOf(
+            ManagedAgentsDeleteSessionResource::class,
+            $result,
+        );
     }
 
     #[Test]
@@ -132,7 +145,7 @@ final class ResourcesTest extends TestCase
         $result = $this->client->beta->sessions->resources->add(
             'sesn_011CZkZAtmR3yMPDzynEDxu7',
             fileID: 'file_011CNha8iCJcU1wXNR6q4V8w',
-            type: 'file',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -147,8 +160,9 @@ final class ResourcesTest extends TestCase
             fileID: 'file_011CNha8iCJcU1wXNR6q4V8w',
             type: 'file',
             mountPath: '/uploads/receipt.pdf',
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

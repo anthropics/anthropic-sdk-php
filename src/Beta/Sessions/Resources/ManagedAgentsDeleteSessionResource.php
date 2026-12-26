@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Anthropic\Beta\Sessions\Resources;
 
-use Anthropic\Beta\Sessions\Resources\ManagedAgentsDeleteSessionResource\Type;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * Confirmation of resource deletion.
  *
  * @phpstan-type ManagedAgentsDeleteSessionResourceShape = array{
- *   id: string, type: Type|value-of<Type>
+ *   id: string, sessionResourceID: string, type: 'session_resource_deleted'
  * }
  */
 final class ManagedAgentsDeleteSessionResource implements BaseModel
@@ -21,25 +21,36 @@ final class ManagedAgentsDeleteSessionResource implements BaseModel
     /** @use SdkModel<ManagedAgentsDeleteSessionResourceShape> */
     use SdkModel;
 
+    /** @var 'session_resource_deleted' $type */
+    #[Required(type: new ConstantOf('session_resource_deleted'))]
+    public string $type = 'session_resource_deleted';
+
+    /**
+     * @deprecated Use `session_resource_id` instead; `id` always has the same value.
+     */
     #[Required]
     public string $id;
 
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
+    /**
+     * ID of the deleted session resource.
+     */
+    #[Required('session_resource_id')]
+    public string $sessionResourceID;
 
     /**
      * `new ManagedAgentsDeleteSessionResource()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * ManagedAgentsDeleteSessionResource::with(id: ..., type: ...)
+     * ManagedAgentsDeleteSessionResource::with(id: ..., sessionResourceID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new ManagedAgentsDeleteSessionResource())->withID(...)->withType(...)
+     * (new ManagedAgentsDeleteSessionResource())
+     *   ->withID(...)
+     *   ->withSessionResourceID(...)
      * ```
      */
     public function __construct()
@@ -51,15 +62,13 @@ final class ManagedAgentsDeleteSessionResource implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
-     *
-     * @param Type|value-of<Type> $type
      */
-    public static function with(string $id, Type|string $type): self
+    public static function with(string $id, string $sessionResourceID): self
     {
         $self = new self;
 
         $self['id'] = $id;
-        $self['type'] = $type;
+        $self['sessionResourceID'] = $sessionResourceID;
 
         return $self;
     }
@@ -73,9 +82,20 @@ final class ManagedAgentsDeleteSessionResource implements BaseModel
     }
 
     /**
-     * @param Type|value-of<Type> $type
+     * ID of the deleted session resource.
      */
-    public function withType(Type|string $type): self
+    public function withSessionResourceID(string $sessionResourceID): self
+    {
+        $self = clone $this;
+        $self['sessionResourceID'] = $sessionResourceID;
+
+        return $self;
+    }
+
+    /**
+     * @param 'session_resource_deleted' $type
+     */
+    public function withType(string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;

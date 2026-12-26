@@ -15,9 +15,12 @@ use Anthropic\Beta\Organization\ServiceAccounts\ServiceAccountUpdateParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
+use Anthropic\Organization\APIKeyRequesterUnconfirmedException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\ServiceAccountsRawContract;
 
 /**
@@ -39,12 +42,11 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      * Create a service account.
      *
      * A service account is a named workload identity that federation rules
-     * target. `organization_role` is `developer` (default) or `admin`; a rule
-     * may only be created or retargeted to grant `org:admin` scope when the
-     * target's `organization_role` is `admin`. Creating an `admin`-role service
-     * account requires an interactive credential (a user OAuth token or a
-     * Console session) — a workload may only create `developer`-role service
-     * accounts.
+     * target. `organization_role` is `developer` (default) or `admin`. A token
+     * with `org:admin` scope can do only what the service account's roles allow.
+     * Creating an `admin`-role service account requires an interactive
+     * credential (a user OAuth token or a Console session) — a workload may only
+     * create `developer`-role service accounts.
      *
      * @param array{
      *   name: string,
@@ -56,6 +58,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      *
      * @return BaseResponse<ServiceAccount>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -71,16 +74,25 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/organizations/service_accounts?beta=true',
+            path: 'v1/organizations/service_accounts',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.service_accounts.create',
+                    route: '/v1/organizations/service_accounts',
+                    createdId: 'anthropic.organization.service_account.id',
+                ),
+            ),
             convert: ServiceAccount::class,
         );
     }
@@ -92,7 +104,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      *
      * Retrieve a service account by its ID (`svac_...`).
      *
-     * @param string $serviceAccountID ID of the service account
+     * @param string $serviceAccountID ID of the service account.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>
      * }|ServiceAccountRetrieveParams $params
@@ -115,14 +127,20 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: [
-                'v1/organizations/service_accounts/%1$s?beta=true', $serviceAccountID,
-            ],
+            path: ['v1/organizations/service_accounts/%1$s', $serviceAccountID],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.service_accounts.retrieve',
+                    route: '/v1/organizations/service_accounts/{service_account_id}',
+                    attributes: [
+                        'anthropic.organization.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccount::class,
         );
     }
@@ -139,7 +157,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      * Setting `organization_role` to `admin` (even when unchanged) requires an
      * interactive credential (a user OAuth token or a Console session).
      *
-     * @param string $serviceAccountID path param: ID of the service account to update
+     * @param string $serviceAccountID Path param: ID of the service account to update.
      * @param array{
      *   description?: string|null,
      *   organizationRole?: ServiceAccountUpdateParams\OrganizationRole|value-of<ServiceAccountUpdateParams\OrganizationRole>|null,
@@ -149,6 +167,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      *
      * @return BaseResponse<ServiceAccount>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -165,18 +184,27 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: [
-                'v1/organizations/service_accounts/%1$s?beta=true', $serviceAccountID,
-            ],
+            path: ['v1/organizations/service_accounts/%1$s', $serviceAccountID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.service_accounts.update',
+                    route: '/v1/organizations/service_accounts/{service_account_id}',
+                    attributes: [
+                        'anthropic.organization.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccount::class,
         );
     }
@@ -220,16 +248,22 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/service_accounts?beta=true',
+            path: 'v1/organizations/service_accounts',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 ['includeArchived' => 'include_archived'],
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.service_accounts.list',
+                    route: '/v1/organizations/service_accounts',
+                    query: ['include_archived', 'limit', 'page'],
+                ),
+            ),
             convert: ServiceAccount::class,
             page: PageCursor::class,
         );
@@ -247,7 +281,7 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      * rule still targets this service account, same as issuer archival; archive
      * those rules first or change their target to another service account.
      *
-     * @param string $serviceAccountID ID of the service account to archive
+     * @param string $serviceAccountID ID of the service account to archive.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>
      * }|ServiceAccountArchiveParams $params
@@ -255,6 +289,8 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
      *
      * @return BaseResponse<ServiceAccount>
      *
+     * @throws APIKeyRequesterUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function archive(
@@ -271,14 +307,22 @@ final class ServiceAccountsRawService implements ServiceAccountsRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/service_accounts/%1$s/archive?beta=true',
+                'v1/organizations/service_accounts/%1$s/archive',
                 $serviceAccountID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.service_accounts.archive',
+                    route: '/v1/organizations/service_accounts/{service_account_id}/archive',
+                    attributes: [
+                        'anthropic.organization.service_account.id' => $serviceAccountID,
+                    ],
+                ),
+            ),
             convert: ServiceAccount::class,
         );
     }

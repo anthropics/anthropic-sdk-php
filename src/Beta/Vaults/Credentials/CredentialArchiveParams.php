@@ -12,7 +12,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Archive Credential.
+ * Archive a Credential
  *
  * @see Anthropic\Services\Beta\Vaults\CredentialsService::archive()
  *
@@ -35,7 +35,7 @@ final class CredentialArchiveParams implements BaseModel
     public string $vaultID;
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -79,7 +79,7 @@ final class CredentialArchiveParams implements BaseModel
     public static function with(
         string $vaultID,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 
@@ -103,7 +103,7 @@ final class CredentialArchiveParams implements BaseModel
     }
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

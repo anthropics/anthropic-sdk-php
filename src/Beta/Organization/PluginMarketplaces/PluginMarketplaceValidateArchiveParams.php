@@ -19,11 +19,11 @@ use Anthropic\Core\FileParam;
  * To check a public GitHub repository instead, use Validate Plugin Marketplace Repository.
  *
  * The report says whether `marketplace.json` is well-formed, which plugins a
- * synchronization would skip and why, and which plugins would synchronize only in
- * part, with some files left out. An archive that cannot be read as a marketplace is reported, not refused: the response is a report with `valid: false`. Plugin sources outside the marketplace
- * are fetched anonymously from GitHub, so a private one is reported as not found; a
- * source on any other host is not fetched here, and the report notes that it will be
- * checked when the marketplace actually synchronizes.
+ * synchronization would skip and why, and which plugins have warnings. An archive that cannot be read as a marketplace is reported, not refused: the response is a report with `valid: false`.
+ * Plugin sources outside the marketplace
+ * are fetched anonymously from GitHub, so a private one is reported as not found or as
+ * needing a GitHub sign-in; a source on any other host is not fetched here, and the
+ * report notes that it will be checked when the marketplace actually synchronizes.
  *
  * Nothing is recorded on the Compliance API activity feed.
  *
@@ -32,7 +32,9 @@ use Anthropic\Core\FileParam;
  *
  * **Accepted credentials:** an Admin API key with the `read:plugins` or `write:plugins` scope; `read:org_audit` and `read:compliance_org_data` do not grant it.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * **Rate limit:** 10 requests per minute per organization, shared by both validation endpoints. Each request also counts toward the 300 per minute that Plugins API `GET` requests share.
+ *
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
  *
  * @see Anthropic\Services\Beta\Organization\PluginMarketplacesService::validateArchive()
  *
@@ -54,7 +56,7 @@ final class PluginMarketplaceValidateArchiveParams implements BaseModel
     public string $archive;
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -89,7 +91,7 @@ final class PluginMarketplaceValidateArchiveParams implements BaseModel
      */
     public static function with(
         string|FileParam $archive,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 
@@ -112,7 +114,7 @@ final class PluginMarketplaceValidateArchiveParams implements BaseModel
     }
 
     /**
-     * This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+     * Optional header to specify the beta version(s) you want to use.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

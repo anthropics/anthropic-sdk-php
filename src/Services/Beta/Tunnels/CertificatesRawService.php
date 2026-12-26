@@ -13,6 +13,7 @@ use Anthropic\Beta\Tunnels\Certificates\TunnelCertificate;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -58,24 +59,39 @@ final class CertificatesRawService implements CertificatesRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/tunnels/%1$s/certificates?beta=true', $tunnelID],
+            path: ['v1/tunnels/%1$s/certificates', $tunnelID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.tunnels.certificates.create',
+                    route: '/v1/tunnels/{tunnel_id}/certificates',
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                    createdId: 'anthropic.tunnel.certificate.id',
+                ),
             ),
             convert: TunnelCertificate::class,
         );
@@ -116,17 +132,31 @@ final class CertificatesRawService implements CertificatesRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/tunnels/%1$s/certificates/%2$s?beta=true', $tunnelID, $certificateID,
+                'v1/tunnels/%1$s/certificates/%2$s', $tunnelID, $certificateID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.tunnels.certificates.retrieve',
+                    route: '/v1/tunnels/{tunnel_id}/certificates/{certificate_id}',
+                    attributes: [
+                        'anthropic.tunnel.id' => $tunnelID,
+                        'anthropic.tunnel.certificate.id' => $certificateID,
+                    ],
+                ),
             ),
             convert: TunnelCertificate::class,
         );
@@ -170,7 +200,7 @@ final class CertificatesRawService implements CertificatesRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/tunnels/%1$s/certificates?beta=true', $tunnelID],
+            path: ['v1/tunnels/%1$s/certificates', $tunnelID],
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 ['includeArchived' => 'include_archived'],
@@ -178,12 +208,24 @@ final class CertificatesRawService implements CertificatesRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.tunnels.certificates.list',
+                    route: '/v1/tunnels/{tunnel_id}/certificates',
+                    query: ['include_archived', 'limit', 'page'],
+                    attributes: ['anthropic.tunnel.id' => $tunnelID],
+                ),
             ),
             convert: TunnelCertificate::class,
             page: PageCursor::class,
@@ -225,19 +267,33 @@ final class CertificatesRawService implements CertificatesRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/tunnels/%1$s/certificates/%2$s/archive?beta=true',
+                'v1/tunnels/%1$s/certificates/%2$s/archive',
                 $tunnelID,
                 $certificateID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'mcp-tunnels-2026-06-22']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'mcp-tunnels-2026-06-22',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.tunnels.certificates.archive',
+                    route: '/v1/tunnels/{tunnel_id}/certificates/{certificate_id}/archive',
+                    attributes: [
+                        'anthropic.tunnel.id' => $tunnelID,
+                        'anthropic.tunnel.certificate.id' => $certificateID,
+                    ],
+                ),
             ),
             convert: TunnelCertificate::class,
         );

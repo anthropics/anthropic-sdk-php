@@ -7,6 +7,7 @@ namespace Anthropic\Services\Organization\Federation;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Federation\Issuers\FederationIssuer;
 use Anthropic\Organization\Federation\Issuers\IssuerCreateParams;
@@ -14,6 +15,7 @@ use Anthropic\Organization\Federation\Issuers\IssuerListParams;
 use Anthropic\Organization\Federation\Issuers\IssuerUpdateParams;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\Federation\IssuersRawContract;
 
 /**
@@ -57,6 +59,7 @@ final class IssuersRawService implements IssuersRawContract
      *
      * @return BaseResponse<FederationIssuer>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -73,7 +76,13 @@ final class IssuersRawService implements IssuersRawContract
             method: 'post',
             path: 'v1/organizations/federation_issuers',
             body: (object) $parsed,
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.issuers.create',
+                    route: '/v1/organizations/federation_issuers',
+                    createdId: 'anthropic.organization.federation_issuer.id',
+                ),
+            ),
             convert: FederationIssuer::class,
         );
     }
@@ -85,7 +94,7 @@ final class IssuersRawService implements IssuersRawContract
      *
      * Retrieve a federation issuer by its ID (`fdis_...`).
      *
-     * @param string $federationIssuerID ID of the federation issuer
+     * @param string $federationIssuerID ID of the federation issuer.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<FederationIssuer>
@@ -94,13 +103,23 @@ final class IssuersRawService implements IssuersRawContract
      */
     public function retrieve(
         string $federationIssuerID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/federation_issuers/%1$s', $federationIssuerID],
-            options: $requestOptions,
+            path: [
+                'v1/organizations/federation_issuers/%1$s', $federationIssuerID,
+            ],
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.issuers.retrieve',
+                    route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
+                    attributes: [
+                        'anthropic.organization.federation_issuer.id' => $federationIssuerID,
+                    ],
+                ),
+            ),
             convert: FederationIssuer::class,
         );
     }
@@ -119,7 +138,7 @@ final class IssuersRawService implements IssuersRawContract
      * `workspace:developer` or `workspace:inference` requires a Console
      * session.
      *
-     * @param string $federationIssuerID ID of the federation issuer to update
+     * @param string $federationIssuerID ID of the federation issuer to update.
      * @param array{
      *   checkJTI?: bool|null,
      *   issuerURL?: string|null,
@@ -132,6 +151,7 @@ final class IssuersRawService implements IssuersRawContract
      *
      * @return BaseResponse<FederationIssuer>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -147,9 +167,19 @@ final class IssuersRawService implements IssuersRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/organizations/federation_issuers/%1$s', $federationIssuerID],
+            path: [
+                'v1/organizations/federation_issuers/%1$s', $federationIssuerID,
+            ],
             body: (object) $parsed,
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.issuers.update',
+                    route: '/v1/organizations/federation_issuers/{federation_issuer_id}',
+                    attributes: [
+                        'anthropic.organization.federation_issuer.id' => $federationIssuerID,
+                    ],
+                ),
+            ),
             convert: FederationIssuer::class,
         );
     }
@@ -187,9 +217,15 @@ final class IssuersRawService implements IssuersRawContract
             path: 'v1/organizations/federation_issuers',
             query: Util::array_transform_keys(
                 $parsed,
-                ['includeArchived' => 'include_archived']
+                ['includeArchived' => 'include_archived'],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.issuers.list',
+                    route: '/v1/organizations/federation_issuers',
+                    query: ['include_archived', 'limit', 'page'],
+                ),
+            ),
             convert: FederationIssuer::class,
             page: PageCursor::class,
         );
@@ -207,24 +243,34 @@ final class IssuersRawService implements IssuersRawContract
      * rule still references the issuer; archive those rules first (a rule's
      * issuer cannot be changed), or recreate them against another issuer.
      *
-     * @param string $federationIssuerID ID of the federation issuer to archive
+     * @param string $federationIssuerID ID of the federation issuer to archive.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<FederationIssuer>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function archive(
         string $federationIssuerID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/federation_issuers/%1$s/archive', $federationIssuerID,
+                'v1/organizations/federation_issuers/%1$s/archive',
+                $federationIssuerID,
             ],
-            options: $requestOptions,
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.issuers.archive',
+                    route: '/v1/organizations/federation_issuers/{federation_issuer_id}/archive',
+                    attributes: [
+                        'anthropic.organization.federation_issuer.id' => $federationIssuerID,
+                    ],
+                ),
+            ),
             convert: FederationIssuer::class,
         );
     }

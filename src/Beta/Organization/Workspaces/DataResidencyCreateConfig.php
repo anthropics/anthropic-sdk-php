@@ -34,7 +34,7 @@ final class DataResidencyCreateConfig implements BaseModel
     #[Optional(
         'allowed_inference_geos',
         union: AllowedInferenceGeos::class,
-        nullable: true
+        nullable: true,
     )]
     public string|array|null $allowedInferenceGeos;
 
@@ -46,7 +46,7 @@ final class DataResidencyCreateConfig implements BaseModel
     #[Optional(
         'default_inference_geo',
         enum: DefaultInferenceGeo::class,
-        nullable: true
+        nullable: true,
     )]
     public ?string $defaultInferenceGeo;
 

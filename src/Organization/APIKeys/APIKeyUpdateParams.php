@@ -11,7 +11,7 @@ use Anthropic\Core\Contracts\BaseModel;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams\Status;
 
 /**
- * Update API Key.
+ * Update API Key
  *
  * @see Anthropic\Services\Organization\APIKeysService::update()
  *
@@ -53,7 +53,7 @@ final class APIKeyUpdateParams implements BaseModel
      */
     public static function with(
         ?string $name = null,
-        Status|string|null $status = null
+        Status|string|null $status = null,
     ): self {
         $self = new self;
 

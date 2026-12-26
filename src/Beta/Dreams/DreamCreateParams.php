@@ -55,7 +55,7 @@ final class DreamCreateParams implements BaseModel
      *
      * In the object form, `speed` can only be `standard`.
      *
-     * The [limits table in the Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams#limits) lists the supported models.
+     * The [Availability section of the Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams#feature-availability) lists the supported models.
      *
      * @var ModelVariants $model
      */
@@ -79,7 +79,7 @@ final class DreamCreateParams implements BaseModel
     public BetaOutputBehaviorCreateNew|BetaOutputBehaviorUpdateExisting|null $outputBehavior;
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `dreaming-2026-04-21` in this header.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -162,7 +162,7 @@ final class DreamCreateParams implements BaseModel
      *
      * In the object form, `speed` can only be `standard`.
      *
-     * The [limits table in the Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams#limits) lists the supported models.
+     * The [Availability section of the Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams#feature-availability) lists the supported models.
      *
      * @param ModelShape $model
      */
@@ -203,7 +203,7 @@ final class DreamCreateParams implements BaseModel
     }
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `dreaming-2026-04-21` in this header.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

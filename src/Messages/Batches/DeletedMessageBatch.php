@@ -11,7 +11,7 @@ use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * @phpstan-type DeletedMessageBatchShape = array{
- *   id: string, type: 'message_batch_deleted'
+ *   id: string, messageBatchID: string, type: 'message_batch_deleted'
  * }
  */
 final class DeletedMessageBatch implements BaseModel
@@ -30,23 +30,31 @@ final class DeletedMessageBatch implements BaseModel
     public string $type = 'message_batch_deleted';
 
     /**
+     * @deprecated Use `message_batch_id` instead; `id` always has the same value.
+     *
      * ID of the Message Batch.
      */
     #[Required]
     public string $id;
 
     /**
+     * ID of the Message Batch.
+     */
+    #[Required('message_batch_id')]
+    public string $messageBatchID;
+
+    /**
      * `new DeletedMessageBatch()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * DeletedMessageBatch::with(id: ...)
+     * DeletedMessageBatch::with(id: ..., messageBatchID: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new DeletedMessageBatch())->withID(...)
+     * (new DeletedMessageBatch())->withID(...)->withMessageBatchID(...)
      * ```
      */
     public function __construct()
@@ -59,11 +67,12 @@ final class DeletedMessageBatch implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      */
-    public static function with(string $id): self
+    public static function with(string $id, string $messageBatchID): self
     {
         $self = new self;
 
         $self['id'] = $id;
+        $self['messageBatchID'] = $messageBatchID;
 
         return $self;
     }
@@ -75,6 +84,17 @@ final class DeletedMessageBatch implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * ID of the Message Batch.
+     */
+    public function withMessageBatchID(string $messageBatchID): self
+    {
+        $self = clone $this;
+        $self['messageBatchID'] = $messageBatchID;
 
         return $self;
     }

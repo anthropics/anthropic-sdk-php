@@ -11,9 +11,9 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Note: these endpoints are called automatically by the pre-built environment worker provided in the SDKs and CLI, for orchestrating sessions with self-hosted sandbox environments. They are included here as a reference; you do not need to invoke them directly.
- *
  * List work items in an environment.
+ *
+ * This endpoint accepts the environment key as a bearer token. It rejects a Claude API key. On [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) or [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), use that platform's credentials instead.
  *
  * @see Anthropic\Services\Beta\Environments\WorkService::list()
  *
@@ -30,13 +30,13 @@ final class WorkListParams implements BaseModel
     use SdkParams;
 
     /**
-     * Maximum number of work items to return.
+     * Maximum number of work items to return
      */
     #[Optional]
     public ?int $limit;
 
     /**
-     * Opaque cursor from previous response for pagination.
+     * Opaque cursor from previous response for pagination
      */
     #[Optional(nullable: true)]
     public ?string $page;
@@ -64,7 +64,7 @@ final class WorkListParams implements BaseModel
     public static function with(
         ?int $limit = null,
         ?string $page = null,
-        ?array $betas = null
+        ?array $betas = null,
     ): self {
         $self = new self;
 
@@ -76,7 +76,7 @@ final class WorkListParams implements BaseModel
     }
 
     /**
-     * Maximum number of work items to return.
+     * Maximum number of work items to return
      */
     public function withLimit(int $limit): self
     {
@@ -87,7 +87,7 @@ final class WorkListParams implements BaseModel
     }
 
     /**
-     * Opaque cursor from previous response for pagination.
+     * Opaque cursor from previous response for pagination
      */
     public function withPage(?string $page): self
     {

@@ -3,13 +3,18 @@ parameters:
     phpVersion:
         min: 80100
         max: 80499
-    paths:
-        - src
-        - tests
     scanFiles:
         - tests/Fixtures/ExternalCommentedGroupedAliasedPhpDocModel.php.inc
         - tests/Fixtures/ExternalGroupedAliasedPhpDocModel.php.inc
         - tests/Fixtures/ExternalGroupedPhpDocModel.php.inc
+    paths:
+        - src
+        - tests
+    excludePaths:
+        # These do what a JSON table says, and its values have no types.
+        - tests/Core/SecureFs/RunCase.php
+        - tests/Core/SecureFs/Sandbox.php
+        - tests/Core/SecureProcess/RunCase.php
     ignoreErrors:
         - identifier: parameter.defaultValue
         - identifier: trait.unused

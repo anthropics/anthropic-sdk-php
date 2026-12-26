@@ -10,7 +10,7 @@ use Google\Auth\FetchAuthTokenInterface;
 use Psr\Http\Message\RequestInterface;
 
 /**
- * Client for Claude Platform on Google Cloud.
+ * Client for Claude Models on Google Cloud (Anthropic managed).
  *
  * Connects to the Anthropic Google Cloud gateway and exposes the full base
  * client surface ({@see \Anthropic\Client}) authenticated with a Google
@@ -27,20 +27,32 @@ use Psr\Http\Message\RequestInterface;
  *
  * Location is resolved by precedence: $location arg > ANTHROPIC_GOOGLE_CLOUD_LOCATION
  * > 'global'. The derived base URL includes the project, location, and workspace ID.
+ * Organization-level routes (`v1/organizations/*`, `v1/compliance/*` and
+ * `v1/user_profiles`) go to the project's organization endpoint and need no workspace ID.
  *
+ * @phpstan-import-type NormalizedRequest from \Anthropic\Core\BaseClient
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
+ * @phpstan-import-type OpenTelemetryOptions from \Anthropic\Core\BaseClient
  */
 final class Client extends \Anthropic\Client
 {
+    private const ORGANIZATION_PATH_PATTERN = '#^v1/(?:compliance/|organizations/|user_profiles(?:[/?]|$))#D';
+
     private ?GoogleAuth $auth = null;
 
     /** @var (\Closure(): string)|null */
     private ?\Closure $tokenProvider = null;
 
+    private ?string $workspaceId;
+
+    /** Null when the base URL was given explicitly; that URL then takes every route. */
+    private ?string $organizationBaseUrl = null;
+
     /**
      * @param FetchAuthTokenInterface|null $googleCredentials
      * @param (\Closure(): string)|null $tokenProvider
      * @param RequestOpts|null $requestOptions
+     * @param OpenTelemetryOptions|null $openTelemetry
      */
     public function __construct(
         ?string $project = null,
@@ -51,6 +63,7 @@ final class Client extends \Anthropic\Client
         ?\Closure $tokenProvider = null,
         private bool $skipAuth = false,
         RequestOptions|array|null $requestOptions = null,
+        array|false|null $openTelemetry = null,
     ) {
         // Env reads collocated here so the client's environment requirements
         // are discoverable in one place. Explicit "" is preserved (no ?: "").
@@ -58,7 +71,7 @@ final class Client extends \Anthropic\Client
             ?? Util::getenv('GOOGLE_CLOUD_PROJECT');
         $location ??= Util::getenv('ANTHROPIC_GOOGLE_CLOUD_LOCATION') ?? 'global';
         $baseUrl ??= Util::getenv('ANTHROPIC_GOOGLE_CLOUD_BASE_URL');
-        $workspaceId ??= Util::getenv('ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID');
+        $this->workspaceId = $workspaceId ??= Util::getenv('ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID');
 
         if ($skipAuth) {
             if (null !== $googleCredentials || null !== $tokenProvider) {
@@ -67,12 +80,6 @@ final class Client extends \Anthropic\Client
                 );
             }
         } else {
-            if (null === $workspaceId) {
-                throw new \InvalidArgumentException(
-                    'No workspace ID was given; set $workspaceId or the ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID environment variable'
-                );
-            }
-
             $this->tokenProvider = $tokenProvider;
             if (null === $tokenProvider) {
                 $this->auth = new GoogleAuth($googleCredentials);
@@ -87,25 +94,25 @@ final class Client extends \Anthropic\Client
                     .'or configure application default credentials with a project'
                 );
             }
-            if (null === $workspaceId) {
-                throw new \InvalidArgumentException(
-                    'No workspace ID was given; set $workspaceId or the ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID environment variable'
-                );
-            }
 
-            $baseUrl = 'https://claude.googleapis.com'
-                ."/v1alpha/projects/{$project}/locations/{$location}/workspaces/{$workspaceId}/invoke";
+            $this->organizationBaseUrl = 'https://claude.googleapis.com'.Util::parsePath(['/v1/projects/%1$s/locations/%2$s/claudeOrganization/invoke', $project, $location]);
+            // Without a workspace ID only organization routes are reachable;
+            // buildRequest() rejects every other route before it is sent.
+            $baseUrl = null === $workspaceId
+                ? $this->organizationBaseUrl
+                : 'https://claude.googleapis.com'.Util::parsePath(['/v1/projects/%1$s/locations/%2$s/workspaces/%3$s/invoke', $project, $location, $workspaceId]);
         }
 
-        // Pass '' for apiKey and authToken to suppress ANTHROPIC_API_KEY,
+        // Pass '' for apiKey to suppress ANTHROPIC_API_KEY,
         // ANTHROPIC_AUTH_TOKEN, and credentials-file lookups in the base
         // client. Auth is handled entirely by transformRequest() below.
         parent::__construct(
             apiKey: '',
-            authToken: '',
             baseUrl: $baseUrl,
             requestOptions: $requestOptions,
+            openTelemetry: $openTelemetry,
         );
+        $this->authToken = '';
     }
 
     /** @return array<string,string> */
@@ -125,6 +132,50 @@ final class Client extends \Anthropic\Client
         }
 
         return $request->withHeader('Authorization', 'Bearer '.$this->bearerToken());
+    }
+
+    /**
+     * @internal
+     *
+     * @param string|list<string> $path
+     * @param array<string,mixed> $query
+     * @param array<string,string|int|list<string|int>|null> $headers
+     * @param RequestOpts|null $opts
+     *
+     * @return array{NormalizedRequest, RequestOptions, string}
+     */
+    protected function buildRequest(
+        string $method,
+        string|array $path,
+        array $query,
+        #[\SensitiveParameter]
+        array $headers,
+        mixed $body,
+        RequestOptions|array|null $opts,
+    ): array {
+        $parsedPath = Util::parsePath($path);
+
+        // A full URL, as the next page of a list carries, already names its endpoint.
+        if (null !== $this->organizationBaseUrl && !preg_match('#^[A-Za-z][A-Za-z0-9+.-]*://#', $parsedPath)) {
+            $relativePath = ltrim($parsedPath, '/');
+
+            if (preg_match(self::ORGANIZATION_PATH_PATTERN, $relativePath)) {
+                $path = "{$this->organizationBaseUrl}/{$relativePath}";
+            } elseif (null === $this->workspaceId) {
+                throw new \InvalidArgumentException(
+                    'No workspace ID was given; set $workspaceId or the ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID environment variable'
+                );
+            }
+        }
+
+        return parent::buildRequest(
+            method: $method,
+            path: $path,
+            query: $query,
+            headers: $headers,
+            body: $body,
+            opts: $opts,
+        );
     }
 
     private function bearerToken(): string

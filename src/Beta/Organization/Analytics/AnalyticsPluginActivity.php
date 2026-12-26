@@ -12,14 +12,15 @@ use Anthropic\Core\Contracts\BaseModel;
 /**
  * Per-plugin install + invocation activity for a given day.
  *
- * With `group_by[]=user_id` / `rbac_group_id` / `product` (`cowork` /
- * `claude_code` only on this endpoint) each row is one (plugin, user),
- * (plugin, group), or (plugin, product) cut: the flat `user_id` /
- * `rbac_group_id` / `product` keys carry the cut and the counts are
- * scoped to it.
+ * With `group_by[]=user_id` / `rbac_group_id` / `product` (`cowork`,
+ * `claude_code` and `chat_cowork_unified` only on this endpoint) each row is
+ * one (plugin, user), (plugin, group), or (plugin, product) cut: the flat
+ * `user_id` / `rbac_group_id` / `product` keys carry the cut and the counts
+ * are scoped to it.
  *
  * @phpstan-import-type AnalyticsPluginClaudeCodeMetricsShape from \Anthropic\Beta\Organization\Analytics\AnalyticsPluginClaudeCodeMetrics
  * @phpstan-import-type AnalyticsPluginCoworkMetricsShape from \Anthropic\Beta\Organization\Analytics\AnalyticsPluginCoworkMetrics
+ * @phpstan-import-type AnalyticsPluginChatCoworkUnifiedMetricsShape from \Anthropic\Beta\Organization\Analytics\AnalyticsPluginChatCoworkUnifiedMetrics
  *
  * @phpstan-type AnalyticsPluginActivityShape = array{
  *   claudeCodeMetrics: AnalyticsPluginClaudeCodeMetrics|AnalyticsPluginClaudeCodeMetricsShape,
@@ -27,8 +28,11 @@ use Anthropic\Core\Contracts\BaseModel;
  *   distinctUserCount: int,
  *   installCount: int|null,
  *   invocationCount: int,
+ *   organizationPluginID: string|null,
+ *   pluginID: string|null,
  *   pluginName: string,
- *   pluginID?: string|null,
+ *   qualifiedPluginName: string|null,
+ *   chatCoworkUnifiedMetrics?: null|AnalyticsPluginChatCoworkUnifiedMetrics|AnalyticsPluginChatCoworkUnifiedMetricsShape,
  *   product?: string|null,
  *   rbacGroupID?: string|null,
  *   rbacGroupName?: string|null,
@@ -53,37 +57,55 @@ final class AnalyticsPluginActivity implements BaseModel
     public AnalyticsPluginCoworkMetrics $coworkMetrics;
 
     /**
-     * Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+     * Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
      */
     #[Required('distinct_user_count')]
     public int $distinctUserCount;
 
     /**
-     * Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+     * Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
      */
     #[Required('install_count')]
     public ?int $installCount;
 
     /**
-     * Number of plugin invocations on the requested day.
+     * Number of plugin invocations on the requested day
      */
     #[Required('invocation_count')]
     public int $invocationCount;
 
     /**
-     * Name of the plugin.
+     * ID of the organization's own plugin, as the Plugins API returns it. Null for other plugins, and if the ID isn't known. A future API version will return it as `plugin_id` instead.
+     */
+    #[Required('organization_plugin_id')]
+    public ?string $organizationPluginID;
+
+    /**
+     * Same as `qualified_plugin_name`. A future API version will return the plugin's ID here instead.
+     */
+    #[Required('plugin_id')]
+    public ?string $pluginID;
+
+    /**
+     * Name of the plugin
      */
     #[Required('plugin_name')]
     public string $pluginName;
 
     /**
-     * Stable plugin identifier when available (e.g. `serena@claude-plugins-official`). Null for third-party Claude Code plugins (redacted at the source) and Cowork slash commands that carry only a hashed id.
+     * Plugin and marketplace name (e.g. `serena@claude-plugins-official`). Null if it isn't known.
      */
-    #[Optional('plugin_id', nullable: true)]
-    public ?string $pluginID;
+    #[Required('qualified_plugin_name')]
+    public ?string $qualifiedPluginName;
 
     /**
-     * Product that produced this row's activity: one of `chat`, `claude_code`, `cowork`, or `office_agent` (the canonical Cost & Usage product naming; an `office_agent` row's per-surface breakdown is in its `office_metrics`). On `/plugins` only `cowork` and `claude_code` occur (the only surfaces with plugin attribution); on `/artifacts` only `chat`, `claude_code`, and `cowork` occur (the surfaces that create artifacts); `/apps/chat/projects` does not support the product dimension (a `product` entry in `group_by[]` or `filter[]` there is rejected). Present only when the request grouped by `product`.
+     * Plugin use recorded while members had Chat and Cowork unified (Cowork's features inside claude.ai chat) turned on. A count is null in date-range mode where it cannot be computed. Omitted from the response where Chat and Cowork unified is not available.
+     */
+    #[Optional('chat_cowork_unified_metrics', nullable: true)]
+    public ?AnalyticsPluginChatCoworkUnifiedMetrics $chatCoworkUnifiedMetrics;
+
+    /**
+     * Product that produced this row's activity: one of `chat`, `claude_code`, `cowork`, `office_agent`, or `chat_cowork_unified` (Chat and Cowork unified). These are the canonical Cost & Usage product names; an `office_agent` row's per-surface breakdown is in its `office_metrics`. On `/plugins` only `cowork`, `claude_code` and `chat_cowork_unified` occur (the only surfaces with plugin attribution); on `/artifacts` only `chat`, `claude_code`, `cowork` and `chat_cowork_unified` occur (the surfaces that create artifacts); `/apps/chat/projects` does not support the product dimension (a `product` entry in `group_by[]` or `filter[]` there is rejected). Present only when the request grouped by `product`.
      */
     #[Optional(nullable: true)]
     public ?string $product;
@@ -117,7 +139,10 @@ final class AnalyticsPluginActivity implements BaseModel
      *   distinctUserCount: ...,
      *   installCount: ...,
      *   invocationCount: ...,
+     *   organizationPluginID: ...,
+     *   pluginID: ...,
      *   pluginName: ...,
+     *   qualifiedPluginName: ...,
      * )
      * ```
      *
@@ -130,7 +155,10 @@ final class AnalyticsPluginActivity implements BaseModel
      *   ->withDistinctUserCount(...)
      *   ->withInstallCount(...)
      *   ->withInvocationCount(...)
+     *   ->withOrganizationPluginID(...)
+     *   ->withPluginID(...)
      *   ->withPluginName(...)
+     *   ->withQualifiedPluginName(...)
      * ```
      */
     public function __construct()
@@ -145,6 +173,7 @@ final class AnalyticsPluginActivity implements BaseModel
      *
      * @param AnalyticsPluginClaudeCodeMetrics|AnalyticsPluginClaudeCodeMetricsShape $claudeCodeMetrics
      * @param AnalyticsPluginCoworkMetrics|AnalyticsPluginCoworkMetricsShape $coworkMetrics
+     * @param AnalyticsPluginChatCoworkUnifiedMetrics|AnalyticsPluginChatCoworkUnifiedMetricsShape|null $chatCoworkUnifiedMetrics
      */
     public static function with(
         AnalyticsPluginClaudeCodeMetrics|array $claudeCodeMetrics,
@@ -152,8 +181,11 @@ final class AnalyticsPluginActivity implements BaseModel
         int $distinctUserCount,
         ?int $installCount,
         int $invocationCount,
+        ?string $organizationPluginID,
+        ?string $pluginID,
         string $pluginName,
-        ?string $pluginID = null,
+        ?string $qualifiedPluginName,
+        AnalyticsPluginChatCoworkUnifiedMetrics|array|null $chatCoworkUnifiedMetrics = null,
         ?string $product = null,
         ?string $rbacGroupID = null,
         ?string $rbacGroupName = null,
@@ -166,9 +198,12 @@ final class AnalyticsPluginActivity implements BaseModel
         $self['distinctUserCount'] = $distinctUserCount;
         $self['installCount'] = $installCount;
         $self['invocationCount'] = $invocationCount;
+        $self['organizationPluginID'] = $organizationPluginID;
+        $self['pluginID'] = $pluginID;
         $self['pluginName'] = $pluginName;
+        $self['qualifiedPluginName'] = $qualifiedPluginName;
 
-        null !== $pluginID && $self['pluginID'] = $pluginID;
+        null !== $chatCoworkUnifiedMetrics && $self['chatCoworkUnifiedMetrics'] = $chatCoworkUnifiedMetrics;
         null !== $product && $self['product'] = $product;
         null !== $rbacGroupID && $self['rbacGroupID'] = $rbacGroupID;
         null !== $rbacGroupName && $self['rbacGroupName'] = $rbacGroupName;
@@ -206,7 +241,7 @@ final class AnalyticsPluginActivity implements BaseModel
     }
 
     /**
-     * Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+     * Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
      */
     public function withDistinctUserCount(int $distinctUserCount): self
     {
@@ -217,7 +252,7 @@ final class AnalyticsPluginActivity implements BaseModel
     }
 
     /**
-     * Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+     * Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
      */
     public function withInstallCount(?int $installCount): self
     {
@@ -228,7 +263,7 @@ final class AnalyticsPluginActivity implements BaseModel
     }
 
     /**
-     * Number of plugin invocations on the requested day.
+     * Number of plugin invocations on the requested day
      */
     public function withInvocationCount(int $invocationCount): self
     {
@@ -239,18 +274,19 @@ final class AnalyticsPluginActivity implements BaseModel
     }
 
     /**
-     * Name of the plugin.
+     * ID of the organization's own plugin, as the Plugins API returns it. Null for other plugins, and if the ID isn't known. A future API version will return it as `plugin_id` instead.
      */
-    public function withPluginName(string $pluginName): self
-    {
+    public function withOrganizationPluginID(
+        ?string $organizationPluginID
+    ): self {
         $self = clone $this;
-        $self['pluginName'] = $pluginName;
+        $self['organizationPluginID'] = $organizationPluginID;
 
         return $self;
     }
 
     /**
-     * Stable plugin identifier when available (e.g. `serena@claude-plugins-official`). Null for third-party Claude Code plugins (redacted at the source) and Cowork slash commands that carry only a hashed id.
+     * Same as `qualified_plugin_name`. A future API version will return the plugin's ID here instead.
      */
     public function withPluginID(?string $pluginID): self
     {
@@ -261,7 +297,43 @@ final class AnalyticsPluginActivity implements BaseModel
     }
 
     /**
-     * Product that produced this row's activity: one of `chat`, `claude_code`, `cowork`, or `office_agent` (the canonical Cost & Usage product naming; an `office_agent` row's per-surface breakdown is in its `office_metrics`). On `/plugins` only `cowork` and `claude_code` occur (the only surfaces with plugin attribution); on `/artifacts` only `chat`, `claude_code`, and `cowork` occur (the surfaces that create artifacts); `/apps/chat/projects` does not support the product dimension (a `product` entry in `group_by[]` or `filter[]` there is rejected). Present only when the request grouped by `product`.
+     * Name of the plugin
+     */
+    public function withPluginName(string $pluginName): self
+    {
+        $self = clone $this;
+        $self['pluginName'] = $pluginName;
+
+        return $self;
+    }
+
+    /**
+     * Plugin and marketplace name (e.g. `serena@claude-plugins-official`). Null if it isn't known.
+     */
+    public function withQualifiedPluginName(?string $qualifiedPluginName): self
+    {
+        $self = clone $this;
+        $self['qualifiedPluginName'] = $qualifiedPluginName;
+
+        return $self;
+    }
+
+    /**
+     * Plugin use recorded while members had Chat and Cowork unified (Cowork's features inside claude.ai chat) turned on. A count is null in date-range mode where it cannot be computed. Omitted from the response where Chat and Cowork unified is not available.
+     *
+     * @param AnalyticsPluginChatCoworkUnifiedMetrics|AnalyticsPluginChatCoworkUnifiedMetricsShape|null $chatCoworkUnifiedMetrics
+     */
+    public function withChatCoworkUnifiedMetrics(
+        AnalyticsPluginChatCoworkUnifiedMetrics|array|null $chatCoworkUnifiedMetrics,
+    ): self {
+        $self = clone $this;
+        $self['chatCoworkUnifiedMetrics'] = $chatCoworkUnifiedMetrics;
+
+        return $self;
+    }
+
+    /**
+     * Product that produced this row's activity: one of `chat`, `claude_code`, `cowork`, `office_agent`, or `chat_cowork_unified` (Chat and Cowork unified). These are the canonical Cost & Usage product names; an `office_agent` row's per-surface breakdown is in its `office_metrics`. On `/plugins` only `cowork`, `claude_code` and `chat_cowork_unified` occur (the only surfaces with plugin attribution); on `/artifacts` only `chat`, `claude_code`, `cowork` and `chat_cowork_unified` occur (the surfaces that create artifacts); `/apps/chat/projects` does not support the product dimension (a `product` entry in `group_by[]` or `filter[]` there is rejected). Present only when the request grouped by `product`.
      */
     public function withProduct(?string $product): self
     {

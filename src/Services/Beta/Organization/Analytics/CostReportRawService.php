@@ -16,8 +16,9 @@ use Anthropic\Beta\Organization\Analytics\CostReport\CostReportListParams\Speed;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
-use Anthropic\PageCursor;
+use Anthropic\ReportPageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Organization\Analytics\CostReportRawContract;
 
@@ -35,12 +36,11 @@ final class CostReportRawService implements CostReportRawContract
     /**
      * @api
      *
-     * Get cost in USD over time across a date range.
+     * [Legacy] Get cost in USD over time across a date range.
      *
-     * Returns cost bucketed by minute, hour, or day, optionally broken down by
-     * product, model, context window, inference region, speed, cost type, or
-     * token type. Available to organizations on a Claude Enterprise plan.
-     * Requires an API key with the `read:analytics` scope.
+     * Returns cost bucketed by minute, hour, or day, optionally broken down by one or more `group_by[]` dimensions, such as model or cost type. Available to organizations on a Claude Enterprise plan. Requires an API key with the `read:analytics` scope.
+     *
+     * This endpoint is one of the legacy Claude Enterprise usage and cost reports. For new integrations, use [`GET /v1/organizations/analytics/cost`](/docs/en/api/beta/organization/analytics/cost/list) in the Usage and Cost Analytics API instead. To move an existing integration, see [Migrate from the Claude Enterprise usage and cost reports](/docs/en/manage-claude/usage-cost-analytics-api#migrate-from-enterprise-analytics-reports).
      *
      * @param array{
      *   startingAt: \DateTimeInterface,
@@ -62,7 +62,7 @@ final class CostReportRawService implements CostReportRawContract
      * }|CostReportListParams $params
      * @param RequestOpts|null $requestOptions
      *
-     * @return BaseResponse<PageCursor<AnalyticsCostReportTimeBucket>>
+     * @return BaseResponse<ReportPageCursor<AnalyticsCostReportTimeBucket>>
      *
      * @throws APIException
      */
@@ -78,7 +78,7 @@ final class CostReportRawService implements CostReportRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/analytics/cost_report?beta=true',
+            path: 'v1/organizations/analytics/cost_report',
             query: Util::array_transform_keys(
                 $parsed,
                 [
@@ -95,9 +95,32 @@ final class CostReportRawService implements CostReportRawContract
                     'userIDs' => 'user_ids',
                 ],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.analytics.cost_report.list',
+                    route: '/v1/organizations/analytics/cost_report',
+                    query: [
+                        'bucket_width',
+                        'claude_tag_categories',
+                        'claude_tag_user_ids',
+                        'context_windows',
+                        'ending_at',
+                        'group_by',
+                        'inference_geos',
+                        'limit',
+                        'models',
+                        'page',
+                        'products',
+                        'rbac_group_ids',
+                        'slack_channel_ids',
+                        'speeds',
+                        'starting_at',
+                        'user_ids',
+                    ],
+                ),
+            ),
             convert: AnalyticsCostReportTimeBucket::class,
-            page: PageCursor::class,
+            page: ReportPageCursor::class,
         );
     }
 }

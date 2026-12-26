@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Anthropic\Services\Beta\Organization\Analytics;
 
 use Anthropic\Beta\Organization\Analytics\AnalyticsArtifactActivity;
+use Anthropic\Beta\Organization\Analytics\AnalyticsArtifactGroupBy;
 use Anthropic\Beta\Organization\Analytics\Artifacts\ArtifactListParams;
-use Anthropic\Beta\Organization\Analytics\Artifacts\ArtifactListParams\GroupBy;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -40,7 +41,7 @@ final class ArtifactsRawService implements ArtifactsRawContract
      * @param array{
      *   date: string,
      *   filter?: list<string>|null,
-     *   groupBy?: list<GroupBy|value-of<GroupBy>>|null,
+     *   groupBy?: list<AnalyticsArtifactGroupBy|value-of<AnalyticsArtifactGroupBy>>|null,
      *   limit?: int|null,
      *   page?: string|null,
      * }|ArtifactListParams $params
@@ -62,9 +63,18 @@ final class ArtifactsRawService implements ArtifactsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/analytics/artifacts?beta=true',
-            query: Util::array_transform_keys($parsed, ['groupBy' => 'group_by']),
-            options: $options,
+            path: 'v1/organizations/analytics/artifacts',
+            query: Util::array_transform_keys(
+                $parsed,
+                ['groupBy' => 'group_by'],
+            ),
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.analytics.artifacts.list',
+                    route: '/v1/organizations/analytics/artifacts',
+                    query: ['date', 'filter', 'group_by', 'limit', 'page'],
+                ),
+            ),
             convert: AnalyticsArtifactActivity::class,
             page: PageCursor::class,
         );

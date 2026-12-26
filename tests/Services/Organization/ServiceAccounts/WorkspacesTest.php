@@ -42,7 +42,10 @@ final class WorkspacesTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(ServiceAccountWorkspaceMember::class, $item);
+            $this->assertInstanceOf(
+                ServiceAccountWorkspaceMember::class,
+                $item,
+            );
         }
     }
 
@@ -75,10 +78,13 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testRemove(): void
     {
-        $result = $this->client->organization->serviceAccounts->workspaces->remove(
-            'workspace_id',
-            serviceAccountID: 'service_account_id'
-        );
+        $result = $this
+            ->client
+            ->organization
+            ->serviceAccounts
+            ->workspaces
+            ->remove('workspace_id', serviceAccountID: 'service_account_id')
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(WorkspaceRemoveResponse::class, $result);
@@ -87,10 +93,13 @@ final class WorkspacesTest extends TestCase
     #[Test]
     public function testRemoveWithOptionalParams(): void
     {
-        $result = $this->client->organization->serviceAccounts->workspaces->remove(
-            'workspace_id',
-            serviceAccountID: 'service_account_id'
-        );
+        $result = $this
+            ->client
+            ->organization
+            ->serviceAccounts
+            ->workspaces
+            ->remove('workspace_id', serviceAccountID: 'service_account_id')
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(WorkspaceRemoveResponse::class, $result);

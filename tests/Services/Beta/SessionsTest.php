@@ -37,6 +37,7 @@ final class SessionsTest extends TestCase
         $result = $this->client->beta->sessions->create(
             agent: 'agent_011CZkYpogX7uDKUyvBTophP',
             environmentID: 'env_011CZkZ9X2dpNyB7HsEFoRfW',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -49,14 +50,20 @@ final class SessionsTest extends TestCase
         $result = $this->client->beta->sessions->create(
             agent: 'agent_011CZkYpogX7uDKUyvBTophP',
             environmentID: 'env_011CZkZ9X2dpNyB7HsEFoRfW',
+            asyncTools: ['type' => 'enabled'],
             budget: [
-                'maxListCost' => ['amount' => '2500', 'currency' => BetaCurrency::USD],
+                'maxListCost' => [
+                    'amount' => '2500', 'currency' => BetaCurrency::USD,
+                ],
                 'type' => 'limit',
             ],
             initialEvents: [
                 [
                     'content' => [
-                        ['text' => 'Where is my order #1234?', 'type' => 'text'],
+                        [
+                            'text' => 'Where is my order #1234?',
+                            'type' => 'text',
+                        ],
                     ],
                     'type' => 'user.message',
                 ],
@@ -71,8 +78,9 @@ final class SessionsTest extends TestCase
             ],
             title: 'Order #1234 inquiry',
             vaultIDs: ['string'],
-            betas: [AnthropicBeta::MESSAGE_BATCHES_2024_09_24],
+            betas: [AnthropicBeta::COMPUTER_USE_2024_10_22],
             workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -83,7 +91,8 @@ final class SessionsTest extends TestCase
     public function testRetrieve(): void
     {
         $result = $this->client->beta->sessions->retrieve(
-            'sesn_011CZkZAtmR3yMPDzynEDxu7'
+            'sesn_011CZkZAtmR3yMPDzynEDxu7',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -94,7 +103,8 @@ final class SessionsTest extends TestCase
     public function testUpdate(): void
     {
         $result = $this->client->beta->sessions->update(
-            'sesn_011CZkZAtmR3yMPDzynEDxu7'
+            'sesn_011CZkZAtmR3yMPDzynEDxu7',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -104,7 +114,9 @@ final class SessionsTest extends TestCase
     #[Test]
     public function testList(): void
     {
-        $page = $this->client->beta->sessions->list();
+        $page = $this->client->beta->sessions->list(
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']]
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(BidirectionalPageCursor::class, $page);
@@ -119,18 +131,23 @@ final class SessionsTest extends TestCase
     public function testDelete(): void
     {
         $result = $this->client->beta->sessions->delete(
-            'sesn_011CZkZAtmR3yMPDzynEDxu7'
+            'sesn_011CZkZAtmR3yMPDzynEDxu7',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(BetaManagedAgentsDeletedSession::class, $result);
+        $this->assertInstanceOf(
+            BetaManagedAgentsDeletedSession::class,
+            $result,
+        );
     }
 
     #[Test]
     public function testArchive(): void
     {
         $result = $this->client->beta->sessions->archive(
-            'sesn_011CZkZAtmR3yMPDzynEDxu7'
+            'sesn_011CZkZAtmR3yMPDzynEDxu7',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

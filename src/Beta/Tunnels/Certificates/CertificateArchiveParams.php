@@ -37,7 +37,7 @@ final class CertificateArchiveParams implements BaseModel
     public string $tunnelID;
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `mcp-tunnels-2026-06-22` in this header.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -81,7 +81,7 @@ final class CertificateArchiveParams implements BaseModel
     public static function with(
         string $tunnelID,
         ?array $betas = null,
-        ?string $workspaceID = null
+        ?string $workspaceID = null,
     ): self {
         $self = new self;
 
@@ -105,7 +105,7 @@ final class CertificateArchiveParams implements BaseModel
     }
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `mcp-tunnels-2026-06-22` in this header.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */

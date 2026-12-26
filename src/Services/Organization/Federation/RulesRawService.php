@@ -7,6 +7,7 @@ namespace Anthropic\Services\Organization\Federation;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\Organization\Federation\Rules\FederationRule;
 use Anthropic\Organization\Federation\Rules\FederationRuleMatch;
@@ -16,6 +17,7 @@ use Anthropic\Organization\Federation\Rules\RuleUpdateParams;
 use Anthropic\Organization\Federation\Rules\ServiceAccountTarget;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\Federation\RulesRawContract;
 
 /**
@@ -67,6 +69,7 @@ final class RulesRawService implements RulesRawContract
      *
      * @return BaseResponse<FederationRule>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -83,7 +86,13 @@ final class RulesRawService implements RulesRawContract
             method: 'post',
             path: 'v1/organizations/federation_rules',
             body: (object) $parsed,
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.create',
+                    route: '/v1/organizations/federation_rules',
+                    createdId: 'anthropic.organization.federation_rule.id',
+                ),
+            ),
             convert: FederationRule::class,
         );
     }
@@ -95,7 +104,7 @@ final class RulesRawService implements RulesRawContract
      *
      * Retrieve a federation rule by its ID (`fdrl_...`).
      *
-     * @param string $federationRuleID ID of the federation rule
+     * @param string $federationRuleID ID of the federation rule.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<FederationRule>
@@ -104,13 +113,21 @@ final class RulesRawService implements RulesRawContract
      */
     public function retrieve(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: ['v1/organizations/federation_rules/%1$s', $federationRuleID],
-            options: $requestOptions,
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.retrieve',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: FederationRule::class,
         );
     }
@@ -138,7 +155,7 @@ final class RulesRawService implements RulesRawContract
      * `workspace:developer` or `workspace:inference`; other scopes require a
      * Console session.
      *
-     * @param string $federationRuleID ID of the federation rule to update
+     * @param string $federationRuleID ID of the federation rule to update.
      * @param array{
      *   appliesToAllWorkspaces?: bool|null,
      *   description?: string|null,
@@ -153,6 +170,7 @@ final class RulesRawService implements RulesRawContract
      *
      * @return BaseResponse<FederationRule>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -170,7 +188,15 @@ final class RulesRawService implements RulesRawContract
             method: 'post',
             path: ['v1/organizations/federation_rules/%1$s', $federationRuleID],
             body: (object) $parsed,
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.update',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: FederationRule::class,
         );
     }
@@ -212,9 +238,18 @@ final class RulesRawService implements RulesRawContract
             path: 'v1/organizations/federation_rules',
             query: Util::array_transform_keys(
                 $parsed,
-                ['includeArchived' => 'include_archived', 'issuerID' => 'issuer_id'],
+                [
+                    'includeArchived' => 'include_archived',
+                    'issuerID' => 'issuer_id',
+                ],
             ),
-            options: $options,
+            options: $options->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.list',
+                    route: '/v1/organizations/federation_rules',
+                    query: ['include_archived', 'issuer_id', 'limit', 'page'],
+                ),
+            ),
             convert: FederationRule::class,
             page: PageCursor::class,
         );
@@ -235,24 +270,34 @@ final class RulesRawService implements RulesRawContract
      * whose `oauth_scope` is `workspace:developer` or `workspace:inference`;
      * other scopes require a Console session.
      *
-     * @param string $federationRuleID ID of the federation rule to archive
+     * @param string $federationRuleID ID of the federation rule to archive.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<FederationRule>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function archive(
         string $federationRuleID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/federation_rules/%1$s/archive', $federationRuleID,
+                'v1/organizations/federation_rules/%1$s/archive',
+                $federationRuleID,
             ],
-            options: $requestOptions,
+            options: RequestOptions::parse($requestOptions)->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.archive',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}/archive',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: FederationRule::class,
         );
     }

@@ -9,7 +9,11 @@ use Anthropic\Beta\Organization\RBACRoles\Permissions\PermissionListParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
+use Anthropic\Organization\RBACRoleNotFoundException;
+use Anthropic\OrganizationTypeNotSupportedException;
 use Anthropic\PageCursor;
+use Anthropic\ParentOrganizationRequiredException;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Organization\RBACRoles\PermissionsRawContract;
 
@@ -31,12 +35,15 @@ final class PermissionsRawService implements PermissionsRawContract
      *
      * The RBAC Roles API is available to Claude Enterprise organizations only.
      *
-     * @param string $rbacRoleID ID of the RBAC Role
+     * @param string $rbacRoleID ID of the RBAC Role.
      * @param array{limit?: int, page?: string|null}|PermissionListParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<PageCursor<BetaRBACRolePermission>>
      *
+     * @throws OrganizationTypeNotSupportedException
+     * @throws ParentOrganizationRequiredException
+     * @throws RBACRoleNotFoundException
      * @throws APIException
      */
     public function list(
@@ -52,11 +59,18 @@ final class PermissionsRawService implements PermissionsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: [
-                'v1/organizations/rbac_roles/%1$s/permissions?beta=true', $rbacRoleID,
-            ],
+            path: ['v1/organizations/rbac_roles/%1$s/permissions', $rbacRoleID],
             query: $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.rbac_roles.permissions.list',
+                    route: '/v1/organizations/rbac_roles/{rbac_role_id}/permissions',
+                    query: ['limit', 'page'],
+                    attributes: [
+                        'anthropic.organization.rbac_role.id' => $rbacRoleID,
+                    ],
+                ),
+            ),
             convert: BetaRBACRolePermission::class,
             page: PageCursor::class,
         );

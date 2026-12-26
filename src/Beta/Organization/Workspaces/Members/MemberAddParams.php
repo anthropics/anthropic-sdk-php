@@ -11,7 +11,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * Create Workspace Member.
+ * Create Workspace Member
  *
  * @see Anthropic\Services\Beta\Organization\Workspaces\MembersService::add()
  *
@@ -68,7 +68,7 @@ final class MemberAddParams implements BaseModel
      */
     public static function with(
         string $userID,
-        NoBillingWorkspaceRole|string $workspaceRole
+        NoBillingWorkspaceRole|string $workspaceRole,
     ): self {
         $self = new self;
 

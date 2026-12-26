@@ -13,9 +13,11 @@ use Anthropic\Beta\Organization\Federation\Rules\Workspaces\WorkspaceRemoveRespo
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\Federation\Rules\WorkspacesRawContract;
 
 /**
@@ -42,7 +44,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      * rules with `applies_to_all_workspaces` or a legacy single
      * `workspace_id`, check those fields on the rule itself.
      *
-     * @param string $federationRuleID path param: ID of the federation rule
+     * @param string $federationRuleID Path param: ID of the federation rule.
      * @param array{
      *   limit?: int,
      *   page?: string|null,
@@ -72,15 +74,24 @@ final class WorkspacesRawService implements WorkspacesRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/federation_rules/%1$s/workspaces?beta=true',
+                'v1/organizations/federation_rules/%1$s/workspaces',
                 $federationRuleID,
             ],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.workspaces.list',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces',
+                    query: ['limit', 'page'],
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                ),
+            ),
             convert: BetaFederationRuleWorkspace::class,
             page: PageCursor::class,
         );
@@ -102,7 +113,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      * whose `oauth_scope` is `workspace:developer` or `workspace:inference`;
      * other scopes require a Console session.
      *
-     * @param string $federationRuleID path param: ID of the federation rule
+     * @param string $federationRuleID Path param: ID of the federation rule.
      * @param array{
      *   workspaceID: string,
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
@@ -111,6 +122,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      *
      * @return BaseResponse<BetaFederationRuleWorkspace>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function add(
@@ -128,18 +140,32 @@ final class WorkspacesRawService implements WorkspacesRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/federation_rules/%1$s/workspaces?beta=true',
+                'v1/organizations/federation_rules/%1$s/workspaces',
                 $federationRuleID,
             ],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.workspaces.add',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                    ],
+                    createdId: [
+                        'anthropic.organization.federation_rule.workspace.id' => 'workspace_id',
+                    ],
+                ),
+            ),
             convert: BetaFederationRuleWorkspace::class,
         );
     }
@@ -156,7 +182,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      * `workspace:developer` or `workspace:inference`; other scopes require a
      * Console session.
      *
-     * @param string $workspaceID path param: ID of the workspace to disable for
+     * @param string $workspaceID Path param: ID of the workspace to disable for.
      * @param array{
      *   federationRuleID: string,
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
@@ -165,6 +191,7 @@ final class WorkspacesRawService implements WorkspacesRawContract
      *
      * @return BaseResponse<WorkspaceRemoveResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function remove(
@@ -183,15 +210,24 @@ final class WorkspacesRawService implements WorkspacesRawContract
         return $this->client->request(
             method: 'delete',
             path: [
-                'v1/organizations/federation_rules/%1$s/workspaces/%2$s?beta=true',
+                'v1/organizations/federation_rules/%1$s/workspaces/%2$s',
                 $federationRuleID,
                 $workspaceID,
             ],
             headers: Util::array_transform_keys(
                 $parsed,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.federation.rules.workspaces.remove',
+                    route: '/v1/organizations/federation_rules/{federation_rule_id}/workspaces/{workspace_id}',
+                    attributes: [
+                        'anthropic.organization.federation_rule.id' => $federationRuleID,
+                        'anthropic.organization.federation_rule.workspace.id' => $workspaceID,
+                    ],
+                ),
+            ),
             convert: WorkspaceRemoveResponse::class,
         );
     }

@@ -21,7 +21,7 @@ final class AnalyticsConnectorChatMetrics implements BaseModel
     use SdkModel;
 
     /**
-     * Number of distinct conversations in which the connector was used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct conversations in which the connector was used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     #[Required('distinct_conversation_connector_used_count')]
     public ?int $distinctConversationConnectorUsedCount;
@@ -62,7 +62,7 @@ final class AnalyticsConnectorChatMetrics implements BaseModel
     }
 
     /**
-     * Number of distinct conversations in which the connector was used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct conversations in which the connector was used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      */
     public function withDistinctConversationConnectorUsedCount(
         ?int $distinctConversationConnectorUsedCount

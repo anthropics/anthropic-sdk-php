@@ -13,14 +13,14 @@ use Anthropic\Core\Conversion\ConstantOf;
  * The outcome of validating plugin marketplace content: a report, not a
  * stored object, so nothing in it can be retrieved afterwards.
  *
- * @phpstan-import-type PluginMarketplaceValidationPluginErrorShape from \Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceValidationPluginError
+ * @phpstan-import-type PluginMarketplaceValidationPluginErrorObjectShape from \Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceValidationPluginErrorObject
  * @phpstan-import-type PluginMarketplaceValidationPluginWarningsShape from \Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceValidationPluginWarnings
  *
  * @phpstan-type PluginMarketplaceValidationReportShape = array{
- *   commitSha: string|null,
+ *   commitSHA: string|null,
  *   manifestError: string|null,
  *   manifestErrorCode: string|null,
- *   pluginErrors: list<PluginMarketplaceValidationPluginError|PluginMarketplaceValidationPluginErrorShape>,
+ *   pluginErrors: list<PluginMarketplaceValidationPluginErrorObject|PluginMarketplaceValidationPluginErrorObjectShape>,
  *   pluginWarnings: list<PluginMarketplaceValidationPluginWarnings|PluginMarketplaceValidationPluginWarningsShape>,
  *   ref: string|null,
  *   totalPluginCount: int,
@@ -45,7 +45,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
      * The full SHA of the commit that was validated: for a repository, the commit that was read; for an uploaded archive, the commit recorded in the archive's comment (as a Git host's download writes it; not verified), else null.
      */
     #[Required('commit_sha')]
-    public ?string $commitSha;
+    public ?string $commitSHA;
 
     /**
      * Set when nothing could be validated: the repository or archive could not be read, or marketplace.json is missing, malformed or over a limit. Null otherwise.
@@ -54,7 +54,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
     public ?string $manifestError;
 
     /**
-     * A stable identifier for `manifest_error`; null when that is.
+     * A stable identifier for `manifest_error`; null when that is. For these codes, try the same request again later: `marketplace_host_rate_limited`, `marketplace_host_server_error`, `marketplace_host_timeout`, `marketplace_host_unreachable`, `marketplace_repo_access_denied`, `marketplace_validate_deadline_exceeded`, `marketplace_validate_network_error`. Any other code usually means something to fix, which `manifest_error` describes. More codes may be added. `marketplace_validate_deadline_exceeded` can recur when plugin sources outside the marketplace are too many or too large.
      */
     #[Required('manifest_error_code')]
     public ?string $manifestErrorCode;
@@ -62,22 +62,22 @@ final class PluginMarketplaceValidationReport implements BaseModel
     /**
      * One entry per plugin a synchronization would skip entirely, keyed by the plugin's name in marketplace.json.
      *
-     * @var list<PluginMarketplaceValidationPluginError> $pluginErrors
+     * @var list<PluginMarketplaceValidationPluginErrorObject> $pluginErrors
      */
     #[Required(
         'plugin_errors',
-        list: PluginMarketplaceValidationPluginError::class
+        list: PluginMarketplaceValidationPluginErrorObject::class,
     )]
     public array $pluginErrors;
 
     /**
-     * One entry per plugin that would synchronize with some of its contents left out, keyed by the plugin's name in marketplace.json.
+     * One entry per plugin that has warnings, keyed by the plugin's name in marketplace.json.
      *
      * @var list<PluginMarketplaceValidationPluginWarnings> $pluginWarnings
      */
     #[Required(
         'plugin_warnings',
-        list: PluginMarketplaceValidationPluginWarnings::class
+        list: PluginMarketplaceValidationPluginWarnings::class,
     )]
     public array $pluginWarnings;
 
@@ -105,7 +105,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
      * To enforce required parameters use
      * ```
      * PluginMarketplaceValidationReport::with(
-     *   commitSha: ...,
+     *   commitSHA: ...,
      *   manifestError: ...,
      *   manifestErrorCode: ...,
      *   pluginErrors: ...,
@@ -120,7 +120,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
      *
      * ```
      * (new PluginMarketplaceValidationReport())
-     *   ->withCommitSha(...)
+     *   ->withCommitSHA(...)
      *   ->withManifestError(...)
      *   ->withManifestErrorCode(...)
      *   ->withPluginErrors(...)
@@ -140,11 +140,11 @@ final class PluginMarketplaceValidationReport implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param list<PluginMarketplaceValidationPluginError|PluginMarketplaceValidationPluginErrorShape> $pluginErrors
+     * @param list<PluginMarketplaceValidationPluginErrorObject|PluginMarketplaceValidationPluginErrorObjectShape> $pluginErrors
      * @param list<PluginMarketplaceValidationPluginWarnings|PluginMarketplaceValidationPluginWarningsShape> $pluginWarnings
      */
     public static function with(
-        ?string $commitSha,
+        ?string $commitSHA,
         ?string $manifestError,
         ?string $manifestErrorCode,
         array $pluginErrors,
@@ -155,7 +155,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
     ): self {
         $self = new self;
 
-        $self['commitSha'] = $commitSha;
+        $self['commitSHA'] = $commitSHA;
         $self['manifestError'] = $manifestError;
         $self['manifestErrorCode'] = $manifestErrorCode;
         $self['pluginErrors'] = $pluginErrors;
@@ -170,10 +170,10 @@ final class PluginMarketplaceValidationReport implements BaseModel
     /**
      * The full SHA of the commit that was validated: for a repository, the commit that was read; for an uploaded archive, the commit recorded in the archive's comment (as a Git host's download writes it; not verified), else null.
      */
-    public function withCommitSha(?string $commitSha): self
+    public function withCommitSHA(?string $commitSHA): self
     {
         $self = clone $this;
-        $self['commitSha'] = $commitSha;
+        $self['commitSHA'] = $commitSHA;
 
         return $self;
     }
@@ -190,7 +190,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
     }
 
     /**
-     * A stable identifier for `manifest_error`; null when that is.
+     * A stable identifier for `manifest_error`; null when that is. For these codes, try the same request again later: `marketplace_host_rate_limited`, `marketplace_host_server_error`, `marketplace_host_timeout`, `marketplace_host_unreachable`, `marketplace_repo_access_denied`, `marketplace_validate_deadline_exceeded`, `marketplace_validate_network_error`. Any other code usually means something to fix, which `manifest_error` describes. More codes may be added. `marketplace_validate_deadline_exceeded` can recur when plugin sources outside the marketplace are too many or too large.
      */
     public function withManifestErrorCode(?string $manifestErrorCode): self
     {
@@ -203,7 +203,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
     /**
      * One entry per plugin a synchronization would skip entirely, keyed by the plugin's name in marketplace.json.
      *
-     * @param list<PluginMarketplaceValidationPluginError|PluginMarketplaceValidationPluginErrorShape> $pluginErrors
+     * @param list<PluginMarketplaceValidationPluginErrorObject|PluginMarketplaceValidationPluginErrorObjectShape> $pluginErrors
      */
     public function withPluginErrors(array $pluginErrors): self
     {
@@ -214,7 +214,7 @@ final class PluginMarketplaceValidationReport implements BaseModel
     }
 
     /**
-     * One entry per plugin that would synchronize with some of its contents left out, keyed by the plugin's name in marketplace.json.
+     * One entry per plugin that has warnings, keyed by the plugin's name in marketplace.json.
      *
      * @param list<PluginMarketplaceValidationPluginWarnings|PluginMarketplaceValidationPluginWarningsShape> $pluginWarnings
      */

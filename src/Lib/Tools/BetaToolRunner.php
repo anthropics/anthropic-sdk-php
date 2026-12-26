@@ -5,15 +5,23 @@ declare(strict_types=1);
 namespace Anthropic\Lib\Tools;
 
 use Anthropic\Beta\Messages\BetaCompactionConfig;
-use Anthropic\Beta\Messages\BetaContainerParams;
 use Anthropic\Beta\Messages\BetaMessage;
 use Anthropic\Beta\Messages\BetaMessageParam;
 use Anthropic\Beta\Messages\BetaStopReason;
 use Anthropic\Beta\Messages\BetaToolUseBlock;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion;
 use Anthropic\Lib\Helpers\StainlessHelperHeader;
+use Anthropic\Lib\Middleware\BetaAutoResumeMiddleware;
+use Anthropic\Lib\Threads\BetaMessageThread;
+use Anthropic\Lib\Threads\Resumption;
+use Anthropic\Lib\Threads\UnsupportedRequestBehavior;
+use Anthropic\Lib\Tracing\Tracing;
 use Anthropic\Messages\Model;
+use Anthropic\RequestOptions;
+use OpenTelemetry\API\Trace\StatusCode;
+use OpenTelemetry\Context\Context;
 
 /**
  * Handles the automatic conversation loop between the assistant and tools.
@@ -22,6 +30,14 @@ use Anthropic\Messages\Model;
  * the tool execution loop. The loop continues until the model stops requesting
  * tools or max_iterations is reached.
  *
+ * The runner keeps the conversation in a message thread, so each request after the
+ * first carries only the messages that are new, and `system` and `tools` are fixed
+ * once the first request was answered. A history that setMessagesParams() or
+ * pushMessages() leaves without the last reply is sent whole. Pass `thread: false` to
+ * send the whole history with every request instead, as the runner always does on the
+ * Amazon Bedrock and Vertex AI clients.
+ *
+ * @phpstan-import-type BetaMessageParamVariants from \Anthropic\Beta\Messages\BetaMessageParam
  * @phpstan-import-type BetaToolUnionShape from \Anthropic\Beta\Messages\BetaToolUnion
  * @phpstan-import-type BetaCompactionConfigShape from \Anthropic\Beta\Messages\BetaCompactionConfig
  *
@@ -76,10 +92,23 @@ final class BetaToolRunner implements \IteratorAggregate
     /** @var array<string, BetaRunnableTool> Runnable tools the history had removed when the compaction request was sent */
     private array $removedByHistory = [];
 
+    /** When set, it holds the history and the request fields, and the runner's own are not sent. */
+    private ?BetaMessageThread $thread = null;
+
+    /** @var list<array<string, mixed>|BaseModel>|null The caller's history, which leaves out the reply. Set while the thread sends a request and the caller handles its reply. */
+    private ?array $messagesWithoutReply = null;
+
+    private ?BetaMessage $stoppedReply = null;
+
+    private bool $sentToken = false;
+
     /**
      * @param list<BetaRunnableTool|BetaToolUnionShape> $tools Mix of runnable tools and plain tool definitions
      * @param list<array<string, mixed>> $messages Initial messages
      * @param array<string, mixed> $extraParams Additional params forwarded to every messages.create() call
+     * @param array<string, mixed>|false|null $thread `false` sends the whole history with every request, without a message thread
+     *
+     * @throws \InvalidArgumentException if `$thread` is an array or `$extraParams` holds a `thread`, because the runner sets `thread` for each request itself
      */
     public function __construct(
         private Client $client,
@@ -89,12 +118,37 @@ final class BetaToolRunner implements \IteratorAggregate
         array $tools = [],
         private ?int $maxIterations = null,
         private array $extraParams = [],
+        array|false|null $thread = null,
     ) {
         self::rejectCompactionParam($extraParams);
+        self::rejectThreadParam(is_array($thread) ? ['thread' => $thread] : $extraParams);
         $this->model = $model instanceof Model ? $model->value : $model;
         $this->messages = $messages;
         $this->tools = $tools;
         $this->processTools($tools);
+
+        if (false !== $thread && $client->supportsMessageThreads()) {
+            $this->thread = new BetaMessageThread(
+                $client,
+                array_diff_key($this->getParams(), ['maxIterations' => true]),
+                unsupportedRequestBehavior: UnsupportedRequestBehavior::CONTINUE_UNTHREADED,
+            );
+        }
+    }
+
+    /**
+     * @internal use `BetaMessageThread::toolRunner()`
+     */
+    public static function overThread(Client $client, BetaMessageThread $thread, ?int $maxIterations = null): self
+    {
+        $params = $thread->params();
+        self::rejectCompactionParam($params);
+
+        // @phpstan-ignore argument.type
+        $runner = new self($client, 0, [], '', $params['tools'] ?? [], $maxIterations, thread: false);
+        $runner->thread = $thread;
+
+        return $runner;
     }
 
     /**
@@ -106,7 +160,7 @@ final class BetaToolRunner implements \IteratorAggregate
      */
     public function getIterator(): \Generator
     {
-        return $this->doIterate();
+        return $this->iterateUnderToolRunnerSpan($this->doIterate());
     }
 
     /**
@@ -142,7 +196,12 @@ final class BetaToolRunner implements \IteratorAggregate
      * history manually; the runner will skip auto-appending the current assistant
      * message for that turn.
      *
+     * On a message thread `system` and `tools` cannot change during a run. To change
+     * one, create the runner with `thread: false`.
+     *
      * @param array<string, mixed>|callable(array<string, mixed>): array<string, mixed> $paramsOrMutator
+     *
+     * @throws \InvalidArgumentException if the params hold a `thread`, because the runner sets `thread` for each request itself
      */
     public function setMessagesParams(array|callable $paramsOrMutator): void
     {
@@ -151,11 +210,25 @@ final class BetaToolRunner implements \IteratorAggregate
             : $paramsOrMutator($this->getParams());
 
         self::rejectCompactionParam($new);
-        if ($this->compacting && is_array($new['messages'] ?? null) && $new['messages'] !== $this->messages) {
+        self::rejectThreadParam($new);
+        if ($this->compacting && is_array($new['messages'] ?? null) && $new['messages'] !== $this->history()) {
             throw new \LogicException(self::MESSAGES_LOCKED);
         }
         if (null !== $this->pendingCompaction || $this->compacting) {
             self::assertNoCompactionEdit($new['contextManagement'] ?? null);
+        }
+
+        $changed = array_udiff_assoc($new, $this->getParams(), static fn (mixed $a, mixed $b) => $a === $b ? 0 : 1);
+        // @phpstan-ignore argument.type
+        $this->thread?->update(array_diff_key($changed, ['maxIterations' => true, 'messages' => true]));
+        if (is_array($new['messages'] ?? null)) {
+            if (null === $this->messagesWithoutReply) {
+                // @phpstan-ignore argument.type
+                $this->thread?->setMessages(array_values($new['messages']));
+            } else {
+                // @phpstan-ignore assign.propertyType
+                $this->messagesWithoutReply = array_values($new['messages']);
+            }
         }
 
         if (is_int($new['maxTokens'] ?? null)) {
@@ -208,12 +281,18 @@ final class BetaToolRunner implements \IteratorAggregate
      * Like setMessagesParams(), calling this during iteration signals manual
      * history management for that turn.
      *
-     * @param array<string, mixed>|BetaMessageParam|BetaMessage ...$messages
+     * @param array<string, mixed>|BetaMessageParamVariants|BetaMessage ...$messages
      */
     public function pushMessages(array|BaseModel ...$messages): void
     {
         if ($this->compacting) {
             throw new \LogicException(self::MESSAGES_LOCKED);
+        }
+
+        if (null === $this->messagesWithoutReply) {
+            $this->thread?->append(...array_values($messages));
+        } else {
+            array_push($this->messagesWithoutReply, ...array_values($messages));
         }
 
         /** @var list<array<string, mixed>> $normalized */
@@ -283,7 +362,8 @@ final class BetaToolRunner implements \IteratorAggregate
      * This only schedules the compaction. Once the current turn has finished,
      * including any tool calls, the runner requests a summary and replaces the
      * message history with the response. On the last turn it compacts and then
-     * stops, unless that turn was cut off with tool calls that were never run.
+     * stops, unless that turn was cut off with tool calls that were never run or,
+     * with `resumption`, straight after thinking or a server tool.
      *
      * The compaction response is yielded with a `compaction` stop reason and does
      * not count towards `maxIterations`. Calling this while handling it does
@@ -297,7 +377,7 @@ final class BetaToolRunner implements \IteratorAggregate
             return;
         }
 
-        self::assertNoCompactionEdit($this->extraParams['contextManagement'] ?? null);
+        self::assertNoCompactionEdit($this->getParams()['contextManagement'] ?? null);
         $this->pendingCompaction = $compaction ?? ['type' => 'summarize'];
     }
 
@@ -310,6 +390,13 @@ final class BetaToolRunner implements \IteratorAggregate
      */
     public function getParams(): array
     {
+        if (null !== $this->thread) {
+            return array_filter(
+                [...array_diff_key($this->thread->params(), ['unsupportedRequestBehavior' => true]), 'messages' => $this->history(), 'maxIterations' => $this->maxIterations],
+                fn ($v) => null !== $v,
+            );
+        }
+
         return array_filter(
             array_merge(
                 [
@@ -340,6 +427,7 @@ final class BetaToolRunner implements \IteratorAggregate
 
         $iterationCount = 0;
         $turnPaused = false;
+        $continuedReply = $this->replyToContinue();
         $finalMessage = null;
 
         while (true) {
@@ -347,11 +435,21 @@ final class BetaToolRunner implements \IteratorAggregate
                 break;
             }
 
+            $this->thread?->retryResumableTurn();
+            $reply = $this->replyToContinue();
+            $hasNewToken = null !== $reply && $reply !== $continuedReply && null !== Resumption::token($reply);
+            if ($hasNewToken && null !== BetaAutoResumeMiddleware::find($this->client, $this->requestOptionsWithHelperHeader())) {
+                break;
+            }
+            $continuedReply = $reply;
+            $turnPaused = $turnPaused || BetaStopReason::PAUSE_TURN->value === $reply?->stopReason || $this->continuesFromToken();
+
             // Before the compaction check, so that a compaction due now summarizes the tool changes too.
             $this->sendPendingToolChanges($turnPaused);
 
             // The API cannot compact a conversation that ends mid-turn, so a paused turn is resumed first.
             if (null !== $this->pendingCompaction && !$turnPaused) {
+                $summarized = count($this->history());
                 $compacted = $this->requestCompaction($this->pendingCompaction);
                 $this->compacting = true;
 
@@ -361,7 +459,7 @@ final class BetaToolRunner implements \IteratorAggregate
                     $this->compacting = false;
                 }
 
-                $this->registerCompactionResponse($compacted);
+                $this->registerCompactionResponse($compacted, $summarized);
 
                 continue;
             }
@@ -369,33 +467,50 @@ final class BetaToolRunner implements \IteratorAggregate
             $this->mutated = false;
             ++$iterationCount;
 
-            // @phpstan-ignore argument.type
-            $message = $this->client->beta->messages->create(...$this->requestParams());
+            $this->messagesWithoutReply = $this->thread?->messages();
+            if (null === $this->thread) {
+                $params = $this->continued($this->requestParams());
+                // @phpstan-ignore argument.type
+                $message = $this->client->beta->messages->create(...$params);
+                $this->sentToken = Resumption::sendsToken($params);
+                $this->stoppedReply = Resumption::canContinue($message) ? $message : null;
+                if (null !== Resumption::token($message)) {
+                    $this->extraParams = BetaMessageThread::withContainerOf($this->extraParams, $message, replace: true);
+                }
+                $this->extraParams = Resumption::withoutToken($this->extraParams);
+            } else {
+                $message = $this->thread->send(requestOptions: $this->requestOptionsWithHelperHeader());
+                $this->sentToken = $this->thread->sentToken();
+            }
+            $containerAfterReply = $this->extraParams['container'] ?? null;
 
             yield $message;
 
+            $callerMessages = $this->history();
+            $this->messagesWithoutReply = null;
             $nextStep = self::determineNextStepFromStopReason($message->stopReason);
             $turnPaused = self::STEP_RESUME === $nextStep;
+
+            // The caller can hold the thread, and can have set `compaction` on it while handling the reply.
+            self::rejectCompactionParam($this->thread?->params() ?? []);
+
+            // The thread holds the reply already, so the run goes on for as long as there is something to send.
+            // @phpstan-ignore booleanNot.alwaysTrue
+            if (null !== $this->thread && !$this->mutated) {
+                if ((self::STEP_RUN_TOOLS === $nextStep && $this->answerOnThread($this->thread, $message)) || $turnPaused) {
+                    continue;
+                }
+                $finalMessage = $message;
+
+                break;
+            }
 
             // If the caller mutated params during this yield, skip auto-appending
             // the assistant message — they are managing history manually this turn.
             // @phpstan-ignore booleanNot.alwaysTrue
             if (!$this->mutated) {
                 $this->messages[] = ['role' => 'assistant', 'content' => $message->content];
-
-                // Container-bound server tools reject a follow-up request that omits the container the
-                // previous turn ran in, so carry its id forward unless the caller pinned one themselves.
-                $containerID = ($message->container ?? null)?->id;
-                if (null !== $containerID) {
-                    $container = $this->extraParams['container'] ?? null;
-                    if (null === $container) {
-                        $this->extraParams['container'] = $containerID;
-                    } elseif ($container instanceof BetaContainerParams && null === $container->id) {
-                        $this->extraParams['container'] = $container->withID($containerID);
-                    } elseif (is_array($container) && !isset($container['id'])) {
-                        $this->extraParams['container'] = ['id' => $containerID] + $container;
-                    }
-                }
+                $this->extraParams = BetaMessageThread::withContainerOf($this->extraParams, $message);
 
                 if (self::STEP_STOP === $nextStep) {
                     $finalMessage = $message;
@@ -406,12 +521,22 @@ final class BetaToolRunner implements \IteratorAggregate
                 if (self::STEP_RESUME === $nextStep) {
                     continue;
                 }
+            } elseif (null === $this->replyToContinue()) {
+                $this->stoppedReply = $continuedReply;
+                if (null !== $this->replyToContinue() && $this->continuesFromToken() && $containerAfterReply === ($this->extraParams['container'] ?? null)) {
+                    $this->extraParams['container'] = $params['container'] ?? null;
+                }
             }
 
-            $toolResults = $this->buildToolResults($this->messages[array_key_last($this->messages)]);
+            // Checked first: a history that drops the reply starts a new thread, which would take another `system` or `tools`.
+            $this->thread?->assertNextTurnCanBeSent();
+            $this->thread?->setMessages($callerMessages);
+
+            $toolResults = $this->continuesFromToken() ? null : $this->buildToolResults($this->history(), $message);
 
             if (null !== $toolResults) {
                 $this->messages[] = ['role' => 'user', 'content' => $toolResults];
+                $this->thread?->append(['role' => 'user', 'content' => $toolResults]);
             } elseif (!$this->mutated) {
                 $finalMessage = $message;
 
@@ -421,6 +546,7 @@ final class BetaToolRunner implements \IteratorAggregate
 
         $compaction = null === $finalMessage ? null : $this->pendingCompactionAfter($finalMessage);
         if (null !== $compaction) {
+            $summarized = count($this->history());
             $compacted = $this->requestCompaction($compaction);
             $this->compacting = true;
 
@@ -430,8 +556,46 @@ final class BetaToolRunner implements \IteratorAggregate
                 $this->compacting = false;
             }
 
-            $this->registerCompactionResponse($compacted);
+            $this->registerCompactionResponse($compacted, $summarized);
         }
+    }
+
+    /**
+     * Runs the tool calls of the last assistant message and stages the results directly after
+     * it, ahead of the messages that the caller added since.
+     *
+     * @return bool whether there was a tool call to run
+     *
+     * @throws \LogicException if the thread would refuse the request that carries the results
+     */
+    private function answerOnThread(BetaMessageThread $thread, BetaMessage $reply): bool
+    {
+        $thread->assertNextTurnCanBeSent();
+
+        $messages = $thread->messages();
+        $next = count($messages);
+        while ($next > 0 && 'assistant' !== ($messages[$next - 1]['role'] ?? null)) {
+            --$next;
+        }
+        $toolResults = $this->buildToolResults(array_slice($messages, 0, $next), $reply);
+        if (null === $toolResults) {
+            return false;
+        }
+
+        // Read again, because a tool can append to the thread while it runs.
+        $messages = $thread->messages();
+        array_splice($messages, $next, 0, [['role' => 'user', 'content' => $toolResults]]);
+        $thread->setMessages($messages);
+
+        return true;
+    }
+
+    /**
+     * @return list<array<string, mixed>|BaseModel>
+     */
+    private function history(): array
+    {
+        return $this->messagesWithoutReply ?? $this->thread?->messages() ?? $this->messages;
     }
 
     /**
@@ -452,13 +616,43 @@ final class BetaToolRunner implements \IteratorAggregate
             fn ($v) => null !== $v,
         );
 
-        $params['requestOptions'] = [
-            'extraHeaders' => [
-                StainlessHelperHeader::HEADER => StainlessHelperHeader::BETA_TOOL_RUNNER,
-            ],
-        ];
+        $params['requestOptions'] = $this->requestOptionsWithHelperHeader();
 
         return $params;
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
+    private function continued(array $params): array
+    {
+        $resumption = Resumption::param($params, $this->replyToContinue());
+        if (null !== $resumption) {
+            $params['resumption'] = $resumption;
+        }
+
+        // @phpstan-ignore argument.type
+        return Resumption::sendsToken($params) ? ['messages' => Resumption::joinLastTurn($params['messages'])] + $params : $params;
+    }
+
+    private function continuesFromToken(): bool
+    {
+        $params = $this->getParams();
+
+        return Resumption::sendsToken($params) || isset(Resumption::param($params, $this->replyToContinue())['token']);
+    }
+
+    private function replyToContinue(): ?BetaMessage
+    {
+        if (null !== $this->thread) {
+            return $this->thread->replyToContinue();
+        }
+
+        $content = Resumption::field($this->messages[count($this->messages) - 1] ?? null, 'content');
+
+        return null !== $this->stoppedReply && BetaMessageThread::sameMessage(['content' => $content], ['content' => $this->stoppedReply->content]) ? $this->stoppedReply : null;
     }
 
     /**
@@ -470,6 +664,20 @@ final class BetaToolRunner implements \IteratorAggregate
             throw new \InvalidArgumentException(
                 '`compaction` cannot be set on a tool runner: every request in the loop would compact again. '
                 .'Call compactBeforeNextTurn() when the conversation should be compacted instead.'
+            );
+        }
+    }
+
+    /**
+     * @param array<array-key, mixed> $params
+     */
+    private static function rejectThreadParam(array $params): void
+    {
+        if (null !== ($params['thread'] ?? null)) {
+            throw new \InvalidArgumentException(
+                '`thread` cannot be set on a tool runner: the runner sets it for each request itself. '
+                .'To run without a message thread, pass `thread: false` to toolRunner(). '
+                .'To run tools on a thread of your own, create it with `$client->beta->messages->thread(...)` and call its toolRunner().'
             );
         }
     }
@@ -506,15 +714,41 @@ final class BetaToolRunner implements \IteratorAggregate
     private function requestCompaction(BetaCompactionConfig|array $compaction): BetaMessage
     {
         // Checked again here because `contextManagement` can be a model the caller still holds and edits in place.
-        self::assertNoCompactionEdit($this->extraParams['contextManagement'] ?? null);
+        self::assertNoCompactionEdit($this->getParams()['contextManagement'] ?? null);
         $this->pendingCompaction = null;
         $this->removedByHistory = array_diff_key($this->runnableToolsByName, $this->availableToolNames());
+
+        if (null !== $this->thread) {
+            return $this->requestCompactionOnThread($this->thread, $compaction);
+        }
 
         $params = self::withoutCompactionIncompatibleParams($this->requestParams());
         $params['compaction'] = $compaction;
 
         // @phpstan-ignore argument.type
         return $this->client->beta->messages->create(...$params);
+    }
+
+    /**
+     * Sends the request on a fork, because the summary replaces the history that the thread holds.
+     *
+     * @param BetaCompactionConfig|BetaCompactionConfigShape $compaction
+     */
+    private function requestCompactionOnThread(BetaMessageThread $thread, BetaCompactionConfig|array $compaction): BetaMessage
+    {
+        $params = array_diff_key($this->getParams(), ['maxIterations' => true]);
+        $fork = $thread->fork();
+        $compacted = $fork->send(
+            params: ['compaction' => $compaction] + self::withoutCompactionIncompatibleParams($params) + array_fill_keys(array_keys($params), null),
+            requestOptions: $this->requestOptionsWithHelperHeader(),
+        );
+
+        // The API refused the fork a thread, and would refuse one for the history that the compaction leaves too.
+        if (!$fork->isThreading()) {
+            $thread->stopThreading();
+        }
+
+        return $compacted;
     }
 
     /**
@@ -568,7 +802,10 @@ final class BetaToolRunner implements \IteratorAggregate
         return $value;
     }
 
-    private function registerCompactionResponse(BetaMessage $message): void
+    /**
+     * @param int $summarized how many messages the history held when the compaction request was sent
+     */
+    private function registerCompactionResponse(BetaMessage $message, int $summarized): void
     {
         foreach ($message->content as $block) {
             // By type, not class: a block type this SDK version does not model is parsed into another block's class.
@@ -586,7 +823,15 @@ final class BetaToolRunner implements \IteratorAggregate
             $this->runnableToolsByName = array_diff_key($this->runnableToolsByName, $this->removedByHistory);
 
             // The response has to be sent back as it came, first, replacing the messages it summarizes.
-            $this->messages = [['role' => 'assistant', 'content' => $message->content]];
+            $response = ['role' => 'assistant', 'content' => $message->content];
+            // Messages appended since the request was sent are not in the summary, so they follow it.
+            // A copy of the response among them is left out, like a reply that is appended again.
+            $appended = array_filter(array_slice($this->history(), $summarized), static fn ($other) => !BetaMessageThread::sameMessage($other, $response));
+            $this->thread?->setMessages([$response, ...$appended]);
+
+            /** @var list<array<string, mixed>> $messages */
+            $messages = [$response, ...array_map(self::toArray(...), $appended)];
+            $this->messages = $messages;
 
             return;
         }
@@ -603,17 +848,15 @@ final class BetaToolRunner implements \IteratorAggregate
             return null;
         }
 
-        foreach ($finalMessage->content as $block) {
-            if ('tool_use' !== ($block['type'] ?? null)) {
-                continue;
-            }
-
+        $blocks = [...$finalMessage->content, ...$this->callsToAnswer($this->history(), $finalMessage)];
+        $hasUnansweredCall = in_array('tool_use', array_map(static fn ($block) => $block['type'] ?? null, $blocks), true);
+        if ($hasUnansweredCall || (isset($finalMessage->incompleteContent) && $this->endsInThinkingOrAServerTool())) {
             // A turn that was cut short can end with tool calls that are never run, and the API
             // cannot compact a conversation whose last turn has an unanswered tool call.
             $this->pendingCompaction = null;
             trigger_error(
                 "The pending compaction was skipped because the last turn (stop reason: {$finalMessage->stopReason}) "
-                .'ended with tool calls that were not run. '
+                .($hasUnansweredCall ? 'ended with tool calls that were not run. ' : 'was cut short. ')
                 .'Call compactBeforeNextTurn() again if you continue the conversation.',
                 E_USER_WARNING,
             );
@@ -622,6 +865,15 @@ final class BetaToolRunner implements \IteratorAggregate
         }
 
         return $this->pendingCompaction;
+    }
+
+    private function endsInThinkingOrAServerTool(): bool
+    {
+        $history = $this->sentToken ? Resumption::joinLastTurn($this->history()) : $this->history();
+        $content = (array) Resumption::field(end($history), 'content');
+        $type = Resumption::field(end($content), 'type');
+
+        return is_string($type) && preg_match('/(thinking|_tool_use|_tool_result)$/', $type);
     }
 
     private function sendPendingToolChanges(bool $turnPaused): void
@@ -633,7 +885,137 @@ final class BetaToolRunner implements \IteratorAggregate
 
         // Not pushMessages(): that marks the history as caller-edited, so the runner would not append this turn.
         $this->messages[] = ['role' => 'system', 'content' => $this->pendingToolChanges];
+        $this->thread?->append(['role' => 'system', 'content' => $this->pendingToolChanges]);
         $this->pendingToolChanges = [];
+    }
+
+    /**
+     * Runs `$steps`, the loop of {@see self::doIterate()}, as one `anthropic.messages.tool_runner` span. A step is
+     * what the loop does between two messages it hands to the application: it sends a request, or runs the tools and
+     * sends the next one.
+     *
+     * @param \Generator<int, BetaMessage> $steps
+     *
+     * @return \Generator<int, BetaMessage>
+     */
+    private function iterateUnderToolRunnerSpan(\Generator $steps): \Generator
+    {
+        $params = $this->getParams();
+        $model = $params['model'] ?? null;
+        // A consumed runner throws before its loop starts, so it has no tool runner span.
+        $toolRunnerSpan = $this->consumed ? null : Tracing::startToolRunnerSpan(
+            $this->client,
+            $model instanceof Model ? $model->value : (is_string($model) ? $model : ''),
+            $this->conversationId(),
+            Tracing::setsJsonOutputFormat(['output_config' => $params['outputConfig'] ?? null, 'output_format' => $params['outputFormat'] ?? null]),
+        );
+        // The application may resume the loop from another trace. Every step runs in the context the loop started
+        // in, with the tool runner span current.
+        $toolRunnerOtelContext = self::ignoringErrors(static fn () => $toolRunnerSpan?->storeInContext(Context::getCurrent()));
+        $started = false;
+
+        try {
+            while (true) {
+                $scope = self::ignoringErrors(static fn () => $toolRunnerOtelContext?->activate());
+
+                try {
+                    if ($started) {
+                        $steps->next();
+                    } else {
+                        $steps->rewind();
+                        $started = true;
+                    }
+                    if (!$steps->valid()) {
+                        break;
+                    }
+                    $message = $steps->current();
+                } catch (\Throwable $e) {
+                    if (null !== $toolRunnerSpan) {
+                        self::ignoringErrors(static fn () => Tracing::setErrorStatus($toolRunnerSpan, $e));
+                    }
+
+                    throw $e;
+                } finally {
+                    // The application's code between two steps does not run under the tool runner span.
+                    self::ignoringErrors(static fn () => $scope?->detach());
+                }
+
+                yield $message;
+            }
+            self::ignoringErrors(static fn () => $toolRunnerSpan?->setStatus(StatusCode::STATUS_OK));
+        } finally {
+            // The status stays unset when the application stops the loop early.
+            self::ignoringErrors(static fn () => $toolRunnerSpan?->end());
+        }
+    }
+
+    /**
+     * Runs `$telemetry`, a call on a span or on its context, and returns what it returns, or null when it throws: a
+     * span processor or a context storage that throws must not change what the loop does, returns or throws.
+     *
+     * @template T
+     *
+     * @param \Closure(): T $telemetry
+     *
+     * @return T|null
+     */
+    private static function ignoringErrors(\Closure $telemetry): mixed
+    {
+        try {
+            return $telemetry();
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * The `requestOptions` the application passed among the extra params, if any. On a message thread they follow
+     * the thread's own, because the request options of a turn replace the thread's.
+     *
+     * @return RequestOptions|array<mixed>|null
+     */
+    private function requestOptions(): RequestOptions|array|null
+    {
+        $options = $this->extraParams['requestOptions'] ?? null;
+        $options = $options instanceof RequestOptions || is_array($options) ? $options : null;
+
+        // @phpstan-ignore argument.type
+        return null === $this->thread ? $options : RequestOptions::parse($this->thread->requestOptions(), $options);
+    }
+
+    /**
+     * The conversation ID of the runner's own spans: the one of the application's `requestOptions`, or else of the
+     * client's own request options, as it is on the spans of the runner's requests.
+     */
+    private function conversationId(): ?string
+    {
+        // @phpstan-ignore argument.type
+        return Tracing::conversationId($this->client->mergedOptions($this->requestOptions()));
+    }
+
+    /**
+     * The application's `requestOptions` with the tool runner's helper tag appended to their `x-stainless-helper`
+     * extra header.
+     */
+    private function requestOptionsWithHelperHeader(): RequestOptions
+    {
+        $options = $this->requestOptions();
+        $given = $options instanceof RequestOptions ? ($options->extraHeaders ?? null) : ($options['extraHeaders'] ?? null);
+
+        /** @var array<string, string|int|list<string|int>|null> $extraHeaders */
+        $extraHeaders = is_array($given) ? $given : [];
+        // Appended to a helper tag the application set, under one canonical key: a second, differently-cased
+        // key would send the header twice.
+        $helper = StainlessHelperHeader::mergedValue($extraHeaders, StainlessHelperHeader::BETA_TOOL_RUNNER);
+        foreach (array_keys($extraHeaders) as $name) {
+            if (0 === strcasecmp((string) $name, StainlessHelperHeader::HEADER)) {
+                unset($extraHeaders[$name]);
+            }
+        }
+        $extraHeaders[StainlessHelperHeader::HEADER] = $helper;
+
+        // @phpstan-ignore argument.type
+        return RequestOptions::parse($options, ['extraHeaders' => $extraHeaders]);
     }
 
     /**
@@ -657,32 +1039,53 @@ final class BetaToolRunner implements \IteratorAggregate
             BetaStopReason::END_TURN,
             BetaStopReason::STOP_SEQUENCE,
             BetaStopReason::MAX_TOKENS,
+            BetaStopReason::SERVER_TIMEOUT,
             BetaStopReason::MODEL_CONTEXT_WINDOW_EXCEEDED,
+            BetaStopReason::SCHEMA_ENFORCEMENT_FAILED,
             BetaStopReason::REFUSAL => self::STEP_STOP,
         };
     }
 
     /**
-     * @param array<string, mixed> $lastMessage
+     * @param list<array<string, mixed>|BaseModel> $history
      *
-     * @return list<array<string, mixed>>|null Tool result blocks, or null if no tool use in the message
+     * @return list<BetaToolUseBlock>
      */
-    private function buildToolResults(array $lastMessage): ?array
+    private function callsToAnswer(array $history, BetaMessage $reply): array
     {
-        if (($lastMessage['role'] ?? null) !== 'assistant') {
-            return null;
+        if ($this->sentToken) {
+            $history = Resumption::joinLastTurn($history);
+        }
+        $lastMessage = self::toArray(end($history));
+        if (!is_array($lastMessage) || 'assistant' !== ($lastMessage['role'] ?? null) || !is_array($lastMessage['content'] ?? null)) {
+            return [];
         }
 
-        $content = $lastMessage['content'] ?? [];
-        if (!is_array($content)) {
-            return null;
+        $toolUseBlocks = [];
+        foreach ($lastMessage['content'] as $block) {
+            $type = Resumption::field($block, 'type');
+            if ($this->sentToken && 'tool_use' === $type && !$block instanceof BetaToolUseBlock) {
+                $block = Conversion::coerce(BetaToolUseBlock::class, self::toArray($block));
+            }
+            if ($block instanceof BetaToolUseBlock) {
+                $toolUseBlocks[] = $block;
+            } elseif ('fallback' === $type && null !== ($reply->incompleteContent ?? null)) {
+                // With the resumption beta, the calls before a `fallback` block get no result.
+                $toolUseBlocks = [];
+            }
         }
 
-        $toolUseBlocks = array_values(array_filter(
-            $content,
-            fn ($block) => $block instanceof BetaToolUseBlock,
-        ));
+        return $toolUseBlocks;
+    }
 
+    /**
+     * @param list<array<string, mixed>|BaseModel> $history
+     *
+     * @return list<array<string, mixed>>|null Tool result blocks, or null if `$history` does not end with a tool call to answer
+     */
+    private function buildToolResults(array $history, BetaMessage $reply): ?array
+    {
+        $toolUseBlocks = $this->callsToAnswer($history, $reply);
         if ([] === $toolUseBlocks) {
             return null;
         }
@@ -716,8 +1119,8 @@ final class BetaToolRunner implements \IteratorAggregate
     {
         $available = array_fill_keys(array_keys($this->runnableToolsByName), true);
 
-        foreach ([...$this->messages, ['role' => 'system', 'content' => $this->pendingToolChanges]] as $message) {
-            $message = self::toArray($message);
+        foreach ([...$this->history(), ['role' => 'system', 'content' => $this->pendingToolChanges]] as $message) {
+            $message = Conversion::dump(BetaMessageParam::class, value: $message);
             if (!is_array($message)) {
                 continue;
             }
@@ -861,20 +1264,31 @@ final class BetaToolRunner implements \IteratorAggregate
             ];
         }
 
+        $spanName = $tool->isMcpTool() ? 'anthropic.mcp_tool_use' : 'anthropic.custom_tool_use';
+        $toolUseSpan = Tracing::startToolUseSpan($this->client, $spanName, $toolUse->id, $toolUse->name, $tool->definition['description'] ?? null, $this->conversationId(), $toolUse['toolsetName'] ?? null);
+        $scope = self::ignoringErrors(static fn () => $toolUseSpan?->activate());
+
         try {
-            return [
+            $result = [
                 'type' => 'tool_result',
                 'tool_use_id' => $toolUse->id,
                 'content' => $tool->run($toolUse->input),
             ];
         } catch (\Throwable $e) {
-            return [
+            $result = [
                 'type' => 'tool_result',
                 'tool_use_id' => $toolUse->id,
                 'content' => 'Error: '.$e->getMessage(),
                 'is_error' => true,
             ];
+        } finally {
+            self::ignoringErrors(static fn () => $scope?->detach());
         }
+        if (null !== $toolUseSpan) {
+            Tracing::endToolUseSpan($this->client, $toolUseSpan, $toolUse->input, $result);
+        }
+
+        return $result;
     }
 
     /**

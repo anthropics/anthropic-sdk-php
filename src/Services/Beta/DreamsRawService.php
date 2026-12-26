@@ -15,6 +15,7 @@ use Anthropic\Beta\Dreams\DreamRetrieveParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -66,24 +67,34 @@ final class DreamsRawService implements DreamsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/dreams?beta=true',
+            path: 'v1/dreams',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'dreaming-2026-04-21']],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.dreams.create',
+                    route: '/v1/dreams',
+                    createdId: 'anthropic.dream.id',
+                ),
             ),
             convert: BetaDream::class,
         );
@@ -122,16 +133,23 @@ final class DreamsRawService implements DreamsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/dreams/%1$s?beta=true', $dreamID],
+            path: ['v1/dreams/%1$s', $dreamID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'dreaming-2026-04-21']],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.dreams.retrieve',
+                    route: '/v1/dreams/{dream_id}',
+                    attributes: ['anthropic.dream.id' => $dreamID],
+                ),
             ),
             convert: BetaDream::class,
         );
@@ -187,7 +205,7 @@ final class DreamsRawService implements DreamsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/dreams?beta=true',
+            path: 'v1/dreams',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 [
@@ -199,12 +217,26 @@ final class DreamsRawService implements DreamsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'dreaming-2026-04-21']],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.dreams.list',
+                    route: '/v1/dreams',
+                    query: [
+                        'created_at[gt]',
+                        'created_at[lt]',
+                        'include_archived',
+                        'limit',
+                        'page',
+                        'statuses',
+                    ],
+                ),
             ),
             convert: BetaDream::class,
             page: PageCursor::class,
@@ -244,16 +276,23 @@ final class DreamsRawService implements DreamsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/dreams/%1$s/archive?beta=true', $dreamID],
+            path: ['v1/dreams/%1$s/archive', $dreamID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'dreaming-2026-04-21']],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.dreams.archive',
+                    route: '/v1/dreams/{dream_id}/archive',
+                    attributes: ['anthropic.dream.id' => $dreamID],
+                ),
             ),
             convert: BetaDream::class,
         );
@@ -292,16 +331,23 @@ final class DreamsRawService implements DreamsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/dreams/%1$s/cancel?beta=true', $dreamID],
+            path: ['v1/dreams/%1$s/cancel', $dreamID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
                 ['extraHeaders' => ['anthropic-beta' => 'dreaming-2026-04-21']],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.dreams.cancel',
+                    route: '/v1/dreams/{dream_id}/cancel',
+                    attributes: ['anthropic.dream.id' => $dreamID],
+                ),
             ),
             convert: BetaDream::class,
         );

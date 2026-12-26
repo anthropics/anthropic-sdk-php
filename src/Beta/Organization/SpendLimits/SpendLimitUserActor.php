@@ -65,7 +65,10 @@ final class SpendLimitUserActor implements BaseModel
      * To enforce required parameters use
      * ```
      * SpendLimitUserActor::with(
-     *   deleted: ..., emailAddress: ..., name: ..., userID: ...
+     *   deleted: ...,
+     *   emailAddress: ...,
+     *   name: ...,
+     *   userID: ...,
      * )
      * ```
      *
@@ -93,7 +96,7 @@ final class SpendLimitUserActor implements BaseModel
         ?string $emailAddress,
         ?string $name,
         string $userID,
-        bool $deleted = false
+        bool $deleted = false,
     ): self {
         $self = new self;
 

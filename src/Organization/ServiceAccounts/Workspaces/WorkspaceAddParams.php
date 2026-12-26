@@ -77,7 +77,7 @@ final class WorkspaceAddParams implements BaseModel
      */
     public static function with(
         string $workspaceID,
-        NoBillingWorkspaceRole|string $workspaceRole
+        NoBillingWorkspaceRole|string $workspaceRole,
     ): self {
         $self = new self;
 

@@ -10,13 +10,17 @@ use Anthropic\Beta\Organization\SpendLimits\SpendLimitDeleteResponse;
 use Anthropic\Beta\Organization\SpendLimits\SpendLimitListParams;
 use Anthropic\Beta\Organization\SpendLimits\SpendLimitListParams\ScopeType;
 use Anthropic\Beta\Organization\SpendLimits\SpendLimitPeriod;
+use Anthropic\Beta\Organization\SpendLimits\SpendLimitsAdminAPIWritesNotEnabledException;
 use Anthropic\Beta\Organization\SpendLimits\SpendLimitSetParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
+use Anthropic\OrganizationTypeNotSupportedException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\SpendLimitsRawContract;
 
 /**
@@ -36,22 +40,33 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
      *
      * Retrieve a spend limit by ID.
      *
-     * @param string $spendLimitID ID of the Spend Limit
+     * @param string $spendLimitID ID of the Spend Limit.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<SpendLimit>
      *
+     * @throws SpendLimitsAdminAPIWritesNotEnabledException
      * @throws APIException
      */
     public function retrieve(
         string $spendLimitID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/organizations/spend_limits/%1$s?beta=true', $spendLimitID],
-            options: $requestOptions,
+            path: ['v1/organizations/spend_limits/%1$s', $spendLimitID],
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.spend_limits.retrieve',
+                    route: '/v1/organizations/spend_limits/{spend_limit_id}',
+                    attributes: [
+                        'anthropic.organization.spend_limit.id' => $spendLimitID,
+                    ],
+                ),
+            ),
             convert: SpendLimit::class,
         );
     }
@@ -61,22 +76,25 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
      *
      * List the organization's spend limits.
      *
-     * A Claude Console organization's limits come in an order that is stable across
-     * pages. A Claude Enterprise organization's are grouped by scope type,
-     * in the order `organization`, `seat_tier`, `rbac_group`,
-     * `organization_service`, `user`; within a type they come in a fixed order that
-     * is not creation order.
+     * A Claude Console organization's limits, including any read-only `usage_tier`
+     * limit, come newest first. Listing them is in an early access preview. To
+     * request access, contact your Anthropic account team. A Claude Enterprise
+     * organization's limits are grouped by scope type, in the order `organization`,
+     * `seat_tier`, `rbac_group`, `organization_service`, `user`; within a type they
+     * come in a fixed order that is not creation order.
      *
      * @param array{
      *   limit?: int,
      *   page?: string|null,
      *   scopeType?: list<ScopeType|value-of<ScopeType>>|null,
+     *   workspaceID?: string|null,
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      * }|SpendLimitListParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<PageCursor<SpendLimit>>
      *
+     * @throws OrganizationTypeNotSupportedException
      * @throws APIException
      */
     public function list(
@@ -87,7 +105,9 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
             $params,
             $requestOptions,
         );
-        $query_params = array_flip(['limit', 'page', 'scopeType']);
+        $query_params = array_flip(
+            ['limit', 'page', 'scopeType', 'workspaceID']
+        );
 
         /** @var array<string,string> */
         $header_params = array_diff_key($parsed, $query_params);
@@ -95,20 +115,28 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/spend_limits?beta=true',
+            path: 'v1/organizations/spend_limits',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
-                ['scopeType' => 'scope_type'],
+                ['scopeType' => 'scope_type', 'workspaceID' => 'workspace_id'],
             ),
             headers: Util::array_transform_keys(
                 $header_params,
-                ['betas' => 'anthropic-beta']
+                ['betas' => 'anthropic-beta'],
             ),
             options: RequestOptions::parse(
                 [
-                    'extraHeaders' => ['anthropic-beta' => 'spend-limit-reads-2026-09-26'],
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'spend-limit-reads-2026-09-26',
+                    ],
                 ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.spend_limits.list',
+                    route: '/v1/organizations/spend_limits',
+                    query: ['limit', 'page', 'scope_type', 'workspace_id'],
+                ),
             ),
             convert: SpendLimit::class,
             page: PageCursor::class,
@@ -123,25 +151,38 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
      * For a Claude Enterprise organization, this deletes a per-user override, and
      * the member falls back to any inherited spend limit at that period. Its
      * seat-tier, group, and organization-level rows cannot be deleted via this
-     * endpoint. A Claude Console organization deletes any of its limits. Deleting
-     * `organization` and `workspace` limits is in an early access preview.
+     * endpoint. A Claude Console organization deletes its organization and
+     * workspace limits, but not its `usage_tier` limit. Deleting organization and
+     * workspace limits through the API is in an early access preview.
      *
-     * @param string $spendLimitID ID of the Spend Limit
+     * @param string $spendLimitID ID of the Spend Limit.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<SpendLimitDeleteResponse>
      *
+     * @throws SandboxEgressRestrictedException
+     * @throws SpendLimitsAdminAPIWritesNotEnabledException
      * @throws APIException
      */
     public function delete(
         string $spendLimitID,
-        RequestOptions|array|null $requestOptions = null
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
-            path: ['v1/organizations/spend_limits/%1$s?beta=true', $spendLimitID],
-            options: $requestOptions,
+            path: ['v1/organizations/spend_limits/%1$s', $spendLimitID],
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.spend_limits.delete',
+                    route: '/v1/organizations/spend_limits/{spend_limit_id}',
+                    attributes: [
+                        'anthropic.organization.spend_limit.id' => $spendLimitID,
+                    ],
+                ),
+            ),
             convert: SpendLimitDeleteResponse::class,
         );
     }
@@ -154,12 +195,10 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
      * Upsert keyed on (scope, period): setting a limit that already exists
      * overwrites it in place. A Claude Enterprise organization sets `user`
      * limits. Its seat-tier, group, and organization-level defaults are configured
-     * in claude.ai. A Claude Console organization sets `organization`,
-     * `workspace`, `oauth_app` and `oauth_app_default` limits, which are monthly
-     * and always carry an amount. Setting `organization` and `workspace` limits is
-     * in an early access preview. To request access, contact your Anthropic account
-     * team. Setting `oauth_app` and `oauth_app_default` limits is in a private
-     * beta; requests from organizations outside it get a 400.
+     * in claude.ai. A Claude Console organization sets `organization` and
+     * `workspace` limits, which are monthly and always carry an amount. Setting those
+     * limits is in an early access preview. To request access, contact your
+     * Anthropic account team.
      *
      * @param array{
      *   amount: string|null,
@@ -171,6 +210,8 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
      *
      * @return BaseResponse<SpendLimit>
      *
+     * @throws SandboxEgressRestrictedException
+     * @throws SpendLimitsAdminAPIWritesNotEnabledException
      * @throws APIException
      */
     public function set(
@@ -186,16 +227,25 @@ final class SpendLimitsRawService implements SpendLimitsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/organizations/spend_limits?beta=true',
+            path: 'v1/organizations/spend_limits',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.spend_limits.set',
+                    route: '/v1/organizations/spend_limits',
+                    createdId: 'anthropic.organization.spend_limit.id',
+                ),
+            ),
             convert: SpendLimit::class,
         );
     }

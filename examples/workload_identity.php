@@ -11,6 +11,7 @@ use Anthropic\Lib\Credentials\IdentityTokenFile;
 use Anthropic\Lib\Credentials\StaticToken;
 use Anthropic\Lib\Credentials\TokenCache;
 use Anthropic\Lib\Credentials\WorkloadIdentityCredentials;
+use Anthropic\Messages\TextBlock;
 
 // -------------------------------------------------------------------
 // Option 1: Explicit workload identity credentials
@@ -36,8 +37,9 @@ use Anthropic\Lib\Credentials\WorkloadIdentityCredentials;
 // -------------------------------------------------------------------
 // Option 2: Auto-resolved credentials from environment / config files
 // -------------------------------------------------------------------
-// Checks ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, config profiles, and
-// environment variables in order. Returns null if API key auth should be used.
+// Checks ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, the profile named by
+// ANTHROPIC_PROFILE, the workload identity environment variables, and the
+// active profile, in that order. Returns null if API key auth should be used.
 //
 // Config profiles live in:
 //   Linux/macOS: ~/.config/anthropic/configs/<profile>.json
@@ -66,10 +68,13 @@ $client = new Client(credentials: $result);
 $message = $client->messages->create(
     maxTokens: 2048,
     messages: [['role' => 'user', 'content' => 'Tell me a story about building the best SDK!']],
-    model: 'claude-sonnet-5-5',
+    model: 'claude-sonnet-5-6',
 );
 
-echo $message->content[0]->text ?? '';
-echo "\n";
+foreach ($message->content as $block) {
+    if ($block instanceof TextBlock) {
+        echo $block->text."\n";
+    }
+}
 
 $client->close();

@@ -37,13 +37,13 @@ final class OrganizationRateLimit implements BaseModel
     public string $type = 'rate_limit';
 
     /**
-     * Identifier of this rate-limit entry. It is stable within the organization and differs between organizations; the group's own identifier is `group.id`.
+     * Identifier of this rate-limit entry. It is stable within the organization and differs between organizations; the group's own identifier is `group.id`. Pass it as `rate_limit_id` to set a workspace's overrides for this group.
      */
     #[Required]
     public string $id;
 
     /**
-     * The rate-limit group this entry's limits apply to. Its `type` equals `group_type`.
+     * The rate-limit group this entry's limits apply to.
      *
      * @var GroupVariants $group
      */
@@ -59,7 +59,7 @@ final class OrganizationRateLimit implements BaseModel
     public array $limits;
 
     /**
-     * Model names this entry's limits apply to, including aliases. `null` when `group_type` is not `"model_group"`.
+     * Model names this entry's limits apply to, including aliases. `null` when `group.type` is not `"model_group"`. The list covers the models your organization has access to, so it can differ between organizations.
      *
      * @var list<string>|null $models
      */
@@ -115,7 +115,7 @@ final class OrganizationRateLimit implements BaseModel
     }
 
     /**
-     * Identifier of this rate-limit entry. It is stable within the organization and differs between organizations; the group's own identifier is `group.id`.
+     * Identifier of this rate-limit entry. It is stable within the organization and differs between organizations; the group's own identifier is `group.id`. Pass it as `rate_limit_id` to set a workspace's overrides for this group.
      */
     public function withID(string $id): self
     {
@@ -126,7 +126,7 @@ final class OrganizationRateLimit implements BaseModel
     }
 
     /**
-     * The rate-limit group this entry's limits apply to. Its `type` equals `group_type`.
+     * The rate-limit group this entry's limits apply to.
      *
      * @param GroupShape $group
      */
@@ -153,7 +153,7 @@ final class OrganizationRateLimit implements BaseModel
     }
 
     /**
-     * Model names this entry's limits apply to, including aliases. `null` when `group_type` is not `"model_group"`.
+     * Model names this entry's limits apply to, including aliases. `null` when `group.type` is not `"model_group"`. The list covers the models your organization has access to, so it can differ between organizations.
      *
      * @param list<string>|null $models
      */

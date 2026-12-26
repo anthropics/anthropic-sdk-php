@@ -11,7 +11,7 @@ use Anthropic\Organization\APIKeys\APIKeyOrganizationScope;
 use Anthropic\Organization\APIKeys\APIKeyWorkspaceScope;
 
 /**
- * Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key that has no Workspace.
+ * Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a principal-bound API key that has no Workspace.
  *
  * @phpstan-import-type APIKeyOrganizationScopeShape from \Anthropic\Organization\APIKeys\APIKeyOrganizationScope
  * @phpstan-import-type APIKeyWorkspaceScopeShape from \Anthropic\Organization\APIKeys\APIKeyWorkspaceScope

@@ -14,6 +14,7 @@ use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -28,6 +29,7 @@ interface IssuersRawContract
      *
      * @return BaseResponse<BetaFederationIssuer>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -38,7 +40,7 @@ interface IssuersRawContract
     /**
      * @api
      *
-     * @param string $federationIssuerID ID of the federation issuer
+     * @param string $federationIssuerID ID of the federation issuer.
      * @param array<string,mixed>|IssuerRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -55,12 +57,13 @@ interface IssuersRawContract
     /**
      * @api
      *
-     * @param string $federationIssuerID path param: ID of the federation issuer to update
+     * @param string $federationIssuerID Path param: ID of the federation issuer to update.
      * @param array<string,mixed>|IssuerUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<BetaFederationIssuer>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -87,12 +90,13 @@ interface IssuersRawContract
     /**
      * @api
      *
-     * @param string $federationIssuerID ID of the federation issuer to archive
+     * @param string $federationIssuerID ID of the federation issuer to archive.
      * @param array<string,mixed>|IssuerArchiveParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<BetaFederationIssuer>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function archive(

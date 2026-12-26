@@ -9,9 +9,13 @@ use Anthropic\Core\FileParam;
 use Anthropic\Core\Implementation\StreamingHttpClient;
 use Anthropic\RequestOptions;
 use GuzzleHttp\Client as GuzzleClient;
+use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\FnStream;
 use GuzzleHttp\Psr7\NoSeekStream;
+use GuzzleHttp\Psr7\Utils;
+use Http\Client\Exception\HttpException;
 use Http\Client\Exception\NetworkException;
 use Http\Client\Exception\RequestException;
 use Http\Discovery\Psr17FactoryDiscovery;
@@ -24,16 +28,27 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 
 /**
- * Records retry sleeps instead of sleeping and exposes the retry delay computation.
+ * Records retry sleeps instead of sleeping, records the qualifiers in the options of each retried
+ * attempt, and exposes the retry delay computation.
  */
 class RetryTestClient extends BaseClient
 {
     /** @var list<float> */
     public array $sleeps = [];
 
+    /** @var list<array<string,string>|null> */
+    public array $qualifiers = [];
+
     public function delay(int $retryCount, ?ResponseInterface $rsp): float
     {
         return $this->retryDelay($this->options, retryCount: $retryCount, rsp: $rsp);
+    }
+
+    protected function retryDelay(RequestOptions $opts, int $retryCount, ?ResponseInterface $rsp): float
+    {
+        $this->qualifiers[] = $opts->qualifiers();
+
+        return parent::retryDelay($opts, retryCount: $retryCount, rsp: $rsp);
     }
 
     protected function sleep(float $seconds): void
@@ -83,6 +98,65 @@ class RetryTest extends TestCase
             $this->assertSame('1', $requests[1]->getHeaderLine('x-stainless-retry-count'));
         }
         $this->assertSame([1.5], $client->sleeps);
+    }
+
+    #[Test]
+    public function testMiddlewareSendsAFollowUpRequestWithTheRetriesOfTheClient(): void
+    {
+        [$client, $transporter] = $this->buildClient();
+        $transporter->addResponse($this->response(200));
+        $transporter->addResponse($this->response(503));
+        $transporter->addResponse($this->response(200));
+
+        $middleware = static function (RequestInterface $request, \Closure $next, RequestOptions $options) use ($transporter): ResponseInterface {
+            /** @var \Closure(RequestInterface): ResponseInterface $next */
+            $response = $next($request);
+            $transporter->addException(new NetworkException('connection reset', $request));
+
+            return $options->client()?->sendWithRetries($options, static fn () => $next($request)) ?? $response;
+        };
+        $client->request('POST', '/', options: ['middleware' => [$middleware]]);
+
+        $this->assertCount(4, $transporter->getRequests());
+        $this->assertCount(2, $client->sleeps);
+    }
+
+    #[Test]
+    public function testFailedFollowUpRequestEndsTheCall(): void
+    {
+        $req = Psr17FactoryDiscovery::findRequestFactory()->createRequest('POST', 'http://localhost');
+        $cases = [
+            [fn () => $this->response(503), 2, APIStatusException::class],
+            [static fn () => throw new NetworkException('connection reset', $req), 2, APIConnectionException::class],
+            [fn () => throw new HttpException('transfer closed', $req, $this->response(400)), 0, APIStatusException::class],
+            [fn () => throw new HttpException('transfer closed', $req, $this->response(200)->withHeader('x-should-retry', 'false')), 0, APIConnectionException::class],
+        ];
+
+        foreach ($cases as [$send, $retries, $exception]) {
+            [$client] = $this->buildClient();
+            $middleware = static fn (RequestInterface $request, \Closure $next, RequestOptions $options) => $client->sendWithRetries($options, $send);
+
+            try {
+                $client->request('POST', '/', options: ['middleware' => [$middleware]]);
+                $this->fail("should raise {$exception}");
+            } catch (\Exception $e) {
+                $this->assertInstanceOf($exception, $e);
+                $this->assertCount($retries, $client->sleeps);
+            }
+        }
+    }
+
+    #[Test]
+    public function testEveryAttemptHasTheQualifiers(): void
+    {
+        [$client, $transporter] = $this->buildClient();
+        $transporter->addResponse($this->response(503));
+        $transporter->addResponse($this->response(503));
+        $transporter->addResponse($this->response(200));
+
+        $client->request('GET', '/', options: RequestOptions::parse()->withQualifiers(['variant' => 'b']));
+
+        $this->assertSame([['variant' => 'b'], ['variant' => 'b']], $client->qualifiers);
     }
 
     #[Test]
@@ -157,7 +231,7 @@ class RetryTest extends TestCase
         } catch (APIStatusException $e) {
             $this->assertSame(400, $e->status);
             $this->assertSame(['error' => 'bad'], $e->body);
-            $this->assertStringContainsString('"error": "bad"', $e->getMessage());
+            $this->assertMatchesRegularExpression('/"error": ?"bad"/', $e->getMessage());
         }
     }
 
@@ -233,6 +307,74 @@ class RetryTest extends TestCase
 
         $this->assertCount(2, $transporter->getRequests());
         $this->assertCount(1, $client->sleeps);
+    }
+
+    #[Test]
+    public function testDroppedBodyIsRetriedUnlessToldNotTo(): void
+    {
+        $req = Psr17FactoryDiscovery::findRequestFactory()->createRequest('GET', 'http://localhost');
+
+        [$client, $transporter] = $this->buildClient();
+        $transporter->addException(new HttpException('transfer closed with outstanding read data remaining', $req, $this->response(200)));
+        $transporter->addResponse($this->response(200));
+
+        $client->request('GET', '/');
+        $this->assertCount(2, $transporter->getRequests());
+
+        [$client, $transporter] = $this->buildClient();
+        $transporter->addException(new HttpException('transfer closed with outstanding read data remaining', $req, $this->response(200)->withHeader('x-should-retry', 'false')));
+        $transporter->addResponse($this->response(200));
+
+        try {
+            $client->request('GET', '/');
+            $this->fail('a dropped body after x-should-retry: false must not be retried');
+        } catch (APIConnectionException) {
+        }
+        $this->assertCount(1, $transporter->getRequests());
+        $this->assertSame([], $client->sleeps);
+    }
+
+    #[Test]
+    public function testErrorWithDroppedBodyKeepsItsStatus(): void
+    {
+        $req = Psr17FactoryDiscovery::findRequestFactory()->createRequest('GET', 'http://localhost');
+        $dropped = new HttpException('transfer closed with outstanding read data remaining', $req, $this->response(400));
+        $unreadable = FnStream::decorate(Utils::streamFor('abc'), [
+            '__toString' => static fn () => throw new \RuntimeException('Unable to read from stream'),
+        ]);
+
+        foreach ([$dropped, $this->response(400)->withBody($unreadable)] as $result) {
+            [$client, $transporter] = $this->buildClient();
+            $result instanceof HttpException ? $transporter->addException($result) : $transporter->addResponse($result);
+            $thrown = null;
+
+            try {
+                $client->request('GET', '/');
+            } catch (\Exception $e) {
+                $thrown = $e;
+            }
+
+            $this->assertInstanceOf(APIStatusException::class, $thrown);
+            $this->assertSame(400, $thrown->status);
+            $this->assertCount(1, $transporter->getRequests());
+        }
+    }
+
+    #[Test]
+    public function testRefusedTokenRequestIsNotTheStatusOfTheCall(): void
+    {
+        $tokenRequest = Psr17FactoryDiscovery::findRequestFactory()->createRequest('POST', 'http://localhost/token');
+        $refused = new ClientException('invalid_grant', $tokenRequest, $this->response(400));
+
+        [$client, $transporter] = $this->buildClient(maxRetries: 0);
+        $transporter->addException($refused);
+
+        try {
+            $client->request('GET', '/');
+            $this->fail('should raise APIConnectionException');
+        } catch (APIConnectionException $e) {
+            $this->assertSame($refused, $e->getPrevious());
+        }
     }
 
     #[Test]

@@ -75,7 +75,7 @@ final class RawMessageDeltaEvent implements BaseModel
      */
     public static function with(
         Delta|array $delta,
-        MessageDeltaUsage|array $usage
+        MessageDeltaUsage|array $usage,
     ): self {
         $self = new self;
 

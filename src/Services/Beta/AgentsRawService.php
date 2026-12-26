@@ -12,10 +12,10 @@ use Anthropic\Beta\Agents\AgentUpdateParams;
 use Anthropic\Beta\Agents\BetaManagedAgentsAgent;
 use Anthropic\Beta\Agents\BetaManagedAgentsURLMCPServerParams;
 use Anthropic\Beta\AnthropicBeta;
-use Anthropic\Beta\Sessions\BetaManagedAgentsMultiagentParams;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
@@ -23,6 +23,7 @@ use Anthropic\ServiceContracts\Beta\AgentsRawContract;
 
 /**
  * @phpstan-import-type ModelShape from \Anthropic\Beta\Agents\AgentCreateParams\Model
+ * @phpstan-import-type BetaManagedAgentsExecutionIdentityParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsExecutionIdentityParams
  * @phpstan-import-type BetaManagedAgentsURLMCPServerParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsURLMCPServerParams
  * @phpstan-import-type BetaManagedAgentsMultiagentParamsShape from \Anthropic\Beta\Sessions\BetaManagedAgentsMultiagentParams
  * @phpstan-import-type BetaManagedAgentsSkillParamsShape from \Anthropic\Beta\Agents\BetaManagedAgentsSkillParams
@@ -48,9 +49,10 @@ final class AgentsRawService implements AgentsRawContract
      *   model: ModelShape,
      *   name: string,
      *   description?: string|null,
+     *   executionIdentity?: BetaManagedAgentsExecutionIdentityParamsShape|null,
      *   mcpServers?: list<BetaManagedAgentsURLMCPServerParams|BetaManagedAgentsURLMCPServerParamsShape>,
      *   metadata?: array<string,string>,
-     *   multiagent?: BetaManagedAgentsMultiagentParams|BetaManagedAgentsMultiagentParamsShape|null,
+     *   multiagent?: BetaManagedAgentsMultiagentParamsShape|null,
      *   skills?: list<BetaManagedAgentsSkillParamsShape>,
      *   system?: string|null,
      *   tools?: list<ToolShape>,
@@ -72,24 +74,38 @@ final class AgentsRawService implements AgentsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: 'v1/agents?beta=true',
+            path: 'v1/agents',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.agents.create',
+                    route: '/v1/agents',
+                    createdId: 'gen_ai.agent.id',
+                ),
             ),
             convert: BetaManagedAgentsAgent::class,
         );
@@ -100,7 +116,7 @@ final class AgentsRawService implements AgentsRawContract
      *
      * Get Agent
      *
-     * @param string $agentID path param: Unique identifier of the agent to retrieve
+     * @param string $agentID Path param: Unique identifier of the agent to retrieve.
      * @param array{
      *   version?: int,
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
@@ -129,17 +145,29 @@ final class AgentsRawService implements AgentsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: ['v1/agents/%1$s?beta=true', $agentID],
+            path: ['v1/agents/%1$s', $agentID],
             query: array_intersect_key($parsed, $query_params),
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.agents.retrieve',
+                    route: '/v1/agents/{agent_id}',
+                    query: ['version'],
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
             ),
             convert: BetaManagedAgentsAgent::class,
         );
@@ -150,13 +178,14 @@ final class AgentsRawService implements AgentsRawContract
      *
      * Update Agent
      *
-     * @param string $agentID path param: Unique identifier of the agent to update
+     * @param string $agentID Path param: Unique identifier of the agent to update.
      * @param array{
      *   description?: string|null,
+     *   executionIdentity?: BetaManagedAgentsExecutionIdentityParamsShape|null,
      *   mcpServers?: list<BetaManagedAgentsURLMCPServerParams|BetaManagedAgentsURLMCPServerParamsShape>|null,
      *   metadata?: array<string,string|null>|null,
      *   model?: ModelShape1,
-     *   multiagent?: BetaManagedAgentsMultiagentParams|BetaManagedAgentsMultiagentParamsShape|null,
+     *   multiagent?: BetaManagedAgentsMultiagentParamsShape|null,
      *   name?: string,
      *   skills?: list<BetaManagedAgentsSkillParamsShape>|null,
      *   system?: string|null,
@@ -181,24 +210,38 @@ final class AgentsRawService implements AgentsRawContract
             $requestOptions,
         );
         $header_params = [
-            'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+            'betas' => 'anthropic-beta',
+            'workspaceID' => 'anthropic-workspace-id',
         ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/agents/%1$s?beta=true', $agentID],
+            path: ['v1/agents/%1$s', $agentID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                array_intersect_key(
+                    $parsed,
+                    array_flip(array_keys($header_params)),
+                ),
                 $header_params,
             ),
             body: (object) array_diff_key(
                 $parsed,
-                array_flip(array_keys($header_params))
+                array_flip(array_keys($header_params)),
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.agents.update',
+                    route: '/v1/agents/{agent_id}',
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
             ),
             convert: BetaManagedAgentsAgent::class,
         );
@@ -242,7 +285,7 @@ final class AgentsRawService implements AgentsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/agents?beta=true',
+            path: 'v1/agents',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
                 [
@@ -254,12 +297,29 @@ final class AgentsRawService implements AgentsRawContract
             headers: Util::array_transform_keys(
                 $header_params,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.agents.list',
+                    route: '/v1/agents',
+                    query: [
+                        'created_at[gte]',
+                        'created_at[lte]',
+                        'include_archived',
+                        'limit',
+                        'page',
+                    ],
+                ),
             ),
             convert: BetaManagedAgentsAgent::class,
             page: PageCursor::class,
@@ -271,7 +331,7 @@ final class AgentsRawService implements AgentsRawContract
      *
      * Archive Agent
      *
-     * @param string $agentID unique identifier of the agent to archive
+     * @param string $agentID Unique identifier of the agent to archive.
      * @param array{
      *   betas?: list<string|AnthropicBeta|value-of<AnthropicBeta>>,
      *   workspaceID?: string,
@@ -295,16 +355,27 @@ final class AgentsRawService implements AgentsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
-            path: ['v1/agents/%1$s/archive?beta=true', $agentID],
+            path: ['v1/agents/%1$s/archive', $agentID],
             headers: Util::array_transform_keys(
                 $parsed,
                 [
-                    'betas' => 'anthropic-beta', 'workspaceID' => 'anthropic-workspace-id',
+                    'betas' => 'anthropic-beta',
+                    'workspaceID' => 'anthropic-workspace-id',
                 ],
             ),
             options: RequestOptions::parse(
-                ['extraHeaders' => ['anthropic-beta' => 'managed-agents-2026-04-01']],
+                [
+                    'extraHeaders' => [
+                        'anthropic-beta' => 'managed-agents-2026-04-01',
+                    ],
+                ],
                 $options,
+            )->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.agents.archive',
+                    route: '/v1/agents/{agent_id}/archive',
+                    attributes: ['gen_ai.agent.id' => $agentID],
+                ),
             ),
             convert: BetaManagedAgentsAgent::class,
         );

@@ -34,10 +34,18 @@ final class MembersTest extends TestCase
     #[Test]
     public function testRetrieve(): void
     {
-        $result = $this->client->beta->organization->workspaces->members->retrieve(
-            'user_id',
-            workspaceID: 'workspace_id'
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->workspaces
+            ->members
+            ->retrieve(
+                'user_id',
+                workspaceID: 'workspace_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(WorkspaceMember::class, $result);
@@ -46,10 +54,18 @@ final class MembersTest extends TestCase
     #[Test]
     public function testRetrieveWithOptionalParams(): void
     {
-        $result = $this->client->beta->organization->workspaces->members->retrieve(
-            'user_id',
-            workspaceID: 'workspace_id'
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->workspaces
+            ->members
+            ->retrieve(
+                'user_id',
+                workspaceID: 'workspace_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(WorkspaceMember::class, $result);
@@ -58,11 +74,19 @@ final class MembersTest extends TestCase
     #[Test]
     public function testUpdate(): void
     {
-        $result = $this->client->beta->organization->workspaces->members->update(
-            'user_id',
-            workspaceID: 'workspace_id',
-            workspaceRole: WorkspaceRole::WORKSPACE_ADMIN,
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->workspaces
+            ->members
+            ->update(
+                'user_id',
+                workspaceID: 'workspace_id',
+                workspaceRole: WorkspaceRole::WORKSPACE_ADMIN,
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(WorkspaceMember::class, $result);
@@ -71,11 +95,19 @@ final class MembersTest extends TestCase
     #[Test]
     public function testUpdateWithOptionalParams(): void
     {
-        $result = $this->client->beta->organization->workspaces->members->update(
-            'user_id',
-            workspaceID: 'workspace_id',
-            workspaceRole: WorkspaceRole::WORKSPACE_ADMIN,
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->workspaces
+            ->members
+            ->update(
+                'user_id',
+                workspaceID: 'workspace_id',
+                workspaceRole: WorkspaceRole::WORKSPACE_ADMIN,
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(WorkspaceMember::class, $result);
@@ -85,7 +117,8 @@ final class MembersTest extends TestCase
     public function testList(): void
     {
         $page = $this->client->beta->organization->workspaces->members->list(
-            'workspace_id'
+            'workspace_id',
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -102,8 +135,9 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->beta->organization->workspaces->members->add(
             'workspace_id',
-            userID: 'user_01WCz1FkmYMm4gnmykNKUu3Q',
+            userID: 'user_01WxYzAbCdEfGhJkMnPqRsTu',
             workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -115,8 +149,9 @@ final class MembersTest extends TestCase
     {
         $result = $this->client->beta->organization->workspaces->members->add(
             'workspace_id',
-            userID: 'user_01WCz1FkmYMm4gnmykNKUu3Q',
+            userID: 'user_01WxYzAbCdEfGhJkMnPqRsTu',
             workspaceRole: NoBillingWorkspaceRole::WORKSPACE_ADMIN,
+            requestOptions: ['extraQueryParams' => ['beta' => 'true']],
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -126,10 +161,18 @@ final class MembersTest extends TestCase
     #[Test]
     public function testRemove(): void
     {
-        $result = $this->client->beta->organization->workspaces->members->remove(
-            'user_id',
-            workspaceID: 'workspace_id'
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->workspaces
+            ->members
+            ->remove(
+                'user_id',
+                workspaceID: 'workspace_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(MemberRemoveResponse::class, $result);
@@ -138,10 +181,18 @@ final class MembersTest extends TestCase
     #[Test]
     public function testRemoveWithOptionalParams(): void
     {
-        $result = $this->client->beta->organization->workspaces->members->remove(
-            'user_id',
-            workspaceID: 'workspace_id'
-        );
+        $result = $this
+            ->client
+            ->beta
+            ->organization
+            ->workspaces
+            ->members
+            ->remove(
+                'user_id',
+                workspaceID: 'workspace_id',
+                requestOptions: ['extraQueryParams' => ['beta' => 'true']],
+            )
+        ;
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(MemberRemoveResponse::class, $result);

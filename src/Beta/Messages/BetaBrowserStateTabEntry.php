@@ -80,7 +80,7 @@ final class BetaBrowserStateTabEntry implements BaseModel
         string $tabID,
         string $title,
         string $url,
-        ?bool $active = null
+        ?bool $active = null,
     ): self {
         $self = new self;
 

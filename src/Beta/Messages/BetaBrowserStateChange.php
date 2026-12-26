@@ -58,24 +58,34 @@ final class BetaBrowserStateChange implements ConverterSource
     ): BetaBrowserStateChangeTabOpened|BetaBrowserStateChangeDownloadStarted|BetaBrowserStateChangeDownloadCompleted|BetaBrowserStateChangeDownloadFailed {
         return match ($type) {
             Type::TAB_OPENED, 'tab_opened' => BetaBrowserStateChangeTabOpened::with(
-                tabID: $tabID ?? throw new \ArgumentCountError('$tabID is required')
+                tabID: $tabID ?? throw new \ArgumentCountError(
+                    '$tabID is required'
+                ),
             ),
             Type::DOWNLOAD_STARTED, 'download_started' => BetaBrowserStateChangeDownloadStarted::with(
-                downloadID: $downloadID ?? throw new \ArgumentCountError('$downloadID is required'),
+                downloadID: $downloadID ?? throw new \ArgumentCountError(
+                    '$downloadID is required'
+                ),
                 url: $url ?? throw new \ArgumentCountError('$url is required'),
             ),
             Type::DOWNLOAD_COMPLETED, 'download_completed' => BetaBrowserStateChangeDownloadCompleted::with(
-                downloadID: $downloadID ?? throw new \ArgumentCountError('$downloadID is required'),
+                downloadID: $downloadID ?? throw new \ArgumentCountError(
+                    '$downloadID is required'
+                ),
                 url: $url ?? throw new \ArgumentCountError('$url is required'),
                 path: $path,
                 sizeBytes: $sizeBytes,
             ),
             Type::DOWNLOAD_FAILED, 'download_failed' => BetaBrowserStateChangeDownloadFailed::with(
-                downloadID: $downloadID ?? throw new \ArgumentCountError('$downloadID is required'),
+                downloadID: $downloadID ?? throw new \ArgumentCountError(
+                    '$downloadID is required'
+                ),
                 url: $url ?? throw new \ArgumentCountError('$url is required'),
                 error: $error,
             ),
-            default => throw new \UnhandledMatchError(sprintf('Unhandled match case %s', var_export($type, true)))
+            default => throw new \UnhandledMatchError(
+                sprintf('Unhandled match case %s', var_export($type, true))
+            ),
         };
     }
 }

@@ -61,7 +61,7 @@ final class OrganizationComplianceSettings implements BaseModel
      * @param ComplianceSettingsStateShape $state
      */
     public static function with(
-        ComplianceSettingsStateEnabled|array|ComplianceSettingsStateDisabled $state
+        ComplianceSettingsStateEnabled|array|ComplianceSettingsStateDisabled $state,
     ): self {
         $self = new self;
 
@@ -76,7 +76,7 @@ final class OrganizationComplianceSettings implements BaseModel
      * @param ComplianceSettingsStateShape $state
      */
     public function withState(
-        ComplianceSettingsStateEnabled|array|ComplianceSettingsStateDisabled $state
+        ComplianceSettingsStateEnabled|array|ComplianceSettingsStateDisabled $state,
     ): self {
         $self = clone $this;
         $self['state'] = $state;

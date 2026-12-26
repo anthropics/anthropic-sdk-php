@@ -5,28 +5,31 @@ declare(strict_types=1);
 namespace Anthropic\Beta\Sessions;
 
 use Anthropic\Beta\Sessions\BetaManagedAgentsSession\Status;
-use Anthropic\Beta\Sessions\BetaManagedAgentsSession\Type;
 use Anthropic\Beta\Sessions\Resources\ManagedAgentsSessionResource;
 use Anthropic\Core\Attributes\Optional;
 use Anthropic\Core\Attributes\Required;
 use Anthropic\Core\Concerns\SdkModel;
 use Anthropic\Core\Contracts\BaseModel;
+use Anthropic\Core\Conversion\ConstantOf;
 
 /**
  * A Managed Agents `session`.
  *
  * @phpstan-import-type BetaManagedAgentsSessionAgentShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAgent
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncTools
  * @phpstan-import-type BetaManagedAgentsBudgetLimitShape from \Anthropic\Beta\Sessions\BetaManagedAgentsBudgetLimit
  * @phpstan-import-type BetaManagedAgentsOutcomeEvaluationResourceShape from \Anthropic\Beta\Sessions\BetaManagedAgentsOutcomeEvaluationResource
  * @phpstan-import-type ManagedAgentsSessionResourceShape from \Anthropic\Beta\Sessions\Resources\ManagedAgentsSessionResource
  * @phpstan-import-type BetaManagedAgentsSessionStatsShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionStats
  * @phpstan-import-type BetaManagedAgentsSessionUsageShape from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionUsage
+ * @phpstan-import-type BetaManagedAgentsSessionAsyncToolsVariants from \Anthropic\Beta\Sessions\BetaManagedAgentsSessionAsyncTools
  * @phpstan-import-type ManagedAgentsSessionResourceVariants from \Anthropic\Beta\Sessions\Resources\ManagedAgentsSessionResource
  *
  * @phpstan-type BetaManagedAgentsSessionShape = array{
  *   id: string,
  *   agent: BetaManagedAgentsSessionAgent|BetaManagedAgentsSessionAgentShape,
  *   archivedAt: \DateTimeInterface|null,
+ *   asyncTools: BetaManagedAgentsSessionAsyncToolsShape,
  *   budget: null|BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape,
  *   createdAt: \DateTimeInterface,
  *   environmentID: string,
@@ -36,7 +39,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   stats: BetaManagedAgentsSessionStats|BetaManagedAgentsSessionStatsShape,
  *   status: Status|value-of<Status>,
  *   title: string|null,
- *   type: Type|value-of<Type>,
+ *   type: 'session',
  *   updatedAt: \DateTimeInterface,
  *   usage: BetaManagedAgentsSessionUsage|BetaManagedAgentsSessionUsageShape,
  *   vaultIDs: list<string>,
@@ -47,6 +50,10 @@ final class BetaManagedAgentsSession implements BaseModel
 {
     /** @use SdkModel<BetaManagedAgentsSessionShape> */
     use SdkModel;
+
+    /** @var 'session' $type */
+    #[Required(type: new ConstantOf('session'))]
+    public string $type = 'session';
 
     #[Required]
     public string $id;
@@ -64,13 +71,21 @@ final class BetaManagedAgentsSession implements BaseModel
     public ?\DateTimeInterface $archivedAt;
 
     /**
+     * Whether the agent can keep working and respond to messages while its tool calls run.
+     *
+     * @var BetaManagedAgentsSessionAsyncToolsVariants $asyncTools
+     */
+    #[Required('async_tools', union: BetaManagedAgentsSessionAsyncTools::class)]
+    public BetaManagedAgentsSessionAsyncToolsEnabled|BetaManagedAgentsSessionAsyncToolsDisabled $asyncTools;
+
+    /**
      * The session's enforced spend ceiling, or null when no budget is set.
      */
     #[Required]
     public ?BetaManagedAgentsBudgetLimit $budget;
 
     /**
-     * A timestamp in RFC 3339 format.
+     * A timestamp in RFC 3339 format
      */
     #[Required('created_at')]
     public \DateTimeInterface $createdAt;
@@ -110,12 +125,8 @@ final class BetaManagedAgentsSession implements BaseModel
     #[Required]
     public ?string $title;
 
-    /** @var value-of<Type> $type */
-    #[Required(enum: Type::class)]
-    public string $type;
-
     /**
-     * A timestamp in RFC 3339 format.
+     * A timestamp in RFC 3339 format
      */
     #[Required('updated_at')]
     public \DateTimeInterface $updatedAt;
@@ -149,6 +160,7 @@ final class BetaManagedAgentsSession implements BaseModel
      *   id: ...,
      *   agent: ...,
      *   archivedAt: ...,
+     *   asyncTools: ...,
      *   budget: ...,
      *   createdAt: ...,
      *   environmentID: ...,
@@ -158,7 +170,6 @@ final class BetaManagedAgentsSession implements BaseModel
      *   stats: ...,
      *   status: ...,
      *   title: ...,
-     *   type: ...,
      *   updatedAt: ...,
      *   usage: ...,
      *   vaultIDs: ...,
@@ -172,6 +183,7 @@ final class BetaManagedAgentsSession implements BaseModel
      *   ->withID(...)
      *   ->withAgent(...)
      *   ->withArchivedAt(...)
+     *   ->withAsyncTools(...)
      *   ->withBudget(...)
      *   ->withCreatedAt(...)
      *   ->withEnvironmentID(...)
@@ -181,7 +193,6 @@ final class BetaManagedAgentsSession implements BaseModel
      *   ->withStats(...)
      *   ->withStatus(...)
      *   ->withTitle(...)
-     *   ->withType(...)
      *   ->withUpdatedAt(...)
      *   ->withUsage(...)
      *   ->withVaultIDs(...)
@@ -198,13 +209,13 @@ final class BetaManagedAgentsSession implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param BetaManagedAgentsSessionAgent|BetaManagedAgentsSessionAgentShape $agent
+     * @param BetaManagedAgentsSessionAsyncToolsShape $asyncTools
      * @param BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape|null $budget
      * @param array<string,string> $metadata
      * @param list<BetaManagedAgentsOutcomeEvaluationResource|BetaManagedAgentsOutcomeEvaluationResourceShape> $outcomeEvaluations
      * @param list<ManagedAgentsSessionResourceShape> $resources
      * @param BetaManagedAgentsSessionStats|BetaManagedAgentsSessionStatsShape $stats
      * @param Status|value-of<Status> $status
-     * @param Type|value-of<Type> $type
      * @param BetaManagedAgentsSessionUsage|BetaManagedAgentsSessionUsageShape $usage
      * @param list<string> $vaultIDs
      */
@@ -212,6 +223,7 @@ final class BetaManagedAgentsSession implements BaseModel
         string $id,
         BetaManagedAgentsSessionAgent|array $agent,
         ?\DateTimeInterface $archivedAt,
+        BetaManagedAgentsSessionAsyncToolsEnabled|array|BetaManagedAgentsSessionAsyncToolsDisabled $asyncTools,
         BetaManagedAgentsBudgetLimit|array|null $budget,
         \DateTimeInterface $createdAt,
         string $environmentID,
@@ -221,7 +233,6 @@ final class BetaManagedAgentsSession implements BaseModel
         BetaManagedAgentsSessionStats|array $stats,
         Status|string $status,
         ?string $title,
-        Type|string $type,
         \DateTimeInterface $updatedAt,
         BetaManagedAgentsSessionUsage|array $usage,
         array $vaultIDs,
@@ -232,6 +243,7 @@ final class BetaManagedAgentsSession implements BaseModel
         $self['id'] = $id;
         $self['agent'] = $agent;
         $self['archivedAt'] = $archivedAt;
+        $self['asyncTools'] = $asyncTools;
         $self['budget'] = $budget;
         $self['createdAt'] = $createdAt;
         $self['environmentID'] = $environmentID;
@@ -241,7 +253,6 @@ final class BetaManagedAgentsSession implements BaseModel
         $self['stats'] = $stats;
         $self['status'] = $status;
         $self['title'] = $title;
-        $self['type'] = $type;
         $self['updatedAt'] = $updatedAt;
         $self['usage'] = $usage;
         $self['vaultIDs'] = $vaultIDs;
@@ -284,6 +295,20 @@ final class BetaManagedAgentsSession implements BaseModel
     }
 
     /**
+     * Whether the agent can keep working and respond to messages while its tool calls run.
+     *
+     * @param BetaManagedAgentsSessionAsyncToolsShape $asyncTools
+     */
+    public function withAsyncTools(
+        BetaManagedAgentsSessionAsyncToolsEnabled|array|BetaManagedAgentsSessionAsyncToolsDisabled $asyncTools,
+    ): self {
+        $self = clone $this;
+        $self['asyncTools'] = $asyncTools;
+
+        return $self;
+    }
+
+    /**
      * The session's enforced spend ceiling, or null when no budget is set.
      *
      * @param BetaManagedAgentsBudgetLimit|BetaManagedAgentsBudgetLimitShape|null $budget
@@ -298,7 +323,7 @@ final class BetaManagedAgentsSession implements BaseModel
     }
 
     /**
-     * A timestamp in RFC 3339 format.
+     * A timestamp in RFC 3339 format
      */
     public function withCreatedAt(\DateTimeInterface $createdAt): self
     {
@@ -384,9 +409,9 @@ final class BetaManagedAgentsSession implements BaseModel
     }
 
     /**
-     * @param Type|value-of<Type> $type
+     * @param 'session' $type
      */
-    public function withType(Type|string $type): self
+    public function withType(string $type): self
     {
         $self = clone $this;
         $self['type'] = $type;
@@ -395,7 +420,7 @@ final class BetaManagedAgentsSession implements BaseModel
     }
 
     /**
-     * A timestamp in RFC 3339 format.
+     * A timestamp in RFC 3339 format
      */
     public function withUpdatedAt(\DateTimeInterface $updatedAt): self
     {

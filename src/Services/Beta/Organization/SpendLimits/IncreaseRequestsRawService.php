@@ -14,9 +14,11 @@ use Anthropic\Beta\Organization\SpendLimits\SpendLimitPeriod;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Core\Implementation\APICall;
 use Anthropic\Core\Util;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\SpendLimits\IncreaseRequestsRawContract;
 
 /**
@@ -38,7 +40,7 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
      * While `pending`, the response includes a live `spend_summary` for the
      * requester at the request's period.
      *
-     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request
+     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request.
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<BetaSpendLimitIncreaseRequest>
@@ -53,10 +55,20 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
         return $this->client->request(
             method: 'get',
             path: [
-                'v1/organizations/spend_limit_increase_requests/%1$s?beta=true',
+                'v1/organizations/spend_limit_increase_requests/%1$s',
                 $spendLimitIncreaseRequestID,
             ],
-            options: $requestOptions,
+            options: RequestOptions::parse($requestOptions)->withQualifiers(
+                ['beta' => 'true']
+            )->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.spend_limits.increase_requests.retrieve',
+                    route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}',
+                    attributes: [
+                        'anthropic.organization.spend_limit_increase_request.id' => $spendLimitIncreaseRequestID,
+                    ],
+                ),
+            ),
             convert: BetaSpendLimitIncreaseRequest::class,
         );
     }
@@ -93,9 +105,18 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
-            path: 'v1/organizations/spend_limit_increase_requests?beta=true',
-            query: Util::array_transform_keys($parsed, ['actorIDs' => 'actor_ids']),
-            options: $options,
+            path: 'v1/organizations/spend_limit_increase_requests',
+            query: Util::array_transform_keys(
+                $parsed,
+                ['actorIDs' => 'actor_ids'],
+            ),
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.spend_limits.increase_requests.list',
+                    route: '/v1/organizations/spend_limit_increase_requests',
+                    query: ['actor_ids', 'limit', 'page', 'status'],
+                ),
+            ),
             convert: BetaSpendLimitIncreaseRequest::class,
             page: PageCursor::class,
         );
@@ -111,7 +132,7 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
      * the member was blocked on. Anthropic emails the requester unless
      * `suppress_notification` is set.
      *
-     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request
+     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request.
      * @param array{
      *   amount: string,
      *   period?: SpendLimitPeriod|value-of<SpendLimitPeriod>|null,
@@ -121,6 +142,7 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
      *
      * @return BaseResponse<IncreaseRequestApproveResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function approve(
@@ -137,11 +159,19 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/spend_limit_increase_requests/%1$s/approve?beta=true',
+                'v1/organizations/spend_limit_increase_requests/%1$s/approve',
                 $spendLimitIncreaseRequestID,
             ],
             body: (object) $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.spend_limits.increase_requests.approve',
+                    route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/approve',
+                    attributes: [
+                        'anthropic.organization.spend_limit_increase_request.id' => $spendLimitIncreaseRequestID,
+                    ],
+                ),
+            ),
             convert: IncreaseRequestApproveResponse::class,
         );
     }
@@ -154,12 +184,13 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
      * Idempotent on `denied`; denying an already-`approved` request returns
      * 400. Anthropic emails the requester unless `suppress_notification` is set.
      *
-     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request
+     * @param string $spendLimitIncreaseRequestID ID of the spend limit increase request.
      * @param array{suppressNotification?: bool}|IncreaseRequestDenyParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<BetaSpendLimitIncreaseRequest>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function deny(
@@ -176,11 +207,19 @@ final class IncreaseRequestsRawService implements IncreaseRequestsRawContract
         return $this->client->request(
             method: 'post',
             path: [
-                'v1/organizations/spend_limit_increase_requests/%1$s/deny?beta=true',
+                'v1/organizations/spend_limit_increase_requests/%1$s/deny',
                 $spendLimitIncreaseRequestID,
             ],
             body: (object) $parsed,
-            options: $options,
+            options: $options->withQualifiers(['beta' => 'true'])->withAPICall(
+                new APICall(
+                    name: 'anthropic.organization.spend_limits.increase_requests.deny',
+                    route: '/v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/deny',
+                    attributes: [
+                        'anthropic.organization.spend_limit_increase_request.id' => $spendLimitIncreaseRequestID,
+                    ],
+                ),
+            ),
             convert: BetaSpendLimitIncreaseRequest::class,
         );
     }

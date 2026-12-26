@@ -12,7 +12,7 @@ use Anthropic\Core\Concerns\SdkParams;
 use Anthropic\Core\Contracts\BaseModel;
 
 /**
- * List memory versions.
+ * List Memory Versions
  *
  * @see Anthropic\Services\Beta\MemoryStores\MemoryVersionsService::list()
  *
@@ -56,7 +56,9 @@ final class MemoryVersionListParams implements BaseModel
     public ?\DateTimeInterface $createdAtLte;
 
     /**
-     * The maximum number of versions to return per page. Defaults to 20.
+     * The maximum number of versions to return per page, from 1 to 100. Defaults to 20.
+     *
+     * With `view=full`, a page holds at most 20 versions.
      */
     #[Optional]
     public ?int $limit;
@@ -64,7 +66,7 @@ final class MemoryVersionListParams implements BaseModel
     /**
      * Return only versions of the memory with this ID (`mem_...`).
      *
-     * The filter still works after the memory is deleted. The results then include the version whose `operation` is `deleted`.
+     * The filter still works after the memory is deleted. While that memory's versions are retained, the results include the version whose `operation` is `deleted`.
      */
     #[Optional]
     public ?string $memoryID;
@@ -96,7 +98,9 @@ final class MemoryVersionListParams implements BaseModel
     public ?string $sessionID;
 
     /**
-     * Selects which projection of a `memory` or `memory_version` the server returns. `basic` returns the object with `content` set to `null`; `full` populates `content`. When omitted, the default is endpoint-specific: retrieve operations default to `full`; list, create, and update operations default to `basic`. Listing with `view=full` caps `limit` at 20.
+     * Whether a `memory` or `memory_version` in the response includes its `content`. Defaults to `full` on retrieve operations and to `basic` on list, create, and update operations.
+     *
+     * With `full`, list operations return at most 20 items per page.
      *
      * @var value-of<ManagedAgentsMemoryView>|null $view
      */
@@ -104,7 +108,7 @@ final class MemoryVersionListParams implements BaseModel
     public ?string $view;
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `agent-memory-2026-07-22` or `managed-agents-2026-04-01` in this header.
      *
      * @var list<string|value-of<AnthropicBeta>>|null $betas
      */
@@ -199,7 +203,9 @@ final class MemoryVersionListParams implements BaseModel
     }
 
     /**
-     * The maximum number of versions to return per page. Defaults to 20.
+     * The maximum number of versions to return per page, from 1 to 100. Defaults to 20.
+     *
+     * With `view=full`, a page holds at most 20 versions.
      */
     public function withLimit(int $limit): self
     {
@@ -212,7 +218,7 @@ final class MemoryVersionListParams implements BaseModel
     /**
      * Return only versions of the memory with this ID (`mem_...`).
      *
-     * The filter still works after the memory is deleted. The results then include the version whose `operation` is `deleted`.
+     * The filter still works after the memory is deleted. While that memory's versions are retained, the results include the version whose `operation` is `deleted`.
      */
     public function withMemoryID(string $memoryID): self
     {
@@ -270,7 +276,9 @@ final class MemoryVersionListParams implements BaseModel
     }
 
     /**
-     * Selects which projection of a `memory` or `memory_version` the server returns. `basic` returns the object with `content` set to `null`; `full` populates `content`. When omitted, the default is endpoint-specific: retrieve operations default to `full`; list, create, and update operations default to `basic`. Listing with `view=full` caps `limit` at 20.
+     * Whether a `memory` or `memory_version` in the response includes its `content`. Defaults to `full` on retrieve operations and to `basic` on list, create, and update operations.
+     *
+     * With `full`, list operations return at most 20 items per page.
      *
      * @param ManagedAgentsMemoryView|value-of<ManagedAgentsMemoryView> $view
      */
@@ -283,7 +291,7 @@ final class MemoryVersionListParams implements BaseModel
     }
 
     /**
-     * Optional header to specify the beta version(s) you want to use.
+     * This endpoint is in beta: requests must send `agent-memory-2026-07-22` or `managed-agents-2026-04-01` in this header.
      *
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas
      */
