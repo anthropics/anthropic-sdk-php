@@ -7,6 +7,7 @@ namespace Tests\Lib\Threads;
 use Anthropic\Beta\Messages\BetaMessage;
 use Anthropic\Beta\Messages\BetaRawContentBlockDeltaEvent;
 use Anthropic\Beta\Messages\BetaTextDelta;
+use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Exceptions\AuthenticationException;
 use Anthropic\Lib\Concerns\StructuredOutputModelTrait;
@@ -92,6 +93,26 @@ final class ResumptionTest extends ResumptionTestCase
 
         $this->assertSame(['T1', null, 'T0'], array_column($this->resumes(), 0));
         $this->assertSame($stream ? ['type' => 'enabled'] : ['type' => 'enabled', 'token' => 'T0'], $params['resumption']);
+    }
+
+    #[Test]
+    public function testDroppedResumeKeepsPartialTextAndUsageWithoutAdvancingTheThread(): void
+    {
+        $events = self::eventsOf(2, self::timeout('T2', [self::LONG], cut: 4));
+        array_pop($events);
+        $this->script(self::timeout('T1'), self::sse($events)->withHeader('Content-Length', '99999'));
+        $thread = $this->thread([new BetaAutoResumeMiddleware(maxResumes: 3)]);
+
+        try {
+            $this->send(true, $thread, self::USER);
+            $this->fail('Expected a connection error');
+        } catch (APIConnectionException) {
+        }
+
+        $this->assertNull($thread->previousMessageId());
+        $this->assertSame('aTake', $this->shownText);
+        $this->assertEquals([self::USER, self::assistant(self::text('a'), self::text('Take'))], self::dump($thread->messages()));
+        $this->assertSame(10, $thread->lastMessage()?->usage->outputTokens);
     }
 
     #[Test]

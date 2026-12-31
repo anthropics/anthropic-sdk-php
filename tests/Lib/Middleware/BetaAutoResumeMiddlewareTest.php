@@ -13,6 +13,7 @@ use Anthropic\Core\Util;
 use Anthropic\Lib\Middleware\BetaAutoResumeContext;
 use Anthropic\Lib\Middleware\BetaAutoResumeMiddleware;
 use Anthropic\Lib\Middleware\RefusalFallbackMiddleware;
+use Anthropic\Lib\Streaming\MessageAccumulator;
 use Anthropic\Vertex\Client as VertexClient;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\NoSeekStream;
@@ -298,6 +299,56 @@ final class BetaAutoResumeMiddlewareTest extends ResumptionTestCase
         $this->script(self::response(200, "event: ping\ndata: {}\n\nevent: ping\ndata: alive\n\ndata: [DONE]\n\n".self::sse(self::eventsOf(1, self::done()))->getBody(), 'text/event-stream'));
 
         $this->assertSame('end_turn', $this->call(true)->stopReason);
+    }
+
+    #[DataProvider('interruptedStreams')]
+    public function testKeepsTheLastDeltaWithoutCompletingTheTurn(bool $resumed, bool $dropped): void
+    {
+        $events = self::eventsOf($resumed ? 2 : 1, self::timeout('unused'));
+        array_pop($events); // No message_stop.
+        $response = self::sse($events);
+        if ($dropped) {
+            $response = $response->withHeader('Content-Length', '99999');
+        }
+        if ($resumed) {
+            $this->script(self::reply('server_timeout', [self::text('a')], token: 'T1', container: self::CONTAINER), $response);
+        } else {
+            $this->script($response);
+        }
+
+        $stream = $this->client([new BetaAutoResumeMiddleware(maxResumes: 3)])->beta->messages
+            ->createStream(maxTokens: 8000, messages: [self::USER], model: 'm')
+        ;
+        $accumulator = MessageAccumulator::forBetaMessages();
+        $failed = false;
+
+        try {
+            foreach ($stream as $event) {
+                $accumulator->accumulate($event);
+            }
+        } catch (APIConnectionException) {
+            $failed = true;
+        }
+
+        $this->assertSame($dropped, $failed);
+        $this->assertCount($resumed ? 2 : 1, $this->requests);
+        $this->assertFalse($accumulator->isComplete());
+        $message = $accumulator->message();
+        $this->assertSame('server_timeout', $message->stopReason);
+        $this->assertSame($resumed ? 10 : 5, $message->usage->outputTokens);
+        $this->assertSame($resumed ? 'c1' : null, $message->container?->id);
+    }
+
+    /**
+     * @return iterable<string,array{bool,bool}>
+     */
+    public static function interruptedStreams(): iterable
+    {
+        yield 'connection drops' => [false, true];
+
+        yield 'connection drops on resume' => [true, true];
+
+        yield 'resume ends at EOF' => [true, false];
     }
 
     public function testConnectionCanDropAfterMessageStop(): void
