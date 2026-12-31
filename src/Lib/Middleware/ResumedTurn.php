@@ -193,7 +193,8 @@ final class ResumedTurn
             $ending = [];
             $resumedStop = $heldStop;
 
-            foreach (self::accumulated($events ?? $resume(), $accumulator) as $event) {
+            $stream = self::accumulated($events ?? $resume(), $accumulator);
+            foreach ($stream as $event) {
                 if ('message_delta' === $event->type || 'message_stop' === $event->type) {
                     $ending[] = $event;
 
@@ -248,23 +249,35 @@ final class ResumedTurn
             $events = null;
         }
 
-        if (null !== $heldStop && ($heldStop !== $resumedStop || $accumulator->isComplete())) {
+        $error = $stream->getReturn();
+        if (null === $error && null !== $heldStop && ($heldStop !== $resumedStop || $accumulator->isComplete())) {
             yield $heldStop;
         }
+
+        $turn = $accumulator->isComplete() ? $this : null;
+        if (null === $turn && $this->isResumed() && [] !== $ending && [] !== $accumulator->wireMessage()) {
+            // Include this response in the usage without recording it as a completed turn.
+            $turn = clone $this;
+            // @phpstan-ignore argument.type
+            $turn->join($accumulator->wireMessage());
+        }
         foreach ($ending as $event) {
-            if (isset($event->delta) && $this->isResumed() && $accumulator->isComplete()) {
-                $event->delta->container = $this->container;
-                $event->usage = $this->message['usage'];
+            if (isset($event->delta) && $turn?->isResumed()) {
+                $event->delta->container = $turn->container;
+                $event->usage = $turn->message['usage'];
             }
 
             yield $event;
+        }
+        if (null !== $error) {
+            throw $error;
         }
     }
 
     /**
      * @param iterable<Event> $events
      *
-     * @return \Generator<int,Event>
+     * @return \Generator<int,Event,mixed,APIConnectionException|null>
      */
     private static function accumulated(iterable $events, MessageAccumulator $accumulator): \Generator
     {
@@ -275,10 +288,11 @@ final class ResumedTurn
                 yield $event;
             }
         } catch (APIConnectionException $e) {
-            if (!$accumulator->isComplete()) {
-                throw $e;
-            }
+            // Let the caller yield the buffered events before propagating a read error.
+            return $accumulator->isComplete() ? null : $e;
         }
+
+        return null;
     }
 
     /**
