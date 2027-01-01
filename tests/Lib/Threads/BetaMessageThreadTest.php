@@ -2063,6 +2063,27 @@ final class BetaMessageThreadTest extends TestCase
             [['type' => 'text', 'text' => 'One'], $call],
         ];
 
+        $pending = self::event('content_block_start', ['index' => 0, 'content_block' => ['type' => 'tool_use', 'id' => 'toolu_0', 'name' => 'get_weather', 'input' => (object) []]]);
+
+        yield 'after only the second parallel tool call finishes' => [
+            [
+                $pending, $toolUse[0],
+                self::event('content_block_delta', ['index' => 0, 'delta' => ['type' => 'input_json_delta', 'partial_json' => '{"location":']]),
+                $toolUse[1], self::blockStop(1),
+            ],
+            [$call],
+        ];
+
+        yield 'after an incomplete parallel block shifts the finished tool call' => [
+            [
+                self::event('content_block_start', ['index' => 0, 'content_block' => ['type' => 'thinking', 'thinking' => '', 'signature' => '']]),
+                ...$toolUse,
+                self::blockStop(1),
+                self::event('content_block_stop', ['index' => 0, 'incomplete' => true]),
+            ],
+            [$call],
+        ];
+
         $fallback = ['type' => 'fallback', 'from' => ['model' => 'a'], 'to' => ['model' => 'b'], 'trigger' => ['type' => 'refusal', 'category' => 'cyber']];
 
         yield 'in the middle of a tool call, after a fallback replaced an incomplete block' => [
