@@ -887,16 +887,22 @@ final class BetaMessageThread
         }
 
         $accumulator = MessageAccumulator::forBetaMessages();
-        // `null` until the reply starts.
+        // Parallel blocks can finish in any order. Mirror the accumulator's content slots.
         $finishedBlocks = null;
 
         try {
             foreach ($shown as $event) {
                 $accumulator->accumulate($event);
-                if ('message_start' === $event->type) {
-                    $finishedBlocks = 0;
-                } elseif ('content_block_stop' === $event->type && !($event['incomplete'] ?? false)) {
-                    ++$finishedBlocks;
+                if ($event instanceof BetaRawMessageStartEvent) {
+                    $finishedBlocks = array_fill(0, count($event->message->content), false);
+                } elseif (null !== $finishedBlocks && $event instanceof BetaRawContentBlockStartEvent) {
+                    $finishedBlocks[] = false;
+                } elseif (null !== $finishedBlocks && $event instanceof BetaRawContentBlockStopEvent) {
+                    if ($event['incomplete'] ?? false) {
+                        array_splice($finishedBlocks, $event->index, 1);
+                    } else {
+                        $finishedBlocks[$event->index] = true;
+                    }
                 } elseif ('message_stop' === $event->type) {
                     $this->recordReply(self::snapshot($accumulator), $turn?->message['id']);
                     $this->endTurn();
@@ -1003,8 +1009,10 @@ final class BetaMessageThread
     /**
      * The API holds either the whole reply or none of it, so the next turn starts a new thread. An
      * unfinished block other than text is dropped, because its input or signature is incomplete.
+     *
+     * @param array<int, bool> $finishedBlocks
      */
-    private function recordPartialReply(BetaMessage $snapshot, int $finishedBlocks): void
+    private function recordPartialReply(BetaMessage $snapshot, array $finishedBlocks): void
     {
         $this->takeBackStop();
         $this->keepTokenForRetry();
@@ -1013,10 +1021,11 @@ final class BetaMessageThread
             return;
         }
 
-        $content = array_slice($snapshot->content, 0, $finishedBlocks);
-        $unfinished = $snapshot->content[$finishedBlocks] ?? null;
-        if ($unfinished instanceof BetaTextBlock && '' !== $unfinished->text) {
-            $content[] = $unfinished;
+        $content = [];
+        foreach ($snapshot->content as $index => $block) {
+            if ($finishedBlocks[$index] || ($block instanceof BetaTextBlock && '' !== $block->text)) {
+                $content[] = $block;
+            }
         }
 
         $this->stored = [...$this->stored, ...$this->staged];
