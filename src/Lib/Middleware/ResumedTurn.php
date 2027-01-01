@@ -243,6 +243,10 @@ final class ResumedTurn
             // @phpstan-ignore argument.type
             $this->join($accumulator->wireMessage());
             if (!$this->startResume()) {
+                if ($this->isResumed()) {
+                    self::forwardStartMetadata($ending, $accumulator->wireMessage());
+                }
+
                 break;
             }
             $events = null;
@@ -258,6 +262,30 @@ final class ResumedTurn
             }
 
             yield $event;
+        }
+    }
+
+    /**
+     * The resumed message_start is hidden. Forward its metadata on the final delta
+     * unless the server supplied a replacement, including an empty list.
+     *
+     * @param list<Event> $ending
+     * @param array<string,mixed> $message
+     */
+    private static function forwardStartMetadata(array $ending, array $message): void
+    {
+        foreach (array_reverse($ending) as $event) {
+            if ('message_delta' !== $event->type) {
+                continue;
+            }
+            if (isset($message['input_transformations'])) {
+                $event->input_transformations ??= $message['input_transformations'];
+            }
+            if (isset($message['context_management'])) {
+                $event->context_management ??= $message['context_management'];
+            }
+
+            return;
         }
     }
 

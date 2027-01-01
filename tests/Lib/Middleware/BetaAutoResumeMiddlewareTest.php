@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Lib\Middleware;
 
+use Anthropic\Beta\Messages\BetaRawMessageDeltaEvent;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIException;
@@ -211,14 +212,54 @@ final class BetaAutoResumeMiddlewareTest extends ResumptionTestCase
         $this->assertSame([self::text('end')], self::dump($this->call(true)->content));
     }
 
+    public function testResumedStreamKeepsInputTransformationsUntilReplaced(): void
+    {
+        $events = self::eventsOf(2, self::done());
+        $this->assertIsArray($events[0]['message']);
+        $events[0]['message']['input_transformations'] = [
+            ['type' => 'thinking_dropped', 'path' => 'messages.1.content.0', 'reason' => 'model_binding_mismatch'],
+        ];
+        $this->script(self::timeout('T1'), self::sse($events));
+
+        $this->assertSame('messages.1.content.0', $this->call(true)->inputTransformations[0]->path ?? null);
+
+        $events[count($events) - 2]['input_transformations'] = [];
+        $this->script(self::timeout('T1'), self::sse($events));
+
+        $this->assertSame([], $this->call(true)->inputTransformations);
+    }
+
+    public function testResumedStreamDoesNotCopyLaterTransformationsOntoAnEarlierDelta(): void
+    {
+        $events = self::eventsOf(2, self::done());
+        $index = count($events) - 2;
+        array_splice($events, $index, 0, [$events[$index]]);
+        $events[$index + 1]['input_transformations'] = [];
+        $this->script(self::timeout('T1'), self::sse($events));
+        $messages = $this->client([new BetaAutoResumeMiddleware(maxResumes: 1)])->beta->messages;
+
+        $seen = [];
+        foreach ($messages->createStream(maxTokens: 8000, messages: [self::USER], model: 'm') as $event) {
+            if ($event instanceof BetaRawMessageDeltaEvent) {
+                $seen[] = $event->inputTransformations;
+            }
+        }
+
+        $this->assertSame([null, []], $seen);
+    }
+
     public function testResumeThatArrivesWholeInMessageStartIsStreamed(): void
     {
         $whole = self::messageOf(2, self::reply('tool_use', [self::A], container: self::CONTAINER));
+        $whole['context_management'] = ['applied_edits' => []];
+        $whole['input_transformations'] = [];
         $this->script(self::timeout('T1'), self::sse([['type' => 'message_start', 'message' => $whole], ['type' => 'message_stop']]));
 
         $message = $this->call(true);
 
         $this->assertSame([self::text('a'), self::A], self::dump($message->content));
+        $this->assertSame([], $message->contextManagement?->appliedEdits);
+        $this->assertSame([], $message->inputTransformations);
         $this->assertSame(['tool_use', 'c1', 10], [$message->stopReason, $message->container?->id, $message->usage->outputTokens]);
     }
 
